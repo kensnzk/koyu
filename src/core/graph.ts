@@ -168,9 +168,10 @@ export interface UnresolvedBoundary {
   segment: Segment;
 }
 
-export function unresolvedBoundaries(model: Model): UnresolvedBoundary[] {
+export function unresolvedBoundaries(model: Model, index?: GapIndex, ordered?: Space[]): UnresolvedBoundary[] {
   if (model.mode !== "spatial") return [];
-  const spaces = canonicalSpaceOrder(model).filter(s => hasRegion(s) && s.level !== undefined);
+  const gaps = index ?? gapIndex(model);
+  const spaces = (ordered ?? canonicalSpaceOrder(model)).filter(s => hasRegion(s) && s.level !== undefined);
   const result: UnresolvedBoundary[] = [];
   for (let i = 0; i < spaces.length; i++) {
     const a = spaces[i]!;
@@ -184,7 +185,7 @@ export function unresolvedBoundaries(model: Model): UnresolvedBoundary[] {
       }
       for (const segment of segments) result.push({ a: a.path, b: b.path, level: a.level!, segment });
     }
-    for (const segment of envelopeGaps(model, a)) result.push({ a: a.path, b: EXTERIOR, level: a.level!, segment });
+    for (const segment of gapsOf(model, a, gaps)) result.push({ a: a.path, b: EXTERIOR, level: a.level!, segment });
   }
   return result;
 }
@@ -281,7 +282,7 @@ function deriveExteriorBoundaries(model: Model): void {
   const already = new Set(
     model.boundaries.filter((b) => b.b === EXTERIOR).map((b) => b.a),
   );
-  const index = indexFor(model);
+  const index = gapIndex(model);
   // **宣言順で走る。**導出された境界は正準JSONに出ないので書かれた向きを持たず、
   // 並べ直しは `canonicalBoundaryOrder` が受け持つ (ADR-0041)
   for (const s of model.spaces.values()) {
@@ -414,11 +415,15 @@ export function drawnCut(
 
 /** 境界の壁芯線分を導く。壁の位置は空間の割付から生成される — 壁を置く操作は存在しない */
 export function segmentsFor(model: Model, b: Boundary): Segment[] {
+  return boundarySegments(model, b);
+}
+
+export function boundarySegments(model: Model, b: Boundary, index?: GapIndex): Segment[] {
   const sa = model.spaces.get(b.a);
   // 外部との既定境界 (ADR-0065)。相手は空間ではないので `model.spaces` を引いても居ない。
   // **実現するのは「他の何にも面していない残り」そのもの** — 宣言された境界が覆う区間は
   // その宣言のものであり、ここには残らない。だから抑制は組ではなく区間で効く
-  if (b.b === EXTERIOR) return sa ? envelopeGaps(model, sa) : [];
+  if (b.b === EXTERIOR) return sa ? gapsOf(model, sa, index ?? gapIndex(model)) : [];
   const sb = model.spaces.get(b.b);
   if (!sa || !sb) return [];
 
@@ -465,7 +470,7 @@ export function segmentsFor(model: Model, b: Boundary): Segment[] {
  * 外部への境界の書き忘れは黙って壁の不在になる。これを言葉にするための導出。
  */
 export function envelopeGaps(model: Model, s: Space): Segment[] {
-  return gapsOf(model, s, indexFor(model));
+  return gapsOf(model, s, gapIndex(model));
 }
 
 /**
@@ -485,7 +490,7 @@ interface GapIndex {
   readonly semiOutdoor: ReadonlySet<string>;
 }
 
-function indexFor(model: Model): GapIndex {
+export function gapIndex(model: Model): GapIndex {
   const byLevel = new Map<string, Array<{ space: Space; pieces: Pt[][] }>>();
   for (const o of model.spaces.values()) {
     if (o.level === undefined) continue;
@@ -717,6 +722,7 @@ export function placeBand(
   b: Boundary,
   band: Band,
   label: string,
+  segments = segmentsFor(model, b),
 ): PlacedBand | BandError {
   // 配置失敗の診断: label が "seg" なら SEG系、開口 (door/window等) なら OPN系のコード
   const fail = (n: "04" | "05" | "06" | "07" | "08", message: string): BandError => ({
@@ -726,7 +732,7 @@ export function placeBand(
     ...(b.file !== undefined ? { file: b.file } : {}),
     message,
   });
-  let segs = segmentsFor(model, b);
+  let segs = segments;
   if (band.edge) segs = segs.filter((s) => s.edgeOfA === band.edge);
   if (segs.length === 0) {
     return fail("04", `No boundary segment can hold the ${label} (${b.a} | ${b.b})`);

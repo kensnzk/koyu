@@ -20,7 +20,7 @@
 
 import { roofForms, replaceRoofSlabs, type FormRoof } from "./roof.js";
 import { CEILING_T, ROOF_T, slabs, type Slab } from "./fabric.js";
-import { placeBand, placeOpening, segmentLength, segmentsFor, unresolvedBoundaries, type UnresolvedBoundary, type Segment } from "./graph.js";
+import { boundarySegments, gapIndex, placeBand, segmentLength, unresolvedBoundaries, type UnresolvedBoundary, type Segment } from "./graph.js";
 import {
   hasRegion,
   hasPolygonAllocation,
@@ -29,8 +29,7 @@ import {
   sectionRectangle as columnRect,
   heff,
   isCoveredAbove,
-  isIndoor,
-  isSemiOutdoor,
+  interiorCandidate,
   levelsSorted,
   polyBounds,
   polygonAreaM2,
@@ -385,8 +384,7 @@ export interface Form {
  * 壁が屋根を突き抜けるか、屋根の下に隙間が空く。天井高が一つも決まらなければ階高も
  * 決まらず、そのレベルには壁も柱も立たない (既定値を捏造しない — SUF01 が言う)。
  */
-export function levelPitch(model: Model, level: string): number | undefined {
-  const levels = levelsSorted(model);
+export function levelPitch(model: Model, level: string, levels = levelsSorted(model)): number | undefined {
   const li = levels.findIndex((l) => l.name === level);
   if (li < 0) return undefined;
   const l = levels[li]!;
@@ -887,13 +885,16 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   const levels = levelsSorted(model);
 
   // ---- レベル ----
-  const formLevels: FormLevel[] = levels.map((l) => ({
-    name: l.name,
-    z: l.z,
-    ...(l.h !== undefined ? { h: l.h } : {}),
-    ...(l.slab !== undefined ? { slab: l.slab } : {}),
-    ...(levelPitch(model, l.name) !== undefined ? { pitch: levelPitch(model, l.name)! } : {}),
-  }));
+  const formLevels: FormLevel[] = levels.map((l) => {
+    const pitch = levelPitch(model, l.name, levels);
+    return {
+      name: l.name,
+      z: l.z,
+      ...(l.h !== undefined ? { h: l.h } : {}),
+      ...(l.slab !== undefined ? { slab: l.slab } : {}),
+      ...(pitch !== undefined ? { pitch } : {}),
+    };
+  });
   const pitchOf = new Map(formLevels.map((l) => [l.name, l.pitch]));
   const roofSketches = opts.roofSketches ?? model.mode !== "spatial";
   const roofs = roofForms(model, roofSketches, pitchOf);
@@ -902,23 +903,36 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   // ---- 空間 ----
   // Canonical order, not declaration order. The canonical form discards declaration order,
   // so a shape that reads it yields two different `Form`s for one building (promise 1)
+  const index = gapIndex(model);
+  const orderedSpaces = canonicalSpaceOrder(model);
+  const orderedBoundaries = canonicalBoundaryOrder(model);
+  const floors = new Map<string, Space[]>();
   const spaces: FormSpace[] = [];
-  for (const s of canonicalSpaceOrder(model)) {
+  for (const s of orderedSpaces) {
     if (!hasRegion(s)) continue;
     const h = heff(model, s);
     const z = s.level !== undefined ? zOf.get(s.level) : undefined;
+    const area = areaM2(s);
+    const semiOutdoor = index.semiOutdoor.has(s.path);
+    const covered = isCoveredAbove(model, s);
+    const interior = interiorCandidate(s);
+    if (s.level !== undefined && interior && (!semiOutdoor || covered)) {
+      const row = floors.get(s.level) ?? [];
+      row.push(s);
+      floors.set(s.level, row);
+    }
     spaces.push({
       path: s.path,
       ...(s.type !== undefined ? { type: s.type } : {}),
       ...(s.level !== undefined ? { level: s.level } : {}),
       outline: regionOf(s),
-      ...(areaM2(s) !== undefined ? { areaM2: areaM2(s)! } : {}),
+      ...(area !== undefined ? { areaM2: area } : {}),
       ...(z !== undefined && h !== undefined ? { z0: z, z1: z + h } : {}),
-      indoor: isIndoor(model, s),
-      semiOutdoor: isSemiOutdoor(model, s),
+      indoor: interior && !semiOutdoor,
+      semiOutdoor,
       outside: isOutside(s),
       void: isVoid(s),
-      covered: isCoveredAbove(model, s),
+      covered,
     });
   }
 
@@ -928,8 +942,8 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   const segs: FormSeg[] = [];
   // **関係の同一性の綴りは正準順で振る** — 宣言順で振ると、正準JSONが同じでも
   // `a|b@0` と `a|b@1` に割れる (ADR-0041)
-  for (const [bi, b] of canonicalBoundaryOrder(model).entries()) {
-    const wallSegs = segmentsFor(model, b);
+  for (const [bi, b] of orderedBoundaries.entries()) {
+    const wallSegs = boundarySegments(model, b, index);
     if (wallSegs.length === 0) continue;
     const room = boundaryRoom(model, b);
     const level = room?.level;
@@ -941,11 +955,12 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
     const placed: Array<{ o: Opening; index: number; seg: Segment; cx: number; cy: number }> = [];
     // Canonical order, not declaration order — the index is part of the identity spelling
     for (const [oi, o] of canonicalOpeningOrder(b).entries()) {
-      const p = placeOpening(model, b, o);
+      const p = placeBand(model, b, o, o.kind, wallSegs);
       if ("error" in p) continue;
       placed.push({ o, index: oi, seg: p.segment, cx: p.cx, cy: p.cy });
     }
 
+    const bands = canonicalSegOrder(b).map(g => ({ g, p: placeBand(model, b, g, "seg", wallSegs) }));
     const t = b.air ? Math.min(b.t ?? RAIL_T, RAIL_T_MAX) : (b.t ?? WALL_T);
     let top: number | undefined;
     if (z0 !== undefined) {
@@ -1013,8 +1028,7 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
           sliding,
         });
       }
-      for (const [gi, g] of canonicalSegOrder(b).entries()) {
-        const p = placeBand(model, b, g, "seg");
+      for (const [gi, { g, p }] of bands.entries()) {
         if ("error" in p || !sameSegment(p.segment, seg)) continue;
         segs.push({
           ref: `${ref}~${gi}`,
@@ -1054,7 +1068,7 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   for (const l of levels) {
     const pitch = pitchOf.get(l.name);
     if (pitch === undefined) continue;
-    for (const c of columnsFor(model, l.name)) {
+    for (const c of columnsFor(model, l.name, floors.get(l.name) ?? [])) {
       columns.push({ ...c, ref: `${l.name}/${c.grid}`, z0: l.z, z1: l.z + pitch });
     }
   }
@@ -1074,12 +1088,13 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   const { beams, foundations } = structuralMembers(model);
 
   // ---- 平面 ----
+  const voids = orderedBoundaries.filter(b => b.kind === "void");
   const plans = levels.map((l) =>
-    planOf(model, l.name, l.z + cut, cut, { spaces, boundaries, openings, columns, roofs, beams, foundations }),
+    planOf(model, l.name, l.z + cut, cut, voids, { spaces, boundaries, openings, columns, roofs, beams, foundations }),
   );
 
   return {
-    ...(model.mode === "spatial" ? { mode: model.mode, unresolved: unresolvedBoundaries(model) } : {}),
+    ...(model.mode === "spatial" ? { mode: model.mode, unresolved: unresolvedBoundaries(model, index, orderedSpaces) } : {}),
     input: { cut, ...(roofs.length ? { roofSketches } : {}) },
     levels: formLevels,
     spaces,
@@ -1087,7 +1102,7 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
     openings,
     ...(components.length > 0 ? { components } : {}),
     segs,
-    slabs: replaceRoofSlabs(slabs(model), roofs),
+    slabs: replaceRoofSlabs(slabs(model, orderedSpaces, index.semiOutdoor), roofs),
     ...(roofs.length ? { roofs } : {}),
     columns,
     ...(beams.length ? { beams } : {}),
@@ -1103,6 +1118,7 @@ function planOf(
   level: string,
   cutZ: number,
   cut: number,
+  voids: Boundary[],
   form: Pick<Form, "spaces" | "boundaries" | "openings" | "columns" | "roofs" | "beams" | "foundations">,
 ): FormPlan {
   const entities: PlanEntity[] = [];
@@ -1208,8 +1224,7 @@ function planOf(
 
   // 上部吹抜けの投影 — 切断面より上のものが下階の平面に落ちる。
   // **落とすのは導出された形である** — 割付で落とすと、切られた吹抜けが切られる前の姿で出る
-  for (const b of canonicalBoundaryOrder(model)) {
-    if (b.kind !== "void") continue;
+  for (const b of voids) {
     const sa = model.spaces.get(b.a);
     const sb = model.spaces.get(b.b);
     if (!sa?.level || !sb?.level) continue;

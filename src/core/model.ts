@@ -992,21 +992,13 @@ export function columnSites(
   model: Model,
   c: ColumnDecl,
   level: string,
+  eligible?: Space[],
 ): Array<{ x: number; y: number; grid: string }> {
   if (!c.levels.includes(level)) return [];
   if (c.at) {
     return [{ ...gridPoint(model, c.at, c.line), grid: c.at.replace(",", "/") }];
   }
-  const floors = [...model.spaces.values()].filter(
-    (s) =>
-      s.level === level &&
-      !isOutside(s) &&
-      !isVoid(s) &&
-      hasRegion(s) &&
-      // 空しか支えない床には柱を立てない (ADR-0030): 半屋外で上に床も無い
-      // 屋上庭園・テラスは、柱が持ち上げるものを持たない
-      !(isSemiOutdoor(model, s) && !isCoveredAbove(model, s)),
-  );
+  const floors = eligible ?? columnFloors(model, level);
   if (floors.length === 0) return [];
   const xs = model.grid.X.names
     .map((n, i) => ({ n, v: model.grid.X.coords[i]! }))
@@ -1025,12 +1017,19 @@ export function columnSites(
   return out;
 }
 
+function columnFloors(model: Model, level: string): Space[] {
+  return [...model.spaces.values()].filter(s =>
+    s.level === level && interiorCandidate(s) &&
+    // A semi-outdoor space with nothing above it needs no supporting column.
+    (!isSemiOutdoor(model, s) || isCoveredAbove(model, s)));
+}
+
 /**
  * そのレベルに立つ柱を導く (ADR-0023)。
  * 通り芯の交点のうち、床のある空間 (`outside:1`・`void:1` を除く) の内側にあるものへ柱を置く。
  * 位置はどこにも書かれていない — 通りと床という既にある事実の交わりから現れる
  */
-export function columnsFor(model: Model, level: string): Column[] {
+export function columnsFor(model: Model, level: string, floors?: Space[]): Column[] {
   const out: Column[] = [];
   const seenArraySites = new Set<string>();
   const explicitBases = new Set<string>();
@@ -1049,7 +1048,9 @@ export function columnsFor(model: Model, level: string): Column[] {
   for (let ci = 0; ci < model.columns.length; ci++) {
     const c = model.columns[ci]!;
     const section = c.sections?.find(s => s.levels.includes(level));
-    for (const site of columnSites(model, c, level)) {
+    if (!c.levels.includes(level)) continue;
+    if (!c.at) floors ??= columnFloors(model, level);
+    for (const site of columnSites(model, c, level, floors)) {
       const explicit = explicitAt(site);
       if (c.at) {
         if (explicit?.decl !== ci) continue;
@@ -1183,9 +1184,11 @@ export function zoneAreaM2(model: Model, zonePath: string): number {
  * 半屋外に落ちるかどうかが変わっていた。母集団は場所ごとに決めるものではない (ADR-0028)。
  */
 export function isIndoor(model: Model, s: Space): boolean {
-  if (!hasRegion(s)) return false;
-  if (isOutside(s) || isVoid(s)) return false;
-  return !isSemiOutdoor(model, s);
+  return interiorCandidate(s) && !isSemiOutdoor(model, s);
+}
+
+export function interiorCandidate(s: Space): boolean {
+  return hasRegion(s) && !isOutside(s) && !isVoid(s);
 }
 
 /**

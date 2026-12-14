@@ -18,6 +18,8 @@ const low  = derive(model, { cut: 900 });
 
 `derive(model, {cut?, roofSketches?}) → Form` is **the one entry point to shape**. Measuring an area, locating a wall, getting the elements of a plan, assembling a solid — every one of them comes out of this single return value.
 
+Each call shares boundary and space lookups across levels. These lookups are local to the call and do not appear in the returned Form.
+
 ## Four promises
 
 ### 1. Shape is a function of the canonical form
