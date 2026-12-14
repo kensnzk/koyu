@@ -43,8 +43,9 @@ An opening and a `seg` are both "an interval on a boundary segment", and both ar
 2. No segment at all: it cannot be placed ([OPN04](../diagnostics/opn.md) / [SEG04](../diagnostics/seg.md))
 3. Two or more segments: a face must be chosen (OPN05 / SEG05)
 4. Band wider than the segment: it cannot be placed (OPN06 / SEG06). Equal is fine
-5. **A grid reference** (`at:X2+450`) cannot be used on a diagonal segment; a horizontal segment takes an X grid and a vertical one takes a Y grid (OPN07 / SEG07); running off the end fails (OPN08 / SEG08)
-6. **A ratio** (`at:0.2`, default 0.5) is **clamped** so the centre fits at both ends. No diagnostic is emitted
+5. Clamp the centre ratio (default 0.5) to keep the interval inside the segment. An end gap fixes the nearer edge in mm and must leave room for the full width (OPN08 / SEG08).
+
+Through muro 1.8, a grid position must cross the segment on the correct axis (OPN07 / SEG07). In 1.8 a grid position can select one of several segments if only one can hold the full interval.
 
 The centre is taken parametrically from the start of the segment to its end — one formula for axis-parallel and diagonal alike. **So if the direction of the segment changed, the same `at:` would point somewhere else.** Segments — derived and drawn alike — **always run in ascending coordinate order**, so the result depends on neither the a/b order nor the order the line's endpoints were written in.
 

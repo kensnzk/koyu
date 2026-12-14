@@ -680,6 +680,7 @@ export interface Band {
   w: number;
   at: number;
   /** 明示位置 (通り参照 at:X2+450 の解決値)。指定時はクランプせず、はみ出しをエラーにする */
+  gap?: Opening["gap"];
   atRef?: string;
   atAbs?: number;
   atAxis?: "X" | "Y";
@@ -791,6 +792,11 @@ export function placeBand(
             end - half * unitsPerMm,
           )}mm)`,
         );
+      }
+    } else if (band.gap) {
+      pos = band.gap.end === "start" ? half + band.gap.mm : len - half - band.gap.mm;
+      if (pos < half - EPS || pos > len - half + EPS) {
+        return fail("08", `The ${label} (width ${band.w}) runs off its ${len}mm boundary segment`);
       }
     } else {
       pos = Math.min(Math.max(band.at * len, half), len - half);

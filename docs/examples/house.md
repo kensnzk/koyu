@@ -26,7 +26,7 @@ What the composed version adds:
 
 - **[`import`](../reference/muro/import.md)** — `main.muro` is the base layer, declaring `koyu` / `name` / `unit` / `grid` / `level` once, and stacking `assets` / `site` / `L1` / `L2` on top. Boundaries that cross storeys (the stair, the void) live in the base layer.
 - **[`asset`](../reference/muro/asset.md)** — door and window types declared in one place, referenced by name from the openings, with instance attributes overriding.
-- **Explicit grid-based positions** — `at:X2`, `at:Y2+1820`. Unlike a ratio these are not clamped; overshoot and it is an error.
+- **Wall end dimensions** — door and window jambs retain their specified gap from the segment start.
 
 ## Excerpts
 
@@ -67,13 +67,13 @@ asset W2  window w:1650 h:1100 sill:900         name:Waist-height-window
 asset W3  window w:2600 h:1100 sill:1100        name:Clerestory
 ```
 
-The first-floor layer pulls them in by name. `window W1 at:X2` says only "the full-height window, at grid line X2".
+The first-floor layer references each asset by name and specifies the gap from the start of the wall segment.
 
 ```muro-part
 boundary /home/ldk /site/garden t:150 spec:EW
-  window W1 at:X2 name:Full-height-window
+  window W1 from-start:2340 name:Full-height-window
 boundary /home/hall1 /site/east t:150 spec:EW
-  door D1 at:Y2+1820 name:Entrance
+  door D1 from-start:1370 name:Entrance
 ```
 
 ## Questions worth putting to it
@@ -128,14 +128,14 @@ npx tsx src/cli.ts diff examples/house.muro examples/house/main.muro
 ± boundary /home/bed1 | /home/hall2: + door Bedroom-sliding-door SD1 w:800 h:2000 style:sliding name:Bedroom-sliding-door / − door at:0.5 (w:800)
 ± boundary /home/bed1 | /out/road edge:S: + window at:0.5 ref W1 / + window at:0.5 name Full-height-window
 ± boundary /home/hall1 | /home/ldk: + door edge:E at:0.5 ref SD1 / + door edge:E at:0.5 h 2000 / + door edge:E at:0.5 name Single-sliding-door / + door edge:E at:0.5 style sliding
-± boundary /home/hall1 | /site/east: door Entrance at 0.5 → Y2+1820 / + door Entrance ref D1 / + door Entrance h 2100 / + door Entrance style hinged
-± boundary /home/ldk | /site/garden: + window at:X2 W1 w:2600 h:2200 sill:0 name:Full-height-window / − window Full-height-window (w:2600 h:2200 sill:0 name:Full-height-window)
+± boundary /home/hall1 | /site/east: door Entrance at 0.5 → from-start:1370 / + door Entrance ref D1 / + door Entrance h 2100 / + door Entrance style hinged
+± boundary /home/ldk | /site/garden: + window from-start:2340 W1 w:2600 h:2200 sill:0 name:Full-height-window / − window Full-height-window (w:2600 h:2200 sill:0 name:Full-height-window)
 ± boundary /home/ldk | /site/west: + window at:0.5 ref W2 / + window at:0.5 name Waist-height-window
 ± boundary /home/void | /out/road edge:S: + window Void-clerestory ref W3
-± boundary /out/road | /site/garden edge:S: + door at:X2 GT1 w:900 h:1200 style:gate-hinged name:Gate / − door Gate (w:900 style:gate-hinged name:Gate)
+± boundary /out/road | /site/garden edge:S: + door from-start:4690 GT1 w:900 h:1200 style:gate-hinged name:Gate / − door Gate (w:900 style:gate-hinged name:Gate)
 ```
 
-What shows up is that assets appeared, and that opening positions moved from ratios to grid references. Not line order, not formatting. **Splitting the file into five is not itself a difference.**
+The composed file introduces assets and replaces some centre ratios with end gaps. Layer boundaries do not affect the comparison.
 
 ## Read next
 

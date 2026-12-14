@@ -26,6 +26,9 @@ The first positional argument is the name. The second selects the reference cont
 | `window` | an indented `window` | opening defaults |
 | `component` | `asset:` on a named [`area`](area.md) | fixed plan dimensions and plan SVG artwork |
 
+In muro 1.9 an opening asset can supply one [wall position](door.md#at--where-along-the-segment).
+An instance that gives its own ratio or end gap replaces the entire position.
+
 ## The reference is the first token of the opening
 
 The **first token on the opening line that is not a `key:value`** is read as an asset name.
@@ -38,7 +41,7 @@ boundary /home/ldk /home/hall1 t:120 spec:LGS
 The asset's attributes become the defaults, and **the instance's attributes override them**.
 
 ```muro
-muro 1.8
+muro 1.9
 unit mm
 grid X 0 3600 7200
 grid Y 0 4500
@@ -152,7 +155,7 @@ the package data subpath `@kensnzk/koyu/assets/*`.
 The `name` in `asset W1 window … name:掃き出し窓` is **the name of a type of leaf**, not of an individual. So hanging the same asset twice on one wall does not collide.
 
 ```muro
-muro 1.8
+muro 1.9
 unit mm
 grid X 0 7200
 grid Y 0 4500

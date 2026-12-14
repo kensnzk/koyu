@@ -22,11 +22,11 @@ boundary /L7..L13/officeE /L7..L13/st2 t:250 spec:RC
 boundary /L7..L13/officeW /out edge:W t:250 spec:カーテンウォール
   window CW2 at:0.5
 boundary /L7..L13/officeW /out edge:S t:250 spec:カーテンウォール
-  window CW2 at:X2
+  window CW2 from-start:4400
 boundary /L7..L13/officeW /out edge:N t:250 spec:カーテンウォール
-  window CW2 at:X2
+  window CW2 from-start:4400
 boundary /L7..L13/officeS /out edge:S t:250 spec:カーテンウォール
-  window CW2 at:X5
+  window CW2 from-start:4400
 boundary /L7..L13/officeE /out edge:E t:250 spec:カーテンウォール
   window CW2 at:0.5
 boundary /L7..L13/officeE /out edge:S t:250 spec:カーテンウォール

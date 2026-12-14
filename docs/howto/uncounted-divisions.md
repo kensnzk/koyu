@@ -34,7 +34,7 @@ If either is yes, it is a **counted division** — write two spaces. If both are
 Write the threshold as an extent inside the office. While we are here, write the fact that only part of the exterior wall is a curtain wall, with a `seg`.
 
 ```muro
-muro 1.5
+muro 1.9
 name 数えない分節
 unit mm
 
@@ -48,8 +48,8 @@ space /L1/office office X1..X2 Y1..Y2 name:事務室 floor:タイルカーペッ
 space /out name:外部 outside:1
 
 boundary /L1/office /out t:180 spec:RC edge:S
-  seg w:3000 at:X1+4000 spec:カーテンウォール
-  door w:900 h:2100 at:X1+1000 name:D1
+  seg w:3000 from-start:2500 spec:カーテンウォール
+  door w:900 h:2100 from-start:550 name:D1
 boundary /L1/office /out edge:E
 boundary /L1/office /out edge:N
 boundary /L1/office /out edge:W
@@ -85,7 +85,7 @@ The threshold is absent from the graph too. The office is one node, with one doo
 The same building, with the threshold and the working floor as separate spaces. **The parent is a `zone`, not a `space`** — a space with a region under another space with a region always overlaps.
 
 ```muro
-muro 1.5
+muro 1.9
 name 数える分節
 unit mm
 
@@ -170,8 +170,8 @@ One line separates `seg` from an opening. **An opening breaks the wall; a `seg` 
 
 ```muro-part
 boundary /L1/office /out t:180 spec:RC edge:S
-  seg w:3000 at:X1+4000 spec:カーテンウォール
-  door w:900 h:2100 at:X1+1000 name:D1
+  seg w:3000 from-start:2500 spec:カーテンウォール
+  door w:900 h:2100 from-start:550 name:D1
 ```
 
 That `seg` replaces the `spec` of a 3000mm run of the south wall and nothing else. No hole opens, no graph edge is added, and the answer from `koyu doors` does not change. Positioning (`w`, `at`, `edge`) is written exactly as for an opening, and the same checks run in the same order.

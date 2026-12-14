@@ -51,9 +51,9 @@ space /L3/tB terrace X3..X4+3200 Y1-4600..Y1 name:テラスB
 space /L3/tC terrace X4+3200..X6 Y1-4600..Y1 name:テラスC
 
 boundary /L3/A/ldk /L3/tA t:100 spec:サッシ
-  door BD1 at:X2+2400 name:掃き出し引違い
-  window W1 at:X2 name:掃き出し
-  window W3 at:X2+4800
+  door BD1 from-start:5000 name:掃き出し引違い
+  window W1 from-start:1900 name:掃き出し
+  window W3 from-start:6700
 boundary /L3/tA /L3/tB t:60 spec:隔て板 air:1
 boundary /L3/tA /out/road-s edge:S t:120 spec:パラペット+手すり air:1 h:1200
 ```

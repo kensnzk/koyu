@@ -7,11 +7,6 @@ mode: reference
 
 An opening (`door`, `window` and the rest) rides **on a segment** of a boundary. The segment is derived from the layout of the spaces, so with no segment there is nowhere to put it, and with several segments there is no telling which. These checks catch the placement and the consistency of what was placed.
 
-There are two idioms for position.
-
-- **A ratio** — `at:0.5` is a proportion of the segment length. It is **clamped automatically** to fit the segment.
-- **A grid reference** — `at:X2+450` is an absolute position. It means "put it *there*", so it is **not clamped**, and errors if it does not fit.
-
 Omitted, it is `at:0.5` (the middle). `at` points at the opening's **center**.
 
 | Code | severity | One line |
@@ -78,7 +73,7 @@ boundary /L1/b /out
 
 **Cause** — two openings on the same segment cut into each other. The required center-to-center distance is `(w₁ + w₂) / 2`, and the message prints both the measured and the required value.
 
-**Fix** — look at the numbers in the message and move the `at`s apart, or narrow the widths. A ratio `at` is a proportion of the segment length, so the shorter the segment the smaller the real distance for the same difference in ratio. To be certain, write an absolute position with a grid reference (`at:X2+900`).
+**Fix** — look at the numbers in the message and move the `at`s apart, or narrow the widths. A ratio `at` is a proportion of the segment length, so the shorter the segment the smaller the real distance for the same difference in ratio. Use `from-start` or `from-end` to hold a fixed gap in muro 1.9.
 
 **Note** — what is checked is **openings riding on the same segment**. Openings on different edges (separated by `edge:`) are never compared, however close their coordinates.
 
@@ -182,6 +177,7 @@ boundary /L1/b /out
 `error`
 
 ```muro-bad
+muro 1.8
 grid X 0 3600
 grid Y 0 4000 8000
 level L1 0 h:2400 slab:150
@@ -194,21 +190,14 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-`The door position Y1+2000 is on the wrong axis: a horizontal segment takes an X grid line`
-
-**Cause** — when writing a position as a grid reference, it is only a position if it is on the axis along the segment. The two rooms here sit north and south, so their shared edge is a **horizontal segment running east–west**, and a position on it is measured on the X axis.
-
-**Fix** — a horizontal segment (running east–west) takes `at:X…`; a vertical one (running north–south) takes `at:Y…`. When unsure: two rooms side by side east–west share a vertical segment (Y axis); two rooms north and south share a horizontal one (X axis).
-
-**The message names the expected axis**, not the one you wrote — this branch is only reached when the two disagree, so the written axis is always the opposite of the expected one.
-
-**Note — a grid reference cannot be used on a diagonal segment.** On a boundary drawn with `line` at an angle, a grid reference does not fix a position uniquely. The same OPN07 comes out with the body `The door position X2+450 cannot be used on a diagonal segment (write it as a ratio, at:0..1)`. Write a ratio.
+Through muro 1.8, the grid position must use the axis along the wall. Use X for a horizontal wall, Y for a vertical wall, or a centre ratio for any wall.
 
 ## OPN08 — an explicit opening position runs off the segment {#opn08}
 
 `error`
 
 ```muro-bad
+muro 1.9
 grid X 0 3600 7200
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -216,16 +205,12 @@ space /L1/a room X1..X2 Y1..Y2
 space /L1/b room X2..X3 Y1..Y2
 space /out outside:1
 boundary /L1/a /L1/b t:120
-  door w:900 at:Y1+200
+  door w:900 from-start:3200
 boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-`At Y1+200 the door (width 900) runs off the boundary segment (segment 0-4000mm, center allowed 450-3550mm)`
-
-**Cause** — when `at` is a grid reference it is **not clamped**. A ratio (`at:0.5` and the like) is pushed back automatically to fit the segment, but a grid reference is an instruction to put it *there*, so if it does not fit it errors rather than moving silently. `at` points at the opening's **center**, so it must be at least `w/2` inside from the end.
-
-**Fix** — bring `at` within the "center allowed" range in the message. Here that is `at:Y1+450` or more. If you only want it flush to one end, write the ratio `at:0` and it is clamped hard against the end.
+The 3200 mm gap leaves 800 mm for a 900 mm interval. Reduce the gap to 3100 mm or less.
 
 ## OPN09 — the opening operation belongs to the other opening kind {#opn09}
 

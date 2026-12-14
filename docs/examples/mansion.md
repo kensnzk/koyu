@@ -48,8 +48,8 @@ The opening onto the balcony is written as passage and daylight separately.
 
 ```muro-part
 boundary /L2..L9/A/ldk /L2..L9/A/balcony t:180 spec:EW fire:60
-  door w:1200 h:2200 at:X1+1400 name:掃き出し引違い
-  window w:2600 h:2200 sill:0 at:X1+4000 name:掃き出し窓
+  door w:1200 h:2200 from-start:800 name:掃き出し引違い
+  window w:2600 h:2200 sill:0 from-start:2700 name:掃き出し窓
 boundary /L2..L9/A/balcony /out t:120 spec:手すり air:1 h:1100
 ```
 

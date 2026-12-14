@@ -47,7 +47,7 @@ That last clause is the rule that **a floor holding up nothing but sky gets no c
 Whether a space is semi-outdoor is derived, not declared (a space with a region meeting the outside across an `open` or `air:1` boundary). Whether it is covered from above is derived too (does any space on any level above overlap it in plan).
 
 ```muro
-muro 1.8
+muro 1.9
 unit mm
 grid X 0 6000 12000
 grid Y 0 6000

@@ -4,6 +4,7 @@ import {
   frameCoordinates,
   frameGridRef,
   gridPoint,
+  familyFrame,
   isOutside,
   isSemiOutdoor,
   regionOf,
@@ -79,8 +80,7 @@ function directionFrame(model: Model, roof: RoofDecl, refs: string[]): GridFrame
   if (!model.frames?.size || (roof.type !== "gable" && roof.type !== "shed")) return undefined;
   const direction = roof.ridgeAxis ?? roof.rise?.slice(1);
   if (direction) {
-    const frame = frameGridRef(model, direction + "1");
-    return frame && model.frames.get(frame.frame);
+    return familyFrame(model, direction);
   }
   const axes = refs.flatMap(p => p.split(","));
   const first = axes.length ? frameGridRef(model, axes[0]!)?.frame : undefined;

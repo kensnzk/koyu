@@ -19,7 +19,7 @@ File paths in the output below are absolute when you actually run these commands
 `uid:` may be written on **`space` and `zone`, and nothing else**. That list is closed.
 
 ```muro
-muro 1.5
+muro 1.9
 name Office
 unit mm
 
@@ -154,10 +154,10 @@ A name inherited from an asset does not count. The `name` on `asset W1 window �
 
 ## 6. Move a named opening and it reads as a move
 
-Move `door D1` to `at:X2-1200` and take a `diff`.
+Move `door D1` to `from-start:750` and take a `diff`.
 
 ```text
-± boundary /L1/meeting | /L1/office: door D1 at 0.5 → X2-1200
+± boundary /L1/meeting | /L1/office: door D1 at 0.5 → from-start:750
 ```
 
 Without a name the same edit reads as a deletion and an insertion. **Writing the name is the declaration of identity.**

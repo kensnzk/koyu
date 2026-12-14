@@ -31,6 +31,7 @@
     { "include": "#path" },
     { "include": "#attr-ledger" },
     { "include": "#attr-free" },
+    { "include": "#station" },
     { "include": "#gridref" },
     { "include": "#range" },
     { "include": "#union" },
@@ -178,7 +179,7 @@
     },
     "attr-ledger": {
       "comment": "The ledger keys that are not carrier-tier — the attributes the tools act on. ATTR_LEDGER in src/core/vocabulary.ts is the contract; free k:v gets a different colour",
-      "match": "\\b(underground|arrival-at|ridge-axis|elevation|escalator|daylight|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|landing|outside|eave-z|high-z|panels|rotate|angle|asset|entry|frame|hinge|level|pitch|riser|slope|stair|style|swing|tread|area|cell|edge|epsg|form|from|lane|lift|name|ramp|rise|road|site|slab|turn|type|void|air|top|uid|use|at|to|d|h|t|w|x|y)(:)",
+      "match": "\\b(underground|from-start|from-end|arrival-at|ridge-axis|elevation|escalator|daylight|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|landing|outside|eave-z|high-z|panels|rotate|angle|asset|entry|frame|hinge|level|pitch|riser|slope|stair|style|swing|tread|area|cell|edge|epsg|form|from|lane|lift|name|ramp|rise|road|site|slab|turn|type|void|air|top|uid|use|at|to|d|h|t|w|x|y)(:)",
       "captures": {
         "1": { "name": "entity.other.attribute-name.muro" },
         "2": { "name": "punctuation.separator.key-value.muro" }
@@ -192,9 +193,17 @@
         "2": { "name": "punctuation.separator.key-value.muro" }
       }
     },
+    "station": {
+      "match": "(?<![\\w.])(-?[0-9]+(?:\\.[0-9]+)?)(:)([\\p{L}\\p{N}_′]+)(?=,|\\s|$)",
+      "captures": {
+        "1": { "name": "constant.numeric.muro" },
+        "2": { "name": "punctuation.separator.key-value.muro" },
+        "3": { "name": "constant.language.gridref.muro" }
+      }
+    },
     "gridref": {
       "comment": "通り芯参照とオフセット — X2 / X2+600 / X1..X2 / X1+3200..X2+3200",
-      "match": "\\b([XY][0-9]+)((?:[+-][0-9]+)?)(?:(\\.\\.)([XY][0-9]+)((?:[+-][0-9]+)?))?",
+      "match": "\\b([XY][0-9]+′*|[\\p{L}\\p{N}_′]+(?=[+-][0-9]+|\\.\\.|,)|(?<=,)[\\p{L}\\p{N}_′]+)((?:[+-][0-9]+)?)(?:(\\.\\.)([\\p{L}\\p{N}_′]+)((?:[+-][0-9]+)?))?",
       "captures": {
         "1": { "name": "constant.language.gridref.muro" },
         "2": { "name": "constant.numeric.offset.muro" },

@@ -7,7 +7,7 @@ mode: reference
 
 ```text
 boundary /pathA /pathB …
-  seg w:3000 [at:…] [edge:…] [attributes…]
+  seg w:3000 [at:… | from-start:… | from-end:…] [edge:…] [attributes…]
 ```
 
 A `seg` is an interval written **one level of indentation** under a [boundary](boundary.md). Use it when the specification changes partway along a wall — one stretch of a single wall is curtain wall, or the fire rating differs just there — and that stretch needs naming.
@@ -21,7 +21,8 @@ That is the one line separating a `seg` from an [opening](door.md). An opening d
 | Attribute | Required | Meaning |
 |---|---|---|
 | `w` | **yes** | length of the interval in mm along the segment |
-| `at` | no | a ratio 0..1 (default 0.5, clamped) or an absolute position by grid reference (not clamped) |
+| `at` | no | centre ratio 0..1 (default 0.5) |
+| `from-start` / `from-end` | no | gap to the nearer interval edge in mm, mutually exclusive with each other and `at` |
 | `edge` | no | choose a side where the boundary has several segments |
 
 Without `w`, parse stops there and then.
@@ -35,7 +36,6 @@ Whether it can be placed is decided in the same order as for an opening — take
 ```text
 ✖ There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/a | /out)
 ✖ The seg width 9000 exceeds the boundary segment length 3600
-✖ The seg position Y1+1000 is on the wrong axis: a horizontal segment takes an X grid line
 ```
 
 ## The attributes are an override over the interval
@@ -43,7 +43,7 @@ Whether it can be placed is decided in the same order as for an opening — take
 They replace the boundary's `spec` for that stretch alone.
 
 ```muro
-muro 1.8
+muro 1.9
 name 分節の書き方
 unit mm
 
@@ -56,15 +56,15 @@ space /L1/office office X1..X2 Y1..Y2 name:事務室
 space /out name:外部 outside:1
 
 boundary /L1/office /out t:180 spec:RC edge:S
-  seg w:3000 at:X1+4000 spec:カーテンウォール fire:60
-  window w:2400 h:2000 at:X1+4000 name:嵌め殺し
+  seg w:3000 at:0.5 spec:カーテンウォール fire:60
+  window w:2400 h:2000 at:0.5 name:嵌め殺し
 boundary /L1/office /out t:180 spec:RC edge:N
 boundary /L1/office /out t:180 spec:RC edge:E
 boundary /L1/office /out t:180 spec:RC edge:W
   door w:900 h:2100 name:出入口
 ```
 
-The south wall is `spec:RC`, except for a 3000mm interval centred on X1+4000, which is `spec:カーテンウォール`. A window hangs over that same interval — a `seg` and an opening do not interfere, so they may overlap freely.
+The south wall is `spec:RC`, except for a 3000mm interval centred halfway along the wall, which is `spec:カーテンウォール`. A window hangs over that same interval — a `seg` and an opening do not interfere, so they may overlap freely.
 
 The area is still 8000 × 5000.
 
@@ -89,7 +89,7 @@ There are two uncounted segmentations. **Both obey the same isolation rule** —
 
 | Attribute | Tier |
 |---|---|
-| `w` `at` `edge` | structure — parse lifts these into typed fields |
+| `w` `at` `from-start` `from-end` `edge` | structure — parse lifts these into typed fields |
 | `name` | interpreted |
 | `spec` `fire` `sound` | carried — carried and nothing more |
 

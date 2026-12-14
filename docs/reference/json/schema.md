@@ -60,7 +60,7 @@ The two halves of the model's frame. They come before `grid` because they say wh
 "grid": { "X": [0, 3600, 7200], "Y": [0, 4500] }
 ```
 
-The X and Y arrays carry coordinates. For an inclined Y family, the optional numeric `slopeY` gives rise/run and the Y values are the intercepts at X1. A zero slope is omitted. Grid names are implicitly `X1`, `X2`, … from the front, so they are not spelled.
+The X and Y arrays carry coordinates. For an inclined Y family, the optional numeric `slopeY` gives rise/run and the Y values are the intercepts at X1. A zero slope is omitted. In muro 1.9 explicit names are string arrays in coordinate order under `namesX` and `namesY`, before `slopeY`. Frames use `names` followed by the family letter after the two station arrays. Omission means automatic ordinals. Numeric names retain leading zeroes.
 
 A file with named axes adds an `axes` map keyed by name. Each value contains the two primary X,Y point references, ordered by resolved X then Y. In a point containing a named axis, a primary X reference comes first, a primary Y reference comes last, and two named axes follow code-point order. Resolved intersections do not enter the canonical document; moving a primary grid line can move all the intersections derived from it.
 
@@ -235,7 +235,7 @@ A boundary with a drawn line.
 | `ref` | when an asset is used | the asset name |
 | `w` | **always** | width in mm |
 | `h` | if written | height in mm |
-| `at` | **always** | **a number for a ratio, a string for a grid reference**. Unwritten it is `0.5` |
+| `at` | **always** | **a number for a ratio, a string such as `from-start:150` or `from-end:0` for a gap, a grid reference string through 1.8**. Unwritten it is `0.5` |
 | `edge` | if written | `N` / `E` / `S` / `W` |
 | `hinge` | if written | the hinge side |
 | `swing` | if written | the side it opens into, `a` / `b` |
@@ -252,7 +252,7 @@ A boundary with a drawn line.
 | Key | Present | Content |
 |---|---|---|
 | `w` | **always** | width in mm |
-| `at` | **always** | a number for a ratio, a string for a grid reference |
+| `at` | **always** | a number for a ratio, a string such as `from-start:150` or `from-end:0` for a gap, a grid reference string through 1.8 |
 | `edge` | if written | `N` / `E` / `S` / `W` |
 | `attrs` | if there are attributes | an interval override such as `spec` |
 

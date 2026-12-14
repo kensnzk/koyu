@@ -7,7 +7,7 @@ mode: reference
 
 ```text
 boundary /pathA /pathB …
-  door [AssetName] w:900 [h:2100] [at:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
+  door [AssetName] w:900 [h:2100] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
 ```
 
 A `door` is written **one level of indentation** under a [boundary](boundary.md). There is one level only; nothing nests further. The four things that may sit under a boundary are `door`, `window`, `seg` and [`line`](line.md).
@@ -40,21 +40,17 @@ A wall appears as a run of intervals divided by its openings. Where a door sits 
 
 ## at — where along the segment
 
-`at` has two spellings.
+Choose one position in muro 1.9.
 
 | Written | Meaning |
 |---|---|
-| `at:0.4` | a **ratio** 0..1 of the segment length. Default 0.5. **Clamped** so the centre stays on the segment (no diagnostic is raised) |
-| `at:X2+450` | an **absolute position** by grid reference. Not clamped — overrunning is an error |
+| `at:0.4` | centre at 40% of the selected segment length, default 50% |
+| `from-start:150` | 150 mm from the start to the nearer jamb |
+| `from-end:150` | 150 mm from the end to the nearer jamb |
 
-The centre is taken as a parameter from the start of the segment to its end. **Segments — both derived ones and those of a [drawn line](line.md) — always run in ascending coordinate order**, so the same `at:` lands in the same place regardless of which space was written as `a` and which end of the line was written first.
+Distances are nonnegative and measured along the segment, including on an inclined wall. The start has the lower X coordinate, or lower Y for a vertical segment. Reversing the order of the spaces leaves this convention unchanged. For a 900 mm opening with `from-start:150` the centre lies 600 mm along the segment. A ratio places the centre as close as possible to the requested position while keeping the opening inside the segment. An end gap is exact. If it leaves too little room, the opening receives `OPN08`.
 
-An absolute position picks an axis. A horizontal segment takes an X grid reference, a vertical segment a Y one. A wall parallel to the sloping Y grid takes an X reference at its crossing. Other oblique walls take a ratio.
-
-```text
-✖ The door position Y1+1000 is on the wrong axis: a horizontal segment takes an X grid line
-✖ At X1+100 the door (width 900) runs off the boundary segment (segment 0-3600mm, center allowed 450-3150mm)
-```
+Through muro 1.8, `at` also accepts grid references.
 
 Where several openings share a segment, their centres must be at least `(w₁+w₂)/2` apart.
 
@@ -64,7 +60,7 @@ Where several openings share a segment, their centres must be at least `(w₁+w�
 
 ## edge — which side
 
-Where one boundary has several segments, use `edge:` to select a side. In muro 1.8, an absolute grid reference at `at:` can select among the remaining segments if exactly one admits the entire opening at that position. A fractional position requires one selected segment.
+Where one boundary has several segments, use `edge:` to select a side. Exactly one segment must remain. Only muro 1.8 can select a segment by testing a grid position against the candidates.
 
 ```text
 ✖ There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/living | /out)
@@ -119,7 +115,7 @@ one under an older version declaration is VER08.
 ## Written out
 
 ```muro
-muro 1.8
+muro 1.9
 name Door operations
 unit mm
 
@@ -137,18 +133,18 @@ boundary /L1/a /L1/b t:120 spec:LGS
   door SD1 hinge:N swing:b
 
 boundary /L1/a /out t:150 spec:EW
-  door w:900 h:2100 edge:S at:X1+1200 name:Service-door hinge:W
+  door w:900 h:2100 edge:S from-start:750 name:Service-door hinge:W
 boundary /L1/b /out t:150 spec:EW
   door w:1200 h:2100 edge:S at:0.4 style:auto name:Main-entrance
 ```
 
-The three doors are derived at centres (3600, 2250), (1200, 0) and (5040, 0) in that order. The second sits exactly where its grid reference says; the third sits 0.4 along a 3600-long segment that starts at x=3600.
+The three doors are derived at centres (3600, 2250), (1200, 0) and (5040, 0) in that order. The second sits exactly 750 mm plus half its width from the start; the third sits 0.4 along a 3600-long segment that starts at x=3600.
 
 ## Attribute tiers
 
 | Attribute | Tier |
 |---|---|
-| `w` `h` `at` `edge` `hinge` `swing` | structure — parse lifts these into typed fields |
+| `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure — parse lifts these into typed fields |
 | `style` `panels` `name` | interpreted — the values are checked |
 | `sill` `spec` `fire` | carried — carried and nothing more |
 
@@ -167,7 +163,7 @@ A key outside the ledger cannot be written unless it carries a namespace contain
 | OPN05 | error | there is more than one segment and none is chosen |
 | OPN06 | error | the opening is wider than the segment |
 | OPN07 | error | an absolute position on the wrong axis, or on a diagonal segment |
-| OPN08 | error | an absolute position runs off the segment |
+| OPN08 | error | part of the opening runs off the segment |
 | VRT05 | warning | an opening on a vertical boundary — not interpreted |
 | UID04 | error | duplicate `name` within one boundary |
 
@@ -180,5 +176,3 @@ To look a code up by cause and cure, there is [the list of diagnostic codes](../
 - [asset](asset.md) — putting the defaults of a leaf in one place
 - [seg](seg.md) — a segmentation along a boundary that cuts no hole
 - [koyu check](../cli/check.md)
-
-A frame reference such as `at:A2+450` centres the opening at the crossing between that local grid line and the boundary. The width is measured along the actual wall. The same placement applies to a window or specification band.

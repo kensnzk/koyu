@@ -1,0 +1,9 @@
+muro 1.9
+grid X 0:01 6000:1
+grid Y 0:B 2000:B′ 4000:A
+level L1 0 h:2800 slab:160
+space /L1/r room 01..1 B..A
+space /out outside:1
+boundary /L1/r /out
+  door edge:S w:900 from-end:150
+column 300 L1 at:01+600,B′

@@ -18,9 +18,9 @@ boundary /L2/s3 /L2/s4 t:150 spec:LGS
 boundary /L2/s4 /L2/void t:150 spec:LGS
 boundary /L2/void /L2/corridor t:150 spec:LGS
 boundary /L2/s3 /L2/corridor t:150 spec:LGS
-  door w:900 at:X2 name:クリニック入口
+  door w:900 from-start:5950 name:クリニック入口
 boundary /L2/s4 /L2/corridor t:150 spec:LGS
-  door w:900 at:X4-1600 name:フィットネス入口
+  door w:900 from-start:4350 name:フィットネス入口
 boundary /L2/corridor /L2/st2 t:200 spec:RC
   door FD1 name:西階段防火戸
 boundary /L2/corridor /L2/st1 t:200 spec:RC
@@ -45,9 +45,9 @@ boundary /L2/off /L2/st1 t:200 spec:RC
 
 # ---- 外周 ----
 boundary /L2/s3 /out/road-s edge:S t:100 spec:カーテンウォール
-  window W4 at:X2
+  window W4 from-start:4000
 boundary /L2/s4 /out/road-s edge:S t:100 spec:カーテンウォール
-  window W4 at:X4
+  window W4 from-start:4000
 boundary /L2/void /out/road-s edge:S t:100 spec:カーテンウォール
 boundary /L2/s3 /out/w edge:W t:200 spec:RC
   window W2

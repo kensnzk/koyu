@@ -15,6 +15,8 @@ import {
   polygonAreaM2,
   canonicalMemberDefinition,
   canonicalFrame,
+  frameLineName,
+  bandPosition,
   compareCanonical,
   type Attrs,
   type AttrValue,
@@ -49,9 +51,10 @@ export interface RenamedItem {
   uid: string;
 }
 
-/** 通り座標の変化。名は位置 (X1=先頭) から読む — 座標の挿入は以降の名の付け替えとして現れる */
+/** Station identity is the declared or generated name within its family. */
 export interface GridChange {
-  axis: "X" | "Y";
+  /** Primary axis or the family letter of a local frame. */
+  axis: string;
   name: string;
   kind: "added" | "removed" | "moved";
   from?: number;
@@ -93,6 +96,7 @@ export interface ModelDiff {
   mode?: { from: "building" | "spatial"; to: "building" | "spatial" };
   name?: { from?: string; to?: string };
   grid: GridChange[];
+  naming?: FieldChange[];
   gridSlopeY?: { from: number; to: number };
   frames?: { added: string[]; removed: string[]; changed: ChangedItem[] };
   axes?: { added: string[]; removed: string[]; changed: ChangedItem[] };
@@ -290,12 +294,12 @@ const openingKey = (model: Model) => (o: Opening): string => {
   const name = openingIdentity(model, o);
   // 名は、位置のキー (door… / window…) と混ざらないトークン空間に置く
   if (name !== undefined) return `\u0000name:${name}`;
-  return `${o.kind}#${o.edge ?? ""}#${String(o.atRef ?? o.at)}`;
+  return `${o.kind}#${o.edge ?? ""}#${String(bandPosition(o))}`;
 };
 const openingLabel = (model: Model) => (o: Opening): string => {
   const name = openingIdentity(model, o);
   if (name !== undefined) return `${o.kind} ${name}`;
-  return `${o.kind}${o.edge ? ` edge:${o.edge}` : ""} at:${String(o.atRef ?? o.at)}`;
+  return `${o.kind}${o.edge ? ` edge:${o.edge}` : ""} ${o.gap ? "" : "at:"}${bandPosition(o)}`;
 };
 
 function describeOpening(o: Opening): string {
@@ -314,12 +318,12 @@ function describeOpening(o: Opening): string {
 const segKey = (g: Seg): string => {
   const name = g.attrs["name"];
   if (name !== undefined && name !== "") return `\u0000name:${String(name)}`;
-  return `${g.edge ?? ""}#${String(g.atRef ?? g.at)}#${g.w}`;
+  return `${g.edge ?? ""}#${String(bandPosition(g))}#${g.w}`;
 };
 const segLabel = (g: Seg): string => {
   const name = g.attrs["name"];
   if (name !== undefined && name !== "") return `seg ${String(name)}`;
-  return `seg${g.edge ? ` edge:${g.edge}` : ""} at:${String(g.atRef ?? g.at)} w:${g.w}`;
+  return `seg${g.edge ? ` edge:${g.edge}` : ""} ${g.gap ? "" : "at:"}${bandPosition(g)} w:${g.w}`;
 };
 
 interface Keyed<T> {
@@ -382,7 +386,7 @@ function openingFields(mb: Model, oa: Opening, ob: Opening): FieldChange[] {
   // 位置で対応づいた対ではこの三つは定義上一致するので、何も出ない (ADR-0039)
   sub("kind", oa.kind, ob.kind);
   sub("edge", oa.edge, ob.edge);
-  sub("at", String(oa.atRef ?? oa.at), String(ob.atRef ?? ob.at));
+  sub("at", String(bandPosition(oa)), String(bandPosition(ob)));
   sub("ref", oa.ref, ob.ref);
   sub("w", oa.w, ob.w);
   sub("h", oa.h, ob.h);
@@ -434,7 +438,7 @@ function boundaryFields(
     const lab = segLabel(gb);
     // 名で対応づいた対は、辺も位置も幅もキーに入っていない (ADR-0039)
     if ((ga.edge ?? "") !== (gb.edge ?? "")) out.push(fieldChange(`${lab} edge`, ga.edge, gb.edge));
-    const [pa, pb] = [String(ga.atRef ?? ga.at), String(gb.atRef ?? gb.at)];
+    const [pa, pb] = [String(bandPosition(ga)), String(bandPosition(gb))];
     if (pa !== pb) out.push(fieldChange(`${lab} at`, pa, pb));
     if (ga.w !== gb.w) out.push(fieldChange(`${lab} w`, String(ga.w), String(gb.w)));
     out.push(...attrFields(ga.attrs, gb.attrs, `${lab} `));
@@ -504,20 +508,21 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     d.name = { ...(a.name !== undefined ? { from: a.name } : {}), ...(b.name !== undefined ? { to: b.name } : {}) };
   }
 
-  // グリッド — 出力の先頭に置く (空間の面積差分の原因説明になる)。名は位置 (X1=先頭) から読む
-  for (const axis of ["X", "Y"] as const) {
-    const ca = a.grid[axis].coords;
-    const cb = b.grid[axis].coords;
-    for (let i = 0; i < Math.max(ca.length, cb.length); i++) {
-      const name = `${axis}${i + 1}`;
-      const va = ca[i];
-      const vb = cb[i];
-      if (va === undefined && vb !== undefined) d.grid.push({ axis, name, kind: "added", to: vb });
-      else if (va !== undefined && vb === undefined) d.grid.push({ axis, name, kind: "removed", from: va });
-      else if (va !== undefined && vb !== undefined && va !== vb) {
-        d.grid.push({ axis, name, kind: "moved", from: va, to: vb });
-      }
+  function compareStations(axis: string, left: number[], right: number[], namesA: string[], namesB: string[],
+    namedA: boolean, namedB: boolean) {
+    if (namedA !== namedB) (d.naming ??= []).push(fieldChange(axis, namedA ? "explicit" : "automatic", namedB ? "explicit" : "automatic"));
+    const before = new Map(namesA.map((n, i) => [n, left[i]!]));
+    const after = new Map(namesB.map((n, i) => [n, right[i]!]));
+    for (const name of new Set([...namesA, ...namesB])) {
+      const from = before.get(name), to = after.get(name);
+      if (from === undefined) d.grid.push({ axis, name, kind: "added", to });
+      else if (to === undefined) d.grid.push({ axis, name, kind: "removed", from });
+      else if (from !== to) d.grid.push({ axis, name, kind: "moved", from, to });
     }
+  }
+  for (const axis of ["X", "Y"] as const) {
+    const left = a.grid[axis], right = b.grid[axis];
+    compareStations(axis, left.coords, right.coords, left.names, right.names, !!left.namedAt, !!right.namedAt);
   }
 
   const slopeA = a.grid.Y.slope ?? 0;
@@ -530,7 +535,16 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     if (oldFrame && newFrame) {
       const from = canonicalFrame(oldFrame), to = canonicalFrame(newFrame);
       const fields: FieldChange[] = [];
-      for (const key of Object.keys(from)) {
+      const named = oldFrame.names || newFrame.names;
+      if (named) {
+        for (const i of [0, 1] as const) {
+          compareStations(name[i]!, oldFrame.coords[i], newFrame.coords[i],
+            oldFrame.coords[i].map((_, j) => frameLineName(oldFrame, i, j)),
+            newFrame.coords[i].map((_, j) => frameLineName(newFrame, i, j)),
+            !!oldFrame.names?.[i], !!newFrame.names?.[i]);
+        }
+      }
+      for (const key of named ? ["at", "angle"] : Object.keys(from)) {
         const left = String(from[key]), right = String(to[key]);
         if (left !== right) fields.push(fieldChange(key, left, right));
       }
@@ -761,6 +775,7 @@ export function renderDiff(d: ModelDiff): string[] {
     else if (g.kind === "added") out.push(`+ grid ${g.axis} ${g.name} ${g.to}`);
     else out.push(`− grid ${g.axis} ${g.name} ${g.from}`);
   }
+  if (d.naming) out.push(`± grid naming ${fmtFields(d.naming)}`);
   if (d.gridSlopeY) out.push(`± grid Y slope ${d.gridSlopeY.from} → ${d.gridSlopeY.to}`);
   if (d.frames) {
     for (const name of d.frames.added) out.push(`+ frame ${name}`);

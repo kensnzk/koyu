@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/grid.md#grid-line-names", "docs/reference/muro/door.md#at--where-along-the-segment"],
+  "why": "The column is 600 mm beyond 01 on B′. The door centre is 150 mm plus half its width from the 6000 mm end."
+}

@@ -22,7 +22,7 @@ This page is the one table of defaults. How values are written is in [the three 
 ## The smallest file
 
 ```muro-warn
-muro 1.8
+muro 1.9
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -42,7 +42,7 @@ Nothing was written about the perimeter, so the perimeter is a wall — the plan
 The warning is not about the shape, which is complete. It is about the one thing silence could not supply: **which** outside those four faces look at. Say it and the warning goes.
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -55,7 +55,7 @@ boundary /L1/a /out
 
 | Written nothing | What happens |
 |---|---|
-| the version line | omitted, the file is read as `1.1` — frozen, not the newest. Write `muro 1.8` to opt into current semantics → [the version line](version.md) |
+| the version line | omitted, the file is read as `1.1` — frozen, not the newest. Write `muro 1.9` to opt into current semantics → [the version line](version.md) |
 | `unit mm` | mm. v0 has no other unit |
 | `name` | the building has no name |
 | `grid X` / `grid Y` | **no grid reference can be written at all.** Any line with a region stops with `Undefined grid line name` |
@@ -105,7 +105,7 @@ boundary /L1/a /out
 | Written nothing | What happens |
 |---|---|
 | `w:` | **an error.** Width is required (the asset may supply it) |
-| `at:` | the ratio `0.5` — the middle of the segment. Clamped to fit |
+| `at:` | the ratio `0.5` — the middle of the segment. The centre is clamped to keep the interval inside the wall |
 | `hinge:` | the start end of the segment (west on a horizontal one, south on a vertical one). Pinned to the start on a diagonal |
 | `swing:` | opens toward `a` if a has a region, otherwise toward `b` |
 | `style:` on a door | `hinged` |
@@ -184,7 +184,7 @@ A declared roof can carry just an outline. Its missing heights leave the project
 **Because the default between touching spaces is a wall, a two-storey building with no door declared anywhere is completely sealed — and green.**
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
