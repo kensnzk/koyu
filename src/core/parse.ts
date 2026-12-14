@@ -76,7 +76,32 @@ interface BandMember {
   line: number;
 }
 
+function checkPositionVersion(model: Model): void {
+  const local = isNewerVersion(model.version, "1.8");
+  for (const asset of model.assets.values()) {
+    if (asset.kind === "component" || !hasPosition(asset.attrs)) continue;
+    const gap = asset.attrs["from-start"] !== undefined || asset.attrs["from-end"] !== undefined;
+    if (gap && !local) throw new SourceError(asset.line, "Wall end dimensions require muro 1.9", asset.file, "VER13");
+    if (local) {
+      try {
+        parseAt({ ...asset.attrs }, asset.line, model);
+      } catch (e) {
+        if (e instanceof SourceError) throw new SourceError(e.line, e.raw, asset.file, e.code);
+        throw e;
+      }
+    }
+  }
+  for (const b of model.boundaries) {
+    for (const item of [...b.openings, ...b.segs]) {
+      if (local && item.atRef) throw new SourceError(item.line,
+        "Use a ratio, from-start or from-end for a wall interval in muro 1.9", b.file, "VER13");
+      if (!local && item.gap) throw new SourceError(item.line, "Wall end dimensions require muro 1.9", b.file, "VER13");
+    }
+  }
+}
+
 function checkModeVersion(model: Model): void {
+  checkPositionVersion(model);
   if (!isNewerVersion(model.version, "1.7")) {
     const oriented = model.columns.find(c => c.frame) ?? model.foundations?.find(f => "frame" in f && f.frame);
     if (oriented) throw new SourceError(oriented.line, "A structural section frame requires muro 1.8", oriented.file, "VER12");
@@ -1464,23 +1489,39 @@ function parseSeg(rest: string[], ln: number, model: Model): Seg {
   return { w, ...at, ...(edge ? { edge } : {}), attrs, line: ln };
 }
 
-/**
- * 位置指定: at は 0..1 の比率 (クランプされる) か、通り参照 (at:X2+450 — 明示位置)。
- * 明示位置ははみ出しをクランプせずエラーにする (placeBand)
- */
+function hasPosition(attrs: Attrs): boolean {
+  return attrs.at !== undefined || attrs["from-start"] !== undefined || attrs["from-end"] !== undefined;
+}
+
+/** Position on one wall segment. Legacy references are resolved at the declaration. */
 function parseAt(
   attrs: Attrs,
   ln: number,
   model: Model,
-): { at: number; atRef?: string; atAbs?: number; atAxis?: "X" | "Y" } {
+): Pick<Seg, "at" | "gap" | "atRef" | "atAbs" | "atAxis"> {
+  const start = attrs["from-start"], end = attrs["from-end"];
+  if (start !== undefined || end !== undefined) {
+    if (attrs.at !== undefined || (start !== undefined && end !== undefined)) {
+      throw new SourceError(ln, "Choose only one of at, from-start and from-end");
+    }
+    const mm = start ?? end;
+    if (typeof mm !== "number" || !Number.isFinite(mm) || mm < 0) throw new SourceError(ln, "A wall end gap must be nonnegative in mm");
+    delete attrs["from-start"];
+    delete attrs["from-end"];
+    return { at: 0.5, gap: { end: start !== undefined ? "start" : "end", mm } };
+  }
   const v = attrs["at"];
   if (v === undefined) return { at: 0.5 };
   delete attrs["at"];
   if (typeof v === "number") {
     if (v < 0 || v > 1) {
+      if (isNewerVersion(model.version, "1.8")) throw new SourceError(ln, "at is a centre ratio in 0..1");
       throw new SourceError(ln, "at is given as a ratio in 0..1, or as a grid reference (at:X2+450)");
     }
     return { at: v };
+  }
+  if (isNewerVersion(model.version, "1.8")) {
+    throw new SourceError(ln, "Use a ratio, from-start or from-end for a wall interval in muro 1.9", undefined, "VER13");
   }
   if (frameGridRef(model, v)) return { at: 0.5, atRef: v };
   const r = resolveRef(model, v, ln);
@@ -1601,7 +1642,13 @@ function parseOpening(
     }
     Object.assign(attrs, asset.attrs);
   }
-  Object.assign(attrs, parseAttrs(tokens, ln));
+  const instance = parseAttrs(tokens, ln);
+  if (hasPosition(instance)) {
+    delete attrs.at;
+    delete attrs["from-start"];
+    delete attrs["from-end"];
+  }
+  Object.assign(attrs, instance);
 
   const w = takeNumber(attrs, "w", ln);
   if (w === undefined || w <= 0) {
@@ -1943,7 +1990,7 @@ function applySetEdit(
 }
 
 /** 一つの集合に対する追加・削除・置換 */
-function editList<T extends { attrs: Attrs }>(
+function editList<T extends Area | Opening | Seg>(
   model: Model,
   list: T[],
   op: "+" | "-" | "=",
@@ -1977,19 +2024,29 @@ function editList<T extends { attrs: Attrs }>(
   }
   // = は書いた属性だけを差し替える (全置換ではない — 名は残る)
   const patch = parseAttrs(args.slice(1), ln);
-  Object.assign(list[idx]!.attrs, patch);
-  applyTypedPatch(list[idx]!, patch, ln);
+  const item = list[idx]!;
+  if ("at" in item && (patch["from-start"] !== undefined || patch["from-end"] !== undefined ||
+      (isNewerVersion(model.version, "1.8") && patch.at !== undefined))) {
+    const position = parseAt(patch, ln, model);
+    delete item.gap;
+    delete item.atRef;
+    delete item.atAbs;
+    delete item.atAxis;
+    Object.assign(item, position);
+  }
+  Object.assign(item.attrs, patch);
+  applyTypedPatch(item, patch, ln);
 }
 
 /** 置換で typed field (w/h/at) に触れたぶんを反映する */
-function applyTypedPatch(item: { attrs: Attrs } & Record<string, unknown>, patch: Attrs, ln: number): void {
+function applyTypedPatch(item: Area | Opening | Seg, patch: Attrs, ln: number): void {
   for (const key of ["w", "h"]) {
     const v = patch[key];
     if (v === undefined) continue;
     if (typeof v !== "number" || !(v > 0)) {
       throw new SourceError(ln, `${key} is written as a positive number: ${key}:${v}`);
     }
-    item[key] = v;
+    Object.assign(item, { [key]: v });
     delete item.attrs[key];
   }
 }

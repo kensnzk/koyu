@@ -166,6 +166,8 @@ boundary /L1/b /out
 
 ## SEG07 — the wrong axis for an explicit seg position {#seg07}
 
+This check applies to grid positions through muro 1.8.
+
 `error`
 
 ```muro-bad
@@ -190,6 +192,8 @@ boundary /L1/b /out
 **Note — a grid reference cannot be used on a diagonal segment.** On a boundary drawn with `line` at an angle, the same SEG07 comes out with the body `The seg position X2+450 cannot be used on a diagonal segment (write it as a ratio, at:0..1)`. Write a ratio.
 
 ## SEG08 — an explicit seg position runs off the segment {#seg08}
+
+In muro 1.9 the entire interval must fit at the specified ratio or end gap. Reduce the gap or move the centre inward. The grid and clamping examples below apply through 1.8.
 
 `error`
 

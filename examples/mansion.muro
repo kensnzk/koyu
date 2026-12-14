@@ -4,7 +4,7 @@
 # 外部に対し open または air:1 (手すり等、遮蔽しない物) の境界を持つ空間として導出される)。
 # 基準階は一度だけ書く — /L2..L9/ のスパンが8フロアに展開される。
 
-muro 1.8
+muro 1.9
 name 内廊下型集合住宅
 unit mm
 
@@ -122,8 +122,8 @@ boundary /L2..L9/ev /L2..L9/ps t:200 spec:RC
 # koyu の開口は通行 (door) か採光 (window) のどちらかで、一つの開口が両方を担うとは
 # 言えない — 「窓しか無いバルコニーには出られない」が導出の答えになる (docs/horizon.md)
 boundary /L2..L9/A/ldk /L2..L9/A/balcony t:180 spec:EW fire:60
-  door w:1200 h:2200 at:X1+1400 name:掃き出し引違い
-  window w:2600 h:2200 sill:0 at:X1+4000 name:掃き出し窓   # バルコニー越しの採光は0.7掛け
+  door w:1200 h:2200 from-start:800 name:掃き出し引違い
+  window w:2600 h:2200 sill:0 from-start:2700 name:掃き出し窓   # バルコニー越しの採光は0.7掛け
 boundary /L2..L9/A/balcony /out t:120 spec:手すり air:1 h:1100
 boundary /L2..L9/A/ldk /out t:180 spec:EW fire:60
 boundary /L2..L9/A/bedroom /out t:180 spec:EW fire:60

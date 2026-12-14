@@ -7,10 +7,10 @@ mode: reference
 
 ```text
 boundary /pathA /pathB …
-  window [AssetName] w:1650 h:1100 [at:…] [edge:…] [hinge:…] [swing:…] [style:…] [panels:…] [name:…] [sill:…]
+  window [AssetName] w:1650 h:1100 [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [panels:…] [name:…] [sill:…]
 ```
 
-A `window` is written **one level of indentation** under a [boundary](boundary.md). How its position is written — the ratio and grid-reference forms of `at`, choosing a side with `edge` — follows exactly the same rules as a [door](door.md).
+A `window` is written **one level of indentation** under a [boundary](boundary.md). How its position is written — a centre ratio or a gap from one end, choosing a side with `edge` — follows exactly the same rules as a [door](door.md).
 
 Two things differ. **A window is not passable**, so it adds no edge to the graph `koyu doors` walks; a wall with nothing but windows is still a wall you cannot get through. And **a window counts toward daylight**.
 
@@ -24,7 +24,7 @@ Two things differ. **A window is not passable**, so it adds no edge to the graph
 Without `w`, parse stops. Without `h`, `check` still comes back green — but the window **drops out of the daylight count entirely**, because window area is the sum of `w × h` over the windows that have an `h`.
 
 ```muro
-muro 1.8
+muro 1.9
 name 窓の書き方
 unit mm
 

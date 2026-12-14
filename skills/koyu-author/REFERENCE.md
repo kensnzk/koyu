@@ -1,6 +1,6 @@
 # muro — the notation, the working subset
 
-Use `muro 1.8` with `mode spatial` for allocation before boundary decisions. Declare the mode once in the entry; imports cannot change it. Unwritten faces stay unresolved, and `h:` / `slab:` may be omitted. `check` still verifies structural consistency. Architectural assessment is unevaluated until the mode is removed; removing it restores default walls.
+Use `muro 1.9` with `mode spatial` for allocation before boundary decisions. Declare the mode once in the entry; imports cannot change it. Unwritten faces stay unresolved, and `h:` / `slab:` may be omitted. `check` still verifies structural consistency. Architectural assessment is unevaluated until the mode is removed; removing it restores default walls.
 
 The normative reference is [docs/reference/muro](../../docs/reference/muro/index.md)
 in the koyu repository; this file is the subset an agent needs to write a
@@ -29,12 +29,12 @@ before the opening that references it. Boundaries may name spaces declared later
 ## The version line
 
 ```muro
-muro 1.8
+muro 1.9
 ```
 
 Optional. If you write it, it goes in the ENTRY layer only, exactly once — never
-in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8.
-Write `muro 1.8`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
+in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9.
+Write `muro 1.9`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
 and earlier. A file with no version line is read as 1.1 and stays there.
 
 ## grid — the reference lines
@@ -205,8 +205,7 @@ derived from where the two spaces touch; you never give it coordinates.
 
 `door` and `window`, indented under a boundary. `w:` is required (in mm, or
 supplied by an asset). A door without `h:` reaches 2000. Position with
-`at:0.4` (a ratio along the segment, default 0.5) or `at:X2+450` (a grid
-reference on the segment's own axis). Use `edge:N|E|S|W` when the boundary has
+`at:0.4` (a ratio along the segment, default 0.5) or `from-start:150` / `from-end:150` (mm to the nearer jamb). An overrun fails. The same applies to `seg`. Use `edge:N|E|S|W` when the boundary has
 more than one segment — against an `outside:1` space it is effectively required,
 and omitting it is an OPN05 error.
 
@@ -238,7 +237,7 @@ zone above it supplies the value.
 
 ```muro-part
 # main.muro — the entry
-muro 1.8
+muro 1.9
 name Corner building
 unit mm
 grid X 0 6400 12800

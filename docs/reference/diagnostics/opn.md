@@ -78,7 +78,7 @@ boundary /L1/b /out
 
 **Cause** — two openings on the same segment cut into each other. The required center-to-center distance is `(w₁ + w₂) / 2`, and the message prints both the measured and the required value.
 
-**Fix** — look at the numbers in the message and move the `at`s apart, or narrow the widths. A ratio `at` is a proportion of the segment length, so the shorter the segment the smaller the real distance for the same difference in ratio. To be certain, write an absolute position with a grid reference (`at:X2+900`).
+**Fix** — look at the numbers in the message and move the `at`s apart, or narrow the widths. A ratio `at` is a proportion of the segment length, so the shorter the segment the smaller the real distance for the same difference in ratio. Use `from-start` or `from-end` to hold a fixed gap in muro 1.9.
 
 **Note** — what is checked is **openings riding on the same segment**. Openings on different edges (separated by `edge:`) are never compared, however close their coordinates.
 
@@ -179,6 +179,8 @@ boundary /L1/b /out
 
 ## OPN07 — the wrong axis for an explicit opening position {#opn07}
 
+This check applies to grid positions through muro 1.8.
+
 `error`
 
 ```muro-bad
@@ -205,6 +207,8 @@ boundary /L1/b /out
 **Note — a grid reference cannot be used on a diagonal segment.** On a boundary drawn with `line` at an angle, a grid reference does not fix a position uniquely. The same OPN07 comes out with the body `The door position X2+450 cannot be used on a diagonal segment (write it as a ratio, at:0..1)`. Write a ratio.
 
 ## OPN08 — an explicit opening position runs off the segment {#opn08}
+
+In muro 1.9 the entire interval must fit at the specified ratio or end gap. Reduce the gap or move the centre inward. The grid and clamping examples below apply through 1.8.
 
 `error`
 

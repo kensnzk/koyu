@@ -36,7 +36,7 @@ Two facts about the notation decide whether what you write means what you meant:
 ## A whole small building
 
 ```muro
-muro 1.8
+muro 1.9
 name Flat on a tight site
 unit mm
 
@@ -105,7 +105,7 @@ window — which is why the bedroom has one. Everything else above generalises:
 - Openings sit indented under a boundary and need `w:`. Against `/out` the
   boundary always has several segments, so give `edge:N|E|S|W`. Two openings on
   one boundary both default to the centre — separate them with `at:0.3` (a
-  ratio) or `at:X2+450` (a grid reference).
+  ratio) or `from-start:150` (gap to the near jamb in mm).
 - Quote names containing spaces: `name:"Waiting room"`.
 
 Dimensions are yours to decide. These are only the values that make an example
@@ -167,7 +167,7 @@ actually about areas, daylight, circulation or the site.
 |---|---|---|
 | `BND04 … do not touch` | a boundary between spaces with no shared edge — usually a band member reaching past its neighbour | check the widths sum to the strip; only one member may carry `w:rest` |
 | `OPN05 … edge` | the boundary has several segments, so the opening has nowhere definite to go | add `edge:N\|E\|S\|W`, seen from the first path |
-| `OPN04 … no boundary segment` | two openings landed on the same default centre | position them with `at:0.3` or `at:X2+450` |
+| `OPN04 … no boundary segment` | two openings landed on the same default centre | position them with `at:0.3` or `from-end:150` |
 | `GEO02` | two spaces overlap on one level | bands do not overlap by construction; a hand-written region does |
 | `SUF01` / `SUF02` | no ceiling height or level for a space that has a region | give the level an `h:`, or the space one |
 | `REF01` | a boundary names a space that does not exist | a typo in a path, or the layer declaring it was never imported |

@@ -15,6 +15,7 @@ import {
   polygonAreaM2,
   canonicalMemberDefinition,
   canonicalFrame,
+  bandPosition,
   compareCanonical,
   type Attrs,
   type AttrValue,
@@ -290,12 +291,12 @@ const openingKey = (model: Model) => (o: Opening): string => {
   const name = openingIdentity(model, o);
   // 名は、位置のキー (door… / window…) と混ざらないトークン空間に置く
   if (name !== undefined) return `\u0000name:${name}`;
-  return `${o.kind}#${o.edge ?? ""}#${String(o.atRef ?? o.at)}`;
+  return `${o.kind}#${o.edge ?? ""}#${String(bandPosition(o))}`;
 };
 const openingLabel = (model: Model) => (o: Opening): string => {
   const name = openingIdentity(model, o);
   if (name !== undefined) return `${o.kind} ${name}`;
-  return `${o.kind}${o.edge ? ` edge:${o.edge}` : ""} at:${String(o.atRef ?? o.at)}`;
+  return `${o.kind}${o.edge ? ` edge:${o.edge}` : ""} ${o.gap ? "" : "at:"}${bandPosition(o)}`;
 };
 
 function describeOpening(o: Opening): string {
@@ -314,12 +315,12 @@ function describeOpening(o: Opening): string {
 const segKey = (g: Seg): string => {
   const name = g.attrs["name"];
   if (name !== undefined && name !== "") return `\u0000name:${String(name)}`;
-  return `${g.edge ?? ""}#${String(g.atRef ?? g.at)}#${g.w}`;
+  return `${g.edge ?? ""}#${String(bandPosition(g))}#${g.w}`;
 };
 const segLabel = (g: Seg): string => {
   const name = g.attrs["name"];
   if (name !== undefined && name !== "") return `seg ${String(name)}`;
-  return `seg${g.edge ? ` edge:${g.edge}` : ""} at:${String(g.atRef ?? g.at)} w:${g.w}`;
+  return `seg${g.edge ? ` edge:${g.edge}` : ""} ${g.gap ? "" : "at:"}${bandPosition(g)} w:${g.w}`;
 };
 
 interface Keyed<T> {
@@ -382,7 +383,7 @@ function openingFields(mb: Model, oa: Opening, ob: Opening): FieldChange[] {
   // 位置で対応づいた対ではこの三つは定義上一致するので、何も出ない (ADR-0039)
   sub("kind", oa.kind, ob.kind);
   sub("edge", oa.edge, ob.edge);
-  sub("at", String(oa.atRef ?? oa.at), String(ob.atRef ?? ob.at));
+  sub("at", String(bandPosition(oa)), String(bandPosition(ob)));
   sub("ref", oa.ref, ob.ref);
   sub("w", oa.w, ob.w);
   sub("h", oa.h, ob.h);
@@ -434,7 +435,7 @@ function boundaryFields(
     const lab = segLabel(gb);
     // 名で対応づいた対は、辺も位置も幅もキーに入っていない (ADR-0039)
     if ((ga.edge ?? "") !== (gb.edge ?? "")) out.push(fieldChange(`${lab} edge`, ga.edge, gb.edge));
-    const [pa, pb] = [String(ga.atRef ?? ga.at), String(gb.atRef ?? gb.at)];
+    const [pa, pb] = [String(bandPosition(ga)), String(bandPosition(gb))];
     if (pa !== pb) out.push(fieldChange(`${lab} at`, pa, pb));
     if (ga.w !== gb.w) out.push(fieldChange(`${lab} w`, String(ga.w), String(gb.w)));
     out.push(...attrFields(ga.attrs, gb.attrs, `${lab} `));

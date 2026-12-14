@@ -1,6 +1,6 @@
 {
   "name": "@kensnzk/koyu",
-  "version": "0.32.0",
+  "version": "0.33.0",
   "muro": {
     "reads": [
       "0.1",
@@ -16,9 +16,10 @@
       "1.5",
       "1.6",
       "1.7",
-      "1.8"
+      "1.8",
+      "1.9"
     ],
-    "newest": "1.8",
+    "newest": "1.9",
     "undeclared": "1.1"
   },
   "description": "A text-native architectural notation with space as the primary element",

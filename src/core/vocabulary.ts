@@ -261,6 +261,8 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
     w: structure(),
     h: structure(),
     at: structure(),
+    "from-start": structure(),
+    "from-end": structure(),
     edge: structure(),
     hinge: structure(),
     swing: structure(),
@@ -303,6 +305,8 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
     // 構造 — parse が持ち上げる
     w: structure(),
     at: structure(),
+    "from-start": structure(),
+    "from-end": structure(),
     edge: structure(),
 
     name: free(),

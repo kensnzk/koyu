@@ -32,7 +32,7 @@ A primary grid name identifies its family and ordinal. Ordinals start at 1; ther
 When a second building or wing has its own orthogonal grid at an angle to the first, keep the first on X/Y and add a `frame` for the second. Each grid retains its right angles. The frame angle records the rotation between the grids. Give the two family letters, the origin of the local coordinates, the angle and both lists of stations in millimetres.
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 1000 7000
 grid Y 2000 6000
 frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000
@@ -60,7 +60,7 @@ The listed Y dimensions are northings measured on X1. At any other station, `wor
 From muro 1.8, `axis <name> <first point> <second point>` adds a straight, infinite reference line. Give each point as a primary X,Y grid pair, with optional integer offsets. The line can cross any number of storeys. Its name stays the same when a defining point moves.
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 0 6000 12000
 grid Y 0 4000 8000
 axis D1 X1,Y1 X3,Y1+2400

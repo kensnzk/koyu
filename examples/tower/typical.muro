@@ -57,15 +57,15 @@ boundary /L3..L10/A/hall /L3..L10/corridor t:180 spec:RC
 boundary /L3..L10/A/bed1 /L3..L10/corridor t:180 spec:RC
 boundary /L3..L10/A/wet /L3..L10/corridor t:180 spec:RC
 boundary /L3..L10/B /L3..L10/corridor t:180 spec:RC
-  door D1 at:X4 name:B玄関
+  door D1 from-start:9150 name:B玄関
 boundary /L3..L10/C /L3..L10/corridor t:180 spec:RC
-  door D1 at:X5 name:C玄関
+  door D1 from-start:2750 name:C玄関
 boundary /L3..L10/D /L3..L10/corridor t:180 spec:RC
   door D1 name:D玄関
 boundary /L3..L10/E /L3..L10/corridor t:180 spec:RC
-  door D1 edge:S at:X3+1600 name:E玄関
+  door D1 edge:S from-start:4350 name:E玄関
 boundary /L3..L10/F /L3..L10/corridor t:180 spec:RC
-  door D1 edge:S at:X5 name:F玄関
+  door D1 edge:S from-start:2750 name:F玄関
 
 # ---- コア回り ----
 boundary /L3..L11/corridor /L3..L11/st2 t:200 spec:RC
@@ -84,20 +84,20 @@ boundary /L3..L10/F /L3..L10/st1 t:180 spec:RC
 # koyu の開口は通行 (door) か採光 (window) のどちらかで、一つの開口が両方を担うとは
 # 言えない — 「窓しか無いバルコニーには出られない」が導出の答えになる (docs/horizon.md)。
 boundary /L4..L10/A/ldk /L4..L10/bA t:100 spec:サッシ
-  door BD1 at:X2+2400 name:掃き出し引違い
-  window W1 at:X2 name:掃き出しFIX
-  window W3 at:X2+4800
+  door BD1 from-start:5000 name:掃き出し引違い
+  window W1 from-start:1900 name:掃き出しFIX
+  window W3 from-start:6700
 boundary /L4..L10/A/bed2 /L4..L10/bA t:100 spec:サッシ
   window W2
 boundary /L4..L10/B /L4..L10/bB t:100 spec:サッシ
-  door BD1 at:X4+2400 name:掃き出し引違い
-  window W1 at:X3+1600
-  window W1 at:X4-1600
-  window W2 at:X4+800
+  door BD1 from-start:8200 name:掃き出し引違い
+  window W1 from-start:300
+  window W1 from-start:3500
+  window W2 from-start:6375
 boundary /L4..L10/C /L4..L10/bC t:100 spec:サッシ
-  door BD1 at:X4+4400 name:掃き出し引違い
-  window W1 at:X5
-  window W1 at:X5+3200
+  door BD1 from-start:600 name:掃き出し引違い
+  window W1 from-start:1900
+  window W1 from-start:5100
 boundary /L4..L10/bA /L4..L10/bB t:60 spec:隔て板 air:1
 boundary /L4..L10/bB /L4..L10/bC t:60 spec:隔て板 air:1
 boundary /L4..L10/bA /out/road-s edge:S t:120 spec:手すり air:1 h:1200

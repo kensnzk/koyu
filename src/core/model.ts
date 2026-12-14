@@ -61,6 +61,7 @@ export const MURO_SUPPORT: readonly { muro: string; since: string; until: string
   { muro: "1.6", since: "0.29.0", until: null },
   { muro: "1.7", since: "0.31.0", until: null },
   { muro: "1.8", since: "0.32.0", until: null },
+  { muro: "1.9", since: "0.33.0", until: null },
 ];
 
 /** The word a version line is written with from 1.2 on. */
@@ -87,7 +88,7 @@ export const LAST_KOYU_SPELLED_VERSION = "1.1";
  * `since` column is written in this vocabulary, and every surface that answers "which muro
  * does this build speak" needs both halves at once.
  */
-export const KOYU_VERSION = "0.32.0";
+export const KOYU_VERSION = "0.33.0";
 
 /**
  * Whether `a` names a later language version than `b`.
@@ -548,6 +549,8 @@ export interface Asset {
  */
 export type BoundaryKind = "wall" | "open" | "stair" | "shaft" | "void";
 
+interface WallGap { end: "start" | "end"; mm: number }
+
 export interface Opening {
   kind: "door" | "window";
   /** 参照した建具アセット名 (Reference — ADR-0010) */
@@ -556,9 +559,10 @@ export interface Opening {
   w: number;
   /** 高さ mm */
   h?: number;
-  /** 区間上の位置 0..1 (既定 0.5)。比率指定はクランプされる */
+  /** Centre ratio when neither a gap nor a legacy station is specified. */
   at: number;
-  /** 明示位置: 書かれた通り参照 (at:X2+450 など) */
+  /** Distance along the segment to the nearer interval edge. */
+  gap?: WallGap;
   atRef?: string;
   /** 明示位置: 解決済みの絶対座標 mm。はみ出しはエラーになる (クランプしない) */
   atAbs?: number;
@@ -582,9 +586,10 @@ export interface Opening {
 export interface Seg {
   /** 幅 mm */
   w: number;
-  /** 区間中心の位置 0..1 (既定 0.5) */
+  /** Centre ratio when neither a gap nor a legacy station is specified. */
   at: number;
-  /** 明示位置 (開口と同じ流儀 — at:X2+450) */
+  /** Distance along the segment to the nearer interval edge. */
+  gap?: WallGap;
   atRef?: string;
   atAbs?: number;
   atAxis?: "X" | "Y";
@@ -910,7 +915,7 @@ export class SourceError extends Error {
      * module, so the union cannot be imported here — and widening it to `string` would let
      * a typo reach `check --json` as a code no page documents.
      */
-    public code?: "VER06" | "VER10" | "VER11" | "VER12",
+    public code?: "VER06" | "VER10" | "VER11" | "VER12" | "VER13",
   ) {
     super(`${file ? `${file}:` : ""}line ${line}: ${raw}`);
     this.name = "SourceError";
@@ -1332,13 +1337,17 @@ export function canonicalSpaceEntry(s: Space): Record<string, unknown> {
 }
 
 /** 正準JSONの開口エントリ (atRef??at 等の正準表記) — toCanonicalとsemantic diffが共有 */
+export function bandPosition(b: Opening | Seg): number | string {
+  return b.gap ? `from-${b.gap.end}:${b.gap.mm}` : b.atRef ?? b.at;
+}
+
 export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
   return {
     kind: o.kind,
     ...(o.ref ? { ref: o.ref } : {}),
     w: o.w,
     ...(o.h !== undefined ? { h: o.h } : {}),
-    at: o.atRef ?? o.at,
+    at: bandPosition(o),
     ...(o.edge ? { edge: o.edge } : {}),
     ...(o.hinge ? { hinge: o.hinge } : {}),
     ...(o.swing ? { swing: o.swing } : {}),
@@ -1350,7 +1359,7 @@ export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
 export function canonicalSegEntry(g: Seg): Record<string, unknown> {
   return {
     w: g.w,
-    at: g.atRef ?? g.at,
+    at: bandPosition(g),
     ...(g.edge ? { edge: g.edge } : {}),
     ...(Object.keys(g.attrs).length ? { attrs: sortObj(g.attrs) } : {}),
   };

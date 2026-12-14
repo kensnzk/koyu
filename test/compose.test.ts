@@ -190,11 +190,18 @@ test("asset reference: an undefined asset is an error", () => {
 // ---- 明示位置とはみ出し検査 ----
 
 test("explicit position: at:gridline+-offset resolves to a coordinate and canonical JSON keeps the notation", () => {
-  const m = parseFile(mainPath);
+  const m = parse(`muro 1.8
+grid X 0 3640
+grid Y 0 3640 7280
+level L1 0 h:2400
+space /home/hall1 room X1..X2 Y2..Y3 level:L1
+space /site/east outside:1
+boundary /home/hall1 /site/east edge:E
+  door w:900 at:Y2+1820`);
   const b = [...m.boundaries.values()].find(
     (x) => x.a === "/home/hall1" && x.b === "/site/east",
   )!;
-  const d = b.openings[0]!; // 玄関 at:Y2+1820
+  const d = b.openings[0]!;
   assert.equal(d.atRef, "Y2+1820");
   assert.equal(d.atAbs, 3640 + 1820);
   const j = JSON.parse(toCanonical(m));

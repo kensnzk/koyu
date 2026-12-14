@@ -235,7 +235,7 @@ A boundary with a drawn line.
 | `ref` | when an asset is used | the asset name |
 | `w` | **always** | width in mm |
 | `h` | if written | height in mm |
-| `at` | **always** | **a number for a ratio, a string for a grid reference**. Unwritten it is `0.5` |
+| `at` | **always** | **a number for a ratio, a string such as `from-start:150` or `from-end:0` for a gap, a grid reference string through 1.8**. Unwritten it is `0.5` |
 | `edge` | if written | `N` / `E` / `S` / `W` |
 | `hinge` | if written | the hinge side |
 | `swing` | if written | the side it opens into, `a` / `b` |
@@ -252,7 +252,7 @@ A boundary with a drawn line.
 | Key | Present | Content |
 |---|---|---|
 | `w` | **always** | width in mm |
-| `at` | **always** | a number for a ratio, a string for a grid reference |
+| `at` | **always** | a number for a ratio, a string such as `from-start:150` or `from-end:0` for a gap, a grid reference string through 1.8 |
 | `edge` | if written | `N` / `E` / `S` / `W` |
 | `attrs` | if there are attributes | an interval override such as `spec` |
 

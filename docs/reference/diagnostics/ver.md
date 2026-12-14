@@ -21,6 +21,7 @@ All VER codes are errors.
 | VER10 | error | Spatial mode requires muro 1.6 |
 | VER11 | error | Explicit roofs and structural members require muro 1.7 |
 | VER12 | error | Rotated frames, sloped Y grids, named axes and grid cells require muro 1.8 |
+| VER13 | error | Wall positions disagree with the declared version |
 
 **VER06 is the one that points at the tool rather than the file.** The other guards say the declared
 version and the vocabulary do not agree. VER06 says the opposite: the file is fine and the reader
@@ -37,10 +38,10 @@ have to agree.
 muro 1.5
 ```
 
-These versions are accepted: **0.1 / 0.2 / 0.3 / 0.4 / 0.5 / 1.0 / 1.1 / 1.2 / 1.3 / 1.4 / 1.5 / 1.6 / 1.7 / 1.8**. Anything else stops at the parser, before any semantic check runs.
+These versions are accepted: **0.1 / 0.2 / 0.3 / 0.4 / 0.5 / 1.0 / 1.1 / 1.2 / 1.3 / 1.4 / 1.5 / 1.6 / 1.7 / 1.8 / 1.9**. Anything else stops at the parser, before any semantic check runs.
 
 ```text
-Unsupported koyu version: 0.9 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8)
+Unsupported koyu version: 0.9 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9)
 ```
 
 The declaration is written **once**, in the base layer (the entry). By convention it goes on the first line. Writing it in an imported layer is an error — silent overwriting by composition order is forbidden.
@@ -228,7 +229,7 @@ unit mm
 ```
 
 ```text
-This file is written in muro 9.9, and this build of koyu (0.32.0) reads up to 1.8. The file is not the problem — upgrade koyu
+This file is written in muro 9.9, and this build of koyu (0.33.0) reads up to 1.9. The file is not the problem — upgrade koyu
 ```
 
 **Cause** — the declared version is later than every version this build accepts. That is not a mistake in the file. Someone wrote it with a newer koyu, and this one has not learnt that language yet.
@@ -239,7 +240,7 @@ current values come from its version ledger rather than being copied onto this p
 **Why it is a separate code from an unreadable version.** A version that never existed is a different situation with the opposite advice, and it keeps the `SYN01` it always had:
 
 ```text
-Unsupported koyu version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8)
+Unsupported koyu version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9)
 ```
 
 Both used to print that second sentence, so nothing downstream could tell a stale build from a corrupt file without reading English prose. The split is *later than anything I know* against *not a version I have*, which is answerable; *real* against *fake* is not, and `9.9` is treated as the future because that is the more useful of the two readings.
@@ -373,6 +374,19 @@ axis D1 X1,Y1 X2,Y2
 Declare `muro 1.8` in the entry layer when declaring a rotated frame, a Y-grid slope, a named axis or a grid cell. The diagnostic identifies the source file and line containing the new declaration.
 
 A `frame:` attribute on a column or pad foundation also requires this edition, including `frame:XY`.
+
+## VER13 — wall dimensions {#ver13}
+
+`error`
+
+```muro-bad
+muro 1.8
+asset D door w:900 from-end:150
+```
+
+Declare `muro 1.9` for wall end gaps.
+In this edition a door, window or specification interval accepts a centre ratio or a gap from one end of the selected wall segment.
+To migrate an older grid position, measure the distance from the segment start to the near edge of the interval before changing editions.
 
 ## Why declare a version at all
 

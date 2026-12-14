@@ -141,7 +141,8 @@ turn on /L1/b is one of R / L: turn:X
 |---|---|---|---|
 | `w` | structure | positive number, mm | width. **Required** (the asset may supply it) |
 | `h` | structure | positive number, mm | height |
-| `at` | structure | a `0..1` ratio, or a grid reference | position |
+| `at` | structure | a `0..1` ratio | centre |
+| `from-start` `from-end` | structure | nonnegative mm | gap to the near edge |
 | `edge` | structure | `N` / `E` / `S` / `W` | picks a face when there are several segments |
 | `hinge` | structure | `N` / `E` / `S` / `W` | the jamb the hinge sits on |
 | `swing` | structure | `a` / `b` | which side it opens toward |
@@ -171,7 +172,7 @@ OPN09, while a word outside this row is ATT02.
 | Element | Structure | Interpreted | Carried |
 |---|---|---|---|
 | `area` | (the region is positional) | `name` `asset` `align-x` `align-y` `offset-x` `offset-y` `rotate` | `floor` `spec` |
-| `seg` | `w` `at` `edge` | `name` | `spec` `fire` `sound` |
+| `seg` | `w` `at` `from-start` `from-end` `edge` | `name` | `spec` `fire` `sound` |
 | `column` | `d` `x` `y` `at` `frame` | `name` | `spec` |
 
 ### Grid and structural member fields
@@ -227,7 +228,7 @@ The value comes from the **deepest zone** whose path is a prefix of the space's 
 **Which key travels is chosen by whatever asks for it.** Core hands nothing down of its own accord; the resolution runs when something names a key — [`koyu stats --by`](../cli/stats.md), the MCP `model_summary`, a validation rule reading the key it cares about. A space is therefore grouped along as many divisions at once as it carries.
 
 ```muro
-muro 1.8
+muro 1.9
 name 継承の例
 grid X 0 4000 8000
 grid Y 0 4000

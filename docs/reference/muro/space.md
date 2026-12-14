@@ -74,7 +74,7 @@ In muro 1.8, `cell:<point>;<point>;<point>…` traces the outer perimeter of one
 An indented `hole` child excludes an inner perimeter from this space. List its corners as space-separated grid points. Each inner perimeter must lie strictly inside the outer perimeter and remain separate from the other holes. A neighbouring space can occupy that region and share its edges. The declaration applies to this space on its own level.
 
 ```muro
-muro 1.8
+muro 1.9
 mode spatial
 grid X 0 2000 6000 8000
 grid Y 0 1000 2000 3000 6000
@@ -86,7 +86,7 @@ space /L1/hall cell:X1,Y1;X4,Y1;X4,Y4;X3,Y4;X3,Y5;B1,Y5;X1,B1
 
 The hall has seven outer edges. The sloping edge follows B1 from Y5 to X1. The outer perimeter encloses 40 m² and the inner perimeter excludes 1 m², giving the hall a single area entry of 39 m². Plan, section and solids use this net footprint. A rectangular neighbour may meet a cell along part of a side.
 
-Each consecutive pair of intersections defines an edge. On a sloping side, `edge:N/E/S/W` selects the dominant compass direction of the outward normal. A 45-degree tie uses north or south. An opening’s fractional position is measured along the actual wall, starting at its smaller X coordinate. If several segments match, an absolute `at:` grid reference can select the only segment that accommodates the opening at its full width. A fractional position requires one selected segment. Vertical devices use rectangular enclosures aligned to the primary grid or specified as a range on a rotated orthogonal frame.
+Each consecutive pair of intersections defines an edge. On a sloping side, `edge:N/E/S/W` selects the dominant compass direction of the outward normal. A 45-degree tie uses north or south. An opening’s fractional position is measured along the actual wall, starting at its smaller X coordinate. A ratio or end gap requires one selected segment. Only muro 1.8 uses a grid position to distinguish several candidates. Vertical devices use rectangular enclosures aligned to the primary grid or specified as a range on a rotated orthogonal frame.
 
 ## Regions — a union of rectangles
 
@@ -207,7 +207,7 @@ Three worth naming.
 ## daylight — the scope is declared
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 0 4000
 grid Y 0 5000
 level L1 0 h:2400 slab:150

@@ -10,7 +10,7 @@ mode: reference
 This page covers grid references, offsets, ranges, regions and points. Compass words (`N` `E` `S` `W`) are in [orientation and the a side](orientation.md); how a line is tokenised is in [how a line is read](lines.md).
 
 ```muro
-muro 1.8
+muro 1.9
 name 位置の例
 unit mm
 
@@ -121,7 +121,7 @@ Two constructs give dimensions and let the position follow.
 **`band` supplies the extent, and its members carry only a width `w:`.** The cut positions are derived by addition, and the widths must sum to the extent of the band or the file stops.
 
 ```muro
-muro 1.8
+muro 1.9
 grid X 0 3600 5400
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -145,19 +145,6 @@ polygon /site -2600,-7000 38000,-7000 38000,19600 2000,21000 -2600,15000
 
 **`polygon` is the only line that writes a shape from free vertices off the grid.** A site outline is given by survey, not produced by design, so it is admitted as an exception. Three or more `x,y` vertices in millimetres, in the same coordinate system as the grid.
 
-## Attributes that point at a position
+## Positions on a wall
 
-The `at:` of an opening or a `seg` can be written either way.
-
-| Spelling | Meaning |
-|---|---|
-| `at:0.3` | a ratio along the segment. **Clamped to fit** (no diagnostic) |
-| `at:X2+450` | an absolute position. **Not clamped** |
-
-An absolute position must be on the segment's axis — X references on horizontal segments, Y references on vertical ones. The wrong axis is `OPN07` / `SEG07`; running off the end is `OPN08` / `SEG08`.
-
-```text
-At X1+200 the door (width 900) runs off the boundary segment (segment 0-6400mm, center allowed 450-5950mm)
-```
-
-The difference between the two spellings is **whether it moves silently or stops.** If the position was decided as a dimension on a drawing, write it as a grid reference.
+Use a [centre ratio or a gap from one end](door.md#at--where-along-the-segment) on a door, window or `seg`. Select one segment. A position outside that segment fails with `OPN08` or `SEG08`.

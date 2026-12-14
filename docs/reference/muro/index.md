@@ -47,9 +47,9 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 | Line | Parent | What it declares |
 |---|---|---|
 | [`outline`, `hole`, `face`](roof.md) | `roof` | projected perimeter, opening in the roof, or surveyed sloping panel |
-| [`door w:900 at:X4`](door.md) | `boundary` / `stack` | an opening that is passed through |
+| [`door w:900 from-end:150`](door.md) | `boundary` / `stack` | an opening that is passed through |
 | [`window w:1800 h:1200 edge:S`](window.md) | `boundary` / `stack` | an opening that admits light. Not passed through |
-| [`seg w:1800 at:X5 spec:ガラス`](seg.md) | `boundary` / `stack` | an uncounted segmentation of a boundary |
+| [`seg w:1800 from-start:150 spec:ガラス`](seg.md) | `boundary` / `stack` | an uncounted segmentation of a boundary |
 | [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a drawn line — the boundary realised as an act of design. One per boundary |
 | [`section L3 w:600 d:700`](column.md) | explicit `column` | changes the rectangular section on the named storeys |
 | [`outline X1,Y1 …`](members.md) | mat `foundation` | grid-relative perimeter |

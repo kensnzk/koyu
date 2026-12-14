@@ -29,7 +29,7 @@ boundary /L1/s1 /L1/corridor t:150 spec:LGS
 boundary /L1/s2 /L1/corridor t:150 spec:LGS
   door w:800
 boundary /L1/hall /L1/corridor t:150 spec:LGS
-  door AD1 at:X5+3200 name:オートロック
+  door AD1 from-start:2300 name:オートロック
 boundary /L1/corridor /L1/st2 t:200 spec:RC
   door FD1 name:西階段防火戸
 boundary /L1/corridor /L1/st1 t:200 spec:RC
@@ -42,7 +42,7 @@ boundary /L1/elec /L1/corridor t:200 spec:RC
   door w:900 edge:S
 boundary /L1/mgr /L1/corridor t:150 spec:LGS
   door w:900 edge:S
-  seg w:1800 at:X5 edge:S spec:受付ガラス
+  seg w:1800 from-start:2300 edge:S spec:受付ガラス
 boundary /L1/corridor /L1/ev t:200 spec:RC
 
 # ---- 北列の間仕切り ----
@@ -55,11 +55,11 @@ boundary /L1/mgr /L1/st1 t:200 spec:RC
 
 # ---- 外周 (南=商業前面、東=駐車・駐輪、西=通路、北=植栽帯) ----
 boundary /L1/s1 /site/walk edge:S t:100 spec:店舗サッシ
-  door AD1 at:X2 name:店舗1入口
+  door AD1 from-start:5500 name:店舗1入口
 boundary /L1/s2 /site/walk edge:S t:100 spec:店舗サッシ
-  door AD1 at:X4+3200 name:店舗2入口
+  door AD1 from-start:2300 name:店舗2入口
 boundary /L1/hall /site/walk edge:S t:100 spec:カーテンウォール
-  door AD1 at:X5+3200 name:エントランス
+  door AD1 from-start:2300 name:エントランス
 boundary /L1/s1 /site/west edge:W t:200 spec:RC
 boundary /L1/corridor /site/west edge:W t:200 spec:RC
 boundary /L1/st2 /site/west edge:W t:200 spec:RC
