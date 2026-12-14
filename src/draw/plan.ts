@@ -15,7 +15,7 @@ import { slopeText } from "../core/vertical.js";
 import { planMarks, type Mark } from "./marks.js";
 import { ARCHITECTURAL_PLAN_CONVENTION } from "./conventions/architectural.js";
 import { componentSvg } from "./component-svg.js";
-import { esc, Extent, openSheet, sheetPalette, subjectAttrs, type SheetOptions, type SheetPalette } from "./sheet.js";
+import { esc, Extent, openSheet, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions, type SheetPalette } from "./sheet.js";
 import { writtenOf } from "./written.js";
 
 export interface PlanOptions extends DeriveOptions, SheetOptions {
@@ -46,6 +46,10 @@ function axisOnSheet(a: Pt, b: Pt, width: number, height: number, inset: number)
 }
 
 export function svgPlan(model: Model, opts: PlanOptions = {}): string {
+  return planSheet(model, opts).svg;
+}
+
+export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
   const level = opts.level ?? Object.keys(model.levels)[0];
   if (!level) throw new Error("No level is defined");
   const scale = opts.scale ?? 0.05;
@@ -507,7 +511,12 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
   parts.push(`<text x="${M - 62}" y="${H - 18}" font-size="12" fill="${palette.ink}">${esc(title)}</text>`);
 
   parts.push("</svg>");
-  return parts.join("\n") + "\n";
+  return {
+    svg: parts.join("\n") + "\n",
+    width: W,
+    height: H,
+    modelToSheet: [scale, 0, 0, -scale, sx(0), sy(0)],
+  };
 }
 
 type Line = (

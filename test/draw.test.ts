@@ -30,7 +30,7 @@ import { parse } from "../src/core/parse.js";
 import { sectionForm } from "../src/core/section.js";
 import { svgAxo } from "../src/draw/axo.js";
 import { planMarks } from "../src/draw/marks.js";
-import { svgPlan } from "../src/draw/plan.js";
+import { elevationSheet, planSheet, sectionSheet, svgPlan } from "../src/draw/index.js";
 import { svgElevation, svgSection } from "../src/draw/section.js";
 import { sheetPalette, type DrawingStyle } from "../src/draw/sheet.js";
 import { parseFile } from "../src/parse-file.js";
@@ -162,6 +162,33 @@ const ringKey = (pts: Array<[number, number]>): string => {
   const r = rot([...s].reverse());
   return f < r ? f : r;
 };
+
+test("sheet matrices place grid and level lines in the rendered viewport", () => {
+  const model = parse(`muro 1.9
+grid X 1234 5234
+grid Y 2000 5000
+level L1 1000 h:2700 slab:300
+space /L1/a room X1..X2 Y1..Y2
+`);
+  const scale = 0.03713;
+  const section = { axis: "Y", at: 3000, look: "S", scale } as const;
+  const elevation = { face: "S", scale } as const;
+  for (const [sheet, svg, p, q] of [
+    [planSheet(model, { scale }), svgPlan(model, { scale }), 1234, 2000],
+    [sectionSheet(model, section), svgSection(model, section), -1234, 1000],
+    [elevationSheet(model, elevation), svgElevation(model, elevation), 1234, 1000],
+  ] as const) {
+    assert.equal(sheet.svg, svg);
+    assert.ok(svg.includes(`viewBox="0 0 ${sheet.width} ${sheet.height}"`));
+    const [a, b, c, d, e, f] = sheet.modelToSheet;
+    assert.deepEqual([a, b, c, d], [scale, 0, 0, -scale]);
+    const x = a * p + c * q + e;
+    const y = b * p + d * q + f;
+    const lines = [...svg.matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
+    assert.ok(lines.some((l) => l[1] === l[3] && Math.abs(Number(l[1]) - x) < 0.005001));
+    assert.ok(lines.some((l) => l[2] === l[4] && Math.abs(Number(l[2]) - y) < 0.005001));
+  }
+});
 
 test("drawing: every black band of the plan is a cut interval of the Form — no shape is invented on paper", () => {
   const m = parse(SRC);

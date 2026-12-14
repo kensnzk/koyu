@@ -24,7 +24,7 @@ import {
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
-import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type SheetOptions } from "./sheet.js";
+import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions } from "./sheet.js";
 
 export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
   /** which axis the plane is named on. `"X"` means the plane `x = at` */
@@ -86,6 +86,10 @@ export function referenceCut(model: Model, at: string, reverse = false): Section
 }
 
 export function svgSection(model: Model, opts: SectionOptions | LineSectionOptions): string {
+  return sectionSheet(model, opts).svg;
+}
+
+export function sectionSheet(model: Model, opts: SectionOptions | LineSectionOptions): DrawingSheet {
   const form = derive(model, { roofSketches: opts.roofSketches });
   if ("cut" in opts) {
     const section = sectionForm(form, {
@@ -114,6 +118,10 @@ export function svgSection(model: Model, opts: SectionOptions | LineSectionOptio
 }
 
 export function svgElevation(model: Model, opts: ElevationOptions): string {
+  return elevationSheet(model, opts).svg;
+}
+
+export function elevationSheet(model: Model, opts: ElevationOptions): DrawingSheet {
   const form = derive(model, { roofSketches: opts.roofSketches });
   if (opts.frame !== undefined) {
     const grid = model.frames?.get(opts.frame);
@@ -144,7 +152,7 @@ function sheet(
   heading: string,
   guides: SectionGuide[] = [],
   parallelGridLine?: string,
-): string {
+): DrawingSheet {
   const palette = sheetPalette(opts.drawingStyle);
   const s = opts.scale ?? 0.05;
 
@@ -173,8 +181,10 @@ function sheet(
   const MB = 84;
   const W = (maxU - minU) * s + ML + MR;
   const H = (maxZ - minZ) * s + MT + MB;
-  const sx = (u: number): number => r2((u - minU) * s + ML);
-  const sy = (z: number): number => r2((maxZ - z) * s + MT); // z is up on the page
+  const x = (u: number) => (u - minU) * s + ML;
+  const y = (z: number) => (maxZ - z) * s + MT;
+  const sx = (u: number) => r2(x(u));
+  const sy = (z: number) => r2(y(z));
   const path2d = (poly: SectionPt[]): string =>
     poly.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.u)} ${sy(p.z)}`).join(" ") + " Z";
 
@@ -324,7 +334,12 @@ function sheet(
   }
 
   parts.push(`<text x="${ML - 62}" y="${H - 18}" font-size="12" fill="${palette.ink}">${esc(heading)}</text>`, "</svg>");
-  return parts.join("\n") + "\n";
+  return {
+    svg: parts.join("\n") + "\n",
+    width: W,
+    height: H,
+    modelToSheet: [s, 0, 0, -s, x(0), y(0)],
+  };
 }
 
 /** Within one distance, walls before the openings that pierce them. */

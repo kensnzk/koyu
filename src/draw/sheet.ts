@@ -4,6 +4,15 @@ import { koyuMark } from "./brand.js";
 export const DRAWING_STYLES = ["ink", "blueprint", "classic"] as const;
 export type DrawingStyle = (typeof DRAWING_STYLES)[number];
 
+/** SVG viewport and the transform from plan (x,y) or projected (u,z) millimetres. */
+export interface DrawingSheet {
+  svg: string;
+  width: number;
+  height: number;
+  /** SVG matrix(a b c d e f), before rounding individual coordinates. */
+  modelToSheet: [number, number, number, number, number, number];
+}
+
 export interface SheetOptions {
   /** Colour scheme of the SVG drawing. */
   drawingStyle?: DrawingStyle;
