@@ -14,6 +14,7 @@ import { allocatedPieces, displayName, polyBounds, gridRangeOutline, yGridAt, ty
 import { slopeText } from "../core/vertical.js";
 import { planMarks, type Mark } from "./marks.js";
 import { ARCHITECTURAL_PLAN_CONVENTION } from "./conventions/architectural.js";
+import { contours, faces } from "./contours.js";
 import { componentSvg } from "./component-svg.js";
 import { esc, Extent, openSheet, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions, type SheetPalette } from "./sheet.js";
 import { writtenOf } from "./written.js";
@@ -103,13 +104,12 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
     );
   }
 
-  // Space faces are the cut through volume. A shared fill and no outline make split convex pieces
-  // read as one room. Indoor, outdoor and semi-outdoor spaces have distinct fills.
   for (const s of rooms) {
-    const isVoid = s.void;
-    for (const poly of s.outline) {
-      parts.push(fill(poly, isVoid ? palette.paper : s.outside ? palette.outdoor : s.semiOutdoor ? palette.semiOutdoor : palette.room));
-      if (isVoid) {
+    const colour = s.void ? palette.paper : s.outside ? palette.outdoor : s.semiOutdoor ? palette.semiOutdoor : palette.room;
+    const loops = contours(s.outline);
+    if (loops.length) parts.push(`<path d="${loops.map(path2d).join(" ")}" fill="${colour}"/>`);
+    if (s.void) {
+      for (const poly of s.outline) {
         // Void: dashed diagonals are a paper convention.
         const r = polyBounds(poly);
         parts.push(
@@ -249,7 +249,16 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
       }
     }
   }
-  for (const k of marks) {
+  // A boundary reference may cover several sides of the same space.
+  const segments = new Map<Pt[], number>();
+  form.boundaries.forEach((b, i) => {
+    if (b.level !== level || !b.material || b.material.panels.length < 2) return;
+    for (const p of b.material.panels) segments.set(p.footprint, i);
+  });
+  const painted = faces(marks, (a, b) =>
+    a.role === "wall" && b.role === "wall" && segments.has(a.polygon!) &&
+    segments.get(a.polygon!) === segments.get(b.polygon!), k => k.polygon ?? []);
+  for (const [k, loops] of painted) {
     switch (k.role) {
       // Space faces and subdivision bands are rendered from their full outlines elsewhere. Upper
       // void projections are deliberately placed behind space labels.
@@ -296,7 +305,7 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
       // Only intervals and columns cut by the plane become black bodies. Sill walls lie below the
       // cut; no paper-coloured mask is needed to erase openings.
       case "wall":
-        parts.push(fill(k.polygon!, palette.ink));
+        parts.push(`<path d="${loops.map(path2d).join(" ")}" fill="${palette.ink}"/>`);
         break;
       case "column":
         parts.push(`<g ${subjectAttrs(k.of, k.ref)}>${fill(k.polygon!, palette.ink)}</g>`);

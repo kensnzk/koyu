@@ -211,6 +211,11 @@ Use world `(x,y)` for plans and the [projected](../form/section.md) `(u,z)`
 from `sectionForm` or `elevationForm` for vertical drawings. The projection
 already accounts for the viewing direction.
 
+Plan, section and elevation SVGs trace shared edges before scaling and
+rounding. A single path can contain several contours, including holes for
+openings. Separate depths, cut and background faces, roof facets and stair
+steps retain their boundaries. The Form retains the individual pieces.
+
 ## SVG palettes
 
 Pass `drawingStyle` in the options of `svgPlan`, `svgSection`, `svgElevation` or `svgAxo`. Each renderer defaults to `ink`. The `@kensnzk/koyu/draw` entry point exports `DRAWING_STYLES` and the `DrawingStyle` type.

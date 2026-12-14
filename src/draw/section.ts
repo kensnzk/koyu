@@ -12,7 +12,7 @@
 // writing the same painter twice and inviting the two to drift.
 
 import { derive, type DeriveOptions, type Form } from "../core/derive.js";
-import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model } from "../core/model.js";
+import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model, type Pt } from "../core/model.js";
 import {
   defaultLook,
   elevationForm,
@@ -24,6 +24,7 @@ import {
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
+import { faces } from "./contours.js";
 import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions } from "./sheet.js";
 
 export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
@@ -185,17 +186,23 @@ function sheet(
   const y = (z: number) => (maxZ - z) * s + MT;
   const sx = (u: number) => r2(x(u));
   const sy = (z: number) => r2(y(z));
-  const path2d = (poly: SectionPt[]): string =>
-    poly.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.u)} ${sy(p.z)}`).join(" ") + " Z";
+  const paths = (items: SectionEntity[]) => faces(items,
+    (a, b) => a.of !== "roof" && a.of !== "run" && a.of === b.of && a.ref === b.ref && a.kind === b.kind && a.depth === b.depth &&
+      a.polygon.length > 2 && b.polygon.length > 2,
+    e => e.polygon.map(p => ({ x: p.u, y: p.z })),
+  );
+  const path2d = (loops: Pt[][]) => loops.map(poly =>
+    poly.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.x)} ${sy(p.y)}`).join(" ") + " Z",
+  ).join(" ");
+  const cut = section.entities.filter(e => e.class === "cut");
 
   const parts: string[] = openSheet(W, H, palette);
 
   // ---- the air the plane opened ----
   // Behind everything, because it is not a surface. It is the storey's volume, and it shows only
   // where nothing stands behind the plane to be seen instead.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of !== "space") continue;
-    parts.push(`<path d="${path2d(e.polygon)}" fill="${palette.room}"/>`);
+  for (const [, loops] of paths(cut.filter(e => e.of === "space"))) {
+    parts.push(`<path d="${path2d(loops)}" fill="${palette.room}"/>`);
   }
 
   // ---- what stands behind the plane, far first ----
@@ -204,10 +211,10 @@ function sheet(
   const beyond = section.entities
     .filter((e) => e.class === "beyond")
     .sort((a, b) => b.depth - a.depth || rank(a) - rank(b));
-  for (const e of beyond) {
+  for (const [e, loops] of paths(beyond)) {
     const face = e.of === "opening" ? palette.glass : memberInk(palette, e.of) ?? palette.beyond;
     parts.push(
-      `<path ${subjectAttrs(e.of, e.ref)} d="${path2d(e.polygon)}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
+      `<path ${subjectAttrs(e.of, e.ref)} d="${path2d(loops)}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
     );
   }
 
@@ -283,17 +290,15 @@ function sheet(
   // Solid ink, painted last, exactly as a plan paints its black bands last. There is no operation
   // that paints an opening back out in the paper colour: a wall arrives as the run of intervals its
   // openings split it into, so the hole is in it from the start.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of === "space" || e.of === "opening") continue;
+  for (const [e, loops] of paths(cut.filter(e => e.of !== "space" && e.of !== "opening"))) {
     const colour = memberInk(palette, e.of) ?? palette.ink;
     const stroke = e.polygon.length === 2 ? ` stroke="${colour}" stroke-width="1.4"` : "";
-    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(e.polygon)}" fill="${colour}"${stroke}/></g>`);
+    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(loops)}" fill="${colour}"${stroke}/></g>`);
   }
   // A leaf the plane cut is not matter in the way a wall is — it reads as the opening it fills.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of !== "opening") continue;
+  for (const [e, loops] of paths(cut.filter(e => e.of === "opening"))) {
     parts.push(
-      `<path d="${path2d(e.polygon)}" fill="${e.kind === "window" ? palette.glass : palette.room}" stroke="${palette.ink}" stroke-width="1"/>`,
+      `<path d="${path2d(loops)}" fill="${e.kind === "window" ? palette.glass : palette.room}" stroke="${palette.ink}" stroke-width="1"/>`,
     );
   }
 

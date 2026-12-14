@@ -26,6 +26,8 @@ import {
   runPrism,
   thicken,
 } from "../src/core/derive.js";
+import { signedArea } from "../src/core/poly.js";
+import { contours } from "../src/draw/contours.js";
 import { parse } from "../src/core/parse.js";
 import { sectionForm } from "../src/core/section.js";
 import { svgAxo } from "../src/draw/axo.js";
@@ -188,6 +190,36 @@ space /L1/a room X1..X2 Y1..Y2
     assert.ok(lines.some((l) => l[1] === l[3] && Math.abs(Number(l[1]) - x) < 0.005001));
     assert.ok(lines.some((l) => l[2] === l[4] && Math.abs(Number(l[2]) - y) < 0.005001));
   }
+});
+
+test("partial seams cancel before rounding while detached faces and point contacts stay separate", () => {
+  const rect = (x: number, y: number, h: number) =>
+    [{ x, y }, { x: x + 1, y }, { x: x + 1, y: y + h }, { x, y: y + h }];
+  const loops = contours([rect(0, 0, 2), rect(1, 0, 1).reverse(), rect(2, 1, 1), rect(3 + 1 / 1024, 1, 1)]);
+  assert.deepEqual(loops.map(signedArea), [3, 1, 1]);
+});
+
+test("a window leaves a hole in one wall face and a continuous sill below it", () => {
+  const model = parse(`muro 1.9
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2700 slab:300
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/a /out edge:N
+  window w:2000 h:1200 sill:900
+`);
+  const scale = 0.05;
+  for (const svg of [svgElevation(model, { face: "N", scale }), svgSection(model, { axis: "Y", at: 2100, scale })]) {
+    const walls = [...svg.matchAll(/<path data-of="boundary" data-ref="\/L1\/a\|\/out@\d+" d="([^"]+)"/g)];
+    assert.equal(walls.length, 1);
+    const areas = walls[0]![1]!.split(" Z M").map(ring =>
+      signedArea([...ring.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => ({ x: +m[1]!, y: +m[2]! }))));
+    assert.deepEqual(areas, [-6000 * scale * 2900 * scale, 2000 * scale * 1200 * scale]);
+  }
+  const walls = (cut: number) => [...svgPlan(model, { cut }).matchAll(/<path d="M [^"]+ Z" fill="#101619"\/>/g)];
+  assert.equal(walls(300).length, 4);
+  assert.equal(walls(1200).length, 5);
 });
 
 test("drawing: every black band of the plan is a cut interval of the Form — no shape is invented on paper", () => {
