@@ -153,7 +153,6 @@ export const DIAGNOSTIC_CODES = {
   VER08: "error", // the file uses opening presentation introduced in muro 1.5 (ADR-0068/0074)
   VER09: "error", // the file uses component assets or area placement introduced in muro 1.5
   VER10: "error", // spatial mode requires muro 1.6
-  VER13: "error", // line names and local dimensions
   VER12: "error", // named grid geometry requires muro 1.8
   VER11: "error", // explicit roofs and structural members require muro 1.7
   SYN01: "error", // 構文・合成エラー (SourceError の写し — check --json のみ)

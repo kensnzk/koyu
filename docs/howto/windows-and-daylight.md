@@ -80,7 +80,7 @@ A boundary with a space that has no region — `/out` and its like — is whatev
 Run `light`. Exit 0 if every room in scope passes, 1 if any falls short.
 
 ```muro
-muro 1.5
+muro 1.9
 name Daylight practice
 unit mm
 
@@ -98,7 +98,7 @@ boundary /L1/a /L1/b t:120
 boundary /L1/a /out t:150 spec:EW
   window w:2600 h:2200 edge:S name:Sliding-window
 boundary /L1/b /out t:150 spec:EW
-  door w:900 h:2100 edge:S at:X2+900 name:Front-door
+  door w:900 h:2100 edge:S from-start:450 name:Front-door
   window w:2600 h:1100 edge:E name:High-window
 ```
 
@@ -133,7 +133,7 @@ A window that faces a balcony, a terrace or a garden is discounted. **If a space
 A sliding window (2600×2200 = 5.72 m²) onto an open terrace counts in full.
 
 ```muro
-muro 1.5
+muro 1.9
 name Daylight through a terrace
 unit mm
 
@@ -159,7 +159,7 @@ boundary /L1/liv /out
 Put a balcony on the storey above, in the same position, and the terrace is under cover: 0.7 applies. **Neither the window nor the floor has changed.**
 
 ```muro
-muro 1.5
+muro 1.9
 name Daylight through a terrace
 unit mm
 

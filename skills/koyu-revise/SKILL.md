@@ -24,9 +24,11 @@ input is broken. Read its output as the summary you will give the person: if a
 line appears there that you did not intend, the revision is wrong even though
 `check` is green.
 
-## The trap that makes this skill necessary
+## Preserve station identity
 
-Grid indices are positional. `grid X 0 3600 7200` names X1, X2, X3 — so
+Keep drawing names when moving stations. Update references across layers when renaming one.
+
+Automatic grid indices are positional. `grid X 0 3600 7200` names X1, X2, X3 — so
 **inserting a coordinate renumbers every index above it**, and every existing
 line that mentions one silently comes to mean something else. Run against a
 two-room plan where a coordinate was inserted at 1800 and nothing else was
@@ -53,7 +55,7 @@ was asked for:
 + boundary /L1/living | /L1/study (wall t:100)
 ```
 
-Add a grid coordinate only when the new line is genuinely a reference line the
+In an automatically numbered family, add a grid coordinate only when the new line is genuinely a reference line the
 building is organised on — and then expect to fix every existing reference above
 it, and to say so.
 

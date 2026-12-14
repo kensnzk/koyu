@@ -793,17 +793,13 @@ export function placeBand(
           )}mm)`,
         );
       }
-    } else {
-      if (isNewerVersion(model.version, "1.8")) {
-        pos = band.gap
-          ? (band.gap.end === "start" ? half + band.gap.mm : len - half - band.gap.mm)
-          : band.at * len;
-        if (pos < half - EPS || pos > len - half + EPS) {
-          return fail("08", `The ${label} (width ${band.w}) runs off its ${len}mm boundary segment`);
-        }
-      } else {
-        pos = Math.min(Math.max(band.at * len, half), len - half);
+    } else if (band.gap) {
+      pos = band.gap.end === "start" ? half + band.gap.mm : len - half - band.gap.mm;
+      if (pos < half - EPS || pos > len - half + EPS) {
+        return fail("08", `The ${label} (width ${band.w}) runs off its ${len}mm boundary segment`);
       }
+    } else {
+      pos = Math.min(Math.max(band.at * len, half), len - half);
     }
     // 線分上の位置はパラメトリックに取る — 軸平行でも斜めでも同じ一つの式
     const f = len > 0 ? pos / len : 0;

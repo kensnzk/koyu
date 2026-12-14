@@ -917,7 +917,7 @@ export class SourceError extends Error {
      * module, so the union cannot be imported here — and widening it to `string` would let
      * a typo reach `check --json` as a code no page documents.
      */
-    public code?: "VER06" | "VER10" | "VER11" | "VER12" | "VER13",
+    public code?: "VER06" | "VER10" | "VER11" | "VER12",
   ) {
     super(`${file ? `${file}:` : ""}line ${line}: ${raw}`);
     this.name = "SourceError";

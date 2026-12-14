@@ -214,8 +214,6 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
     form: free(), // straight / return。RUN05 が守る
     turn: one("R", "L"),
     entry: num(), // 乗り込みの床の奥行 mm
-    "flight-offsets": free(),
-    "arrival-offset": free(),
     flights: free(), // Two transverse grid ranges for a return stair; RUN05 checks the resolved spans.
     "arrival-at": free(), // Longitudinal grid station where the return stair reaches the upper floor.
     landing: num(), // 中間踊り場の奥行 mm

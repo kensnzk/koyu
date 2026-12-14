@@ -201,13 +201,11 @@ derived from where the two spaces touch; you never give it coordinates.
   spaces that do not touch (BND04), a boundary naming a space that does not
   exist (REF01).
 
-For return stairs, `flight-offsets` measures two transverse spans from the low coordinate and `arrival-offset` measures from the departure end in mm. Use them in place of `flights` and `arrival-at` respectively.
-
 ## Openings
 
 `door` and `window`, indented under a boundary. `w:` is required (in mm, or
 supplied by an asset). A door without `h:` reaches 2000. Position with
-`at:0.4` (a ratio along the segment, default 0.5) or `from-start:150` / `from-end:150` (mm to the nearer jamb). An overrun fails. The same applies to `seg`. Use `edge:N|E|S|W` when the boundary has
+`at:0.4` (a ratio along the segment, default 0.5) or `from-start:150` / `from-end:150` (mm to the nearer jamb). The same applies to `seg`. Use `edge:N|E|S|W` when the boundary has
 more than one segment — against an `outside:1` space it is effectively required,
 and omitting it is an OPN05 error.
 

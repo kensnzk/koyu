@@ -234,14 +234,10 @@ function runStation(model: Model, s: Space, token: string, axis: "X" | "Y"): num
   return ref?.axis === axis ? ref.coord : undefined;
 }
 
-const returnKeys = ["flights", "arrival-at", "flight-offsets", "arrival-offset"];
-
-/** Read station ranges or distances from the low side in the same local basis. */
+/** Two ordered transverse grid spans, expressed in the run's local s coordinates. */
 function returnFlightSpans(model: Model, s: Space, rect: Rect, up: Edge): [number, number, number, number] | undefined {
   const width = extent(rect, up).width;
-  const offsets = s.attrs["flight-offsets"];
-  if (offsets !== undefined && s.attrs.flights !== undefined) return undefined;
-  const written = offsets ?? s.attrs.flights;
+  const written = s.attrs["flights"];
   if (written === undefined) return [0, width / 2, width / 2, width];
   if (typeof written !== "string" || isNewerVersion("1.6", model.version)) return undefined;
   const acrossX = up === "N" || up === "S";
@@ -255,8 +251,7 @@ function returnFlightSpans(model: Model, s: Space, rect: Rect, up: Edge): [numbe
     const tokens = range.split("..");
     if (tokens.length !== 2) return undefined;
     for (const token of tokens) {
-      const coord = offsets === undefined ? runStation(model, s, token, axis)
-        : /^\d+(?:\.\d+)?$/.test(token) ? min + Number(token) : undefined;
+      const coord = runStation(model, s, token, axis);
       if (coord === undefined || coord < min || coord > max) return undefined;
       ends.push(coord);
     }
@@ -269,9 +264,7 @@ function returnFlightSpans(model: Model, s: Space, rect: Rect, up: Edge): [numbe
 }
 
 function returnArrival(model: Model, s: Space, rect: Rect, up: Edge, entry: number): number | undefined {
-  const offset = s.attrs["arrival-offset"];
   const written = s.attrs["arrival-at"];
-  if (offset !== undefined) return written === undefined && typeof offset === "number" && Number.isFinite(offset) ? offset : undefined;
   if (written === undefined) return entry;
   if (typeof written !== "string" || isNewerVersion("1.8", model.version)) return undefined;
   const station = runStation(model, s, written, up === "N" || up === "S" ? "Y" : "X");
@@ -309,7 +302,7 @@ export function verticalRun(
   const form = formRaw as RunForm;
   if (device !== "stair" && device !== "ramp" && form !== "straight") return undefined;
 
-  if ((returnKeys.some(key => s.attrs[key] !== undefined)) &&
+  if ((s.attrs["flights"] !== undefined || s.attrs["arrival-at"] !== undefined) &&
       (device !== "stair" || form !== "return")) return undefined;
 
   const z0 = levels[li]!.z;
@@ -903,7 +896,7 @@ export function runIssues(model: Model): RunIssue[] {
   for (const s of model.spaces.values()) {
     const decls = runDecls(s);
     const at = { path: s.path, line: s.line, ...(s.file !== undefined ? { file: s.file } : {}) };
-    const returnAttribute = returnKeys.find(key => s.attrs[key] !== undefined);
+    const returnAttribute = ["flights", "arrival-at"].find(key => s.attrs[key] !== undefined);
     if (returnAttribute && (s.attrs["stair"] === undefined || s.attrs["form"] !== "return")) {
       out.push({ code: "RUN05", message: `${returnAttribute} requires a stair with form:return`, ...at });
       continue;
@@ -942,8 +935,8 @@ export function runIssues(model: Model): RunIssue[] {
       });
       continue;
     }
-    if ((s.attrs.flights !== undefined || s.attrs["flight-offsets"] !== undefined) && !returnFlightSpans(model, s, frame, value as Edge)) {
-      out.push({ code: "RUN05", message: s.attrs["flight-offsets"] !== undefined ? "Use flight-offsets alone for two ordered, non-overlapping transverse spans inside the stair frame" : "flights requires muro 1.6 and two ordered, non-overlapping transverse grid spans within the stair frame", ...at });
+    if (s.attrs["flights"] !== undefined && !returnFlightSpans(model, s, frame, value as Edge)) {
+      out.push({ code: "RUN05", message: "flights requires muro 1.6 and two ordered, non-overlapping transverse grid spans within the stair frame", ...at });
       continue;
     }
     if (!s.level) {
@@ -968,7 +961,7 @@ export function runIssues(model: Model): RunIssue[] {
       continue;
     }
 
-    if (s.attrs["arrival-at"] !== undefined || s.attrs["arrival-offset"] !== undefined) {
+    if (s.attrs["arrival-at"] !== undefined) {
       const up = value as Edge;
       const { length, width } = extent(frame, up);
       const entry = Math.max(0, numAttr(s, "entry") ?? ENTRY_LANDING);
@@ -979,7 +972,7 @@ export function runIssues(model: Model): RunIssue[] {
         : numAttr(s, "landing") ?? 0;
       const landingStart = length - mid;
       if (arrival === undefined || arrival < 0 || arrival >= length || (landingStart > entry && arrival >= landingStart)) {
-        out.push({ code: "RUN05", message: s.attrs["arrival-offset"] !== undefined ? "Use arrival-offset alone for a distance from the departure end before the intermediate landing" : "arrival-at requires muro 1.8 and a longitudinal grid station within the stair enclosure, before the intermediate landing", ...at });
+        out.push({ code: "RUN05", message: "arrival-at requires muro 1.8 and a longitudinal grid station within the stair enclosure, before the intermediate landing", ...at });
         continue;
       }
     }

@@ -21,7 +21,6 @@ All VER codes are errors.
 | VER10 | error | Spatial mode requires muro 1.6 |
 | VER11 | error | Explicit roofs and structural members require muro 1.7 |
 | VER12 | error | Rotated frames, sloped Y grids, named axes and grid cells require muro 1.8 |
-| VER13 | error | Grid naming or wall and stair positions disagree with the declared version |
 
 **VER06 is the one that points at the tool rather than the file.** The other guards say the declared
 version and the vocabulary do not agree. VER06 says the opposite: the file is fine and the reader
@@ -374,19 +373,6 @@ axis D1 X1,Y1 X2,Y2
 Declare `muro 1.8` in the entry layer when declaring a rotated frame, a Y-grid slope, a named axis or a grid cell. The diagnostic identifies the source file and line containing the new declaration.
 
 A `frame:` attribute on a column or pad foundation also requires this edition, including `frame:XY`.
-
-## VER13 — grid naming and local dimensions {#ver13}
-
-`error`
-
-```muro-bad
-muro 1.8
-grid X 0:A 5000:B
-```
-
-Declare `muro 1.9` for explicit grid station names, wall end gaps or local stair distances.
-In this edition a door, window or specification interval accepts a centre ratio or a gap from one end of the selected wall segment.
-To migrate an older grid position, measure the distance from the segment start to the near edge of the interval before changing editions.
 
 ## Why declare a version at all
 

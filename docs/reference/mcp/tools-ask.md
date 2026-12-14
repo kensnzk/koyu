@@ -259,12 +259,12 @@ The look (colours, line weights, typeface) is not frozen. A new version may chan
 
 ## section_svg
 
-> Generates and returns the section SVG cut at a grid reference (form is generated, not written). The reference names the plane: X3 cuts across the X axis, Y2-600 across the Y axis
+> Generates and returns the section SVG cut at a grid reference (form is generated, not written). Use a declared station name with an optional signed offset or an independent axis name.
 
 | Argument | Required | Contents |
 |---|---|---|
 | `file` | yes | The entry `.muro` path |
-| `at` | yes | The cutting plane, as a grid reference with an optional offset — `X3`, `X3+450`, `Y2-600` |
+| `at` | yes | The cutting plane, as a grid reference with an optional offset — `X3`, `01+450`, `Y3′-600`. Independent axes take no offset |
 | `look` | no | The direction of view. It must cross the plane: `E`/`W` for an X reference, `N`/`S` for a Y one. Defaults to `W` and `N` |
 | `drawingStyle` | no | Sheet palette: `ink` (default), `blueprint` or `classic` |
 

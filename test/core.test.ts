@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { check } from "../src/core/diagnose.js";
 import { doorsBetween, neighbors, placeOpening } from "../src/core/graph.js";
-import { areaM2, EXTERIOR, SourceError, toCanonical } from "../src/core/model.js";
+import { areaM2, EXTERIOR, NEWEST_LANGUAGE_VERSION, SourceError, toCanonical } from "../src/core/model.js";
 import { parse, tokenize } from "../src/core/parse.js";
 import { svgPlan } from "../src/draw/plan.js";
 
@@ -165,7 +165,7 @@ test("canonical JSON is stable", () => {
   const j2 = toCanonical(parse(exampleSrc));
   assert.equal(j1, j2);
   assert.ok(j1.includes('"between"'));
-  assert.ok(j1.includes('"muro": "1.9"'), "the version key names the language, whatever word the source used");
+  assert.ok(JSON.parse(j1).muro === NEWEST_LANGUAGE_VERSION, "the version key names the language, whatever word the source used");
 });
 
 test("a plan SVG is generated", () => {

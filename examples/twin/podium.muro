@@ -266,7 +266,7 @@ boundary /L4/tN /out edge:E t:120 spec:パラペット+手すり air:1 h:1200
 boundary /L2/s01 /out t:300 spec:カーテンウォール
   line X2,Y5-2100 X4,Y4
 boundary /L2/s01 /out edge:S t:300 spec:カーテンウォール
-  window CW1 from-start:0
+  window CW1 at:0.75
 boundary /L2/s02 /out edge:S t:300 spec:カーテンウォール
   window CW1 at:0.3
   window CW1 at:0.7
@@ -297,7 +297,7 @@ boundary /L2/nE /out edge:E t:300 spec:カーテンウォール
 boundary /L2/n01 /out t:300 spec:カーテンウォール
   line X2,Y12-4200 X4,Y12
 boundary /L2/n01 /out edge:N t:300 spec:カーテンウォール
-  window CW1 from-start:0
+  window CW1 at:0.7
 boundary /L2/n02 /out edge:N t:300 spec:カーテンウォール
   window CW1 at:0.3
 boundary /L2/nE /out t:300 spec:カーテンウォール

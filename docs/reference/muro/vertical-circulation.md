@@ -93,11 +93,7 @@ form:return     usable length = full length − entry
 RUN05  The form of the vertical circulation is undetermined: /L1/s (check that the landing does not exceed the full length)
 ```
 
-### Stair dimensions in the enclosure
-
-In muro 1.9 a return stair accepts `flight-offsets:0..1200,1400..2600` instead of `flights`. Measure both spans in mm from the lower transverse coordinate of the enclosure, along the local axis in a frame. They must be ordered and contained. For the upper arrival use either `arrival-at` (a grid reference, including a literal number) or `arrival-offset:650` (mm from the departure end towards the intermediate landing). The offset must be nonnegative and end before the landing. Conflicting forms and invalid dimensions give `RUN05`.
-
-## An independent arrival line
+### An independent arrival line
 
 In muro 1.8, write `arrival-at:` on the **departure space** of a return stair when its returning flight reaches the upper level at a different longitudinal station from its departure. For example, `stair:N form:return arrival-at:Y1+1900` puts the upper end of the returning flight 1900 mm beyond Y1. On the next storey, the outgoing flight keeps the boarding band from its own stair declaration.
 

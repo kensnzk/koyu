@@ -105,7 +105,7 @@ boundary /L1/a /out
 | Written nothing | What happens |
 |---|---|
 | `w:` | **an error.** Width is required (the asset may supply it) |
-| `at:` | the ratio `0.5` — the middle of the segment. An overrun fails in muro 1.9 |
+| `at:` | the ratio `0.5` — the middle of the segment. The centre is clamped to keep the interval inside the wall |
 | `hinge:` | the start end of the segment (west on a horizontal one, south on a vertical one). Pinned to the start on a diagonal |
 | `swing:` | opens toward `a` if a has a region, otherwise toward `b` |
 | `style:` on a door | `hinged` |

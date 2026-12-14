@@ -110,7 +110,7 @@ import { parseFile } from "../src/parse-file.js";
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** entry → [canonical SHA-256, Form SHA-256]. Both columns were first measured at v0.17.0 */
-// Muro 1.9 replaces grid-based and clamped openings with measured gaps. All Form hashes stay fixed.
+// Muro 1.9 replaces grid-based opening positions with measured gaps. All Form hashes stay fixed.
 const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
   "examples/spatial/main.muro": ["2cda3cd7533295a8110eee125bd8257db61abad373d679819de53d6c59c5ac2e", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
   "examples/basement/main.muro": [
@@ -166,7 +166,7 @@ const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
     "f7e0e47145a555da4cb2ff38a888c473771d19059a637a257c2771ec38b04702",
   ],
   "examples/twin/main.muro": [
-    "820492a529c0a4f609ba78e31fdf50dfbc119bbdd2993b8ff3403b815772fbf6",
+    "8bcaa5ef497e10fe05501bf5a0467a0e306a0e92002094c89cba24fb9fd0f8e4",
     "bfbbfccdba79a58b72f73344de02ecce17fe12b06a136464baad7aed2c92a69e",
   ],
   "examples/two-rooms.muro": [

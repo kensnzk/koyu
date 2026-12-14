@@ -78,41 +78,23 @@ interface BandMember {
   line: number;
 }
 
-function checkPositionVersion(model: Model): void {
-  const local = isNewerVersion(model.version, "1.8");
-  if (!local) {
-    const named = namedStationSource(model);
-    if (named) throw new SourceError(named.line, "Explicit grid names require muro 1.9", named.file, "VER13");
-    for (const s of model.spaces.values()) {
-      if (s.attrs["flight-offsets"] !== undefined || s.attrs["arrival-offset"] !== undefined) {
-        throw new SourceError(s.line, "Stair offsets require muro 1.9", s.file, "VER13");
-      }
-    }
-  }
-  for (const asset of model.assets.values()) {
-    if (asset.kind === "component" || !hasPosition(asset.attrs)) continue;
-    const gap = asset.attrs["from-start"] !== undefined || asset.attrs["from-end"] !== undefined;
-    if (gap && !local) throw new SourceError(asset.line, "Wall end dimensions require muro 1.9", asset.file, "VER13");
-    if (local) {
-      try {
-        parseAt({ ...asset.attrs }, asset.line, model);
-      } catch (e) {
-        if (e instanceof SourceError) throw new SourceError(e.line, e.raw, asset.file, e.code);
-        throw e;
-      }
-    }
-  }
-  for (const b of model.boundaries) {
-    for (const item of [...b.openings, ...b.segs]) {
-      if (local && item.atRef) throw new SourceError(item.line,
-        "Use a ratio, from-start or from-end for a wall interval in muro 1.9", b.file, "VER13");
-      if (!local && item.gap) throw new SourceError(item.line, "Wall end dimensions require muro 1.9", b.file, "VER13");
-    }
-  }
-}
-
 function checkModeVersion(model: Model): void {
-  checkPositionVersion(model);
+  if (!isNewerVersion(model.version, "1.8")) {
+    const named = namedStationSource(model);
+    if (named) throw new SourceError(named.line, "Explicit grid names require muro 1.9", named.file);
+    for (const b of model.boundaries) {
+      const gap = b.openings.find(o => o.gap) ?? b.segs.find(o => o.gap);
+      if (gap) throw new SourceError(gap.line, "Wall end dimensions require muro 1.9", b.file);
+    }
+    for (const a of model.assets.values()) {
+      if (a.kind !== "component" && (a.attrs["from-start"] !== undefined || a.attrs["from-end"] !== undefined))
+        throw new SourceError(a.line, "Wall end dimensions require muro 1.9", a.file);
+    }
+  } else {
+    for (const a of model.assets.values()) {
+      if (a.kind !== "component" && hasPosition(a.attrs)) parseAt({ ...a.attrs }, a.line, model, a.file);
+    }
+  }
   if (!isNewerVersion(model.version, "1.7")) {
     const oriented = model.columns.find(c => c.frame) ?? model.foundations?.find(f => "frame" in f && f.frame);
     if (oriented) throw new SourceError(oriented.line, "A structural section frame requires muro 1.8", oriented.file, "VER12");
@@ -451,6 +433,13 @@ function ingest(
         }
         if (model.versionDeclared) {
           throw new SourceError(ln, `The version is declared once (already ${model.version})`);
+        }
+        // A version declaration can follow an earlier boundary or import.
+        if (isNewerVersion(v, "1.8")) {
+          for (const b of model.boundaries) {
+            const ref = b.openings.find(o => o.atRef) ?? b.segs.find(o => o.atRef);
+            if (ref) centreRatio(ref.atRef, ref.line, b.file);
+          }
         }
         model.version = v;
         model.versionDeclared = true;
@@ -1028,7 +1017,7 @@ function parseFrame(model: Model, words: string[], line: number, file?: string):
     if (list === undefined) throw new SourceError(line, `Missing frame dimensions: ${family}`);
     const { coords: nums, names } = readStations(model, family, list.split(","), line);
     marks[family === name[0] ? 0 : 1] = names;
-    if (nums.length < 2 || nums.some((n,i) => !Number.isFinite(n) || (i > 0 && n <= nums[i-1]!))) {
+    if (nums.length < 2 || nums.some((n,i) => i > 0 && n <= nums[i-1]!)) {
       throw new SourceError(line, "Each local grid family requires at least two strictly increasing finite dimensions");
     }
     return nums;
@@ -1538,19 +1527,26 @@ function hasPosition(attrs: Attrs): boolean {
   return attrs.at !== undefined || attrs["from-start"] !== undefined || attrs["from-end"] !== undefined;
 }
 
+function centreRatio(value: unknown, line: number, file?: string): number {
+  if (typeof value !== "number" || !(value >= 0 && value <= 1))
+    throw new SourceError(line, "at is a centre ratio in 0..1", file);
+  return value;
+}
+
 /** Position on one wall segment. Legacy references are resolved at the declaration. */
 function parseAt(
   attrs: Attrs,
   ln: number,
   model: Model,
+  file?: string,
 ): Pick<Seg, "at" | "gap" | "atRef" | "atAbs" | "atAxis"> {
   const start = attrs["from-start"], end = attrs["from-end"];
   if (start !== undefined || end !== undefined) {
     if (attrs.at !== undefined || (start !== undefined && end !== undefined)) {
-      throw new SourceError(ln, "Choose only one of at, from-start and from-end");
+      throw new SourceError(ln, "Choose only one of at, from-start and from-end", file);
     }
     const mm = start ?? end;
-    if (typeof mm !== "number" || !Number.isFinite(mm) || mm < 0) throw new SourceError(ln, "A wall end gap must be nonnegative in mm");
+    if (typeof mm !== "number" || !Number.isFinite(mm) || mm < 0) throw new SourceError(ln, "A wall end gap must be nonnegative in mm", file);
     delete attrs["from-start"];
     delete attrs["from-end"];
     return { at: 0.5, gap: { end: start !== undefined ? "start" : "end", mm } };
@@ -1558,16 +1554,7 @@ function parseAt(
   const v = attrs["at"];
   if (v === undefined) return { at: 0.5 };
   delete attrs["at"];
-  if (typeof v === "number") {
-    if (v < 0 || v > 1) {
-      if (isNewerVersion(model.version, "1.8")) throw new SourceError(ln, "at is a centre ratio in 0..1");
-      throw new SourceError(ln, "at is given as a ratio in 0..1, or as a grid reference (at:X2+450)");
-    }
-    return { at: v };
-  }
-  if (isNewerVersion(model.version, "1.8")) {
-    throw new SourceError(ln, "Use a ratio, from-start or from-end for a wall interval in muro 1.9", undefined, "VER13");
-  }
+  if (typeof v === "number" || isNewerVersion(model.version, "1.8")) return { at: centreRatio(v, ln, file) };
   if (frameGridRef(model, v)) return { at: 0.5, atRef: v };
   const r = resolveRef(model, v, ln);
   return { at: 0.5, atRef: v, atAbs: r.coord, atAxis: r.axis };

@@ -224,7 +224,6 @@ RUN04, RUN06, RUN07 and RUN08 are [retired numbers](retired.md).
 | [VER10](ver.md#ver10) | error | Spatial mode requires muro 1.6 |
 | [VER11](ver.md#ver11) | error | Explicit roofs, continuous column centres, beams and foundations require muro 1.7 |
 | [VER12](ver.md#ver12) | error | Rotated frames, sloped Y grids, named axes and grid cells require muro 1.8 |
-| [VER13](ver.md#ver13) | error | Grid naming or wall and stair positions disagree with the declared version |
 
 ### SYN — syntax and composition
 

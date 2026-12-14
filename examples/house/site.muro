@@ -21,7 +21,7 @@ boundary /site/east /site/north type:open
 
 # ---- Site boundary: the gate uses an asset reference at an explicit position. ----
 boundary /site/garden /out/road edge:S t:120 spec:ブロック塀+フェンス air:1 h:1200
-  door GT1 from-start:4690 name:Gate   # The grid-based position is explicit; overshooting is an error.
+  door GT1 from-start:4690 name:Gate   # The gap runs from the segment start to the near jamb.
 boundary /site/garden /out/w edge:W t:120 spec:ブロック塀 air:1 h:1200
 boundary /site/garden /out/e edge:E t:120 spec:ブロック塀 air:1 h:1200
 boundary /site/west /out/w edge:W t:120 spec:ブロック塀 air:1 h:1200

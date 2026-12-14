@@ -480,14 +480,14 @@ const TOOLS: Record<string, Tool> = {
   },
   section_svg: {
     description:
-      "Generates and returns the section SVG cut at a grid reference (form is generated, not written). The reference names the plane: X3 cuts across the X axis, Y2-600 across the Y axis",
+      "Generates and returns the section SVG cut at a grid reference (form is generated, not written). Use a declared station name with an optional signed offset or an independent axis name.",
     schema: {
       type: "object",
       properties: {
         ...SHEET_PROPS,
         at: {
           type: "string",
-          description: "Grid reference for the cut — X3, X3+450, Y2-600. A plane on a grid line usually runs along a wall; offset it to cut through the rooms",
+          description: "Grid reference for the cut — X3, 01+450, Y3′-600. A plane on a grid line usually runs along a wall; offset it to cut through the rooms",
         },
         look: {
           type: "string",

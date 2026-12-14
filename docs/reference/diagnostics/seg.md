@@ -166,11 +166,10 @@ boundary /L1/b /out
 
 ## SEG07 — the wrong axis for an explicit seg position {#seg07}
 
-This check applies to grid positions through muro 1.8.
-
 `error`
 
 ```muro-bad
+muro 1.8
 grid X 0 3600
 grid Y 0 4000 8000
 level L1 0 h:2400 slab:150
@@ -183,21 +182,14 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-`The seg position Y1+2000 is on the wrong axis: a horizontal segment takes an X grid line`
-
-**Cause** — when writing a position as a grid reference, it is only a position if it is on the axis along the segment. The two rooms here sit north and south, so their shared edge is a **horizontal segment running east–west**, and a position on it is measured on the X axis.
-
-**Fix** — a horizontal segment (running east–west) takes `at:X…`; a vertical one (running north–south) takes `at:Y…`. The message names **the expected axis**, not the one you wrote.
-
-**Note — a grid reference cannot be used on a diagonal segment.** On a boundary drawn with `line` at an angle, the same SEG07 comes out with the body `The seg position X2+450 cannot be used on a diagonal segment (write it as a ratio, at:0..1)`. Write a ratio.
+Through muro 1.8, the grid position must use the axis along the wall. Use X for a horizontal wall, Y for a vertical wall, or a centre ratio for any wall.
 
 ## SEG08 — an explicit seg position runs off the segment {#seg08}
-
-In muro 1.9 the entire interval must fit at the specified ratio or end gap. Reduce the gap or move the centre inward. The grid and clamping examples below apply through 1.8.
 
 `error`
 
 ```muro-bad
+muro 1.9
 grid X 0 3600 7200
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -205,13 +197,9 @@ space /L1/a room X1..X2 Y1..Y2
 space /L1/b room X2..X3 Y1..Y2
 space /out outside:1
 boundary /L1/a /L1/b t:120
-  seg w:900 at:Y1+200 spec:X
+  seg w:900 from-start:3200 spec:X
 boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-`At Y1+200 the seg (width 900) runs off the boundary segment (segment 0-4000mm, center allowed 450-3550mm)`
-
-**Cause** — when `at` is a grid reference it is **not clamped**. A ratio (`at:0.5` and the like) is pushed back automatically to fit the segment, but a grid reference is an instruction to put it *there*, so if it does not fit it errors rather than moving silently. `at` points at the `seg`'s **center**, so it must be at least `w/2` inside from the end.
-
-**Fix** — bring `at` within the "center allowed" range in the message. Here that is `at:Y1+450` or more. If you only want it flush to one end, write the ratio `at:0` and it is clamped hard against the end.
+The 3200 mm gap leaves 800 mm for a 900 mm interval. Reduce the gap to 3100 mm or less.

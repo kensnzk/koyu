@@ -5,7 +5,7 @@ mode: reference
 
 # Positions and regions
 
-**Coordinates are never written directly.** A position is always spelled in the language of grid lines — `X2`, `X2+600`, `Y3-150`. The only place raw millimetres are allowed is the site shape (`polygon`), because a site outline is survey data, not a design product.
+Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](seg.md), measure along the selected boundary segment.
 
 This page covers grid references, offsets, ranges, regions and points. Compass words (`N` `E` `S` `W`) are in [orientation and the a side](orientation.md); how a line is tokenised is in [how a line is read](lines.md).
 
@@ -147,4 +147,4 @@ polygon /site -2600,-7000 38000,-7000 38000,19600 2000,21000 -2600,15000
 
 ## Positions on a wall
 
-Use a [centre ratio or a gap from one end](door.md#at--where-along-the-segment) on a door, window or `seg`. Select one segment. A position outside that segment fails with `OPN08` or `SEG08`.
+Use a [centre ratio or a gap from one end](door.md#at--where-along-the-segment) on a door, window or `seg`. Select one segment. An end gap that puts the interval outside that segment fails with `OPN08` or `SEG08`.

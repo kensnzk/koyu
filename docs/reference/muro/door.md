@@ -48,9 +48,9 @@ Choose one position in muro 1.9.
 | `from-start:150` | 150 mm from the start to the nearer jamb |
 | `from-end:150` | 150 mm from the end to the nearer jamb |
 
-Distances are nonnegative and measured along the segment, including on an inclined wall. The start has the lower X coordinate, or lower Y for a vertical segment. Reversing the order of the spaces leaves this convention unchanged. For a 900 mm opening with `from-start:150` the centre lies 600 mm along the segment. If any part extends beyond the segment, `OPN08` reports the overrun. The processor never shifts the opening to make it fit.
+Distances are nonnegative and measured along the segment, including on an inclined wall. The start has the lower X coordinate, or lower Y for a vertical segment. Reversing the order of the spaces leaves this convention unchanged. For a 900 mm opening with `from-start:150` the centre lies 600 mm along the segment. A ratio places the centre as close as possible to the requested position while keeping the opening inside the segment. An end gap is exact. If it leaves too little room, the opening receives `OPN08`.
 
-Through muro 1.8, `at` also accepts grid references and ratios are clamped to fit. Before upgrading, measure the actual near-jamb distance on the resolved wall, including any clamping. Preserve that distance with `from-start` and select the segment explicitly.
+Through muro 1.8, `at` also accepts grid references.
 
 Where several openings share a segment, their centres must be at least `(w₁+w₂)/2` apart.
 

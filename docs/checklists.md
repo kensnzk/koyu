@@ -67,6 +67,7 @@ as the two agree, and blocks the bump on the day they stop.
   after the 1.2 cut the cases still spelled `koyu 1.1` are the standing proof that the old
   spelling still reads.
 - **`eval/fixtures/`.** Carries version lines and no gate reads them.
+- [ ] Compare saved data, geometry and reference identity separately on old and new inputs.
 - **Anything vendored downstream.** A product that embeds a copy of the skill or the reference
   holds its own version list, and this repository cannot see it. Last time the downstream copy was
   the only correct one; that is luck, not a system.
