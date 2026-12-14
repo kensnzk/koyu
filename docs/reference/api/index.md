@@ -198,6 +198,43 @@ could — no test binds prose to a type.
 promise; a name absent from it is not one, however visible it is in the source. For what each name
 means, read the declaration.
 
+## SVG sheet coordinates
+
+From `@kensnzk/koyu/draw`, call `planSheet`, `sectionSheet` or `elevationSheet`
+with the same arguments as `svgPlan`, `svgSection` or `svgElevation`, respectively.
+Each returns a `DrawingSheet` with the same `svg` string, `width` and `height` in
+SVG user units (viewBox `0 0 width height`), and `modelToSheet`.
+
+The tuple `[a,b,c,d,e,f]` follows SVG matrix order. It maps millimetres
+`(p,q)` to `(a*p + c*q + e, b*p + d*q + f)` before SVG coordinate rounding.
+Use world `(x,y)` for plans and the [projected](../form/section.md) `(u,z)`
+from `sectionForm` or `elevationForm` for vertical drawings. The projection
+already accounts for the viewing direction.
+
+Plan, section and elevation SVGs trace shared edges before scaling and
+rounding. A single path can contain several contours, including holes for
+openings. Separate depths, cut and background faces, roof facets and stair
+steps retain their boundaries. The Form retains the individual pieces.
+
+## Multiple sheets from one model
+
+`prepareDrawings` derives the Form once. Its first section or elevation also
+prepares the bodies for subsequent vertical views. Each call returns a fresh
+`DrawingSheet`. The drawing set does not retain the SVGs.
+
+```ts
+import { prepareDrawings } from "@kensnzk/koyu/draw";
+
+const drawings = prepareDrawings(model, { cut: 1200 });
+const plan = drawings.planSheet({ level: "L1" });
+const section = drawings.sectionSheet({ axis: "X", at: 1500 });
+const elevation = drawings.elevationSheet({ face: "S" });
+```
+
+Keep the model unchanged while using the set. Prepare a new set for a new
+model, plan cut height or `roofSketches` setting. A directed section still
+takes its own `cut` line.
+
 ## SVG palettes
 
 Pass `drawingStyle` in the options of `svgPlan`, `svgSection`, `svgElevation` or `svgAxo`. Each renderer defaults to `ink`. The `@kensnzk/koyu/draw` entry point exports `DRAWING_STYLES` and the `DrawingStyle` type.

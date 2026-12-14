@@ -387,6 +387,17 @@ function entitiesOf(bodies: FormBody[], frame: SectionFrame): SectionEntity[] {
   return out;
 }
 
+/** Share the bodies across projections of one Form. Plans alone need none. */
+export function verticalViews(form: Form) {
+  let bodies: FormBody[] | undefined;
+  const getBodies = () => bodies ??= cuttableBodies(form);
+  return {
+    form,
+    section: (spec: SectionSpec | LineSectionSpec) => sectionOf(getBodies, spec),
+    elevation: (face: Edge, grid?: GridFrame) => elevationOf(getBodies(), face, grid),
+  };
+}
+
 /**
  * The section a vertical plane makes of a `Form`.
  *
@@ -396,12 +407,16 @@ function entitiesOf(bodies: FormBody[], frame: SectionFrame): SectionEntity[] {
 export function sectionForm(form: Form, spec: SectionSpec): FormSection;
 export function sectionForm(form: Form, spec: LineSectionSpec): LineFormSection;
 export function sectionForm(form: Form, spec: SectionSpec | LineSectionSpec): FormSection | LineFormSection {
+  return verticalViews(form).section(spec);
+}
+
+function sectionOf(getBodies: () => FormBody[], spec: SectionSpec | LineSectionSpec): FormSection | LineFormSection {
   if ("cut" in spec) {
     const frame = lineFrame(spec);
     return {
       cut: spec.cut,
       ...(spec.atRef !== undefined ? { atRef: spec.atRef } : {}),
-      entities: entitiesOf(cuttableBodies(form), frame),
+      entities: entitiesOf(getBodies(), frame),
     };
   }
   if (axisOf(spec.look) !== spec.axis) {
@@ -414,7 +429,7 @@ export function sectionForm(form: Form, spec: SectionSpec | LineSectionSpec): Fo
     at: spec.at,
     ...(spec.atRef !== undefined ? { atRef: spec.atRef } : {}),
     look: spec.look,
-    entities: entitiesOf(cuttableBodies(form), axisFrame(spec)),
+    entities: entitiesOf(getBodies(), axisFrame(spec)),
   };
 }
 
@@ -430,6 +445,10 @@ export function sectionForm(form: Form, spec: SectionSpec | LineSectionSpec): Fo
 export function elevationForm(form: Form, face: Edge): FormSection;
 export function elevationForm(form: Form, face: Edge, grid: GridFrame): LineFormSection;
 export function elevationForm(form: Form, face: Edge, grid?: GridFrame): FormSection | LineFormSection {
+  return verticalViews(form).elevation(face, grid);
+}
+
+function elevationOf(bodies: FormBody[], face: Edge, grid?: GridFrame): FormSection | LineFormSection {
   const from: Edge = face === "N" ? "S" : face === "S" ? "N" : face === "E" ? "W" : "E";
   const local = look(from);
   const d = grid ? {
@@ -437,7 +456,6 @@ export function elevationForm(form: Form, face: Edge, grid?: GridFrame): FormSec
     y: local.x * grid.basis[0].y + local.y * grid.basis[1].y,
   } : local;
   const origin = grid?.origin ?? { x: 0, y: 0 };
-  const bodies = cuttableBodies(form);
   let nearest = Infinity;
   for (const body of bodies) {
     for (const p of body.poly) {

@@ -12,11 +12,10 @@
 // writing the same painter twice and inviting the two to drift.
 
 import { derive, type DeriveOptions, type Form } from "../core/derive.js";
-import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model } from "../core/model.js";
+import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model, type Pt } from "../core/model.js";
 import {
   defaultLook,
-  elevationForm,
-  sectionForm,
+  verticalViews,
   type FormSection,
   type LineFormSection,
   type SectionLine,
@@ -24,7 +23,8 @@ import {
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
-import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type SheetOptions } from "./sheet.js";
+import { faces } from "./contours.js";
+import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions } from "./sheet.js";
 
 export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
   /** which axis the plane is named on. `"X"` means the plane `x = at` */
@@ -86,9 +86,19 @@ export function referenceCut(model: Model, at: string, reverse = false): Section
 }
 
 export function svgSection(model: Model, opts: SectionOptions | LineSectionOptions): string {
-  const form = derive(model, { roofSketches: opts.roofSketches });
+  return sectionSheet(model, opts).svg;
+}
+
+export function sectionSheet(model: Model, opts: SectionOptions | LineSectionOptions): DrawingSheet {
+  return renderSection(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+}
+
+export function renderSection(
+  model: Model, views: ReturnType<typeof verticalViews>, opts: SectionOptions | LineSectionOptions,
+): DrawingSheet {
+  const { form } = views;
   if ("cut" in opts) {
-    const section = sectionForm(form, {
+    const section = views.section({
       cut: opts.cut,
       ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     });
@@ -96,7 +106,7 @@ export function svgSection(model: Model, opts: SectionOptions | LineSectionOptio
     return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — section along ${where}`, opts.guides);
   }
   const look = opts.look ?? defaultLook(opts.axis);
-  const section = sectionForm(form, {
+  const section = views.section({
     axis: opts.axis,
     at: opts.at,
     ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
@@ -114,16 +124,26 @@ export function svgSection(model: Model, opts: SectionOptions | LineSectionOptio
 }
 
 export function svgElevation(model: Model, opts: ElevationOptions): string {
-  const form = derive(model, { roofSketches: opts.roofSketches });
+  return elevationSheet(model, opts).svg;
+}
+
+export function elevationSheet(model: Model, opts: ElevationOptions): DrawingSheet {
+  return renderElevation(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+}
+
+export function renderElevation(
+  model: Model, views: ReturnType<typeof verticalViews>, opts: ElevationOptions,
+): DrawingSheet {
+  const { form } = views;
   if (opts.frame !== undefined) {
     const grid = model.frames?.get(opts.frame);
     if (!grid) throw new Error(`Undefined grid frame: ${opts.frame}`);
-    const section = elevationForm(form, opts.face, grid);
+    const section = views.elevation(opts.face, grid);
     const family = opts.face === "S" || opts.face === "N" ? 1 : 0;
     return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.frame} ${opts.face} elevation`,
       [], frameLineName(grid, family, 0));
   }
-  const section = elevationForm(form, opts.face);
+  const section = views.elevation(opts.face);
   return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.face} elevation`);
 }
 
@@ -144,14 +164,21 @@ function sheet(
   heading: string,
   guides: SectionGuide[] = [],
   parallelGridLine?: string,
-): string {
+): DrawingSheet {
   const palette = sheetPalette(opts.drawingStyle);
   const s = opts.scale ?? 0.05;
 
   // **Folded, never spread** — a wall is one body per interval, so a large building runs past the
   // limit on how many arguments a call may take.
   const ext = new Extent();
-  for (const e of section.entities) for (const p of e.polygon) ext.see(p.u, p.z);
+  const rooms: SectionEntity[] = [], matter: SectionEntity[] = [], openings: SectionEntity[] = [], beyond: SectionEntity[] = [];
+  for (const e of section.entities) {
+    for (const p of e.polygon) ext.see(p.u, p.z);
+    if (e.class === "beyond") beyond.push(e);
+    else if (e.of === "space") rooms.push(e);
+    else if (e.of === "opening") openings.push(e);
+    else matter.push(e);
+  }
   for (const guide of guides) {
     for (const p of guide.points) if (Number.isFinite(p.u) && Number.isFinite(p.z)) ext.see(p.u, p.z);
   }
@@ -173,31 +200,37 @@ function sheet(
   const MB = 84;
   const W = (maxU - minU) * s + ML + MR;
   const H = (maxZ - minZ) * s + MT + MB;
-  const sx = (u: number): number => r2((u - minU) * s + ML);
-  const sy = (z: number): number => r2((maxZ - z) * s + MT); // z is up on the page
-  const path2d = (poly: SectionPt[]): string =>
-    poly.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.u)} ${sy(p.z)}`).join(" ") + " Z";
+  const x = (u: number) => (u - minU) * s + ML;
+  const y = (z: number) => (maxZ - z) * s + MT;
+  const sx = (u: number) => r2(x(u));
+  const sy = (z: number) => r2(y(z));
+  const paths = (items: SectionEntity[]) => faces(items,
+    (a, b) => a.of !== "roof" && a.of !== "run" && a.of === b.of && a.ref === b.ref && a.kind === b.kind && a.depth === b.depth &&
+      a.polygon.length > 2 && b.polygon.length > 2,
+    e => e.polygon.map(p => ({ x: p.u, y: p.z })),
+  );
+  const point = (i: number, u: number, z: number) => `${i === 0 ? "M" : "L"} ${sx(u)} ${sy(z)}`;
+  const path2d = (e: SectionEntity, loops?: Pt[][]) => loops
+    ? loops.map(poly => poly.map((p, i) => point(i, p.x, p.y)).join(" ") + " Z").join(" ")
+    : e.polygon.map((p, i) => point(i, p.u, p.z)).join(" ") + " Z";
 
   const parts: string[] = openSheet(W, H, palette);
 
   // ---- the air the plane opened ----
   // Behind everything, because it is not a surface. It is the storey's volume, and it shows only
   // where nothing stands behind the plane to be seen instead.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of !== "space") continue;
-    parts.push(`<path d="${path2d(e.polygon)}" fill="${palette.room}"/>`);
+  for (const [e, loops] of paths(rooms)) {
+    parts.push(`<path d="${path2d(e, loops)}" fill="${palette.room}"/>`);
   }
 
   // ---- what stands behind the plane, far first ----
   // An opening sits inside the wall it pierces, at the same distance, so it is painted after the
   // walls of its own depth rather than being sorted against them by a tie nobody decided.
-  const beyond = section.entities
-    .filter((e) => e.class === "beyond")
-    .sort((a, b) => b.depth - a.depth || rank(a) - rank(b));
-  for (const e of beyond) {
+  beyond.sort((a, b) => b.depth - a.depth || rank(a) - rank(b));
+  for (const [e, loops] of paths(beyond)) {
     const face = e.of === "opening" ? palette.glass : memberInk(palette, e.of) ?? palette.beyond;
     parts.push(
-      `<path ${subjectAttrs(e.of, e.ref)} d="${path2d(e.polygon)}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
+      `<path ${subjectAttrs(e.of, e.ref)} d="${path2d(e, loops)}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
     );
   }
 
@@ -273,17 +306,15 @@ function sheet(
   // Solid ink, painted last, exactly as a plan paints its black bands last. There is no operation
   // that paints an opening back out in the paper colour: a wall arrives as the run of intervals its
   // openings split it into, so the hole is in it from the start.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of === "space" || e.of === "opening") continue;
+  for (const [e, loops] of paths(matter)) {
     const colour = memberInk(palette, e.of) ?? palette.ink;
     const stroke = e.polygon.length === 2 ? ` stroke="${colour}" stroke-width="1.4"` : "";
-    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(e.polygon)}" fill="${colour}"${stroke}/></g>`);
+    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(e, loops)}" fill="${colour}"${stroke}/></g>`);
   }
   // A leaf the plane cut is not matter in the way a wall is — it reads as the opening it fills.
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of !== "opening") continue;
+  for (const [e, loops] of paths(openings)) {
     parts.push(
-      `<path d="${path2d(e.polygon)}" fill="${e.kind === "window" ? palette.glass : palette.room}" stroke="${palette.ink}" stroke-width="1"/>`,
+      `<path d="${path2d(e, loops)}" fill="${e.kind === "window" ? palette.glass : palette.room}" stroke="${palette.ink}" stroke-width="1"/>`,
     );
   }
 
@@ -309,8 +340,7 @@ function sheet(
   }
 
   // ---- the rooms, named ----
-  for (const e of section.entities) {
-    if (e.class !== "cut" || e.of !== "space") continue;
+  for (const e of rooms) {
     const space = model.spaces.get(e.ref);
     if (!space) continue;
     const b = box(e.polygon);
@@ -324,7 +354,12 @@ function sheet(
   }
 
   parts.push(`<text x="${ML - 62}" y="${H - 18}" font-size="12" fill="${palette.ink}">${esc(heading)}</text>`, "</svg>");
-  return parts.join("\n") + "\n";
+  return {
+    svg: parts.join("\n") + "\n",
+    width: W,
+    height: H,
+    modelToSheet: [s, 0, 0, -s, x(0), y(0)],
+  };
 }
 
 /** Within one distance, walls before the openings that pierce them. */

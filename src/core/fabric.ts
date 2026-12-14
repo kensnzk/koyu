@@ -53,13 +53,13 @@ export interface Slab {
  *   `slab` を厚さに使い、上階が無ければ天井高の上に既定厚で載る。
  *   基壇の上の塔屋が覆わない部分に、書かずに屋根が現れる。
  */
-export function slabs(model: Model): Slab[] {
+export function slabs(model: Model, ordered = canonicalSpaceOrder(model), semiOutdoor?: ReadonlySet<string>): Slab[] {
   const levels = levelsSorted(model);
   const out: Slab[] = [];
   const byLevel = new Map<string, Space[]>();
   // Canonical order — the canonical form discards declaration order, so a surface that reads
   // it makes the shape a function of it (promise 1)
-  for (const s of canonicalSpaceOrder(model)) {
+  for (const s of ordered) {
     if (!hasRegion(s) || !s.level) continue;
     const arr = byLevel.get(s.level) ?? [];
     arr.push(s);
@@ -72,7 +72,7 @@ export function slabs(model: Model): Slab[] {
       const pieces = regionOf(s);
       const isVoid = isVoidSpace(s);
       const isExterior = isOutside(s);
-      const semi = isSemiOutdoor(model, s);
+      const semi = semiOutdoor?.has(s.path) ?? isSemiOutdoor(model, s);
       const isRun = runDecls(s).length > 0;
 
       // 床: 階のFLの下に床組みが下がる

@@ -7,8 +7,9 @@
 // ルートからも同じものが出ている (`@kensnzk/koyu`)。分けてあるのは、
 // **凍る面と凍らない面を、import 一行で見分けられるようにするため**である。
 
-export { DRAWING_STYLES, type DrawingStyle } from "./sheet.js";
-export { svgPlan, type PlanOptions } from "./plan.js";
+export { DRAWING_STYLES, type DrawingSheet, type DrawingStyle } from "./sheet.js";
+export { prepareDrawings } from "./prepare.js";
+export { planSheet, svgPlan, type PlanOptions } from "./plan.js";
 export {
   planMarks,
   SLIDE_GAP,
@@ -33,6 +34,8 @@ export {
   type SceneSubject,
 } from "./scene.js";
 export {
+  sectionSheet,
+  elevationSheet,
   svgSection,
   svgElevation,
   type ElevationOptions,

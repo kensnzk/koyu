@@ -9,13 +9,14 @@
 // the position where a cut crosses a run. The architectural convention and this renderer decide
 // whether a break becomes a diagonal zigzag and whether an arrowhead is open.
 
-import { derive, type DeriveOptions } from "../core/derive.js";
+import { derive, type DeriveOptions, type Form } from "../core/derive.js";
 import { allocatedPieces, displayName, polyBounds, gridRangeOutline, yGridAt, type Model, type Pt } from "../core/model.js";
 import { slopeText } from "../core/vertical.js";
 import { planMarks, type Mark } from "./marks.js";
 import { ARCHITECTURAL_PLAN_CONVENTION } from "./conventions/architectural.js";
+import { contours, faces } from "./contours.js";
 import { componentSvg } from "./component-svg.js";
-import { esc, Extent, openSheet, sheetPalette, subjectAttrs, type SheetOptions, type SheetPalette } from "./sheet.js";
+import { esc, Extent, openSheet, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions, type SheetPalette } from "./sheet.js";
 import { writtenOf } from "./written.js";
 
 export interface PlanOptions extends DeriveOptions, SheetOptions {
@@ -46,11 +47,18 @@ function axisOnSheet(a: Pt, b: Pt, width: number, height: number, inset: number)
 }
 
 export function svgPlan(model: Model, opts: PlanOptions = {}): string {
+  return planSheet(model, opts).svg;
+}
+
+export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
+  return renderPlan(model, derive(model, opts), opts);
+}
+
+export function renderPlan(model: Model, form: Form, opts: Omit<PlanOptions, keyof DeriveOptions>): DrawingSheet {
   const level = opts.level ?? Object.keys(model.levels)[0];
   if (!level) throw new Error("No level is defined");
   const scale = opts.scale ?? 0.05;
 
-  const form = derive(model, opts);
   const plan = form.plans.find((p) => p.level === level);
   const rooms = form.spaces.filter((s) => s.level === level);
   if (!plan) throw new Error(`There is no plan on level ${level}`);
@@ -99,13 +107,12 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
     );
   }
 
-  // Space faces are the cut through volume. A shared fill and no outline make split convex pieces
-  // read as one room. Indoor, outdoor and semi-outdoor spaces have distinct fills.
   for (const s of rooms) {
-    const isVoid = s.void;
-    for (const poly of s.outline) {
-      parts.push(fill(poly, isVoid ? palette.paper : s.outside ? palette.outdoor : s.semiOutdoor ? palette.semiOutdoor : palette.room));
-      if (isVoid) {
+    const colour = s.void ? palette.paper : s.outside ? palette.outdoor : s.semiOutdoor ? palette.semiOutdoor : palette.room;
+    const loops = contours(s.outline) ?? s.outline;
+    if (loops.length) parts.push(`<path d="${loops.map(path2d).join(" ")}" fill="${colour}"/>`);
+    if (s.void) {
+      for (const poly of s.outline) {
         // Void: dashed diagonals are a paper convention.
         const r = polyBounds(poly);
         parts.push(
@@ -224,7 +231,6 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
   // Marks copy Form geometry. This page adds only colour, weight, dash, glyph and wording; another
   // consumer can render the same marks differently.
   const marks = planMarks(form, level);
-  const written = writtenOf(model);
   const segByRef = new Map(form.segs.map((g) => [g.ref, g]));
   // A generic room label over a stair repeats what the treads already say and obscures the arrow.
   // Seed the set from actual stair runs, then follow only vertical boundaries connected to them so
@@ -245,7 +251,16 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
       }
     }
   }
-  for (const k of marks) {
+  // A boundary reference may cover several sides of the same space.
+  const segments = new Map<Pt[], number>();
+  form.boundaries.forEach((b, i) => {
+    if (b.level !== level || !b.material || b.material.panels.length < 2) return;
+    for (const p of b.material.panels) segments.set(p.footprint, i);
+  });
+  const painted = faces(marks, (a, b) =>
+    a.role === "wall" && b.role === "wall" && segments.has(a.polygon!) &&
+    segments.get(a.polygon!) === segments.get(b.polygon!), k => k.polygon!);
+  for (const [k, loops] of painted) {
     switch (k.role) {
       // Space faces and subdivision bands are rendered from their full outlines elsewhere. Upper
       // void projections are deliberately placed behind space labels.
@@ -261,7 +276,7 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
       // order, so a harmless source reorder cannot move the note to another boundary.
       case "seg": {
         parts.push(fill(k.polygon!, palette.segment));
-        const spec = written.segSpec(k.written!.boundary, k.written!.index!);
+        const spec = writtenOf(model).segSpec(k.written!.boundary, k.written!.index!);
         const g = segByRef.get(k.ref);
         if (typeof spec === "string" && g) {
           const h = g.segment.horizontal;
@@ -292,7 +307,7 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
       // Only intervals and columns cut by the plane become black bodies. Sill walls lie below the
       // cut; no paper-coloured mask is needed to erase openings.
       case "wall":
-        parts.push(fill(k.polygon!, palette.ink));
+        parts.push(loops ? `<path d="${loops.map(path2d).join(" ")}" fill="${palette.ink}"/>` : fill(k.polygon!, palette.ink));
         break;
       case "column":
         parts.push(`<g ${subjectAttrs(k.of, k.ref)}>${fill(k.polygon!, palette.ink)}</g>`);
@@ -507,7 +522,12 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
   parts.push(`<text x="${M - 62}" y="${H - 18}" font-size="12" fill="${palette.ink}">${esc(title)}</text>`);
 
   parts.push("</svg>");
-  return parts.join("\n") + "\n";
+  return {
+    svg: parts.join("\n") + "\n",
+    width: W,
+    height: H,
+    modelToSheet: [scale, 0, 0, -scale, sx(0), sy(0)],
+  };
 }
 
 type Line = (

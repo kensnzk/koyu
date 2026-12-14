@@ -16,6 +16,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { derive, DERIVATION_CONSTANTS, levelPitch } from "../src/core/derive.js";
 import { segmentLength } from "../src/core/graph.js";
+import { columnsFor, isIndoor, isSemiOutdoor } from "../src/core/model.js";
 import { parse } from "../src/core/parse.js";
 import { TOLERANCES } from "../src/core/tolerance.js";
 import { parseFile } from "../src/parse-file.js";
@@ -34,6 +35,27 @@ const EXAMPLES = [
 
 const digest = (file: string): string =>
   createHash("sha256").update(JSON.stringify(derive(parseFile(join(root, file))))).digest("hex").slice(0, 16);
+
+test("derived floors and columns agree with independent space and column queries", () => {
+  const model = parse(`muro 1.9
+grid X 0 3000 6000 9000
+grid Y 0 4000
+level L1 0 h:2700 slab:300
+level L2 3000 h:2700 slab:300
+space /out outside:1
+space /L1/deck terrace X1..X4 Y1..Y2
+space /L2/room room X1..X2 Y1..Y2
+boundary /L1/deck /out air:1
+column 300 L1
+`);
+  const form = derive(model);
+  for (const s of form.spaces) {
+    const space = model.spaces.get(s.path)!;
+    assert.equal(s.indoor, isIndoor(model, space));
+    assert.equal(s.semiOutdoor, isSemiOutdoor(model, space));
+  }
+  assert.deepEqual(form.columns.map(c => c.grid), columnsFor(model, "L1").map(c => c.grid));
+});
 
 // ---- 1. Golden fingerprints ----
 
