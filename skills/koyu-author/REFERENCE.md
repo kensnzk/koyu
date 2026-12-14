@@ -201,6 +201,8 @@ derived from where the two spaces touch; you never give it coordinates.
   spaces that do not touch (BND04), a boundary naming a space that does not
   exist (REF01).
 
+For return stairs, `flight-offsets` measures two transverse spans from the low coordinate and `arrival-offset` measures from the departure end in mm. Use them in place of `flights` and `arrival-at` respectively.
+
 ## Openings
 
 `door` and `window`, indented under a boundary. `w:` is required (in mm, or

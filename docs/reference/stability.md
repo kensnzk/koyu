@@ -9,7 +9,7 @@ mode: reference
 
 ## The version lines
 
-Muro 1.9 retains canonical format 2.0. Explicit station names and end gaps require a reader that accepts 1.9. Earlier editions retain their station and opening semantics and canonical bytes.
+Muro 1.9 retains canonical format 2.0. Explicit station names, end gaps and stair distances require a reader that accepts 1.9. Earlier editions retain their station and opening semantics and canonical bytes.
 
 Each is counted independently. Mixing them makes it impossible to say which promise was broken.
 

@@ -127,6 +127,8 @@ The level cannot be settled. [SUF02](./suf.md) fires alongside this — another 
 
 ## RUN05 — invalid form {#run05}
 
+A return stair also receives RUN05 for incompatible or out-of-range [stair dimensions](../muro/vertical-circulation.md#stair-dimensions-in-the-enclosure).
+
 `error`
 
 ```muro-bad

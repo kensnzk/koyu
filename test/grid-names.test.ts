@@ -103,6 +103,30 @@ test("over replaces a named door's dimension without retaining its previous end"
   assert.equal(derive(m).openings[0]!.cx,2350);
 });
 
+test("return stair distances match equivalent grid stations on either axis in both directions", () => {
+  for (const up of ["N","S","E","W"]) {
+    const x = up === "N" || up === "S";
+    const start = up === "N" || up === "E";
+    const text = `muro 1.9
+grid X 1000:01 7000:02
+grid Y 3000:03 9000:04
+level L1 0 h:2600
+level L2 3200 h:2600
+space /L1/s 01..02 03..04 stair:${up} form:return entry:1000 landing:1400 flight-offsets:0..2400,3000..6000 arrival-offset:650
+space /L2/s 01..02 03..04
+stack s L1..L2 type:stair`;
+    const cross = x ? "01" : "03";
+    const ref = start ? (x ? "03":"01")+"+650" : (x ? "04":"02")+"-650";
+    const grid = text.replace(/flight-offsets:.*650/, `flights:${cross}..${cross}+2400,${cross}+3000..${cross}+6000 arrival-at:${ref}`);
+    assert.deepEqual(errors(text),[]);
+    assert.deepEqual(errors(grid),[]);
+    assert.deepEqual(derive(parse(text)).runs,derive(parse(grid)).runs);
+    assert.ok(errors(text.replace("650","650 arrival-at:"+ref)).includes("RUN05"));
+    assert.ok(errors(text.replace("2400","3200")).includes("RUN05"));
+    assert.ok(errors(text.replace("650","4800")).includes("RUN05"));
+  }
+});
+
 test("an instance can replace an asset gap and unused assets still respect version and position rules", () => {
   const text = room.replace("boundary", "asset D door w:900 from-end:150\nboundary") + "door D at:0.5";
   assert.equal(derive(parse(text)).openings[0]!.cx, 1500);
@@ -110,6 +134,22 @@ test("an instance can replace an asset gap and unused assets still respect versi
   assert.throws(() => parse("muro 1.8\nasset D door w:900 from-end:120"), /require muro 1.9/);
   assert.throws(() => parse("muro 1.9\nasset W window w:900 at:X1"), /wall interval/);
   assert.throws(() => parse("muro 1.9\nasset D door w:900 from-start:10 from-end:20"), /only one/);
+});
+
+test("numeric stair station names preserve zeroes and never become distances", () => {
+  const text = `muro 1.9
+grid X 0 6000
+grid Y 1000:1 1650:01 7000:2
+level L1 0 h:2600
+level L2 3200 h:2600
+space /L1/s X1..X2 1..2 stair:N form:return entry:1000 landing:1400 arrival-at:01
+space /L2/s X1..X2 1..2
+stack s L1..L2 type:stair`;
+  assert.deepEqual(errors(text),[]);
+  const m = parse(text);
+  assert.equal(m.spaces.get("/L1/s")!.attrs["arrival-at"],"01");
+  assert.equal(derive(m).runs[0]!.parts[2]!.t0,650);
+  assert.deepEqual(derive(m).runs,derive(parse(text.replace("arrival-at:01","arrival-offset:650"))).runs);
 });
 
 test("gaps follow the true wall distance in a rotated enclosure and require one segment", () => {

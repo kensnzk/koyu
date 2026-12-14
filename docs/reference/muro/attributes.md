@@ -100,6 +100,8 @@ turn on /L1/b is one of R / L: turn:X
 | `form` | interpreted | `straight` / `return` | whether the run turns back |
 | `turn` | interpreted | `R` / `L` | which way it turns |
 | `entry` | interpreted | positive number, mm | depth of the boarding floor |
+| `flight-offsets` | interpreted | two transverse spans in mm | flight edges from the low-coordinate side of the enclosure |
+| `arrival-offset` | interpreted | nonnegative mm | distance from the departure end of the enclosure |
 | `arrival-at` | interpreted | longitudinal grid reference | upper end of a [returning stair flight](vertical-circulation.md#an-independent-arrival-line) |
 | `landing` | interpreted | positive number, mm | depth of the intermediate landing |
 | `riser` | interpreted | positive number, mm | the maximum riser |

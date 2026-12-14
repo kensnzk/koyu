@@ -83,6 +83,11 @@ function checkPositionVersion(model: Model): void {
   if (!local) {
     const named = namedStationSource(model);
     if (named) throw new SourceError(named.line, "Explicit grid names require muro 1.9", named.file, "VER13");
+    for (const s of model.spaces.values()) {
+      if (s.attrs["flight-offsets"] !== undefined || s.attrs["arrival-offset"] !== undefined) {
+        throw new SourceError(s.line, "Stair offsets require muro 1.9", s.file, "VER13");
+      }
+    }
   }
   for (const asset of model.assets.values()) {
     if (asset.kind === "component" || !hasPosition(asset.attrs)) continue;
