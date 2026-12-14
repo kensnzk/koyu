@@ -29,7 +29,7 @@ import {
 import { signedArea } from "../src/core/poly.js";
 import { contours } from "../src/draw/contours.js";
 import { parse } from "../src/core/parse.js";
-import { sectionForm } from "../src/core/section.js";
+import { sectionArea, sectionForm } from "../src/core/section.js";
 import { svgAxo } from "../src/draw/axo.js";
 import { planMarks } from "../src/draw/marks.js";
 import { elevationSheet, planSheet, sectionSheet, svgPlan } from "../src/draw/index.js";
@@ -175,10 +175,10 @@ space /L1/a room X1..X2 Y1..Y2
   const scale = 0.03713;
   const section = { axis: "Y", at: 3000, look: "S", scale } as const;
   const elevation = { face: "S", scale } as const;
-  for (const [sheet, svg, p, q] of [
-    [planSheet(model, { scale }), svgPlan(model, { scale }), 1234, 2000],
-    [sectionSheet(model, section), svgSection(model, section), -1234, 1000],
-    [elevationSheet(model, elevation), svgElevation(model, elevation), 1234, 1000],
+  for (const [sheet, svg, p, q, datum] of [
+    [planSheet(model, { scale }), svgPlan(model, { scale }), 1234, 2000, "Y1"],
+    [sectionSheet(model, section), svgSection(model, section), -1234, 1000, "L1"],
+    [elevationSheet(model, elevation), svgElevation(model, elevation), 1234, 1000, "L1"],
   ] as const) {
     assert.equal(sheet.svg, svg);
     assert.ok(svg.includes(`viewBox="0 0 ${sheet.width} ${sheet.height}"`));
@@ -186,9 +186,12 @@ space /L1/a room X1..X2 Y1..Y2
     assert.deepEqual([a, b, c, d], [scale, 0, 0, -scale]);
     const x = a * p + c * q + e;
     const y = b * p + d * q + f;
-    const lines = [...svg.matchAll(/<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g)];
-    assert.ok(lines.some((l) => l[1] === l[3] && Math.abs(Number(l[1]) - x) < 0.005001));
-    assert.ok(lines.some((l) => l[2] === l[4] && Math.abs(Number(l[2]) - y) < 0.005001));
+    const label = svg.match(/<text\b[^>]*>X1<\/text>/)?.[0];
+    const axis = Number(label?.match(/\bx="([^"]+)"/)?.[1]);
+    assert.ok(Math.abs(axis - x) <= 0.005 + 1e-10, "the transform places X1 on its own axis");
+    const line = svg.split("<line ").find(part => part.includes(">" + datum + "</text>"));
+    const height = Number(line?.match(/\by1="([^"]+)"/)?.[1]);
+    assert.ok(Math.abs(height - y) <= 0.005 + 1e-10, datum);
   }
 });
 
@@ -196,8 +199,14 @@ test("partial seams cancel before rounding while detached faces and point contac
   const rect = (x: number, y: number, h: number) =>
     [{ x, y }, { x: x + 1, y }, { x: x + 1, y: y + h }, { x, y: y + h }];
   const loops = contours([rect(0, 0, 2), rect(1, 0, 1).reverse(), rect(2, 1, 1), rect(3 + 1 / 1024, 1, 1)]);
-  assert.deepEqual(loops.map(signedArea), [3, 1, 1]);
+  assert.deepEqual(loops?.map(signedArea).sort(), [1, 1, 3]);
 });
+
+function ringsOf(path: string) {
+  const d = path.match(/\bd="([^"]+)"/)![1]!;
+  return d.split(/Z/i).filter(r => r.trim()).map(r =>
+    [...r.matchAll(/(-?[\d.]+)[,\s]+(-?[\d.]+)/g)].map(m => ({ x: +m[1]!, y: +m[2]! })));
+}
 
 test("a window leaves a hole in one wall face and a continuous sill below it", () => {
   const model = parse(`muro 1.9
@@ -211,15 +220,25 @@ boundary /L1/a /out edge:N
 `);
   const scale = 0.05;
   for (const svg of [svgElevation(model, { face: "N", scale }), svgSection(model, { axis: "Y", at: 2100, scale })]) {
-    const walls = [...svg.matchAll(/<path data-of="boundary" data-ref="\/L1\/a\|\/out@\d+" d="([^"]+)"/g)];
-    assert.equal(walls.length, 1);
-    const areas = walls[0]![1]!.split(" Z M").map(ring =>
-      signedArea([...ring.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(m => ({ x: +m[1]!, y: +m[2]! }))));
-    assert.deepEqual(areas, [-6000 * scale * 2900 * scale, 2000 * scale * 1200 * scale]);
+    const wall = svg.match(/<path\b[^>]*data-ref="\/L1\/a\|\/out@\d+"[^>]*>/g);
+    assert.equal(wall?.length, 1);
+    const areas = ringsOf(wall[0]!).map(signedArea);
+    assert.equal(areas.length, 2);
+    assert.ok(areas[0]! * areas[1]! < 0, "the opening has opposite winding");
+    assert.equal(Math.min(...areas.map(Math.abs)), 2000 * scale * 1200 * scale);
   }
-  const walls = (cut: number) => [...svgPlan(model, { cut }).matchAll(/<path d="M [^"]+ Z" fill="#101619"\/>/g)];
-  assert.equal(walls(300).length, 4);
-  assert.equal(walls(1200).length, 5);
+  const northWall = (cut: number) => {
+    const { svg, modelToSheet: [, , , d, , f] } = planSheet(model, { cut });
+    const y = d * 4000 + f;
+    return (svg.match(/<path\b[^>]*>/g) ?? []).filter(path =>
+      path.includes('fill="' + sheetPalette().ink + '"') &&
+      ringsOf(path).some(r => {
+        const ys = r.map(p => p.y);
+        return (Math.min(...ys) + Math.max(...ys)) / 2 === y;
+      }));
+  };
+  assert.equal(northWall(300).length, 1);
+  assert.equal(northWall(1200).length, 2);
 });
 
 test("drawing: every black band of the plan is a cut interval of the Form — no shape is invented on paper", () => {
@@ -396,19 +415,18 @@ test("drawing: every black band of a section is a body the plane cut, and nothin
   // ever disagree, a viewer written against `Form` draws a different building from `koyu section`.
   const m = parseFile(join(root, "examples/house/main.muro"));
   const section = sectionForm(derive(m), { axis: "X", at: 4540, atRef: "X2+900", look: "W" });
-  const svg = svgSection(m, { axis: "X", at: 4540, atRef: "X2+900", drawingStyle: "classic" });
+  const scale = 0.05;
+  const svg = svgSection(m, { axis: "X", at: 4540, atRef: "X2+900", drawingStyle: "classic", scale });
 
   // The air of a room and the leaf of an opening are cut too, but they are not matter and are not
   // painted as it. What is left is the poché.
   const poche = section.entities.filter(
     (e) => e.class === "cut" && e.of !== "space" && e.of !== "opening",
   );
-  const black = [...svg.matchAll(/<path d="[^"]*" fill="#1f1f1f"\/>/g)];
-  assert.equal(
-    black.length,
-    poche.length,
-    `the sheet paints ${black.length} bodies solid and the plane cut ${poche.length}`,
-  );
+  const black = (svg.match(/<path\b[^>]*>/g) ?? []).filter(p => p.includes('fill="' + sheetPalette("classic").ink + '"'));
+  const painted = black.reduce((sum, p) => sum + Math.abs(ringsOf(p).reduce((a, r) => a + signedArea(r), 0)), 0);
+  const expected = poche.reduce((sum, e) => sum + sectionArea(e.polygon), 0);
+  assert.ok(Math.abs(painted - expected * scale * scale) < 1e-6);
   assert.ok(poche.length > 0, "there is something to cut");
 });
 

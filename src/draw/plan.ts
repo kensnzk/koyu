@@ -106,7 +106,7 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
 
   for (const s of rooms) {
     const colour = s.void ? palette.paper : s.outside ? palette.outdoor : s.semiOutdoor ? palette.semiOutdoor : palette.room;
-    const loops = contours(s.outline);
+    const loops = contours(s.outline) ?? s.outline;
     if (loops.length) parts.push(`<path d="${loops.map(path2d).join(" ")}" fill="${colour}"/>`);
     if (s.void) {
       for (const poly of s.outline) {
@@ -257,7 +257,7 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
   });
   const painted = faces(marks, (a, b) =>
     a.role === "wall" && b.role === "wall" && segments.has(a.polygon!) &&
-    segments.get(a.polygon!) === segments.get(b.polygon!), k => k.polygon ?? []);
+    segments.get(a.polygon!) === segments.get(b.polygon!), k => k.polygon!);
   for (const [k, loops] of painted) {
     switch (k.role) {
       // Space faces and subdivision bands are rendered from their full outlines elsewhere. Upper
@@ -305,7 +305,7 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
       // Only intervals and columns cut by the plane become black bodies. Sill walls lie below the
       // cut; no paper-coloured mask is needed to erase openings.
       case "wall":
-        parts.push(`<path d="${loops.map(path2d).join(" ")}" fill="${palette.ink}"/>`);
+        parts.push(loops ? `<path d="${loops.map(path2d).join(" ")}" fill="${palette.ink}"/>` : fill(k.polygon!, palette.ink));
         break;
       case "column":
         parts.push(`<g ${subjectAttrs(k.of, k.ref)}>${fill(k.polygon!, palette.ink)}</g>`);
