@@ -216,6 +216,25 @@ rounding. A single path can contain several contours, including holes for
 openings. Separate depths, cut and background faces, roof facets and stair
 steps retain their boundaries. The Form retains the individual pieces.
 
+## Multiple sheets from one model
+
+`prepareDrawings` derives the Form once. Its first section or elevation also
+prepares the bodies for subsequent vertical views. Each call returns a fresh
+`DrawingSheet`. The drawing set does not retain the SVGs.
+
+```ts
+import { prepareDrawings } from "@kensnzk/koyu/draw";
+
+const drawings = prepareDrawings(model, { cut: 1200 });
+const plan = drawings.planSheet({ level: "L1" });
+const section = drawings.sectionSheet({ axis: "X", at: 1500 });
+const elevation = drawings.elevationSheet({ face: "S" });
+```
+
+Keep the model unchanged while using the set. Prepare a new set for a new
+model, plan cut height or `roofSketches` setting. A directed section still
+takes its own `cut` line.
+
 ## SVG palettes
 
 Pass `drawingStyle` in the options of `svgPlan`, `svgSection`, `svgElevation` or `svgAxo`. Each renderer defaults to `ink`. The `@kensnzk/koyu/draw` entry point exports `DRAWING_STYLES` and the `DrawingStyle` type.

@@ -15,8 +15,7 @@ import { derive, type DeriveOptions, type Form } from "../core/derive.js";
 import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model, type Pt } from "../core/model.js";
 import {
   defaultLook,
-  elevationForm,
-  sectionForm,
+  verticalViews,
   type FormSection,
   type LineFormSection,
   type SectionLine,
@@ -91,9 +90,15 @@ export function svgSection(model: Model, opts: SectionOptions | LineSectionOptio
 }
 
 export function sectionSheet(model: Model, opts: SectionOptions | LineSectionOptions): DrawingSheet {
-  const form = derive(model, { roofSketches: opts.roofSketches });
+  return renderSection(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+}
+
+export function renderSection(
+  model: Model, views: ReturnType<typeof verticalViews>, opts: SectionOptions | LineSectionOptions,
+): DrawingSheet {
+  const { form } = views;
   if ("cut" in opts) {
-    const section = sectionForm(form, {
+    const section = views.section({
       cut: opts.cut,
       ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     });
@@ -101,7 +106,7 @@ export function sectionSheet(model: Model, opts: SectionOptions | LineSectionOpt
     return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — section along ${where}`, opts.guides);
   }
   const look = opts.look ?? defaultLook(opts.axis);
-  const section = sectionForm(form, {
+  const section = views.section({
     axis: opts.axis,
     at: opts.at,
     ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
@@ -123,16 +128,22 @@ export function svgElevation(model: Model, opts: ElevationOptions): string {
 }
 
 export function elevationSheet(model: Model, opts: ElevationOptions): DrawingSheet {
-  const form = derive(model, { roofSketches: opts.roofSketches });
+  return renderElevation(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+}
+
+export function renderElevation(
+  model: Model, views: ReturnType<typeof verticalViews>, opts: ElevationOptions,
+): DrawingSheet {
+  const { form } = views;
   if (opts.frame !== undefined) {
     const grid = model.frames?.get(opts.frame);
     if (!grid) throw new Error(`Undefined grid frame: ${opts.frame}`);
-    const section = elevationForm(form, opts.face, grid);
+    const section = views.elevation(opts.face, grid);
     const family = opts.face === "S" || opts.face === "N" ? 1 : 0;
     return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.frame} ${opts.face} elevation`,
       [], frameLineName(grid, family, 0));
   }
-  const section = elevationForm(form, opts.face);
+  const section = views.elevation(opts.face);
   return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.face} elevation`);
 }
 

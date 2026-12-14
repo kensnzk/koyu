@@ -9,7 +9,7 @@
 // the position where a cut crosses a run. The architectural convention and this renderer decide
 // whether a break becomes a diagonal zigzag and whether an arrowhead is open.
 
-import { derive, type DeriveOptions } from "../core/derive.js";
+import { derive, type DeriveOptions, type Form } from "../core/derive.js";
 import { allocatedPieces, displayName, polyBounds, gridRangeOutline, yGridAt, type Model, type Pt } from "../core/model.js";
 import { slopeText } from "../core/vertical.js";
 import { planMarks, type Mark } from "./marks.js";
@@ -51,11 +51,14 @@ export function svgPlan(model: Model, opts: PlanOptions = {}): string {
 }
 
 export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
+  return renderPlan(model, derive(model, opts), opts);
+}
+
+export function renderPlan(model: Model, form: Form, opts: Omit<PlanOptions, keyof DeriveOptions>): DrawingSheet {
   const level = opts.level ?? Object.keys(model.levels)[0];
   if (!level) throw new Error("No level is defined");
   const scale = opts.scale ?? 0.05;
 
-  const form = derive(model, opts);
   const plan = form.plans.find((p) => p.level === level);
   const rooms = form.spaces.filter((s) => s.level === level);
   if (!plan) throw new Error(`There is no plan on level ${level}`);
@@ -228,7 +231,6 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
   // Marks copy Form geometry. This page adds only colour, weight, dash, glyph and wording; another
   // consumer can render the same marks differently.
   const marks = planMarks(form, level);
-  const written = writtenOf(model);
   const segByRef = new Map(form.segs.map((g) => [g.ref, g]));
   // A generic room label over a stair repeats what the treads already say and obscures the arrow.
   // Seed the set from actual stair runs, then follow only vertical boundaries connected to them so
@@ -274,7 +276,7 @@ export function planSheet(model: Model, opts: PlanOptions = {}): DrawingSheet {
       // order, so a harmless source reorder cannot move the note to another boundary.
       case "seg": {
         parts.push(fill(k.polygon!, palette.segment));
-        const spec = written.segSpec(k.written!.boundary, k.written!.index!);
+        const spec = writtenOf(model).segSpec(k.written!.boundary, k.written!.index!);
         const g = segByRef.get(k.ref);
         if (typeof spec === "string" && g) {
           const h = g.segment.horizontal;

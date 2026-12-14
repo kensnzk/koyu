@@ -32,7 +32,7 @@ import { parse } from "../src/core/parse.js";
 import { sectionArea, sectionForm } from "../src/core/section.js";
 import { svgAxo } from "../src/draw/axo.js";
 import { planMarks } from "../src/draw/marks.js";
-import { elevationSheet, planSheet, sectionSheet, svgPlan } from "../src/draw/index.js";
+import { elevationSheet, planSheet, prepareDrawings, sectionSheet, svgPlan } from "../src/draw/index.js";
 import { svgElevation, svgSection } from "../src/draw/section.js";
 import { sheetPalette, type DrawingStyle } from "../src/draw/sheet.js";
 import { parseFile } from "../src/parse-file.js";
@@ -164,6 +164,17 @@ const ringKey = (pts: Array<[number, number]>): string => {
   const r = rot([...s].reverse());
   return f < r ? f : r;
 };
+
+test("prepared sheets match independent drawings with the same derivation options", () => {
+  const model = parse(SRC);
+  const drawings = prepareDrawings(model, { cut: 300 });
+  const axis = { axis: "X", at: 1500 } as const;
+  const line = { cut: { x1: 0, y1: 0, x2: 8000, y2: 9000 } };
+  assert.deepEqual(drawings.sectionSheet(axis), sectionSheet(model, axis));
+  assert.deepEqual(drawings.elevationSheet({ face: "W" }), elevationSheet(model, { face: "W" }));
+  assert.deepEqual(drawings.sectionSheet(line), sectionSheet(model, line));
+  assert.deepEqual(drawings.planSheet(), planSheet(model, { cut: 300 }));
+});
 
 test("sheet matrices place grid and level lines in the rendered viewport", () => {
   const model = parse(`muro 1.9
