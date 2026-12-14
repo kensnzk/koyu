@@ -44,7 +44,7 @@ grid X 0 6400 12800 19200
 grid Y 0 5600 7600 13200
 ```
 
-Coordinates only; names are automatic. X coordinates become X1 X2 X3… west to
+Give each station a unique literal name (`grid Y 0:Y3 1800:Y3′ 6300:Y4`) or omit all names in that family. With automatic names, X coordinates become X1 X2 X3… west to
 east, Y coordinates become Y1 Y2… south to north. Indices start at 1; there is
 no X0.
 

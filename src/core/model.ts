@@ -250,11 +250,12 @@ export interface Level {
 }
 
 export interface GridAxis {
-  /** 通り名 (X1, X2, ...) */
+  namedAt?: { line: number; file?: string };
+  /** Station names in coordinate order. */
   names: string[];
   /** 座標 mm */
   coords: number[];
-  /** Y-family northing change per millimetre east; coordinates are intercepts on X1. */
+  /** Y-family rise per millimetre east from the first X station. */
   slope?: number;
   slopeSource?: { line: number; file?: string };
 }
@@ -267,6 +268,7 @@ export interface GridFrame {
   origin: Pt;
   basis: [Pt, Pt];
   coords: [number[], number[]];
+  names?: [string[] | undefined, string[] | undefined];
   line: number;
   file?: string;
 }
@@ -301,21 +303,21 @@ export interface GridPosition {
   coord: number;
 }
 
-/**
- * A grid reference — `X2`, `X2+600`, `Y3-150` — resolved to an axis and a coordinate in mm.
- * `undefined` when the spelling is not a grid reference, or names no declared line.
- *
- * **This is the one place the spelling is read.** The notation writes no coordinate directly
- * (docs/reference/muro/positions.md), so every position in a source is a reference in this form:
- * an opening's `at:`, a `seg`'s, the endpoints of a drawn line. A caller outside the parser — the
- * `--at` of a section, say — resolves through here rather than through a second copy of the
- * pattern, because two copies is how `--at X3+450` and `at:X3+450` come to disagree.
- *
- * The names are machine-generated (`X1`, `Y2`, …), never written by the author, so the pattern is
- * the whole grammar: an axis letter, a line number, and at most one signed whole-millimetre offset.
- */
+/** Literal station name followed by an optional signed offset in whole millimetres. */
+const stationRef = /^([^+\-]+)([+-]\d+)?$/u;
+
+export function frameLineName(frame: GridFrame, index: 0 | 1, i: number): string {
+  return frame.names?.[index]?.[i] ?? frame.name[index]! + (i + 1);
+}
+
+export function familyFrame(model: Model, family: string): GridFrame | undefined {
+  if (family.length !== 1) return undefined;
+  for (const f of model.frames?.values() ?? []) if (f.name.includes(family)) return f;
+  return undefined;
+}
+
 export function gridRef(model: Model, token: string): GridPosition | undefined {
-  const m = /^([XY]\d+)([+-]\d+)?$/.exec(token);
+  const m = stationRef.exec(token);
   if (!m) return undefined;
   const offset = m[2] ? Number(m[2]) : 0;
   for (const axis of ["X", "Y"] as const) {
@@ -335,7 +337,7 @@ export function yGridAt(model: Model, intercept: number, x: number): number {
 /** Frame-local scalar station, including an optional offset in whole millimetres. */
 export function frameGridRef(model: Model, token: string): FrameGridPosition | undefined {
   if (!model.frames?.size) return undefined;
-  const match = /^([A-Z]\d+)([+-]\d+)?$/.exec(token);
+  const match = stationRef.exec(token);
   if (!match) return undefined;
   const local = model.axes?.get(match[1]!)?.local;
   if (!local) return undefined;
@@ -386,7 +388,7 @@ export function canonicalPointRef(model: Model, token: string): string {
   const [a, b] = token.split(",") as [string, string];
   const localA = frameGridRef(model, a), localB = frameGridRef(model, b);
   if (localA && localB && localA.frame === localB.frame) return localA.index === 0 ? token : `${b},${a}`;
-  const rank = (ref: string): number => axes.has(ref) || frameGridRef(model, ref) ? 1 : ref.startsWith("X") ? 0 : 2;
+  const rank = (ref: string): number => axes.has(ref) || frameGridRef(model, ref) ? 1 : gridRef(model, ref)?.axis === "X" ? 0 : 2;
   const order = rank(a) - rank(b) || compareCanonical(a, b);
   return order <= 0 ? token : `${b},${a}`;
 }
@@ -1496,8 +1498,11 @@ export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | Foundati
   return definition;
 }
 
-export function canonicalFrame(frame: GridFrame): Record<string, string | number | number[]> {
-  return { at: frame.at, angle: frame.angle, [frame.name[0]!]: frame.coords[0], [frame.name[1]!]: frame.coords[1] };
+export function canonicalFrame(frame: GridFrame): Record<string, string | number | number[] | string[]> {
+  const [a, b] = [frame.name[0]!, frame.name[1]!];
+  return { at: frame.at, angle: frame.angle, [a]: frame.coords[0], [b]: frame.coords[1],
+    ...(frame.names?.[0] ? { [`names${a}`]: frame.names[0] } : {}),
+    ...(frame.names?.[1] ? { [`names${b}`]: frame.names[1] } : {}) };
 }
 
 export function toCanonical(model: Model): string {
@@ -1558,6 +1563,8 @@ export function toCanonical(model: Model): string {
     ...(model.azimuth ? { azimuth: model.azimuth.deg } : {}),
     grid: {
       X: model.grid.X.coords, Y: model.grid.Y.coords,
+      ...(model.grid.X.namedAt ? { namesX: model.grid.X.names } : {}),
+      ...(model.grid.Y.namedAt ? { namesY: model.grid.Y.names } : {}),
       ...(model.grid.Y.slope ? { slopeY: model.grid.Y.slope } : {}),
     },
     ...(model.frames?.size ? { frames: new Map([...model.frames].sort(([a],[b]) => compareCanonical(a,b))

@@ -11,6 +11,8 @@ import {
   type Boundary,
   canonicalPointRef,
   frameAxisEndpoints,
+  frameLineName,
+  familyFrame,
   type GridFrame,
   DEFAULT_LANGUAGE_VERSION,
   type Edge,
@@ -78,6 +80,10 @@ interface BandMember {
 
 function checkPositionVersion(model: Model): void {
   const local = isNewerVersion(model.version, "1.8");
+  if (!local) {
+    const named = namedStationSource(model);
+    if (named) throw new SourceError(named.line, "Explicit grid names require muro 1.9", named.file, "VER13");
+  }
   for (const asset of model.assets.values()) {
     if (asset.kind === "component" || !hasPosition(asset.attrs)) continue;
     const gap = asset.attrs["from-start"] !== undefined || asset.attrs["from-end"] !== undefined;
@@ -475,7 +481,7 @@ function ingest(
         // 上書き (合成の規則2・4)。**定義ではない** — 対象が既に無ければエラーである
         model.compositionEdits.push({ word: "over", subject: rest.join(" "), line: ln, file });
         over = resolveOverTarget(model, rest, ln);
-        const attrs = parseAttrs(rest.filter((t) => t.includes(":") && !t.startsWith("/")), ln);
+        const attrs = parseAttrs(rest.filter((t) => t.includes(":") && !t.startsWith("/")), ln, over.kind === "space" && namedStationSource(model) ? ["arrival-at"] : []);
         const subject = overSubject(over);
         for (const [key, v] of Object.entries(attrs)) {
           switch (over.kind) {
@@ -692,7 +698,7 @@ function ingest(
         if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name) || /^[XY](?:\d+)?$/.test(name)) {
           throw new SourceError(ln, `Invalid or reserved axis name: ${name}`);
         }
-        if (model.axes?.has(name)) throw new SourceError(ln, `Duplicate named axis: ${name}`);
+        if (lineExists(model, name)) throw new SourceError(ln, `Duplicate named axis: ${name}`);
         for (const ref of [start, end]) {
           const words = ref.split(",");
           if (words.length !== 2 || words.some(word => !gridRef(model, word))) {
@@ -714,7 +720,7 @@ function ingest(
         if (model.grid[axis].coords.length > 0) {
           throw new SourceError(ln, `grid ${axis} is declared once (in the base layer when composing)`);
         }
-        const coords: number[] = [];
+        const tokens: string[] = [];
         let slope: number | undefined;
         for (const token of rest.slice(1)) {
           if (token.startsWith("slope:")) {
@@ -723,9 +729,10 @@ function ingest(
             slope = readRatio(token.slice(6));
             if (!Number.isFinite(slope)) throw new SourceError(ln, "Grid slope requires a finite signed rise/run ratio");
           } else {
-            coords.push(toNumber(token, ln, "The grid coordinate"));
+            tokens.push(token);
           }
         }
+        const { coords, names } = readStations(model, axis, tokens, ln);
         if (coords.length < 2) throw new SourceError(ln, "grid takes two or more coordinates");
         for (let k = 1; k < coords.length; k++) {
           if (coords[k]! <= coords[k - 1]!) {
@@ -733,7 +740,8 @@ function ingest(
           }
         }
         model.grid[axis] = {
-          names: coords.map((_, k) => `${axis}${k + 1}`),
+          names: names ?? coords.map((_, k) => `${axis}${k + 1}`),
+          ...(names ? { namedAt: { line: ln, file } } : {}),
           coords,
           ...(slope !== undefined ? { slope, slopeSource: { line: ln, file } } : {}),
         };
@@ -817,7 +825,7 @@ function ingest(
         // 柱 (ADR-0023) — 寸法と階と通りだけを書く。位置は通り芯の交点から導出される
         const size = toNumber(rest[0] ?? "", ln, "The column dimension");
         if (size <= 0) throw new SourceError(ln, "A column dimension is written as a positive value in mm");
-        const attrs = parseAttrs(rest.slice(2), ln);
+        const attrs = parseAttrs(rest.slice(2), ln, ["x", "y"]);
         const centre = takeString(attrs, "at");
         const levels = columnLevels(model, rest[1], ln, centre !== undefined);
         const at = centre === undefined ? undefined : memberRef(model, centre, ln);
@@ -971,6 +979,32 @@ function ingest(
 
 // ---- 各要素 ----
 
+function namedStationSource(model: Model) {
+  return model.grid.X.namedAt ?? model.grid.Y.namedAt ?? [...(model.frames?.values() ?? [])].find(f => f.names);
+}
+
+function lineExists(model: Model, name: string): boolean {
+  return model.grid.X.names.includes(name) || model.grid.Y.names.includes(name) || !!model.axes?.has(name);
+}
+
+function readStations(model: Model, family: string, tokens: string[], line: number) {
+  const named = tokens.some(t => t.includes(":"));
+  const names = new Set<string>();
+  const coords = tokens.map((token, i) => {
+    const [value, mark, extra] = token.split(":");
+    if (named && (!mark || extra !== undefined || !/^[\p{L}\p{N}_′]+$/u.test(mark))) {
+      throw new SourceError(line, `Every station of ${family} requires a valid name: ${token}`);
+    }
+    const name = mark ?? family + (i + 1);
+    if (names.has(name) || lineExists(model, name)) throw new SourceError(line, `Duplicate grid line: ${name}`);
+    names.add(name);
+    const coord = toNumber(value!, line, "The grid coordinate");
+    if (!Number.isFinite(coord)) throw new SourceError(line, "Grid coordinates must be finite");
+    return coord;
+  });
+  return { coords, names: named ? [...names] : undefined };
+}
+
 /** Two ordered families define a rigid local frame; their lines are exposed alongside named axes. */
 function parseFrame(model: Model, words: string[], line: number, file?: string): void {
   const [name, ...tokens] = words;
@@ -982,10 +1016,13 @@ function parseFrame(model: Model, words: string[], line: number, file?: string):
   const degree = takeNumber(attrs, "angle", line);
   if (!at || degree === undefined || !Number.isFinite(degree)) throw new SourceError(line, "A frame requires at: and a finite angle in degrees");
   const origin = resolvePoint(model, at, line);
+  const marks: GridFrame["names"] = [undefined, undefined];
   const stations = (family: string): number[] => {
+    if (familyFrame(model, family)) throw new SourceError(line, `Duplicate grid line: ${family} family`);
     const list = takeString(attrs, family);
     if (list === undefined) throw new SourceError(line, `Missing frame dimensions: ${family}`);
-    const nums = list.split(",").map(value => toNumber(value, line, "Local grid station"));
+    const { coords: nums, names } = readStations(model, family, list.split(","), line);
+    marks[family === name[0] ? 0 : 1] = names;
     if (nums.length < 2 || nums.some((n,i) => !Number.isFinite(n) || (i > 0 && n <= nums[i-1]!))) {
       throw new SourceError(line, "Each local grid family requires at least two strictly increasing finite dimensions");
     }
@@ -999,15 +1036,18 @@ function parseFrame(model: Model, words: string[], line: number, file?: string):
   const quadrants = [{x:1,y:0},{x:0,y:1},{x:-1,y:0},{x:0,y:-1}];
   const radians = angle * Math.PI / 180;
   const u = quadrants[angle/90] ?? { x: Math.cos(radians), y: Math.sin(radians) };
-  const frame: GridFrame = { name, at: canonicalPointRef(model, at), angle, origin,
+  const frame: GridFrame = { name, ...(marks.some(Boolean) ? { names: marks } : {}), at: canonicalPointRef(model, at), angle, origin,
     basis: [u, { x: -u.y, y: u.x }], coords, line, file };
   for (const index of [0, 1] as const) {
-    const family = name[index]!, opposite = name[index === 0 ? 1 : 0]!;
+    const family = name[index]!, opposite = index === 0 ? 1 : 0;
     const count = coords[index === 0 ? 1 : 0].length;
     for (const [k, coord] of coords[index].entries()) {
-      const ref = `${family}${k+1}`;
+      const ref = frameLineName(frame, index, k);
       if (model.axes?.has(ref)) throw new SourceError(line, `Duplicate grid line: ${ref}`);
-      const cross = (n: number) => index === 0 ? `${ref},${opposite}${n}` : `${opposite}${n},${ref}`;
+      const cross = (n: number) => {
+        const other = frameLineName(frame, opposite, n - 1);
+        return index === 0 ? `${ref},${other}` : `${other},${ref}`;
+      };
       (model.axes ??= new Map()).set(ref, { name:ref, from:cross(1), to:cross(count),
         ...frameAxisEndpoints(frame, index, coord), local:{ frame:name, family, index, coord }, line, file });
     }
@@ -1034,7 +1074,7 @@ function parseRoof(rest: string[], ln: number, file: string | undefined, model: 
   }
   const rise = takeString(attrs, "rise");
   const knownDirection = (axis: string) =>
-    axis === "X" || axis === "Y" || frameGridRef(model, axis + "1")?.family === axis;
+    axis === "X" || axis === "Y" || !!familyFrame(model, axis);
   if (rise !== undefined && (type !== "shed" || !/^[+-][A-Z]$/.test(rise) || !knownDirection(rise.slice(1)))) {
     throw new SourceError(ln, "A shed rise requires a signed world or declared frame direction");
   }
@@ -1150,7 +1190,7 @@ function parseSpace(rest: string[], ln: number, model: Model): Space {
       attrTokens.push(t);
     }
   }
-  const attrs = parseAttrs(attrTokens, ln);
+  const attrs = parseAttrs(attrTokens, ln, namedStationSource(model) ? ["arrival-at"] : []);
 
   // レベルは既定でパス先頭から読む。階を跨ぐくくり (メゾネット等) は level: で明示する
   const explicit = takeString(attrs, "level");
@@ -2103,7 +2143,7 @@ function applyDrop(model: Model, rest: string[], ln: number): void {
   throw new SourceError(ln, "drop takes the form drop /path / drop /pathA /pathB / drop column <name>");
 }
 
-function parseAttrs(tokens: string[], ln: number): Attrs {
+function parseAttrs(tokens: string[], ln: number, references: string[] = []): Attrs {
   const attrs: Attrs = {};
   for (const t of tokens) {
     const idx = t.indexOf(":");
@@ -2115,7 +2155,7 @@ function parseAttrs(tokens: string[], ln: number): Attrs {
       // 後勝ちの黙認はtypoとマージ事故を隠す — 同一行内の重複はエラー (ADR-0013)
       throw new SourceError(ln, `Duplicate attribute key: ${key}`);
     }
-    attrs[key] = maybeNumber(rawVal);
+    attrs[key] = references.includes(key) ? rawVal : maybeNumber(rawVal);
   }
   return attrs;
 }

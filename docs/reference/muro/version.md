@@ -192,6 +192,6 @@ A return stair can independently specify its [upper arrival line](vertical-circu
 
 A [grid-intersection cell](space.md#grid-intersection-cells) may have a concave outer perimeter and inner perimeters. The optional canonical space field `holes` preserves each written inner ring.
 
-### VER13 — wall dimensions
+### VER13 — station names and wall dimensions
 
-In muro 1.9 place each [wall interval](door.md#at--where-along-the-segment) by a centre ratio or a gap in mm. Earlier editions keep their grid positions and ratio clamping. To migrate, first resolve each old interval and measure the gap along its selected segment. Replace each grid position and any ratio that was clamped. Check every segment selection before changing the version.
+Muro 1.9 accepts [explicit station names](grid.md#grid-line-names). Place each [wall interval](door.md#at--where-along-the-segment) by a centre ratio or a gap in mm. Earlier editions keep their grid positions and ratio clamping. To migrate, first resolve each old interval and measure the gap along its selected segment. Replace each grid position and any ratio that was clamped. Check every segment selection before changing the version.

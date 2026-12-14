@@ -5,7 +5,7 @@ mode: reference
 
 # koyu section
 
-Writes the section cut at one grid reference as SVG. **The plane is named in the notation's own words** — [coordinates are never written directly](../muro/positions.md), so a cut is named the way an opening's position is.
+Writes the section cut at one grid reference as SVG. **The plane is named in the notation's own words** — [coordinates are never written directly](../muro/positions.md), so `--at` takes the declared line name, including literal numbers and prime marks.
 
 When the Y family has a slope, `--at Y2+450` follows the oblique line through the offset at X1. The default view faces the north side of that line; `--look S` reverses it. An X section labels the Y axes where they actually cross the chosen X position.
 

@@ -87,7 +87,7 @@ window — which is why the bedroom has one. Everything else above generalises:
   touches its two strip-neighbours plus whatever lies across the long edge — so
   a space mid-band adjoins only the two beside it. Anything that has to reach
   further runs in its own band the other way, or spans the width.
-- Grid lines are auto-named X1, X2… west→east and Y1, Y2… south→north. Offsets
+- Name every station in a family (`grid X 0:01 3600:1`) or omit all names. Automatic names are X1, X2… west→east and Y1, Y2… south→north. Offsets
   like `Y2+1800` are legal wherever a grid reference is.
 - The path `/L1/name` binds the space to that level. **The type word is the
   room's purpose** — `room`, `ldk`, `hall`, `wc`, `parking`… — free vocabulary

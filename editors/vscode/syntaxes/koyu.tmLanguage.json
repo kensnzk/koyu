@@ -31,6 +31,7 @@
     { "include": "#path" },
     { "include": "#attr-ledger" },
     { "include": "#attr-free" },
+    { "include": "#station" },
     { "include": "#gridref" },
     { "include": "#range" },
     { "include": "#union" },
@@ -192,9 +193,17 @@
         "2": { "name": "punctuation.separator.key-value.muro" }
       }
     },
+    "station": {
+      "match": "(?<![\\w.])(-?[0-9]+(?:\\.[0-9]+)?)(:)([\\p{L}\\p{N}_′]+)(?=,|\\s|$)",
+      "captures": {
+        "1": { "name": "constant.numeric.muro" },
+        "2": { "name": "punctuation.separator.key-value.muro" },
+        "3": { "name": "constant.language.gridref.muro" }
+      }
+    },
     "gridref": {
       "comment": "通り芯参照とオフセット — X2 / X2+600 / X1..X2 / X1+3200..X2+3200",
-      "match": "\\b([XY][0-9]+)((?:[+-][0-9]+)?)(?:(\\.\\.)([XY][0-9]+)((?:[+-][0-9]+)?))?",
+      "match": "\\b([XY][0-9]+′*|[\\p{L}\\p{N}_′]+(?=[+-][0-9]+|\\.\\.|,)|(?<=,)[\\p{L}\\p{N}_′]+)((?:[+-][0-9]+)?)(?:(\\.\\.)([\\p{L}\\p{N}_′]+)((?:[+-][0-9]+)?))?",
       "captures": {
         "1": { "name": "constant.language.gridref.muro" },
         "2": { "name": "constant.numeric.offset.muro" },

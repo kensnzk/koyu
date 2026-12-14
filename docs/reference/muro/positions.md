@@ -30,7 +30,7 @@ boundary /L1/room /out
 
 ## Grid lines
 
-**`grid` gives the coordinate system.** Once per axis, two or more millimetre coordinates in ascending order. The names are assigned automatically — `X1`, `X2`, … and `Y1`, `Y2`, … — never by the author.
+**`grid` gives the coordinate system.** Once per axis, two or more millimetre coordinates in ascending order. [Station names](grid.md#grid-line-names) can be explicit or automatic.
 
 ```muro-part
 grid X 0 6400 12800 19200
@@ -52,7 +52,7 @@ X is positive east, Y is positive north, z is positive up. Lengths are millimetr
 | `X2+600` | 600 mm east of `X2` |
 | `Y3-150` | 150 mm south of `Y3` |
 
-The spelling is strict: **axis letter, grid number, and an optional signed integer.** Nothing else passes.
+The spelling is strict: **a declared name and an optional signed integer.** Nothing else passes.
 
 | Written | Result |
 |---|---|

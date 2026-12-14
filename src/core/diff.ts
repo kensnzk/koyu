@@ -15,6 +15,7 @@ import {
   polygonAreaM2,
   canonicalMemberDefinition,
   canonicalFrame,
+  frameLineName,
   bandPosition,
   compareCanonical,
   type Attrs,
@@ -50,9 +51,10 @@ export interface RenamedItem {
   uid: string;
 }
 
-/** 通り座標の変化。名は位置 (X1=先頭) から読む — 座標の挿入は以降の名の付け替えとして現れる */
+/** Station identity is the declared or generated name within its family. */
 export interface GridChange {
-  axis: "X" | "Y";
+  /** Primary axis or the family letter of a local frame. */
+  axis: string;
   name: string;
   kind: "added" | "removed" | "moved";
   from?: number;
@@ -94,6 +96,7 @@ export interface ModelDiff {
   mode?: { from: "building" | "spatial"; to: "building" | "spatial" };
   name?: { from?: string; to?: string };
   grid: GridChange[];
+  naming?: FieldChange[];
   gridSlopeY?: { from: number; to: number };
   frames?: { added: string[]; removed: string[]; changed: ChangedItem[] };
   axes?: { added: string[]; removed: string[]; changed: ChangedItem[] };
@@ -505,20 +508,21 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     d.name = { ...(a.name !== undefined ? { from: a.name } : {}), ...(b.name !== undefined ? { to: b.name } : {}) };
   }
 
-  // グリッド — 出力の先頭に置く (空間の面積差分の原因説明になる)。名は位置 (X1=先頭) から読む
-  for (const axis of ["X", "Y"] as const) {
-    const ca = a.grid[axis].coords;
-    const cb = b.grid[axis].coords;
-    for (let i = 0; i < Math.max(ca.length, cb.length); i++) {
-      const name = `${axis}${i + 1}`;
-      const va = ca[i];
-      const vb = cb[i];
-      if (va === undefined && vb !== undefined) d.grid.push({ axis, name, kind: "added", to: vb });
-      else if (va !== undefined && vb === undefined) d.grid.push({ axis, name, kind: "removed", from: va });
-      else if (va !== undefined && vb !== undefined && va !== vb) {
-        d.grid.push({ axis, name, kind: "moved", from: va, to: vb });
-      }
+  function compareStations(axis: string, left: number[], right: number[], namesA: string[], namesB: string[],
+    namedA: boolean, namedB: boolean) {
+    if (namedA !== namedB) (d.naming ??= []).push(fieldChange(axis, namedA ? "explicit" : "automatic", namedB ? "explicit" : "automatic"));
+    const before = new Map(namesA.map((n, i) => [n, left[i]!]));
+    const after = new Map(namesB.map((n, i) => [n, right[i]!]));
+    for (const name of new Set([...namesA, ...namesB])) {
+      const from = before.get(name), to = after.get(name);
+      if (from === undefined) d.grid.push({ axis, name, kind: "added", to });
+      else if (to === undefined) d.grid.push({ axis, name, kind: "removed", from });
+      else if (from !== to) d.grid.push({ axis, name, kind: "moved", from, to });
     }
+  }
+  for (const axis of ["X", "Y"] as const) {
+    const left = a.grid[axis], right = b.grid[axis];
+    compareStations(axis, left.coords, right.coords, left.names, right.names, !!left.namedAt, !!right.namedAt);
   }
 
   const slopeA = a.grid.Y.slope ?? 0;
@@ -531,7 +535,16 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     if (oldFrame && newFrame) {
       const from = canonicalFrame(oldFrame), to = canonicalFrame(newFrame);
       const fields: FieldChange[] = [];
-      for (const key of Object.keys(from)) {
+      const named = oldFrame.names || newFrame.names;
+      if (named) {
+        for (const i of [0, 1] as const) {
+          compareStations(name[i]!, oldFrame.coords[i], newFrame.coords[i],
+            oldFrame.coords[i].map((_, j) => frameLineName(oldFrame, i, j)),
+            newFrame.coords[i].map((_, j) => frameLineName(newFrame, i, j)),
+            !!oldFrame.names?.[i], !!newFrame.names?.[i]);
+        }
+      }
+      for (const key of named ? ["at", "angle"] : Object.keys(from)) {
         const left = String(from[key]), right = String(to[key]);
         if (left !== right) fields.push(fieldChange(key, left, right));
       }
@@ -762,6 +775,7 @@ export function renderDiff(d: ModelDiff): string[] {
     else if (g.kind === "added") out.push(`+ grid ${g.axis} ${g.name} ${g.to}`);
     else out.push(`− grid ${g.axis} ${g.name} ${g.from}`);
   }
+  if (d.naming) out.push(`± grid naming ${fmtFields(d.naming)}`);
   if (d.gridSlopeY) out.push(`± grid Y slope ${d.gridSlopeY.from} → ${d.gridSlopeY.to}`);
   if (d.frames) {
     for (const name of d.frames.added) out.push(`+ frame ${name}`);

@@ -197,3 +197,5 @@ No differences
 Named grid lines appear under `axes`. The diff compares the two defining point references and reports added, removed or changed lines. Moving a primary input line appears once in `grid`. A change of inclination for the entire Y family appears once in `gridSlopeY`, with its previous and new signed ratios.
 
 A rotated grid is compared once under `frames`. Its origin, angle and station lists are independently reported. Changing the rotation of the frame moves its generated lines together.
+
+For a named family, `grid` pairs stations by their literal names, including inside a frame. Renaming removes one station and adds another. Switching between automatic and explicit names also appears under `naming`, even when all names coincide. An automatic primary family keeps ordinal matching.

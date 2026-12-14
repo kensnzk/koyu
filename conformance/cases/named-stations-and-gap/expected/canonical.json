@@ -1,0 +1,75 @@
+{
+  "format": "koyu-canonical/2.0",
+  "muro": "1.9",
+  "unit": "mm",
+  "grid": {
+    "X": [
+      0,
+      6000
+    ],
+    "Y": [
+      0,
+      2000,
+      4000
+    ],
+    "namesX": [
+      "01",
+      "1"
+    ],
+    "namesY": [
+      "B",
+      "B′",
+      "A"
+    ]
+  },
+  "levels": {
+    "L1": {
+      "z": 0,
+      "h": 2800,
+      "slab": 160
+    }
+  },
+  "columns": [
+    {
+      "size": 300,
+      "levels": [
+        "L1"
+      ],
+      "at": "01+600,B′"
+    }
+  ],
+  "spaces": {
+    "/L1/r": {
+      "type": "room",
+      "at": [
+        "01",
+        "B",
+        "1",
+        "A"
+      ]
+    },
+    "/out": {
+      "attrs": {
+        "outside": 1
+      }
+    }
+  },
+  "boundaries": [
+    {
+      "between": [
+        "/L1/r",
+        "/out"
+      ],
+      "a": "/L1/r",
+      "kind": "wall",
+      "openings": [
+        {
+          "kind": "door",
+          "w": 900,
+          "at": "from-end:150",
+          "edge": "S"
+        }
+      ]
+    }
+  ]
+}

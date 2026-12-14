@@ -12,7 +12,7 @@
 // writing the same painter twice and inviting the two to drift.
 
 import { derive, type DeriveOptions, type Form } from "../core/derive.js";
-import { displayName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model } from "../core/model.js";
+import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model } from "../core/model.js";
 import {
   defaultLook,
   elevationForm,
@@ -121,7 +121,7 @@ export function svgElevation(model: Model, opts: ElevationOptions): string {
     const section = elevationForm(form, opts.face, grid);
     const family = opts.face === "S" || opts.face === "N" ? 1 : 0;
     return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.frame} ${opts.face} elevation`,
-      [], grid.name[family] + "1");
+      [], frameLineName(grid, family, 0));
   }
   const section = elevationForm(form, opts.face);
   return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.face} elevation`);
@@ -253,7 +253,7 @@ function sheet(
       const { x1, y1, x2, y2 } = section.cut;
       const length = Math.hypot(x2 - x1, y2 - y1);
       for (let i = 0; i < frame.coords[other].length; i++) {
-        const name = frame.name[other]! + (i + 1);
+        const name = frameLineName(frame, other, i);
         const p = gridPoint(model, gridLine + "," + name);
         const u = ((p.x - x1) * (x2 - x1) + (p.y - y1) * (y2 - y1)) / length;
         gridMarks.push({ name, u });
