@@ -45,7 +45,8 @@ function printArchive(cwd, koyu) {
 import pymupdf
 doc = pymupdf.open("ja.pdf")
 assert len(doc) == 3
-assert "RiversideArchive \u2014" in doc[0].get_text()
+plan_text = doc[0].get_text()
+assert "RiversideArchive \u2014" in plan_text, ascii(plan_text)
 for page, label in zip(doc, ["E3 / A-602", "\u5efa\u5177\u7b26\u53f7", "\u59ff\u56f3"]):
     assert label in page.get_text(), label
     assert page.get_drawings() and not page.get_images()

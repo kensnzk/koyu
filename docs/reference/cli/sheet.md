@@ -69,8 +69,9 @@ When a font maps a Japanese character to its radical for text extraction,
 the printer checks single-character PDF mappings against the written SVG
 text. It restores a matching kanji only if the match is unique across
 the set. It also corrects a space mapped to U+0001 and an em dash mapped
-to U+0336 when the SVG text supports the correction. Ambiguous mappings
-remain as printed. An outlined PDF frame
+to U+0336 or U+2015 when the SVG text supports the correction. If the
+set contains a written horizontal bar (U+2015), the printer preserves
+that mapping. Ambiguous mappings remain as printed. An outlined PDF frame
 has no searchable text. Use the SVG for the written labels.
 
 Both PDF operations use local Python 3 with PyMuPDF. Set `KOYU_PYTHON`

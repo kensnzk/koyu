@@ -134,6 +134,27 @@ assert "\u897f\u5074\u306e\u5f15\u5206\u3051\u6238 E3 / A-602" in doc[1].get_tex
 
 import { sheetPdf } from "../src/draw/pdf.js";
 
+test("Japanese PDF titles preserve the written em dash and horizontal bar in separate sets", {
+  skip: !requirePdf && (missing || !process.env.KOYU_CHROME) ? "Set KOYU_CHROME and install PyMuPDF" : false,
+}, () => {
+  // Noto can encode both characters as U+2015. Give each set one
+  // unambiguous source so a blanket replacement fails the second case.
+  for (const dash of ["\u2014", "\u2015"]) {
+    const title = `RiversideArchive ${dash} L3 \u5e73\u9762\u56f3`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="148mm" viewBox="0 0 210 148" lang="ja">
+      <text x="10" y="30" font-size="5" font-family="'Noto Sans CJK JP','Noto Sans JP',sans-serif">${title}</text>
+    </svg>`;
+    const input = sheetPdf(new Map([["A-101", svg]]));
+    const result = spawnSync(python, ["-c", `
+import sys, pymupdf
+doc = pymupdf.open(stream=sys.stdin.buffer.read(), filetype="pdf")
+print(doc[0].get_text().strip())
+`], {input, encoding:"utf8"});
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), title);
+  }
+});
+
 test("printed roof contours, curved wall divisions and labels occupy the expected paper coordinates",{
   skip: !requirePdf && (missing || !process.env.KOYU_CHROME) ? "Set KOYU_CHROME and install PyMuPDF" : false,
 },()=>{

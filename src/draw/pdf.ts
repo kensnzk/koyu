@@ -95,7 +95,7 @@ if len(src) != len(sizes):
 
 # Some print fonts share a glyph between a kanji and its radical.
 # A Japanese Type 3 subset can also map space to SOH and em dash to
-# the combining long stroke. Keep explicitly written alternatives.
+# a combining long stroke or horizontal bar. Keep written alternatives.
 # Repair only single-character ToUnicode entries with one written match.
 chars = set()
 for i in range(len(sizes)):
@@ -108,7 +108,7 @@ def restore(match):
     if chr(n) in chars:
         return match[0]
     if n == 0x0001: options = {" "}
-    elif n == 0x0336: options = {chr(0x2014)}
+    elif n in (0x0336, 0x2015): options = {chr(0x2014)}
     elif 0x2E80 <= n <= 0x2FD5: options = {unicodedata.normalize("NFKC",chr(n))}
     else: return match[0]
     # CJK radical west and the Japanese form of the door radical.
