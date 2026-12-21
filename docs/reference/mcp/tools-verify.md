@@ -18,6 +18,9 @@ Every piece of output on this page was obtained by actually running it. Absolute
 
 ## check
 
+With a drawing entry the response is the [sheet check](../cli/sheet.md#inspect-without-writing)
+including page names and review counts. The following applies to a building.
+
 > The gatekeeper of the build: composes the layers and checks structural consistency. Errors and warnings carry layer:line. Call it after every edit. **This says nothing about architectural soundness** — that is the validate tool
 
 `file` only, required. **Call it after every edit.**

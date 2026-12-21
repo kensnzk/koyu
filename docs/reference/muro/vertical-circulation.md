@@ -5,9 +5,9 @@ mode: reference
 
 # Vertical circulation — stair / ramp / escalator / lift
 
-Riser counts, treads, landings and slopes are never written in `.muro`. **What is written is the region, the storey height and the direction of ascent; the form follows from those.**
+A direction and a stair space give a complete basic run. The difference between the finished floors and the room dimensions set the step division. Use [named flights](#named-flights-and-landings) for an explicit route or [construction](#optional-stair-construction) to add components.
 
-The declaration is an attribute on a space. **The key names the device and the value gives the direction of ascent.**
+A space attribute selects the device.
 
 ```muro-part
 space /L1/st  stair      X1..X2 Y1..Y2 name:階段 stair:N form:return turn:R
@@ -18,7 +18,7 @@ space /L1/ev  shaft      X4..X5 Y1..Y2 name:昇降機 lift:1
 
 | Key | Value |
 |---|---|
-| `stair:` | Direction of ascent, `N` / `E` / `S` / `W` |
+| `stair:` | Direction of ascent, `N` / `E` / `S` / `W`, or `path` |
 | `ramp:` | Direction of ascent, `N` / `E` / `S` / `W` |
 | `escalator:` | Direction of ascent, `N` / `E` / `S` / `W` |
 | `lift:` | `1` (a lift has no direction) |
@@ -36,7 +36,7 @@ RUN01  More than one vertical circulation declaration: stair:N ramp:N (one space
 If the declaration does not determine a form uniquely, `check` stops. Five things must hold.
 
 1. Exactly **one** vertical circulation declaration
-2. A value that reads as a direction (`1` for a lift)
+2. A direction, `path` for a named stair route or `1` for a lift
 3. A single rectangular frame for the run
 4. A level that can be determined
 5. For everything but a lift, **a level above**
@@ -49,6 +49,15 @@ SUF04  No level sits above L3, so no form is generated for /L3/st
 ```
 
 `SUF04` is a warning; the rest are errors. **A lift has a form even with no level above it** — the car closes within its own level.
+
+Under either [2.0 version spelling](version.md), a [local floor](area.md) sets the departure or arrival
+height where it meets the full end of a stair, ramp or escalator.
+Connect the receiving room with `stack` or `boundary type:stair` to
+[cut its floor](../form/vertical-runs.md#arrival-floor-and-edge).
+Each end must meet one elevation across the width. A step across the
+end, a cross slope or a nonpositive rise prevents a single flight.
+Koyu rejects an inconsistent named flight when reading it and reports
+[RUN05](../diagnostics/run.md#run05) for a directional run.
 
 ### A room beneath a return stair
 
@@ -69,10 +78,10 @@ form:straight   straight (the default)
 form:return     turning back
 ```
 
-**Only a stair and a ramp turn back.** `form:return` on an escalator or a lift is an error. There are no curves — a spiral is written as a succession of turns.
+**Only a stair and a ramp turn back.** `form:return` on an escalator or a lift is an error. Use `stair:path` for a curved flight.
 
 ```text
-RUN05  form is straight / return: form:spiral (write a spiral as a succession of turns)
+RUN05  form is straight / return: form:spiral (for a spiral stair use stair:path with a flight in muro 2.0.0)
 RUN05  form:return may not be written on escalator (only a stair and a ramp turn back)
 ```
 
@@ -151,13 +160,13 @@ When one run splits into several parts, which part represents it is fixed.
 | Tread | **The most cramped flight** represents it |
 | Slope | **The steepest flight** represents it |
 
-The second flight of a turning run carries more steps and is therefore finer. Look only at the first and a cramped flight slips past the checks.
+A displaced arrival line can shorten the return flight. Compare both goings.
 
 ## The attributes
 
 | Key | Default | What it decides |
 |---|---|---|
-| `stair:` `ramp:` `escalator:` | — | The device and the direction of ascent (`N`/`E`/`S`/`W`) |
+| `stair:` `ramp:` `escalator:` | — | Direction of ascent (`N`/`E`/`S`/`W`), or `path` for a stair |
 | `lift:` | — | A lift (the value is `1`) |
 | `form:` | `straight` | `straight` / `return`. Only a stair and a ramp turn back |
 | `turn:` | `R` | Direction of the turn. Only a literal `L` means left |
@@ -178,6 +187,121 @@ and Y references for east/west ascent. Each range runs from the lower to the hig
 coordinate, inside the stair frame. The ranges may touch. The intervening interval
 has no treads; the landing spans both flights. This declaration creates no wall.
 `turn:` selects the departure flight. Omitting `flights:` divides the frame width equally.
+
+## Named flights and landings
+
+In muro 2.0.0, choose `stair:path` when the walking line or the riser
+count of each flight is part of the design. Indent the following rows
+under a single rectangular stair space. The order is uphill.
+
+```text
+route   = flight (landing flight)*
+flight  = "flight" name path "width:" width "risers:" integer
+width   = mm | station ("," station)+
+station = integer "=" mm
+landing = "landing" name path ["z:" level-reference]
+```
+
+```muro
+muro 2.0.0
+grid X 0 6000
+grid Y 0 6000
+level L1 0 h:2900 slab:200
+level L2 3400 h:2900 slab:200
+path /one X1+1200,Y1+1000 X1+1200,Y1+3700
+path /pad X1+600,Y1+3700 X1+1800,Y1+3700 X1+1800,Y1+4900 X1+600,Y1+4900 X1+600,Y1+3700
+path /two X1+1800,Y1+4300 X1+4500,Y1+4300
+space /L1/s stair X1..X2 Y1..Y2 stair:path
+  flight F /one width:1200 risers:10
+  landing M /pad z:L1+1670
+  flight G /two width:1200 risers:10
+  construction waist:200 rail:900 post:900 curb:60 clearance:2100
+space /L2/s stair X1..X2 Y1..Y2
+stack s L1..L2 type:stair
+space /out outside:1
+boundary /L1..L2/s /out
+```
+
+Each name is unique within the run. A flight uses an existing
+[path](paths.md) as its centre line, with half the width on each side.
+Its first and last points locate the first and last risers. A flight
+with n risers (2 to 10000) divides the centre line into n − 1 equal
+goings. Lines, arcs and cubic curves use the same distance calculation.
+The inner and outer edges can have different lengths. A landing uses a
+closed path. Both ends of the adjoining flight edge must lie on one edge
+of the landing. Each part must fit inside the room. Folded edges and
+plan overlaps between different parts are errors. A single flight may
+pass above itself under the conditions below.
+
+Start at the departure finish. The next fixed elevation is the next
+explicit landing `z` or the finish at the exit. Divide the remaining rise to that elevation equally over the
+intervening risers. In this example both goings are 300 mm. The first
+flight rises in 167 mm increments and the second in 173 mm increments.
+Omitting `z` gives 170 mm throughout.
+
+`form`, `entry`, `flights`, `landing:`, `turn`, `arrival-at`, `riser`
+and `tread` on the space conflict with a named route. The route itself
+sets the limits of the flights. The vertical boundary still identifies
+the arrival space.
+
+## Variable width and spiral stairs
+
+Use `width:1200` for a constant width. To change it along a flight,
+give the full width in millimetres at selected risers. The riser numbers
+increase strictly from 1 to the last riser, including both ends.
+Widths interpolate linearly by distance along the centre line. Both
+edges move by half the change. This works on straight and curved paths.
+
+A closed flight or one passing above itself requires a single `flight`,
+an upper slab and an explicit `clearance`. The [arrival floor](../form/vertical-runs.md#arrival-floor-and-edge)
+must remain under the exit. The upper turn must clear the lower treads.
+
+```muro
+muro 2.0.0
+grid X 0 4000 8000 12000
+grid Y 0 4000 8000 12000
+level L1 0 h:3100 slab:220
+level L2 4000 h:3100 slab:220
+path /coil X3+900,Y3 arc X3,Y3+900 X3-900,Y3 arc X3,Y3-900 X3+900,Y3 arc X3+540,Y3+720 X3,Y3+900
+space /L1/coil stair X2+2000..X3+2000 Y2+2000..Y3+2000 stair:path
+  flight Coil /coil width:1=1000,7=1200,13=950,19=1250,25=1100 risers:25
+  construction waist:160 rail:900 post:940 curb:70 clearance:2100
+space /L2/coil stair X2+2000..X3+2000 Y2+2000..Y3+2000
+stack coil L1..L2 type:stair
+space /out outside:1
+boundary /L1..L2/coil /out
+```
+
+The three arcs turn through 450 degrees at a radius of 900 mm. The
+25 risers give 24 goings of 18.75 degrees each. The going on the
+centre line is 294.52 mm. The width at riser 4 is 1100 mm. Tread 10
+leaves 2180 mm to the underside of the upper slab. Tread 11 would
+leave 2020 mm, so the opening starts there.
+
+## Optional stair construction
+
+Both stair forms accept one nonempty `construction` row in muro 2.0.0.
+With no rows, a direction still suffices. No detail definitions are
+required. Each option is independent except for the combinations below.
+Lengths are positive millimetres.
+
+```muro-part
+space /L1/stair stair X1..X2 Y1..Y3 stair:N form:return
+  construction waist:180 rail:900 post:1000 curb:70 clearance:2100
+```
+
+| Option | Effect |
+|---|---|
+| `waist` | Vertical thickness below the line through the bottom of each riser and thickness of the landing. Omit it for the stepped underside. |
+| `rail` | Height to the top of the sloping handrail above the line through the nosings. Must exceed 40. Includes posts and the return along the landing. |
+| `post` | Target pitch of posts, default 900. Requires `rail`. Centres fall on whole treads. |
+| `curb` or `wall` | Height of a flight edge above the nosing line. Choose one. The wall is a stair component and creates no room boundary. |
+| `side` | `left`, `right` or `both` (default), looking uphill. Requires a rail, curb or wall. |
+| `clearance` | Minimum vertical distance requested over the treads and intermediate landings. |
+
+The [form calculation](../form/vertical-runs.md#stair-construction) describes
+the solids and clearance limits. Use [stair connections](detail.md#stair-connections)
+to add separate drawings or insert local parts in a section.
 
 ## The topology is written separately
 
@@ -227,7 +351,7 @@ In three dimensions a stair flight of k risers carries **k−1 treads** (the top
 ## A complete example
 
 ```muro
-muro 1.9
+muro 2.0.0
 name 階段室のある小さなコア
 unit mm
 

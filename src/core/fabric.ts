@@ -21,14 +21,19 @@ import {
 } from "./model.js";
 import { areaOf, rectToPoly, subtract } from "./poly.js";
 import { AREA_EPS } from "./tolerance.js";
-import { runDecls } from "./vertical.js";
+import { runDecls } from "./run-spec.js";
 
 /** 天井面の見付け厚 mm (仕上げの面としての厚み) */
-export const CEILING_T = 30;
+import {CEILING_BOARD} from "./model.js";
+export const CEILING_T = CEILING_BOARD;
 /** 上に何も無いときの屋根版の厚さ mm (上階レベルの slab が無い場合の既定) */
 export const ROOF_T = 200;
 
 export type SlabKind = "floor" | "ceiling" | "roof";
+
+export function hasCeiling(s: Space, semiOutdoor: boolean): boolean {
+  return s.attrs.ceiling !== 0 && !isVoidSpace(s) && !isOutside(s) && !semiOutdoor && runDecls(s).length === 0;
+}
 
 /** 生成された面。ビュアーはこれを幾何へ写すだけである */
 export interface Slab {
@@ -38,6 +43,9 @@ export interface Slab {
   level: string;
   /** 輪郭 — 導出された凸片 (描かれた線で切られていれば斜めになる) */
   outline: Pt[];
+  /** Sloping faces use outline vertex order. z0 and z1 are the vertical bounds. */
+  bottom?: number[];
+  top?: number[];
   z0: number;
   z1: number;
 }
@@ -73,10 +81,11 @@ export function slabs(model: Model, ordered = canonicalSpaceOrder(model), semiOu
       const isVoid = isVoidSpace(s);
       const isExterior = isOutside(s);
       const semi = semiOutdoor?.has(s.path) ?? isSemiOutdoor(model, s);
-      const isRun = runDecls(s).length > 0;
 
       // 床: 階のFLの下に床組みが下がる
-      if (!isVoid && !isExterior && level.slab !== undefined) {
+      // For an exterior only an explicit local floor can receive a slab.
+      // envelopes() retains just the assigned parts of this base footprint.
+      if (!isVoid && (!isExterior || s.areas.some((a) => a.attrs["floor-z"] != null)) && level.slab !== undefined) {
         for (const outline of pieces) {
           out.push({ kind: "floor", space: s.path, level: level.name, outline, z0: level.z - level.slab, z1: level.z });
         }
@@ -88,8 +97,7 @@ export function slabs(model: Model, ordered = canonicalSpaceOrder(model), semiOu
       // またがる連続天井・カーテンウォール手前の見切り。導出は基本計画の解像度での
       // 近似であり、`ceiling:0` が唯一の逃げ道 (現し天井) である。作図された天井を
       // 受け取る余地は ADR-0024 が開けてある
-      const declared = s.attrs["ceiling"];
-      if (declared !== 0 && !isVoid && !isExterior && !semi && !isRun && h !== undefined) {
+      if (hasCeiling(s, semi) && h !== undefined) {
         for (const outline of pieces) {
           out.push({
             kind: "ceiling",

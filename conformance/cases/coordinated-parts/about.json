@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/section.md"],
+  "why": "Both projections use the same 8 mm pane. The leader uses its plan endpoint and the dimension uses its section endpoints. Wall, floor and ceiling selections refer to actual vertices. The board meets the 3000 mm ceiling at its underside."
+}

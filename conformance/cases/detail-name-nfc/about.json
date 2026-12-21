@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md"],
+  "why": "A decomposed letter in the definition resolves to the same NFC name as its use on an opening type. The instance retains the name and takes its width from the two authored stations."
+}

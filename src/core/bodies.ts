@@ -20,6 +20,11 @@ export type FormSubject = "space" | "boundary" | "opening" | "column" | "slab" |
 
 /** A body of the Form, in the one shape every body reduces to. */
 export interface FormBody {
+  cap?: Pt[];
+  /** Room stations before wall displacement, when the floor moves in plan. */
+  datumRing?: Pt[];
+  /** Coplanar fragments of one trimmed roof plane share a facet. */
+  facet?: number;
   of: FormSubject;
   ref: string;
   kind?: string;
@@ -41,18 +46,27 @@ export interface FormBody {
 
 /** Every body of the Form, in canonical order. **The order is inherited, never re-established.** */
 export function formBodies(form: Form): FormBody[] {
+  if(form.storeys)return form.storeys.bodies;
+  if(form.profile) return form.profile.bodies;
   const out: FormBody[] = [];
-  const flat = (poly: Pt[], z0: number, z1: number): Pick<FormBody, "poly" | "bottom" | "top"> => ({
+  const prism = (poly: Pt[], z0: number | number[], z1: number | number[]): Pick<FormBody, "poly" | "bottom" | "top"> => ({
     poly,
-    bottom: poly.map(() => z0),
-    top: poly.map(() => z1),
+    bottom: typeof z0 === "number" ? poly.map(() => z0) : z0,
+    top: typeof z1 === "number" ? poly.map(() => z1) : z1,
   });
 
   // Spaces come first because space is the primary element.
   for (const s of form.spaces) {
+    if (s.heightRegions) {
+      for (const r of s.heightRegions) {
+        if (r.ceiling == null) continue;
+        out.push({ of: "space", ref: s.path, ...(s.type ? { kind: s.type } : {}), ...prism(r.poly, r.floor, r.ceiling) });
+      }
+      continue;
+    }
     if (s.z0 === undefined || s.z1 === undefined) continue; // no ceiling height, no volume (SUF01)
     for (const piece of s.outline) {
-      out.push({ of: "space", ref: s.path, ...(s.type ? { kind: s.type } : {}), ...flat(piece, s.z0, s.z1) });
+      out.push({ of: "space", ref: s.path, ...(s.type ? { kind: s.type } : {}), ...prism(piece, s.z0, s.z1) });
     }
   }
   for (const b of form.boundaries) {
@@ -63,7 +77,7 @@ export function formBodies(form: Form): FormBody[] {
         ref: b.ref,
         kind: b.kind,
         level: b.level,
-        ...flat(p.footprint, p.z0, p.z1),
+        ...prism(p.footprint, p.z0, p.z1),
         centre: { x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2 },
       });
     }
@@ -73,12 +87,12 @@ export function formBodies(form: Form): FormBody[] {
       of: "opening",
       ref: o.ref,
       kind: o.kind,
-      ...flat(band(o.segment, o.cx, o.cy, o.w, o.t), o.z0, o.z1),
+      ...prism(band(o.segment, o.cx, o.cy, o.w, o.t), o.z0, o.z1),
       centre: bandLine(o.segment, o.cx, o.cy, o.w),
     });
   }
   for (const c of form.columns) {
-    out.push({ of: "column", ref: c.ref, level: c.level, ...flat(columnRect(c), c.z0, c.z1) });
+    out.push({ of: "column", ref: c.ref, level: c.level, ...prism(columnRect(c), c.z0, c.z1) });
   }
   for (const sl of form.slabs) {
     // **面は自分の階を持って出る。**持たずに出せば、読む側が空間のパスから引き直すことに
@@ -88,13 +102,14 @@ export function formBodies(form: Form): FormBody[] {
       ref: sl.space,
       kind: sl.kind,
       level: sl.level,
-      ...flat(sl.outline, sl.z0, sl.z1),
+      ...prism(sl.outline, sl.bottom ?? sl.z0, sl.top ?? sl.z1),
     });
   }
   for (const run of form.runs) {
+    if(run.guards) out.push(...run.guards);
     for (const s of run.solids) {
       const pr = runPrism(s);
-      out.push({ of: "run", ref: run.path, kind: run.device, level: run.level, poly: pr.poly, bottom: pr.bottom, top: pr.top });
+      out.push({ of: "run", ref: run.path, kind: s.component ?? run.device, level: run.level, poly: pr.poly, bottom: pr.bottom, top: pr.top });
     }
   }
   for (const roof of form.roofs ?? []) {
@@ -108,12 +123,34 @@ export function formBodies(form: Form): FormBody[] {
     }
   }
   for (const beam of form.beams ?? []) {
-    out.push({ of: "beam", ref: beam.ref, level: beam.level, ...flat(beam.outline, beam.z0, beam.z1) });
+    out.push({ of: "beam", ref: beam.ref, level: beam.level, ...prism(beam.outline, beam.z0, beam.z1) });
   }
   for (const f of form.foundations ?? []) {
     for (const ring of f.pieces ?? [f.outline]) {
-      out.push({ of: "foundation", ref: f.ref, level: f.level, kind: f.type, ...flat(ring, f.z0, f.z1) });
+      out.push({ of: "foundation", ref: f.ref, level: f.level, kind: f.type, ...prism(ring, f.z0, f.z1) });
     }
   }
   return out;
+}
+
+// Trace the horizontal section of a convex body in edge order.
+// A slope can intersect the cut between two vertices of the lower or
+// upper ring, including where the two rings have different footprints.
+export function bodyRingAt(body: FormBody, z: number): Pt[] {
+  const mix=(a:Pt,b:Pt,t:number)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+  const { poly, bottom, top, cap = poly } = body;
+  const points: Pt[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const j = (i + 1) % poly.length;
+    if (bottom[i]! <= z && z <= top[i]!)
+      points.push(mix(poly[i]!, cap[i]!, top[i]===bottom[i] ? 0 : (z - bottom[i]!) / (top[i]! - bottom[i]!)));
+    const hits: { t: number; p: Pt }[] = [];
+    for (const [ring, levels] of [[poly, bottom], [cap, top]] as const) {
+      if ((levels[i]! - z) * (levels[j]! - z) >= 0) continue;
+      const t = (z - levels[i]!) / (levels[j]! - levels[i]!);
+      hits.push({ t, p: mix(ring[i]!, ring[j]!, t) });
+    }
+    for (const hit of hits.sort((a, b) => a.t - b.t)) points.push(hit.p);
+  }
+  return points;
 }

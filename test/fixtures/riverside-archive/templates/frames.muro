@@ -1,0 +1,19 @@
+drawing 1.0.0
+
+frame Bottom 420,297
+  background ./office.dxf
+  viewport 14,14 392,244
+  field project 41,281 5
+  field title 142,281 5
+  field scale 299,281 5
+  field page 335,281 5
+  field number 359,281 6
+
+frame Side 420,297
+  background ./borders.pdf page:2
+  viewport 14,14 333,269
+  field project 357,56 4.6
+  field title 357,86 4.6
+  field scale 357,200 5
+  field page 357,231 5
+  field number 357,273 8

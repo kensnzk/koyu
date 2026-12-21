@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/muro/vertical-circulation.md"],
+  "why": "The right edge of flight G receives one local detail. Its first datum equals the landing at 1670 mm plus one of ten equal rises to 3400 mm. The strip reads the 60 mm curb."
+}

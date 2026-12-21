@@ -6,14 +6,16 @@ mode: reference
 # muro — the version line
 
 ```muro-part
-muro 1.9
+muro 2.0.0
 ```
 
 **One line declaring which version of the semantics this file is read under.** These are the accepted versions, and the order is the order of old to new.
 
 ```text
-0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9
+0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9   2.0   2.0.0
 ```
+
+Write `muro 2.0.0` for a new building. The earlier `muro 2.0` spelling has the same building semantics. Canonical JSON records the exact declaration. Changing only the header changes only the version field in the [model difference](../cli/diff.md). Both spellings accept [named flights](vertical-circulation.md#named-flights-and-landings) and derive the same stair rise, riser count and floor openings from the finished floors. A missing patch compares as zero for ordering. Only listed spellings are accepted.
 
 **Omitted, the file is read as `1.1` — and always will be.** The reading of an undeclared file is frozen; it does not follow the newest version.
 
@@ -22,6 +24,15 @@ That is a promise about the future, so it is worth saying plainly: **a file with
 It used to follow the newest, which meant an undeclared file was re-read under new semantics every time the tool moved, silently — nothing reports the absence of a declaration. The 1.0 → 1.1 move stopped reading `exterior` out of the type position, and undeclared files written in the old dialect lost their outside spaces without a word. Freezing removes that rather than warning about it.
 
 The cost is the same statement from the other side: **an undeclared file never gets new notation.** Write the line to move forward.
+
+## Migrating a building from 1.9 to 2.0.0
+
+Use [`koyu migrate`](../cli/migrate.md) for a dry run or a patch. To review a migration manually, follow these steps.
+
+1. Keep a copy of the old entry beside the candidate so that relative imports resolve to the same layers. Change the version in the candidate.
+2. Run `koyu diff old.muro candidate.muro`. Review every [opening interval](../cli/diff.md#opening-intervals) and placement change. An explicit `sill` sets the bottom above the storey level. The earlier window head is 2000 mm above that level. To keep the old head, omit the sill if the type supplies none, or set the bottom to 2000 mm minus the opening height if that value is nonnegative. Ordinary doors previously started at the storey level.
+3. Inspect [type revisions](asset.md). A later winning default can change earlier placements. Supply explicit placement values to retain the intended dimensions or positions.
+4. Run `koyu check candidate.muro --strict` and review the affected cuts. Resolve a head outside its wall before issuing drawings. A valid interval can still differ from the previous one.
 
 ### One rule does not follow the version line
 
@@ -68,9 +79,9 @@ Exactly two tokens: the word and the version.
 | Written | Result |
 |---|---|
 | `muro 1.2` | accepted |
-| `muro` | `muro takes a version: muro 1.2` |
+| `muro` | `muro takes a version: muro 2.0.0` |
 | `muro 1.2 latest` | `Extra tokens on the muro version declaration: latest` |
-| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9)` |
+| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0)` |
 
 **It is declared in the base layer only, and only once.**
 
@@ -195,3 +206,7 @@ A [grid-intersection cell](space.md#grid-intersection-cells) may have a concave 
 ### Station names and wall dimensions
 
 Muro 1.9 accepts [explicit station names](grid.md#grid-line-names). Place a [wall interval](door.md#at--where-along-the-segment) by a centre ratio or an end gap in mm. To migrate a grid position, measure the gap on the resolved segment and select that segment explicitly.
+
+### Detail declarations
+
+[Detail declarations](detail.md) require `muro 2.0.0` in the entry layer. Before opting in, review explicit [door](door.md) and [window](window.md) sills, including those on assets. Remove the sill to retain the previous head alignment. Keep the number to locate the opening bottom. [Paths and surface elevations](paths.md) also require muro 2.0.0.

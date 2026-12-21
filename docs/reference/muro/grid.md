@@ -20,7 +20,7 @@ With coordinates alone, each family uses its letter and a one-based ordinal in a
 In muro 1.9 a family may instead pair each coordinate with its drawing name.
 
 ```muro
-muro 1.9
+muro 2.0.0
 grid X 0:01 3000:1 6000:2
 grid Y 0:Y1 13000:Y3 14800:Y3′ 19300:Y4
 level L1 0 h:2800 slab:200
@@ -39,7 +39,7 @@ The same syntax applies independently to the two lists of a frame, for example `
 When a second building or wing has its own orthogonal grid at an angle to the first, keep the first on X/Y and add a `frame` for the second. Each grid retains its right angles. The frame angle records the rotation between the grids. Give the two family letters, the origin of the local coordinates, the angle and both lists of stations in millimetres.
 
 ```muro
-muro 1.9
+muro 2.0.0
 grid X 1000 7000
 grid Y 2000 6000
 frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000
@@ -50,6 +50,10 @@ space /L1/wing room A1..A2 B2..B3
 The origin is the (0,0) station of the frame. It can be any previously defined grid intersection. The angle is measured counterclockwise in degrees from world +X to the direction of increasing A. Increasing B points 90° counterclockwise from increasing A. Both families use distinct uppercase letters other than X and Y. Each station list has at least two finite values in ascending order. The first station may be negative.
 
 Here `A1,B2` coincides with `X2,Y2`. In `A1+500,B2-200`, the offsets act along the local A and B dimension directions. `X1,B2` locates a unique intersection between the two different grids. The same named line can locate boundaries, structural members and section cuts. The primary X and Y grid keeps its own origin and orientation.
+
+A [surface profile](paths.md#surface-references) can use either frame
+family. For example, `floor A1,L1 A2,L1+300` rises 300 mm along +A
+across the wing above. The elevation is constant along each A line.
 
 ## Inclining the Y grid family
 
@@ -67,7 +71,7 @@ The listed Y dimensions are northings measured on the first X line. At any other
 From muro 1.8, `axis <name> <first point> <second point>` adds a straight, infinite reference line. Give each point as a primary X,Y grid pair, with optional integer offsets. The line can cross any number of storeys. Its name stays the same when a defining point moves.
 
 ```muro
-muro 1.9
+muro 2.0.0
 grid X 0 6000 12000
 grid Y 0 4000 8000
 axis D1 X1,Y1 X3,Y1+2400
@@ -77,6 +81,11 @@ space /L1/bay room cell:X1,D1;X2,D1;X2,D2;X1,D2
 ```
 
 `X2,D1` is (6000,1200) mm here. `X2+300,D1` moves the X reference by 300 mm and intersects it with the same line. Two nonparallel named axes can also locate a point. Coincident and parallel references cannot locate a point. Offsets on a separately declared `axis` are unsupported. A line in a `frame` takes its offset along its family's local dimension direction. To locate a room from these intersections see [space](space.md#grid-intersection-cells). To cut a section along a named axis see [section](../cli/section.md).
+
+In muro 2.0.0 parallel named axes can also locate the folds of a
+[floor or ceiling](paths.md#surface-references). Each pair of axes
+defines a distance measured perpendicular to both. Use their full
+names, without offsets.
 
 ## Declare it before you use it
 

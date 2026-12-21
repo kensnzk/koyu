@@ -1,0 +1,13 @@
+muro 2.0.0
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2600 slab:200
+level R 3300 slab:180
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/a /out edge:S t:200
+  line X1,Y1 cubic 2000,-2400 4000,-2400 X2,Y1
+  window w:6500
+boundary /L1/a /out edge:N
+boundary /L1/a /out edge:E
+boundary /L1/a /out edge:W

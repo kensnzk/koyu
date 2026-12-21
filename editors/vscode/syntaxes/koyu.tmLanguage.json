@@ -27,6 +27,7 @@
     { "include": "#line-space" },
     { "include": "#line-opening" },
     { "include": "#keyword-child" },
+    { "include": "#keyword-drawing" },
     { "include": "#keyword-directive" },
     { "include": "#path" },
     { "include": "#attr-ledger" },
@@ -51,7 +52,7 @@
       "name": "comment.line.number-sign.muro"
     },
     "line-version": {
-      "match": "^(koyu|muro)[ \\t]+([0-9][0-9.]*)",
+      "match": "^(koyu|muro|drawing)[ \\t]+([0-9][0-9.]*)",
       "captures": {
         "1": { "name": "keyword.control.directive.muro" },
         "2": { "name": "constant.numeric.version.muro" }
@@ -159,7 +160,7 @@
     },
     "keyword-child": {
       "comment": "字下げして書く語 — src/core/parse.ts の indented 分岐。+ / - / = は over の下の集合編集 (ADR-0035)",
-      "match": "^[ \\t]+(door|window|seg|line|area|space|section|outline|hole|face)\\b",
+      "match": "^[ \\t]+(construction|elevation|tolerance|ceiling|landing|outline|replace|section|surface|attach|bottom|flight|lining|window|floor|group|match|space|area|bind|door|face|hole|line|part|plan|trim|let|seg|top|use)\\b",
       "captures": { "1": { "name": "keyword.other.child.muro" } }
     },
     "keyword-edit": {
@@ -167,9 +168,13 @@
       "match": "^[ \\t]+([+=-])(?=[ \\t])",
       "captures": { "1": { "name": "keyword.operator.edit.muro" } }
     },
+    "keyword-drawing": {
+      "name": "keyword.other.drawing.muro",
+      "match": "^\\s*(wall-section|background|elevation|drawings|finishes|interior|language|revision|schedule|viewport|ceiling|drawing|section|detail|import|source|areas|field|frame|index|label|local|parts|stair|info|line|note|plan|roof|site|text)\\b"
+    },
     "keyword-directive": {
       "comment": "行頭に書く語 — src/core/parse.ts の switch (head)",
-      "match": "^(mode|koyu|muro|import|over|drop|asset|polygon|origin|azimuth|name|unit|grid|axis|frame|level|column|roof|beam|foundation|band|space|boundary|zone|stack)\\b",
+      "match": "^(foundation|boundary|azimuth|polygon|column|detail|import|origin|asset|frame|level|space|stack|axis|band|beam|drop|grid|koyu|mode|muro|name|over|path|roof|unit|zone)\\b",
       "captures": { "1": { "name": "keyword.control.directive.muro" } }
     },
     "path": {
@@ -179,7 +184,7 @@
     },
     "attr-ledger": {
       "comment": "The ledger keys that are not carrier-tier — the attributes the tools act on. ATTR_LEDGER in src/core/vocabulary.ts is the contract; free k:v gets a different colour",
-      "match": "\\b(underground|from-start|from-end|arrival-at|ridge-axis|elevation|escalator|daylight|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|landing|outside|eave-z|high-z|panels|rotate|angle|asset|entry|frame|hinge|level|pitch|riser|slope|stair|style|swing|tread|area|cell|edge|epsg|form|from|lane|lift|name|ramp|rise|road|site|slab|turn|type|void|air|top|uid|use|at|to|d|h|t|w|x|y)(:)",
+      "match": "\\b(underground|arrival-at|from-start|ridge-axis|ceiling-z|clearance|elevation|escalator|daylight|from-end|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|floor-z|landing|outside|bottom|corner|detail|eave-z|height|high-z|insert|member|panels|risers|rotate|angle|asset|cover|entry|frame|hinge|level|pitch|riser|scope|slope|stair|style|swing|tread|waist|width|area|cell|curb|edge|epsg|form|from|lane|lift|name|path|post|rail|ramp|rise|road|roof|room|side|sill|site|slab|span|turn|type|void|wall|air|top|uid|use|at|on|to|d|h|t|w|x|y|z)(:)",
       "captures": {
         "1": { "name": "entity.other.attribute-name.muro" },
         "2": { "name": "punctuation.separator.key-value.muro" }

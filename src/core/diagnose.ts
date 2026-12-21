@@ -18,15 +18,17 @@ import {
   segmentsFor,
   spacesOverlap,
 } from "./graph.js";
-import { hasRegion, heff, isSemiOutdoor, levelsSorted, SUPPORTED_LANGUAGE_VERSIONS, type Attrs, type Boundary, type Edge, type Level, type Model, type Space,
+import { SourceError, hasRegion, heff, isSemiOutdoor, levelsSorted, SUPPORTED_LANGUAGE_VERSIONS, type Attrs, type Boundary, type Edge, type Level, type Model, type Space,
+  canonicalOpeningOrder, canonicalBoundaryOrder, usesMuro2,
   columnSites,
   sameColumnCentre,
   allocatedPieces,
   openingIdentity,
-  regionOf,
+  containsFootprint,
+  measuredPieces,
   columnsFor,
-  pointInPolygon,
-  gridRangeOutline,
+  areaPieces,
+  levelPoint,
   hasPolygonAllocation,
   srcRef,
   polygonSelfIntersection,
@@ -43,6 +45,12 @@ import {
   isNamespaced,
   openingStyleOwner,
 } from "./vocabulary.js";
+import { hasCeiling } from "./fabric.js";
+import { formBodies } from "./bodies.js";
+import { plane } from "./plenum.js";
+import { jointModel } from "./joints.js";
+import { heightsWithin, openingFit } from "./profiles.js";
+import { boundaryRoom, derive, levelPitch, openingInterval, openingDetail } from "./derive.js";
 import { runDecls, runIssues } from "./vertical.js";
 import { areaOf, overlaps, subtract } from "./poly.js";
 import { placedComponents } from "./components.js";
@@ -87,6 +95,7 @@ export const DIAGNOSTIC_CODES = {
   BND08: "warning", // 屋外に面する外周に境界が書かれていない — 既定の外壁を導いた (ADR-0065)
   LVL01: "error", // レベルzの重複
   GEO01: "error", // 自らの領域 (合併の矩形) 同士の重なり
+  GEO03: "error", // The written path or elevation cannot form the requested geometry.
   GEO02: "error", // 同一レベルの空間同士の重なり
   VRT01: "error", // 垂直境界の前提 (領域とレベルを持つ空間同士)
   VRT02: "error", // 非隣接レベル間の垂直境界
@@ -104,6 +113,9 @@ export const DIAGNOSTIC_CODES = {
   OPN08: "error", // 開口の明示位置のはみ出し
   OPN09: "error", // opening kind and operation disagree
   OPN10: "error", // curtain-wall panel layout is not applicable or not a whole count
+  OPN11: "error", // An explicit vertical interval exceeds its host wall.
+  OPN12: "error", // A detail is inconsistent at this opening.
+  OPN13: "error", // An opening intersects a floor or ceiling finish.
   CMP01: "error", // component asset declaration or area reference cannot be resolved
   CMP02: "error", // transformed component footprint extends outside its host area
   SEG01: "error", // 領域を持たない空間へのarea
@@ -118,6 +130,7 @@ export const DIAGNOSTIC_CODES = {
   ZON02: "warning", // ゾーンと同パスの空間
   HGT01: "error", // 上階への食い込み (高さ不変量違反)
   HGT02: "error", // 部分吹抜けの被覆不足
+  HGT06: "error", // No ceiling to receive the detail.
   SUF01: "error", // 天井高が決まらず、天井も屋根も生成できない (ADR-0034)
   SUF02: "error", // レベルが特定できず、立体が一つも生成できない
   SUF03: "warning", // レベルに slab が無く、床が一枚も生成されない
@@ -316,7 +329,12 @@ export function checkDiagnostics(model: Model): Diagnostic[] {
     ...(file !== undefined ? { file } : {}),
   });
 
-
+  try { model=jointModel(model); }
+  catch(e){
+    if(!(e instanceof SourceError)) throw e;
+    emit("GEO03",e.raw,{line:e.line,file:e.file});
+    return diags;
+  }
   const withRect = [...model.spaces.values()].filter((s) => hasRegion(s));
   const levels = levelsSorted(model);
   const levelIndex = new Map(levels.map((l, i) => [l.name, i]));
@@ -344,11 +362,125 @@ export function checkDiagnostics(model: Model): Diagnostic[] {
   checkEnvelope(ctx);
   checkAreas(ctx);
   checkZones(ctx);
+  checkCeilingHosts(ctx);
   checkHeights(ctx);
   checkSpaceSufficiency(ctx);
   checkLevelSufficiency(ctx);
   checkSite(ctx);
+  if (usesMuro2(model) && !diags.some((d) => d.severity === "error")) checkSurfaces(ctx);
   return diags;
+}
+
+function checkSurfaces(ctx: Ctx): void {
+  const { model, emit } = ctx;
+  const lined = new Set(model.roofs?.filter((r) => r.lining).map((r) => r.level));
+  const rooms = [...model.spaces.values()].filter(
+    (s) =>
+      (s.level && lined.has(s.level)) ||
+      s.stair ||
+      s.profiles ||
+      s.jointFloor ||
+      s.attrs.detail ||
+      s.attrs["ceiling-z"] != null ||
+      s.areas.some((a) => a.attrs["floor-z"] != null || a.attrs["ceiling-z"] != null),
+  );
+  const exposed = new Set(rooms.map((s) => s.path));
+  const host =
+    model.boundaries.find(b=>b.attachments?.length) ??
+    model.boundaries.find(
+      (b) =>
+        b.route ||
+        b.stations ||
+        b.limits ||
+        b.kind === "void" ||
+        b.openings.some((o) => o.insert || (o.kind === "door" && o.attrs.sill != null)),
+    ) ??
+    model.roofs?.find((r) => r.trim || r.lining || r.surface || r.partial) ??
+    (model.roofs && model.roofs.length>1 ? model.roofs[0] : undefined) ?? rooms[0];
+  if (!host) return;
+  try {
+    const form = derive(model);
+    checkLoweredFloors(ctx, form);
+    const raw = canonicalBoundaryOrder(model);
+    const finish = openingFit(form);
+    for (const o of form.openings) {
+      const boundary = raw[o.boundary]!;
+      const written = canonicalOpeningOrder(boundary)[o.index]!;
+      for (const ref of [o.a, o.b]) {
+        if (!exposed.has(ref) && !(o.kind === "door" && written.attrs.sill != null)) continue;
+        const { floor, ceiling } = finish(o, ref);
+        for (const [face, amount] of [
+          ["floor", floor - o.z0],
+          ["ceiling", o.z1 - ceiling],
+        ] as const) {
+          if (amount > EPS)
+            emit("OPN13", o.ref + " crosses the " + face + " of " + ref + " by " + Number(amount.toFixed(3)) + " mm", {
+              line: written.line,
+              file: boundary.file,
+              path: [o.a, o.b],
+            });
+        }
+      }
+    }
+  } catch (e) {
+    if (e instanceof SourceError) emit("GEO03", e.raw, { line: e.line, file: e.file ?? host.file });
+    else if (e instanceof Error && e.constructor === Error)
+      emit("GEO03", e.message, { line: host.line, file: host.file });
+    else throw e;
+  }
+}
+
+// The storey invariant uses the nominal slab. Check the actual local
+// underside over each lower ceiling, once per declaration and lower room.
+function checkLoweredFloors({ model, emit }: Ctx, form: ReturnType<typeof derive>): void {
+  const edits: {s:Space; z?:number; name:string; line:number; file?:string; area?:Space["areas"][number]}[] = [];
+  for (const s of model.spaces.values()) {
+    if (!s.level) continue;
+    const datum = model.levels[s.level]!.z;
+    if (s.jointFloor && s.jointFloor.z < datum) edits.push({ s, ...s.jointFloor });
+    for (const a of s.areas) {
+      const ref = a.attrs["floor-z"];
+      if (ref == null) continue;
+      const z = String(ref).includes(",") ? undefined : levelPoint(model, ref, a.line);
+      if (z == null || z < datum) edits.push({ s, area:a, z, name:String(a.attrs.name), line:a.line, file:s.file });
+    }
+  }
+  if (!edits.length) return;
+  const slabs = formBodies(form).filter((b) => b.of === "slab");
+  const ceilings = slabs.filter((b) => b.kind === "ceiling");
+  for (const { s, area, z, name, line, file } of edits) {
+    const level = model.levels[s.level!]!;
+    const pieces = area && areaPieces(model, area);
+    const hits = new Map<string, number>();
+    for (const floor of slabs) {
+      if (floor.ref !== s.path || floor.kind !== "floor" || (z != null && floor.top[0] !== z) ||
+        floor.bottom.every(h => h >= level.z - level.slab!) ||
+        (pieces && !overlaps(pieces, [floor.cap ?? floor.poly]))) continue;
+      const underside = plane(floor.poly,floor.bottom).at;
+      const min = Math.min(...floor.bottom);
+      for (const c of ceilings) {
+        if (model.levels[c.level!]!.z >= level.z || c.top.every((h) => h <= min + EPS)) continue;
+        const roof = c.cap ?? c.poly;
+        const delta = c.top.map((h,i) => h - underside(roof[i]!));
+        const amount = Math.max(...heightsWithin(roof, delta, floor.poly));
+        if (amount > EPS) hits.set(c.ref, Math.max(amount, hits.get(c.ref) ?? 0));
+      }
+    }
+    for (const [ref, amount] of hits)
+      emit("HGT01", `${ref} ceiling crosses the lowered floor of ${s.path} (${name}) by ${Number(amount.toFixed(3))} mm`,
+        { line, file, path: [ref, s.path] });
+  }
+}
+
+function checkCeilingHosts({ model, emit }: Ctx): void {
+  if (!model.details) return;
+  for (const s of model.spaces.values()) {
+    if (s.attrs.detail && !(s.level && hasRegion(s) && hasCeiling(s, isSemiOutdoor(model, s)))) {
+      emit("HGT06", "Detail " + s.attrs.detail + " needs a space with a ceiling", {
+        line: s.line, file: s.file, path: [s.path],
+      });
+    }
+  }
 }
 
 function curtainWallPanelIssue(kind: "door" | "window", attrs: Attrs): string | undefined {
@@ -579,7 +711,8 @@ function checkSpaceOverlap(ctx: Ctx): void {
       const a = withRect[i]!;
       const b = withRect[j]!;
       if (a.level !== b.level) continue;
-      if (spacesOverlap(a, b)) {
+      if (spacesOverlap(a, b) ||
+        ((a.curvedRegion || b.curvedRegion) && overlaps(measuredPieces(a), measuredPieces(b)))) {
         emit("GEO02", `Space regions overlap: ${a.path} and ${b.path}`, {
           line: a.line,
           file: a.file,
@@ -686,7 +819,7 @@ function checkDrawnLines(ctx: Ctx): void {
       );
       continue;
     }
-    if (b.drawn.effect === "nothing") {
+    if (b.drawn.effect === "nothing" && !(b.route && segmentsFor(model, b).length)) {
       emit(
         "LIN03",
         `Line ${b.drawn.aRef}..${b.drawn.bRef} cuts nothing (it is the same as the default adjacency line, or falls outside the allocation)`,
@@ -1161,6 +1294,32 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
   }
   const placedOnSeg: Array<{ o: (typeof b.openings)[number]; key: string; c: number }> = [];
   for (const o of b.openings) {
+    const explicitHead = typeof o.attrs.sill === "number" || (o.kind === "door" && o.h != null);
+    if (usesMuro2(model) && !o.detail && explicitHead && b.kind === "wall" && !b.limits?.top) {
+      const level = boundaryRoom(model,b)?.level;
+      const pitch = level && levelPitch(model,level,ctx.levels);
+      const [,head] = openingInterval(model,o);
+      if (pitch && head > pitch) emit("OPN11", (o.kind==="door"?"Door":"Window")+" head " + head + " mm exceeds the wall height " + pitch + " mm", {
+        line: o.line, file: b.file, path: [b.a,b.b],
+      });
+    }
+    if (o.detail) {
+      const opening = model.details?.get(o.detail)?.bindings.opening;
+      const level = boundaryRoom(model, b)?.level;
+      const pitch = level && levelPitch(model, level, ctx.levels);
+      if (!opening || !pitch || b.kind !== "wall" || b.air || opening.sill < 0 || opening.head > pitch) {
+        emit("OPN11", "Detail " + o.detail + " requires a wall containing the entire opening height", {
+          line: o.line, file: b.file, path: [b.a, b.b],
+        });
+      } else {
+        try {
+          openingDetail(model, b, o, pitch);
+        } catch (e) {
+          if (!(e instanceof SourceError)) throw e;
+          emit("OPN12", e.raw, { line: o.line, file: b.file, path: [b.a, b.b] });
+        }
+      }
+    }
     if (!olderThan(model.version, "1.5")) {
       const style = o.attrs["style"];
       if (typeof style === "string") {
@@ -1196,7 +1355,7 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
       placedOnSeg.push({
         o,
         key: `${s.x1},${s.y1},${s.x2},${s.y2}`,
-        c: Math.hypot(placed.cx - s.x1, placed.cy - s.y1),
+        c: placed.path?.station ?? Math.hypot(placed.cx - s.x1, placed.cy - s.y1),
       });
     }
     if (o.hinge && o.hinge !== "L" && o.hinge !== "R" && "segment" in placed &&
@@ -1270,9 +1429,7 @@ function checkAreas(ctx: Ctx): void {
         continue;
       }
       // 内包も導出された形で見る — 割付で見ると、切り落とした側に置いた床材が通ってしまう
-      const inside = regionOf(s).some((g) =>
-        gridRangeOutline(model, a.rect, a.frame).every((pt) => pointInPolygon(pt, g, EPS)),
-      );
+      const inside = areaPieces(model, a).every(piece => containsFootprint(s, piece, EPS, usesMuro2(model)));
       if (!inside) {
         emit("SEG02", `The area spills outside the region of ${s.path}`, { line: a.line, file: s.file, path: [s.path] });
       }

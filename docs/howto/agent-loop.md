@@ -147,27 +147,15 @@ boundary /L1/b /out t:150 spec:EW edge:S
 }
 ```
 
-Content that parses but fails `check` **is written.** That is deliberate: it lets an edit that spans several layers proceed in steps. `written` carries the path and `ok` is false. Fix it on the next call.
-
-```text
-{
- "written": "<dir>/rooms.muro",
- "ok": false,
- "spaces": 2,
- "errors": [
-  "<dir>/rooms.muro:line 3: References an undefined space: /L1/c"
- ],
- "warnings": []
-}
-```
-
-The restrictions on where it may write, and its atomicity, are on [Write — write_layer / new_uids](../reference/mcp/tools-write.md). **When creating a new layer, put the added `import` line in the same unit of work** — a file nobody imports never joins the composition, so its contents are never checked.
+Read `written` and `ok` separately. A staged building edit can save
+an inconsistent intermediate state. A drawing edit must pass the whole
+set. An unrelated file is refused. See [write conditions](../reference/mcp/tools-write.md#write_layer).
 
 ## 4. check — pass the gatekeeper
 
 It rides along on the `write_layer` return, so a green result moves straight on. An error means **fix it and write again.** A workflow that walks past this point produces drawings from a broken building.
 
-The `diagnostics` array on the return is the structured, coded form. Human-readable `check` output carries no codes, but the MCP return has them from the start. The table from code to fix is the [diagnostic code index](../reference/diagnostics/index.md).
+The `diagnostics` array on the building `check` return is the structured, coded form. Human-readable `check` output carries no codes, but the MCP return has them from the start. The table from code to fix is the [diagnostic code index](../reference/diagnostics/index.md).
 
 ## 5. Confirm the consequences
 

@@ -65,11 +65,11 @@ column 300 L1
  */
 const GOLDEN: Record<string, string> = {
   "examples/two-rooms.muro": "642a6ecea5c4b05f",
-  "examples/office.muro": "7cf1f4c1fe0aa530",
-  "examples/house/main.muro": "2eaf9e454f0b1d91",
-  "examples/basement/main.muro": "ec6c647018cb1a14",
-  "examples/tower/main.muro": "f7e0e47145a555da",
-  "examples/complex/main.muro": "946a452b02bf4670",
+  "examples/office.muro": "fab2b6277ba3539e",
+  "examples/house/main.muro": "18940ae96d5b965a",
+  "examples/basement/main.muro": "05be7957b394b481",
+  "examples/tower/main.muro": "407c13ba39bdb489",
+  "examples/complex/main.muro": "d303e4d222129948",
 };
 
 test("derive: the Form of every bundled example matches its golden", () => {

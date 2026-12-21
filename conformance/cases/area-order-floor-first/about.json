@@ -1,0 +1,8 @@
+{
+  "pins": [
+    "docs/reference/json/index.md",
+    "docs/reference/muro/area.md"
+  ],
+  "why": "A floor and a ceiling can share a footprint. Their attributes must determine the content order even when their extents are identical.",
+  "sameBuildingAs": "area-order-ceiling-first"
+}

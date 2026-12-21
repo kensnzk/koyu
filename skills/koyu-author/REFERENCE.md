@@ -1,10 +1,6 @@
 # muro — the notation, the working subset
 
-Use `muro 1.9` with `mode spatial` for allocation before boundary decisions. Declare the mode once in the entry; imports cannot change it. Unwritten faces stay unresolved, and `h:` / `slab:` may be omitted. `check` still verifies structural consistency. Architectural assessment is unevaluated until the mode is removed; removing it restores default walls.
-
-The normative reference is [docs/reference/muro](../../docs/reference/muro/index.md)
-in the koyu repository; this file is the subset an agent needs to write a
-building, self-contained so the skill works detached from the repository.
+Use `muro 2.0.0` with `mode spatial` for allocation before boundary decisions. Declare the mode once in the entry; imports cannot change it. Unwritten faces stay unresolved, and `h:` / `slab:` may be omitted. `check` still verifies structural consistency. Architectural assessment is unevaluated until the mode is removed; removing it restores default walls.
 
 muro describes architecture with SPACE as the primary element. A wall is not a
 thing you draw: it is the boundary relation between two spaces, and it is
@@ -19,22 +15,20 @@ whitespace-separated. No brackets, no terminators, no line continuation.
 `#` starts a comment. Blank lines are ignored. All lengths are millimetres.
 
 Indentation is one level deep and attaches a line to the one above it:
-`boundary` takes indented `door` / `window` / `seg` / `line`; `space` takes
-`area`; `band` takes `space`.
-
-Declaration order matters for exactly three things: `grid` before anything that
-names a grid line, `level` before anything that names a level, and `asset`
-before the opening that references it. Boundaries may name spaces declared later.
+A `boundary` takes `door`, `window`, `seg`, `line`, `attach` and height
+limits. A `space` can have `area`, `floor` and `ceiling` children.
+Declare grids, levels, assets, named paths and details before using them.
+Boundaries may name spaces declared later.
 
 ## The version line
 
 ```muro
-muro 1.9
+muro 2.0.0
 ```
 
 Optional. If you write it, it goes in the ENTRY layer only, exactly once — never
-in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9.
-Write `muro 1.9`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
+in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0.
+Write `muro 2.0.0`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
 and earlier. A file with no version line is read as 1.1 and stays there.
 
 ## grid — the reference lines
@@ -68,7 +62,7 @@ previously declared lines. Primary grid references can still carry a signed
 offset. A space can use `cell:X1,D1;X2,D1;X2,Y3;X1,Y3` to allocate a
 simple perimeter in corner order. It may turn inward or cross grid frames.
 Under the space, each `hole X1,Y1 …` traces an interior exclusion using
-the same point references. See [grid-intersection cells](../../docs/reference/muro/space.md#grid-intersection-cells).
+the same point references.
 
 ## level — the storeys
 
@@ -142,6 +136,89 @@ boundary /L1/a /out
 ```
 
 Add one more space and a wall appears between them. You did not draw it.
+
+## Local elevations
+
+In muro 2.0.0 use a named area for a local `floor-z` or `ceiling-z`.
+A signed offset refers to the named level. A lower floor keeps its slab
+thickness. Check its clearance over the ceiling below. An outdoor area
+accepts a floor without a ceiling. Use quoted grid and level pairs on
+`floor-z` for a bounded ramp or `ceiling-z` for a sloping drop.
+A `floor` or `ceiling` child spans the whole room. For a plane, supply
+three non-collinear grid intersections with elevations, for example
+`floor X1,Y1,L1 X2,Y1,L1+300 X1,Y2,L1+80`. Check the elevation at
+the fourth corner too.
+
+Use one family per profile, X, Y or either direction of a rotated
+frame. Order stations from the minimum to the maximum coordinate of
+the written range, union or cell. Keep area footprints out of holes.
+For a wing on AB, `floor A1,L1 A2,L1+300 A3,L1` peaks at A2.
+A section along A2 shows that height even when a wall is inclined.
+Parallel named axes can set the stations instead. Place the first
+and last axes at the limits of the footprint and list the intervening
+axes in order. Heights vary perpendicular to the axes. Keep grid
+families and named axes in separate profiles. A local area accepts
+a range pair, `cell:` with semicolon-separated grid corners or
+`path:` with the address of a previously declared path. A path can
+combine straight edges, arcs and cubics. The area closes the final edge.
+For a fitted storey, give each roof positive thickness and complete
+geometry. Use `cover:partial` to leave exposed regions to the inferred
+roof. A `hole` cuts the roof and following lining. Check overlapping
+roofs for vertical clearance. Use `trim S /path -400` for a south
+edge or N, W or E for the corresponding side. A wall with a named
+roof top must fit that roof alone. Link an upper void to each lower room it crosses with
+`type:void`. Their allocations can differ. Keep curved extensions
+within the union of the linked lower rooms. A setback leaves an
+inferred roof over the exposed portion of the lower room. Check a section through the projecting
+slab and the void.
+
+Use `stack` or `boundary type:stair` to connect the upper room of a
+stair, ramp or escalator. The flight cuts the receiving floor. A local
+`floor-z` in the departure or receiving space can set the height of
+either end. Keep the finish level across the full edge at each end.
+
+### Optional stair rows
+
+A direction gives a complete basic stair. For a named route use
+`stair:path` with alternating `flight` and `landing` rows, ending
+in a flight. Reference a centre line, width and riser count on each
+flight and a closed path on each landing. Use a stair boundary to
+select the arrival room. For a varying width, write `width:1=1000,7=1200,13=950`
+on a flight of 13 risers. A path that returns above itself needs a single
+flight, `clearance` on the construction row and an arrival slab.
+Both forms accept `construction` and
+`attach` rows. Use `runs` to inspect dimensions and `details` to
+look up the resolved placement references.
+
+## Local drawings
+
+In muro 2.0.0 a later, stronger `over asset` updates existing door and
+window references. Write a value on the opening to keep it independent
+of future type changes.
+
+In muro 2.0.0 a `detail` can supply an opening’s width and elevations or a space’s ceiling height. Declare it before its instances. Set `detail:Name` on a door or window type or on its placement. Keep the type reference when adding a local detail. Match any type dimensions and omit `w`, `h` and `sill` on the placement. Set `scope` and `insert` there only. A space with a ceiling binding omits `h`. Write `section point S 0,600` for a sill and refer to `S.y` in `bind opening`. Read `host.half` for opposite wall faces. Use `scope:opening` to exclude the final `group ceiling` or `scope:both` to check its height. Declare a shared part with `part Id Material` and consecutive `plan` and `section` paths. Match plan y and section x extents. Add an `elevation` projection for the front, matching plan x and section y. A front alone can bind width, bottom and top from elevation points. Use `Id.p1` for the first vertex in that view. Use `plan replace wall` for two transverse edges and `section replace wall` for two horizontal edges. Use `section replace floor` or `section replace ceiling` with two finish vertices for the host slab. A bound ceiling is its underside. Activate the selected views with `insert:left` or `insert:right`. Use `section --detail Name --for OpeningName` for the instance and `section --at` for the building cut.
+
+### Curves and joints
+
+`path /run X1,Y1 cubic 1200,-700 4200,-500 X3,Y1` runs between
+grid points. Local X measures along the chord and positive Y to
+its left. `arc` takes a through point and an end. A new grid endpoint
+starts the next chord. Apply `line /run` to the matching boundary.
+For an inclined wall write successive `line` children with ascending
+`z:` levels. A translated upper chord retains the base shape.
+A changing section can supply its own chain. A wall following a
+named roof has to fit below it. A returning surface needs nonzero
+projected triangles and an unambiguous vertical order.
+
+For a connection without an opening, write `detail Base joint`
+and `attach foot Base at:0.5 span:900` on the chosen wall.
+A `bind` supplies a dimension, `match t 100` checks thickness,
+and `host.half` reads it divided by two. The view and `replace`
+limit the insert. Share an earlier part with `use Alias Earlier Part`.
+For each replacement, place a closed part inside the removed region
+or crossing into it. Touching its edge alone fails. Keep the complete
+opening cut inside the plan seams. Check the entry and the actual cuts
+that use these attachments.
 
 ## band — a strip divided by width
 
@@ -237,7 +314,7 @@ zone above it supplies the value.
 
 ```muro-part
 # main.muro — the entry
-muro 1.9
+muro 2.0.0
 name Corner building
 unit mm
 grid X 0 6400 12800
@@ -288,3 +365,5 @@ boundary /site/approach /out/road edge:S t:120 spec:Fence air:1 h:1200
 Only then does `koyu site` have coverage and floor-area ratio to report. If the
 brief does not turn on the site, leave all of this out — the building alone
 checks green.
+
+For muro 2.0.0 use the same path sequence in building paths and detail marks. Start with a point, then append a point for a straight segment, `arc via end` or `cubic c1 c2 end`. A building cubic starts and ends on grid intersections. Enter controls in local millimetres along the chord and to its left. Use `line /path` on the matching boundary. The chord can be vertical or diagonal in plan. A roof accepts rows of `surface` points in a rectangular bicubic control net. See the paths and roof references for supported combinations. Inside a detail use `bind opening width:R.x-L.x bottom:S.y top:H.y`, `bind ceiling height:C.y` or `match wall.faces A B` with earlier points. A host ceiling read needs no ceiling binding. Omit an explicit sill on a bound window. On an ordinary window or door in muro 2.0.0 the sill sets the opening bottom. The full frame must clear the adjacent finished faces. Write wall stations in order of increasing height. A bare upper chord translates the base. An upper chain or named path supplies its own shape. Opening and seg widths refer to the base length. Keep intermediate bends between the local finishes. The optional roof child `tolerance` sets the surface residual limit in millimetres.

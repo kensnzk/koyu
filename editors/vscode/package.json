@@ -20,6 +20,7 @@
         "configuration": "./language-configuration.json"
       }
     ],
+    "snippets": [{ "language": "koyu", "path": "./drawing.code-snippets" }],
     "grammars": [
       {
         "language": "koyu",
@@ -45,6 +46,11 @@
           "type": "string",
           "default": "",
           "description": "koyu CLI の場所。空なら node_modules/.bin/koyu → dist/cli.js → PATH の koyu の順に探す。"
+        },
+        "koyu.drawingEntry": {
+          "type": "string",
+          "default": "",
+          "description": "Drawing entry used when saving an imported frame file, relative to the workspace."
         },
         "koyu.entry": {
           "type": "string",

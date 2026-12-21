@@ -47,6 +47,7 @@ export type VerticalRunFact = {
   readonly risers: number;
   readonly riserMm: number;
   readonly treadMm: number;
+  readonly flights?: readonly { readonly name: string; readonly treadMm: number; readonly riserMm: number }[];
   readonly slope: number;
   readonly declaredSlopeDenominator: number | null;
   readonly verticalBoundaryLinked: boolean;
@@ -90,6 +91,11 @@ export const VERTICAL_RUNS_ANALYSIS: AnalysisDefinition<VerticalRunsAnalysisValu
         risers: run.risers,
         riserMm: run.riser,
         treadMm: run.tread,
+        ...(run.form === "path" ? {
+          flights: run.parts.filter(p => p.kind === "flight").map(p => ({
+            name: p.name!, treadMm: p.tread!, riserMm: (p.z1 - p.z0) / p.risers!,
+          })),
+        } : {}),
         slope: run.slope,
         declaredSlopeDenominator: typeof declared === "number" ? declared : null,
         verticalBoundaryLinked: linked.has(run.path),
@@ -156,16 +162,22 @@ function evaluateStairProportion(
   if (population.length === 0) return notApplicable("No derived stair run exists");
   const evidenceById = new Map(artifact.evidence.map((item) => [item.id, item]));
 
-  return applicable(population.map((run): RuleOutcome => {
-    const tread = Math.round(run.treadMm);
-    const riser = Math.round(run.riserMm);
+  // The smallest going and the largest rise can belong to different flights.
+  const steps = population.flatMap(run => (run.flights ?? [{name: "", treadMm: run.treadMm, riserMm: run.riserMm}])
+    .map(flight => ({ run, flight })));
+  return applicable(steps.map(({ run, flight }): RuleOutcome => {
+    const tread = Math.round(flight.treadMm);
+    const riser = Math.round(flight.riserMm);
     const pace = 2 * riser + tread;
     const failed = tread < TREAD_MIN_MM || pace < STEP_RULE_MM.minimum || pace > STEP_RULE_MM.maximum;
+    const id = flight.name ? run.ref + "#" + flight.name : run.ref;
     return {
-      id: run.ref,
+      id,
       status: failed ? "fail" : "pass",
       subjects: [runSubject(run.ref)],
-      message: failed
+      message: flight.name
+        ? `${id} — tread ${tread}mm, riser ${riser}mm, 2×riser+tread ${pace}mm (${failed ? "outside" : "inside"} the schematic band)`
+        : failed
         ? `Cramped step: ${run.ref} — derived tread ${tread}mm, 2×riser+tread ${pace}mm (wants tread ≥ ${TREAD_MIN_MM}mm and pace ${STEP_RULE_MM.minimum}–${STEP_RULE_MM.maximum}mm; deepen the shaft along travel, fold it with form:return, or raise riser:)`
         : `${run.ref} has a derived tread of ${tread}mm and a pace of ${pace}mm, both inside the schematic band`,
       evidence: [

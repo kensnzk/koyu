@@ -18,6 +18,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { parseFiles, toCanonical } from "../src/index.js";
+import { prepareDrawings } from "../src/draw/index.js";
 import { sheetPalette } from "../src/draw/sheet.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -125,6 +127,104 @@ test("cli: a missing or unknown drawing style leaves no drawing", () => {
     const r = koyu("plan", "examples/two-rooms.muro", "-o", out, ...args);
     assert.equal(r.code, 2);
     assert.match(r.err, /--style.*ink.*blueprint.*classic/);
+    assert.equal(existsSync(out), false);
+  }
+});
+
+test("cli: a named detail draws the local paths, dimensions and annotations in their own views", () => {
+  const source = fixture("with-detail.muro", `muro 2.0
+grid X 0 4000
+grid Y 0 3000
+level L1 0 h:2700
+detail D
+  plan point L 0,0
+  plan point R 1200,0
+  section point S 0,700
+  section point H 0,2200
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  section part base metal S 0,680 arc 10,670 20,680 20,700
+  section line fillet seal S arc 10,710 10,690
+  section line jamb glass S H
+  section note tag S -90,750 "A & B < C"
+  plan line span glass L R
+  plan dim overall L R 50
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/a /out t:200 edge:S
+  window detail:D name:W
+`);
+  const out = join(tmp, "detail.svg");
+  const r = koyu("section", source, "--detail", "D", "--style", "blueprint", "-s", "2", "-o", out);
+  assert.equal(r.code, 0, r.err);
+  const svg = readFileSync(out, "utf8");
+  assert.ok(svg.includes(`fill="${sheetPalette("blueprint").paper}"`));
+  assert.match(svg, /data-view="section"[\s\S]*data-ref="base"[^>]*A20 20 0 0 0 [^"]+ Z"/);
+  assert.match(svg, /data-ref="fillet"[^>]*A20 20 0 1 1 /);
+  assert.match(svg, /A &amp; B &lt; C/);
+  assert.match(svg, /data-view="plan"[\s\S]*data-ref="span"[^>]*d="M0 100 L2400 100"/);
+  assert.match(svg, /data-ref="overall"[\s\S]*>1200<\/text>/);
+  assert.doesNotMatch(svg, /undefined|NaN|Infinity/);
+});
+
+test("cli: a host-dependent detail requires a unique opening and prints its effective dimensions", () => {
+  const file = "test/muro-hosts.muro";
+  const out = join(tmp, "instance.svg");
+  for (const args of [[], ["--for", "unknown"]]) {
+    assert.equal(koyu("section", file, "--detail", "J", ...args, "-o", out).code, 2);
+    assert.equal(existsSync(out), false);
+  }
+  const selected = koyu("section", file, "--detail", "J", "--for", "W1", "-o", out);
+  assert.equal(selected.code, 0, selected.err);
+  const svg = readFileSync(out, "utf8");
+  assert.match(svg, /J \/ W1/);
+  assert.match(svg, /data-ref="wall_dim"[\s\S]*>300<\/text>/);
+  const duplicate = fixture("same-opening-name.muro", readFileSync(file, "utf8").replace("name:W2", "name:W1"));
+  assert.equal(koyu("section", duplicate, "--detail", "J", "--for", "W1", "-o", out).code, 2);
+});
+
+test("cli: disk layers and the in-memory API reproduce the same opening sheets without editing the building", () => {
+  const input = readFileSync(join(root, "conformance/cases/coordinated-parts/main.muro"), "utf8");
+  const types = "asset W window detail:Bay\nasset D door w:900\n";
+  const main = input.replace("boundary /", "import ./types.muro\nboundary /")
+    .replace("window detail:Bay insert:left", "window W insert:left");
+  fixture("types.muro", types);
+  const file = fixture("opening-types.muro", main);
+  const model = parseFiles({ "main.muro": main, "types.muro": types }, "main.muro");
+  const before = toCanonical(model);
+  const sheets = prepareDrawings(model);
+  const out = join(tmp, "opening-types.svg");
+  for (const [cmd, args, visible] of [
+    ["plan", ["--opening-details", "asset:W"], true],
+    ["plan", ["--opening-details", "none"], false],
+    ["section", ["--at", "X1+3000", "--opening-details", "asset:D"], false],
+    ["section", ["--at", "X1+3000", "--opening-details", "asset:D", "--opening-details", "asset:W"], true],
+  ] as const) {
+    const result = koyu(cmd, file, ...args, "-o", out);
+    assert.equal(result.code, 0, result.err);
+    const svg = readFileSync(out, "utf8");
+    assert.equal(svg.includes('data-detail="Bay"'), visible);
+    // The only placed opening has type W.
+    const sheet = cmd === "plan"
+      ? sheets.planSheet({ level: "L1", openingDetails: visible })
+      : sheets.sectionSheet({ axis: "X", at: 3000, atRef: "X1+3000", openingDetails: visible });
+    assert.equal(sheet.svg, svg);
+  }
+  assert.equal(toCanonical(model), before);
+  const bad = join(tmp, "bad-opening-types.svg");
+  for (const args of [[], ["asset:Unknown"], ["all", "--opening-details", "asset:W"]]) {
+    const run = koyu("plan", file, "-o", bad, "--opening-details", ...args);
+    assert.equal(run.code, 2);
+    assert.match(run.err, /--opening-details/);
+    assert.equal(existsSync(bad), false);
+  }
+});
+
+test("cli: a missing or incompatible detail selection leaves no drawing", () => {
+  const out = join(tmp, "bad-detail.svg");
+  for (const args of [["--detail"], ["--detail", "D"], ["--detail", "D", "--at", "X1"]]) {
+    const r = koyu("section", "examples/two-rooms.muro", "-o", out, ...args);
+    assert.equal(r.code, 2);
+    assert.match(r.err, /detail/);
     assert.equal(existsSync(out), false);
   }
 });
@@ -308,5 +408,39 @@ test("cli: every subcommand the usage line advertises actually runs", () => {
     const r = koyu(sub, "examples/two-rooms.muro", ...(extra[sub] ?? []));
     assert.notEqual(r.code, 2, `${sub} is advertised but is not a subcommand: ${r.first}`);
     assert.equal(/^Unknown command:/.test(r.first), false, `${sub}: ${r.first}`);
+  }
+});
+
+test("cli: the selected opening elevation is a separate drawing with no injected profile", () => {
+  const file = join(root, "conformance/cases/opening-elevation/main.muro");
+  const out = join(tmp, "front.svg");
+  const run = koyu("section", file, "--detail", "Front", "--view", "elevation", "-o", out);
+  assert.equal(run.code, 0, run.err);
+  const svg = readFileSync(out, "utf8");
+  assert.match(svg, /data-view="elevation"/);
+  assert.doesNotMatch(svg, /data-view="(plan|section)"/);
+  assert.equal(koyu("section", file, "--detail", "Front", "--view", "plan", "-o", out).code, 2);
+});
+
+test("stats and site count the same curved indoor floors as stats --geometry", () => {
+  const file = fixture("curved-site.muro", readFileSync(join(root, "conformance/cases/paths/main.muro"), "utf8") +
+    "\nzone /site site:1\npolygon /site -500,-1200 7000,-1200 7000,4500 -500,4500\n");
+  const stats = koyu("stats", file);
+  assert.equal(stats.code, 0);
+  assert.match(stats.out, /Total 52\.80 m2/);
+  assert.match(stats.out, /room: 52\.80 m2/);
+  assert.match(koyu("site", file).out, /Total floor area: 52\.80 m2/);
+  const geometry = JSON.parse(koyu("stats", file, "--geometry").out);
+  assert.deepEqual(geometry.levels.map((l: {indoorM2:number}) => l.indoorM2), [26.4, 26.4, 0]);
+});
+
+test("a failed curved perimeter cannot be issued as a rectangular total", () => {
+  const file = fixture("invalid-path.muro",readFileSync(join(root,"conformance/cases/paths/main.muro"),"utf8")
+    .replace("2000,-800","-2000,-800"));
+  for (const cmd of ["stats","site"]) {
+    const result = koyu(cmd,file);
+    assert.notEqual(result.code,0);
+    assert.doesNotMatch(result.out,/48\.00 m2/);
+    assert.match(result.err,/front/);
   }
 });

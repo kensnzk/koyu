@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/index.md"],
+  "why": "The north wall comes first in boundary order. Only the south opening requests both bindings and insertion. The same points must use the local half thickness on each side."
+}

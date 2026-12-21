@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/version.md", "docs/reference/muro/vertical-circulation.md"],
+  "why": "At the intermediate level the first stair arrives at 3400 + 300 mm and the second leaves at 3400 + 200 mm. The entrance is 100 mm above L1. The short version spelling uses these floor finishes for both rises."
+}

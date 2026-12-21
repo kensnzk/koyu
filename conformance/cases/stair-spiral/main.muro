@@ -1,0 +1,13 @@
+muro 2.0.0
+grid X 0 4000 8000 12000
+grid Y 0 4000 8000 12000
+level L1 0 h:3100 slab:220
+level L2 4000 h:3100 slab:220
+path /coil X3+900,Y3 arc X3,Y3+900 X3-900,Y3 arc X3,Y3-900 X3+900,Y3 arc X3+540,Y3+720 X3,Y3+900
+space /L1/coil stair X2+2000..X3+2000 Y2+2000..Y3+2000 stair:path
+  flight Coil /coil width:1=1000,7=1200,13=950,19=1250,25=1100 risers:25
+  construction waist:160 rail:900 post:940 curb:70 clearance:2100
+space /L2/coil stair X2+2000..X3+2000 Y2+2000..Y3+2000
+stack coil L1..L2 type:stair
+space /out outside:1
+boundary /L1..L2/coil /out

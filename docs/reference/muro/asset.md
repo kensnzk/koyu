@@ -40,8 +40,16 @@ boundary /home/ldk /home/hall1 t:120 spec:LGS
 
 The asset's attributes become the defaults, and **the instance's attributes override them**.
 
+In muro 2.0.0 the type must be available at the reference. Its final defaults
+come from the [strongest layer](composition.md), including an `over asset`
+after a placement. Values written on the placement or set by `=` survive a
+type change even when they equal the earlier default. For example, changing
+a 900 mm door type to 1100 mm widens `door D` and leaves `door D w:900`
+at 900 mm. Through muro 1.9 a placement keeps the defaults in effect when
+the reader reaches it.
+
 ```muro
-muro 1.9
+muro 2.0.0
 unit mm
 grid X 0 3600 7200
 grid Y 0 4500
@@ -72,15 +80,45 @@ The composed opening comes out like this. `h` and `style` flowed in from the ass
 
 The reference itself (`ref`) survives into the canonical JSON, and so does the asset definition, under `assets`. **Assets do not disappear in composition** — their values are baked into the opening and their provenance is kept.
 
-## The writable attributes are the opening's
+## Local details on a type or placement
 
-An asset uses [the opening ledger](door.md) unchanged. There is no attribute writable on an asset but not on an opening, nor the other way round.
+In muro 2.0.0 a door or window asset can supply a default [detail](detail.md).
+A placement can select a detail for that occurrence. Both retain the asset
+reference. In the following excerpt `Entry` and `Bay` are opening details
+declared earlier.
+
+```muro-part
+asset Pair door w:1800 h:2350 style:sliding-double
+asset W window detail:Bay style:fixed
+boundary /L3/e /L3/spine t:180
+  door Pair name:E3 detail:Entry insert:right
+boundary /L3/mid /out edge:N t:340
+  window W name:N3 insert:right
+```
+
+The first opening uses the operation of `Pair`. The width and height of
+`Entry` must be 1800 and 2350 mm, with its bottom at level zero relative
+to the host. The second opening takes its width, sill and head from `Bay`.
+
+- Every `w`, `h` or `sill` stated on the type must equal the corresponding
+  bound dimension. A type with only a detail can omit all three.
+- A different detail on the placement must agree with the type's default
+  detail on all three dimensions. The host geometry may differ.
+- Omit all three dimensions on a detail-bound placement. Put `scope` and
+  `insert` on the placement only. A component cannot take an opening detail.
+
+## Door and window attributes
+
+The [opening ledger](door.md) also applies to types with the placement
+restrictions above.
 
 | Attribute | Tier |
 |---|---|
 | `w` `h` `at` `edge` `hinge` `swing` | structure |
 | `style` `panels` `name` | interpreted |
-| `sill` `spec` `fire` | carried |
+| `detail` | opening detail in muro 2.0.0 |
+| `sill` | bottom above the host level in mm in muro 2.0.0 |
+| `spec` `fire` | carried |
 
 A key outside the ledger needs a namespace containing a dot.
 
@@ -155,7 +193,7 @@ the package data subpath `@kensnzk/koyu/assets/*`.
 The `name` in `asset W1 window … name:掃き出し窓` is **the name of a type of leaf**, not of an individual. So hanging the same asset twice on one wall does not collide.
 
 ```muro
-muro 1.9
+muro 2.0.0
 unit mm
 grid X 0 7200
 grid Y 0 4500

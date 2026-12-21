@@ -1,0 +1,44 @@
+muro 2.0
+name Survey Annex
+unit mm
+grid X -1650 1550 4750 7950
+grid Y -450 2850 8150 slope:-3/4
+axis Probe X1+4800,Y3 X1+5400,Y3+1250
+level N7 435 slab:185 h:2610
+
+detail Aperture
+  let span 1620
+  let rise 1560
+  let gap 470
+  plan point JambA -125,0
+  plan point JambB JambA.x+span,0
+  plan part Pane glass JambA JambB JambB.x,18 JambA.x,18
+  plan line Return metal JambA JambA.x,-32 arc JambA.x+14,-46 JambA.x+28,-32 JambA.x+28,-18
+  plan dim Breadth JambA JambB -130
+  section point Foot 18,735
+  section point Crown 18,Foot.y+rise
+  section point Datum 134,Crown.y+gap
+  section part Sheet glass Foot Crown 0,Crown.y 0,Foot.y
+  section line Lip metal Foot 65,Foot.y arc 89,Foot.y-24 65,Foot.y-48 25,Foot.y-48
+  section part Board lining Datum 520,Datum.y 520,Datum.y-30 Datum.x,Datum.y-30
+  section line Bracket metal Crown 125,Crown.y 125,Datum.y-45 166,Datum.y-45
+  section dim Height Foot Crown -180
+  section note Level Datum 270,Datum.y+90 "Ceiling datum"
+  bind opening width:JambB.x-JambA.x bottom:Foot.y top:Crown.y
+  bind ceiling height:Datum.y
+
+space /N7/survey/workroom room X1..X4 Y2..Y3 detail:Aperture daylight:1
+space /N7/survey/archive store X1..X2 Y1..Y2 h:2490
+space /N7/survey/access hall X2..X4 Y1..Y2
+space /yard outside:1
+boundary /N7/survey/workroom /yard t:224
+  window detail:Aperture name:Alpha edge:N at:0.2
+  window detail:Aperture name:Beta edge:N at:0.5
+  window detail:Aperture name:Gamma edge:N at:0.8
+boundary /N7/survey/archive /yard t:224
+boundary /N7/survey/access /yard t:224
+  door w:1150 h:2150 edge:E name:Arrival
+boundary /N7/survey/archive /N7/survey/access t:130
+  door w:950 h:2100 name:Records
+boundary /N7/survey/workroom /N7/survey/access t:130
+  door w:1250 h:2100 name:Crossing

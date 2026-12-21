@@ -1,0 +1,36 @@
+muro 2.0
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2600 slab:200
+level L2 3300 h:2600 slab:200
+level R 6600 slab:180
+path /front X1,Y1 cubic 2000,-800 4000,-800 X2,Y1
+
+detail Bay
+  plan point L 0,0
+  plan point R 1800,0
+  plan line pane glass L R
+  section point S 0,750
+  section point H 0,2200
+  section line paneEdge glass S H
+  section line seal rubber S 0,730 arc 10,720 20,730 cubic 24,730 24,750 40,750
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  group ceiling
+  section point C 0,host.ceiling
+  section line finish board C 180,C.y
+
+space /out outside:1
+space /L1/a room X1..X2 Y1..Y2
+space /L2/b room X1..X2 Y1..Y2
+boundary /L1/a /out edge:S t:200
+  line /front
+  window w:1200 h:1400 sill:650
+boundary /L2/b /out edge:S t:200
+  line /front
+boundary /L2/b /out edge:N t:200
+  window detail:Bay name:N
+boundary /L1/a /out edge:N
+boundary /L1/a /out edge:E
+boundary /L1/a /out edge:W
+boundary /L2/b /out edge:E
+boundary /L2/b /out edge:W

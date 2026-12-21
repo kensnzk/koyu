@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/bodies.md"],
+  "why": "The plan points set a width of 1200 mm. The section points give the sill and head relative to a floor at 100 mm, so the opening spans 600 to 2200 mm."
+}

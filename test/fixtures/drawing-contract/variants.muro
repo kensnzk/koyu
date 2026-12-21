@@ -1,0 +1,23 @@
+drawings 1
+source ./main.muro
+language ja
+import ./frames.muro
+import ../riverside-archive/templates/frames.muro
+drawing DX Bottom Outer
+  plan L1 1/100 dims:none hatch:solid tags:none details:none
+drawing N A3 North
+  interior /L1/r 1/50 face:N
+drawing W A3 West
+  interior /L1/r 1/50 face:W
+drawing E A3 East
+  interior /L1/r 1/50 face:E
+drawing U A3 Untyped
+  schedule untyped 1/50
+drawing D A3 Door
+  schedule door 1/50
+drawing F A3 Window
+  schedule window 1/50
+drawing L A3 Local
+  local L1 1/10 crop:1000,-500,3000,500 tags:typed
+drawing Z A3 Sill
+  wall-section X1+2000 1/10 crop:-500,-200,500,1200

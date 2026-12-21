@@ -15,145 +15,50 @@ Every piece of output on this page was obtained by actually running it. Absolute
 
 ## write_layer
 
-> Checks a layer (.muro file) before replacing it. Content that would make the composition unparsable is never written (the original stays intact). Check errors are returned but the write still happens, so that an edit spanning several layers can be made in steps — fix it and write again. History is left to git
-
-### Arguments
+Pass the building entry to check a building layer. Pass the
+[drawing entry](../drawing.md) to preflight a frame, the set itself
+or a building layer against every configured page.
 
 | Argument | Required | Contents |
 |---|---|---|
-| `file` | yes | The entry `.muro` path. **Not the write target** — it is where composition starts, and the yardstick for what may be written |
-| `layer` | yes | The `.muro` path to write. **Relative to the entry's directory**, or absolute |
-| `content` | yes | The whole text of that file. **Not a diff** |
+| `file` | yes | Entry path |
+| `layer` | yes | Target `.muro` file, absolute or relative to the entry directory |
+| `content` | yes | Full replacement text, nonempty |
+| `allowErrors` | no | Allow staged building consistency errors. Defaults to false for muro 2.0.0 and true through 1.9. |
 
-`layer` may be the entry itself; that is the proper way to edit the base layer.
+### Composition and scope
 
-Candidate targets are already in front of you: the `layer` field of [`spaces`](tools-read.md#spaces) and the `file` field of [`layers`](tools-read.md#layers). **Passing a path printed there is the reliable move.**
+The candidate replaces one file in memory. The entry must reach that
+file through its imports or its own path. A drawing entry also reaches
+its `source` building and the building layers. A complete adjacent drawing
+entry can be submitted with its building as `file` if its `source`
+resolves to that building. Use the set as `file` for imported frames.
+Read [layers](tools-read.md#layers) to choose an existing target.
 
-### What happens, in order
+Keep building and drawing entries distinct. Submit a new building or
+set as its own entry with an existing parent directory. A missing
+import can be supplied if the entry already refers to it. The server
+rejects a separate, unreferenced layer. For a multi-file addition
+prepare the files together in a working copy.
 
-1. Resolve `layer` against the directory `file` lives in.
-2. **Refuse anything that does not end in `.muro`.**
-3. **Refuse a target that resolves outside the entry's directory** (the relative-path escape check).
-4. **Compose the whole building as if `content` were already in place.** If that will not parse, return **without touching the original**.
-5. If it composes, run `check` on it.
-6. Create the target's directory if it does not exist.
-7. **Resolve symlinks to their real paths and check containment again.**
-8. Write a temporary file in the same directory, then `rename` it over the target.
-9. Return `written` plus the `check` result from immediately after.
+### Result and replacement
 
-**The gatekeeper stands before the write.** A broken composition never lands on the filesystem.
-
-### The result
-
-A successful write.
-
-```text
-{
- "written": "<abs>/w/L2.muro",
- "ok": true,
- "spaces": 13,
- "errors": [],
- "warnings": []
-}
-```
-
-| Field | Contents |
-|---|---|
-| `written` | The absolute path written, or `false` when nothing was written |
-| `ok` | Whether the composition after the write is free of `check` errors |
-| `spaces` | How many spaces the composition has after the write |
-| `errors` `warnings` | Arrays of strings tagged `layer:line` |
-| `parseError` | Only when it would not parse. The original is unchanged |
-| `target` | Only when it would not parse. The path it was going to write |
-
-**No `diagnostics` array comes back.** If you need diagnostic codes, call [`check`](tools-verify.md#check) separately after the write.
-
----
-
-### The safety contract
-
-#### There is no undo
-
-The server stores no versions. **Rollback, branching and review are all git's job.** Commit before starting work that lets an agent write.
-
-#### It is a whole-file replacement
-
-`content` becomes the entire file. There is no partial replacement and no append. **Read the original with [`layers`](tools-read.md#layers), assemble the full text, then send it.**
-
-#### Content that will not parse is never written
-
-The replacement is composed virtually first, and if it will not parse **the original is not touched at all.**
-
-```text
-{
- "written": false,
- "target": "<abs>/w/L2.muro",
- "ok": false,
- "parseError": "<abs>/w/L2.muro:line 1: Undefined grid line name: X9"
-}
-```
-
-`written` is `false`. The file is exactly as it was, so read `parseError`, rebuild the text and call again.
-
-#### Content with check errors IS written — deliberately
-
-Content that parses but makes `check` report errors **does get written.** This is the promise that lets an edit spanning several layers be made in steps: add a space in one layer and reference it from another, and the middle of that edit is necessarily red.
-
-```text
-{
- "written": "<abs>/w/L2.muro",
- "ok": false,
- "spaces": 13,
- "errors": [
-  "<abs>/w/L2.muro:line 5: References an undefined space: /home/bath2"
- ],
- "warnings": []
-}
-```
-
-`written` carries the path and `ok` is `false`. **Do not leave it red** — finish the fix on the next call.
-
-#### The write is atomic
-
-It writes `<target>.tmp-<pid>` in the same directory and `rename`s it over the target. **No half-written file is ever left behind.** If the process dies mid-write, the original is either untouched or completely replaced — never something in between.
-
-#### Only `.muro` can be written
-
-```text
-Only .muro files can be written
-```
-
-It is an extension check. No `.md`, no `.json`, no `.ts`. **The server never touches a file that is not the notation.**
-
-#### Only under the entry's directory
-
-```text
-Cannot write outside the entry's directory
-```
-
-There are two checks. **A relative-path escape** (`../secrets.muro`) is stopped right after resolution. **A symlink escape** — a symlink inside the directory pointing out of it — is stopped just before the write, by resolving to real paths and checking containment again. Both return the same message.
-
-So the blast radius of `write_layer` is **the `.muro` files inside the entry's directory tree.** Do not keep anything you would not let an agent touch next to the entry.
-
-#### Content of a file outside the composition is not checked
-
-The gatekeeper composes **the replaced composition**. A file no `import` reaches is not part of it, so nobody reads its contents.
-
-```text
-{
- "written": "<abs>/w/sub/new.muro",
- "ok": true,
- "spaces": 13,
- "errors": [],
- "warnings": []
-}
-```
-
-That is the result of writing a string that is not valid notation at all into `sub/new.muro`. **`ok: true` comes back**, because the composition did not change.
-
-**When you create a new layer, put the `import` line in the same unit of work.** Until the entry says `import ./sub/new.muro` and `write_layer` runs again, that file's contents are never checked once.
-
-The target's directory is created if missing (`sub/` was created above).
+- `written` contains the absolute target on success. On rejection it
+  is `false` with `ok: false` and `target`. Read `parseError` for a
+  composition or scope failure, or `errors` for a failed check.
+- A composed building returns `errors`, `warnings` and, when saved,
+  `spaces`. A staged write can return a path alongside `ok: false`.
+  Check [diagnostic codes](tools-verify.md#check) after a staged edit.
+- The drawing check includes `pages` and `checks` when composition
+  succeeds. A failing page, frame, reference or building prevents the
+  write even when `allowErrors` is true. A building entry on its own
+  does not discover drawing sets that reference it.
+- Every write is limited to a `.muro` file under the entry directory.
+  The server checks the resolved target and parent paths and rechecks
+  the parent after creating directories. Invalid paths are tool errors.
+  It writes a unique temporary file beside the target, then renames
+  it into place. Atomicity applies to one file. Keep a recoverable
+  version and coordinate concurrent editors separately.
 
 ---
 

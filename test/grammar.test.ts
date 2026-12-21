@@ -104,6 +104,7 @@ test("every include in the grammar resolves to a repository entry", () => {
 test("no bundled example carries a line-head word the grammar does not know", () => {
   const directives = new Set(alternatives("keyword-directive"));
   const children = new Set(alternatives("keyword-child"));
+  const drawing = new Set(alternatives("keyword-drawing"));
   const files: string[] = [];
   const walk = (dir: string) => {
     for (const e of readdirSync(dir)) {
@@ -117,11 +118,12 @@ test("no bundled example carries a line-head word the grammar does not know", ()
 
   for (const file of files) {
     const lines = readFileSync(file, "utf8").split("\n");
+    const companion=lines.some(s=>/^drawing\s+1\.0\.0\s*$/.test(s));
     for (const [i, raw] of lines.entries()) {
       const line = raw.split("#")[0]!;
       if (!line.trim()) continue;
       const head = line.trim().split(/\s+/)[0]!;
-      const known = /^\s/.test(line) ? children.has(head) : directives.has(head);
+      const known = companion ? (drawing.has(head)||head==="import") : /^\s/.test(line) ? children.has(head) : directives.has(head);
       assert.ok(known, `the grammar does not know ${head} at ${file}:${i + 1}`);
     }
   }

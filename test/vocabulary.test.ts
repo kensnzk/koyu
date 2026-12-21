@@ -50,6 +50,7 @@ const BRANCHES_ON_TYPE = [
 // exactly as long as it takes to say so.
 const ALLOWED = new Set([
   // RoofDecl.type is a closed geometric choice; Space.type remains an open label.
+  'src/core/joints.ts: if (roof.type !== "flat" || roof.surface || roof.faces.length) invalid("Bind the top of a flat roof");',
   'src/core/roof.ts: if (!model.frames?.size || (roof.type !== "gable" && roof.type !== "shed")) return undefined;',
   'src/core/roof.ts: if (roof.type === "flat") {',
   'src/core/roof.ts: if (roof.type === "shed") {',

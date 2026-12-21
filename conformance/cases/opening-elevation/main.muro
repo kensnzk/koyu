@@ -1,0 +1,14 @@
+muro 2.0.0
+grid X 0 5000
+grid Y 0 3500
+level L1 120 h:3000 slab:200
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+detail Front
+  elevation point L 40,650
+  elevation point R 1440,2200
+  elevation line frame metal L R.x,L.y R L.x,R.y L
+  bind opening width:R.x-L.x bottom:L.y top:R.y
+asset W window detail:Front
+boundary /L1/a /out
+  window W edge:S

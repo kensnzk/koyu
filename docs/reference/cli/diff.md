@@ -17,7 +17,7 @@ In spatial mode, removing a declared wall leaves an unresolved face and is also 
 koyu diff <a.muro> <b.muro> [--json]
 ```
 
-**The only subcommand that takes two file paths.** The first is the "before", the second the "after", and both are composed as entries.
+For [drawing comparisons](sheet.md#inspect-without-writing), use `sheet --diff`. Here the first is the "before", the second the "after", and both are composed as entries.
 
 ## Flags
 
@@ -54,7 +54,9 @@ That `at:0.5` was never written. An opening with no position given sits at the m
 
 ## The shape of --json
 
-A `ModelDiff` has eight sections. `grid` is a list of changes; the rest carry `added` / `removed` / `changed`, and `zones` and `spaces` additionally carry `renamed`.
+The base groups of `ModelDiff` are shown below. `grid` lists station changes.
+Each other group in the example carries `added`, `removed` and `changed`.
+`zones` and `spaces` also carry `renamed`. Optional groups appear when relevant.
 
 ```sh
 npx tsx src/cli.ts diff before.muro after.muro --json
@@ -128,13 +130,28 @@ npx tsx src/cli.ts diff before.muro after.muro --json
 }
 ```
 
-Authored roofs, beams and foundations with changed definitions appear under `members.roofs`, `members.beams` and `members.foundations`. Each group records paths added or removed, and changed fields for matching paths. Empty member groups are omitted.
+The optional `members` object groups edits by `roofs`, `beams`,
+`foundations`, `details` and `paths`. Each group records additions,
+removals and changes to matching definitions.
+
+A change to the survey frame appears in `origin` as a list of field
+changes. Easting, northing and elevation use metres. The optional
+`azimuth` object gives numeric `from` and `to` angles in degrees.
+An absent bearing omits its side of the change. Zero is a known angle.
+
+Nested attributes take part in comparison even when the surrounding
+record keeps its footprint, dimensions or name. A changed area produces
+the added and removed full area records under the space. Matched openings
+and segments report changed attributes individually. Column matching
+uses the complete definition in grid order and distinguishes repeated
+occurrences. Its label is for display.
 
 With no differences the same skeleton comes out; every array is simply empty.
 
 ## What is not a difference
 
-- **Line order and formatting.** Writing the same declarations in a different order, or with different whitespace, produces nothing.
+- **Order of independent declarations and formatting.** The order of columns, band members, path steps and stair parts carries meaning. The order of grid selectors within a column does not.
+- **Equivalent geometry.** Rotating or reversing a polygon's vertex list preserves its shape. Swapping the sides of an undirected wall with no edge, opening or segment also produces no change.
 - **A bare `wall` declaration versus leaving it out.** The default between touching spaces is a wall, so `boundary /L1/a /L1/b` written or omitted gives the same effective boundary. Boundaries are compared as effective sets.
 - **How the building was split into layers.** What is compared is the composed model.
 - **The trace of `over`.** A model set to `h:2400` by an `over` and a model written with `h:2400` from the start are the same.
@@ -172,6 +189,16 @@ npx tsx src/cli.ts diff before.muro
 ```text
 Usage: koyu diff <a.muro> <b.muro> [--json]
 ```
+
+## Opening intervals {#opening-intervals}
+
+When one input predates muro 2.0 and the other uses 2.0 semantics,
+matched doors and windows report a changed `bottom..head (mm above level)`
+even when the written dimensions match. Both values are relative to the
+host level. Absolute level changes remain in the level differences.
+The comparison uses the placement name where available, otherwise its
+kind, edge and position. An unnamed move along a wall can therefore appear
+as a removal and an addition. See [migration](../muro/version.md).
 
 ## Comparing against the committed version
 

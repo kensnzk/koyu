@@ -1,0 +1,64 @@
+muro 2.0
+grid X 0 3000 6000 9000 12000
+grid Y 0 3000 6000
+level L1 0 h:3000 slab:200
+level L2 4000 h:3100 slab:250
+level R 8000 slab:200
+path /west X1,Y1 arc X1-1000,Y2 X1,Y3
+path /east X5,Y1 cubic 2000,-800 4000,-800 X5,Y3
+
+detail Bay
+  let a host.half
+  plan point L 0,0
+  plan point R 1500,0
+  plan point A -240,-a
+  plan point B -240,a
+  plan point C 1740,-a
+  plan point D 1740,a
+  plan part left substrate A -20,-a -20,a B
+  plan part right substrate 1520,-a C D 1520,a
+  plan part lite glass L R 1500,14 0,14
+  plan replace A B C D
+  section point S 0,700
+  section point H 0,2100
+  section point E -a,450
+  section point F a,450
+  section point G -a,2400
+  section point I a,2400
+  section part lower substrate E F a,680 -a,680
+  section part upper substrate -a,2120 a,2120 I G
+  section part pane glass S H 14,2100 14,700
+  replace E F G I
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+
+space /out outside:1
+space /L1/w room X1..X3 Y1..Y3
+  floor X1,L1 X2,L1+280 X3-100,L1 X3,L1
+  ceiling X1,L1+2800 X2,L1+3500 X3,L1+3000
+space /L1/e room X3..X5 Y1..Y3
+space /L2/w room X1..X3 Y1..Y3
+space /L2/e room X3..X5 Y1..Y3
+  floor X3,L2 X3+100,L2 X4,L2+200 X5,L2
+  ceiling X3,L2+2900 X4,L2+3400 X5,L2+3000
+boundary /L1..L2/w /out edge:W t:240
+  line /west
+  window detail:Bay insert:right
+boundary /L1..L2/e /out edge:E t:260
+  line /east
+  window detail:Bay insert:left
+boundary /L1..L2/w /out edge:S
+boundary /L1..L2/e /out edge:S
+boundary /L1..L2/w /out edge:N
+boundary /L1/e /out edge:N
+boundary /L2/e /out edge:N t:240
+  line X3,Y3 X5,Y3 z:L2
+  line X3,Y3-600 X5,Y3-600 z:R
+  window detail:Bay insert:right name:North
+boundary /L1..L2/w /L1..L2/e
+  door w:950 h:2100
+roof /r level:L2 t:200
+  surface X1-1500,Y1-1500,R X2+500,Y1-1500,R+500 X4-500,Y1-1500,R+500 X5+1500,Y1-1500,R
+  surface X1-1500,Y1+1500,R+200 X2+500,Y1+1500,R+1800 X4-500,Y1+1500,R+1800 X5+1500,Y1+1500,R+200
+  surface X1-1500,Y3-1500,R+200 X2+500,Y3-1500,R+1800 X4-500,Y3-1500,R+1800 X5+1500,Y3-1500,R+200
+  surface X1-1500,Y3+1500,R X2+500,Y3+1500,R+500 X4-500,Y3+1500,R+500 X5+1500,Y3+1500,R
+  lining 100 30

@@ -16,8 +16,8 @@
 // search for it found nothing.
 
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, dirname, resolve, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -25,7 +25,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const SKILLS = join(root, "skills");
 
 /** The published roster. A skill added or renamed shows up here first. */
-const ROSTER = ["koyu-author", "koyu-revise", "koyu-validate"];
+const ROSTER = ["koyu-author", "koyu-draw", "koyu-revise", "koyu-validate"];
 
 /**
  * Guidance that decides the building rather than describing the notation.
@@ -86,6 +86,19 @@ test("the skills decide no buildings", () => {
         !text.includes(phrase),
         `${file.slice(root.length)} says "${phrase}". That decides the building rather than describing the notation, which AGENTS.md law 14 keeps out of this repository.`,
       );
+    }
+  }
+});
+
+test("each skill resolves its own resources when copied alone", () => {
+  for (const name of ROSTER) {
+    const dir = join(SKILLS, name);
+    for (const file of markdownUnder(dir)) {
+      for (const [, link] of readFileSync(file, "utf8").matchAll(/\]\(([^)#]+)(?:#[^)]*)?\)/g)) {
+        if (/^https?:/.test(link!)) continue;
+        const target = resolve(dirname(file), link!);
+        assert.ok(target.startsWith(dir + sep) && existsSync(target), `${file} references ${link}`);
+      }
     }
   }
 });

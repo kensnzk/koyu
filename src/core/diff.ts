@@ -5,9 +5,14 @@
 // 境界は実効集合 (deriveDefaultBoundaries適用後のModel.boundaries) で比べ、
 // 素の宣言wallと既定壁 (derived) は同一視する (ADR-0014の帰結の吸収)。
 
+import { openingInterval } from "./derive.js";
 import {
   areaM2,
+  usesMuro2,
   canonicalBoundaryEntry,
+  canonicalColumnEntry,
+  canonicalOriginEntry,
+  canonicalSerial,
   canonicalOpeningEntry,
   canonicalSegEntry,
   canonicalSpaceEntry,
@@ -21,7 +26,6 @@ import {
   type Attrs,
   type AttrValue,
   type Boundary,
-  type ColumnDecl,
   type DrawnLine,
   type Edge,
   type Model,
@@ -95,12 +99,14 @@ export interface ModelDiff {
   version?: { from: string; to: string };
   mode?: { from: "building" | "spatial"; to: "building" | "spatial" };
   name?: { from?: string; to?: string };
+  origin?: FieldChange[];
+  azimuth?: { from?: number; to?: number };
   grid: GridChange[];
   naming?: FieldChange[];
   gridSlopeY?: { from: number; to: number };
   frames?: { added: string[]; removed: string[]; changed: ChangedItem[] };
   axes?: { added: string[]; removed: string[]; changed: ChangedItem[] };
-  members?: Partial<Record<"roofs" | "beams" | "foundations", { added: string[]; removed: string[]; changed: ChangedItem[] }>>;
+  members?: Partial<Record<"roofs" | "beams" | "foundations" | "details" | "paths", { added: string[]; removed: string[]; changed: ChangedItem[] }>>;
   levels: { added: string[]; removed: string[]; changed: ChangedItem[] };
   assets: { added: string[]; removed: string[]; changed: ChangedItem[] };
   polygons: { added: string[]; removed: string[]; changed: ChangedItem[] };
@@ -179,6 +185,10 @@ function matchByUidThenPath<T extends { path: string; attrs: Attrs }>(as: T[], b
 
 const str = (v: AttrValue | undefined): string | undefined => (v === undefined ? undefined : String(v));
 
+function serialField(value: unknown): string | undefined {
+  return value === undefined ? undefined : canonicalSerial(value);
+}
+
 function fieldChange(field: string, from?: string, to?: string): FieldChange {
   return { field, ...(from !== undefined ? { from } : {}), ...(to !== undefined ? { to } : {}) };
 }
@@ -208,7 +218,7 @@ function spaceFields(sa: Space, sb: Space): FieldChange[] {
   if (sa.level !== sb.level) fields.push(fieldChange("level", sa.level ?? "—", sb.level ?? "—"));
   const ea = canonicalSpaceEntry(sa);
   const eb = canonicalSpaceEntry(sb);
-  if (JSON.stringify(ea["at"] ?? ea["cell"] ?? null) !== JSON.stringify(eb["at"] ?? eb["cell"] ?? null)) {
+  if (canonicalSerial(ea["at"] ?? ea["cell"] ?? null) !== canonicalSerial(eb["at"] ?? eb["cell"] ?? null)) {
     fields.push(fieldChange("region", fmtGrids(sa), fmtGrids(sb)));
   }
   fields.push(...multisetFields(
@@ -219,6 +229,14 @@ function spaceFields(sa: Space, sb: Space): FieldChange[] {
   const arA = areaM2(sa);
   const arB = areaM2(sb);
   if (arA !== arB) fields.push(fieldChange("area", fmtArea(arA), fmtArea(arB)));
+  if(sa.stair || sb.stair) {
+    const from=serialField(ea.stair),to=serialField(eb.stair);
+    if(from!==to) fields.push(fieldChange("stair",from,to));
+  }
+  if (sa.profiles || sb.profiles) {
+    const from = serialField(ea.profiles), to = serialField(eb.profiles);
+    if (from !== to) fields.push(fieldChange("profiles", from, to));
+  }
   fields.push(...attrFields(sa.attrs, sb.attrs));
   // 数えない分節 (area) — 正準順の直列で多重集合として比べる
   fields.push(
@@ -226,7 +244,7 @@ function spaceFields(sa: Space, sb: Space): FieldChange[] {
       (ea["areas"] as unknown[] | undefined) ?? [],
       (eb["areas"] as unknown[] | undefined) ?? [],
       () => "area",
-      (e) => JSON.stringify(e),
+      canonicalSerial,
     ),
   );
   return fields;
@@ -241,18 +259,18 @@ function multisetFields(
 ): FieldChange[] {
   const count = new Map<string, number>();
   for (const e of as) {
-    const k = JSON.stringify(e);
+    const k = canonicalSerial(e);
     count.set(k, (count.get(k) ?? 0) + 1);
   }
   const out: FieldChange[] = [];
   for (const e of bs) {
-    const k = JSON.stringify(e);
+    const k = canonicalSerial(e);
     const c = count.get(k) ?? 0;
     if (c > 0) count.set(k, c - 1);
     else out.push(fieldChange(label(e), undefined, describe(e)));
   }
   for (const e of as) {
-    const k = JSON.stringify(e);
+    const k = canonicalSerial(e);
     const c = count.get(k) ?? 0;
     if (c > 0) {
       count.set(k, c - 1);
@@ -274,12 +292,15 @@ function orientationMatters(b: Boundary): boolean {
  * derivedフラグはエントリに出ない: 素の宣言wallと既定壁は同一の直列になる (ADR-0014の同一視)。
  * 向き (a) は意味を持つときだけ比べる
  */
-function comparable(b: Boundary, tok: (p: string) => string): string {
+function comparable(b: Boundary, tok: (p: string) => string, migration?: Model): string {
   const e = canonicalBoundaryEntry(b);
+  // Keep version-sensitive placements through both multiset cancellation passes.
+  if (migration && b.openings.length)
+    e["intervals"] = b.openings.map(o => openingInterval(migration, o).join("..")).sort();
   e["between"] = [tok(b.a), tok(b.b)].sort();
   if (orientationMatters(b)) e["a"] = tok(b.a);
   else delete e["a"];
-  return JSON.stringify(e);
+  return canonicalSerial(e);
 }
 
 /**
@@ -305,6 +326,9 @@ const openingLabel = (model: Model) => (o: Opening): string => {
 function describeOpening(o: Opening): string {
   const parts = [
     ...(o.ref ? [o.ref] : []),
+    ...(o.detail ? [`detail:${o.detail}`] : []),
+    ...(o.scope ? [`scope:${o.scope}`] : []),
+    ...(o.insert ? [`insert:${o.insert}`] : []),
     `w:${o.w}`,
     ...(o.h !== undefined ? [`h:${o.h}`] : []),
     ...(o.hinge ? [`hinge:${o.hinge}`] : []),
@@ -388,6 +412,9 @@ function openingFields(mb: Model, oa: Opening, ob: Opening): FieldChange[] {
   sub("edge", oa.edge, ob.edge);
   sub("at", String(bandPosition(oa)), String(bandPosition(ob)));
   sub("ref", oa.ref, ob.ref);
+  sub("detail", oa.detail, ob.detail);
+  sub("scope", oa.scope, ob.scope);
+  sub("insert", oa.insert, ob.insert);
   sub("w", oa.w, ob.w);
   sub("h", oa.h, ob.h);
   sub("hinge", oa.hinge, ob.hinge);
@@ -410,6 +437,7 @@ function boundaryFields(
   bb: Boundary,
   tokA: (p: string) => string,
   tokB: (p: string) => string,
+  migration: boolean,
 ): FieldChange[] {
   const out: FieldChange[] = [];
   if (ba.kind !== bb.kind) out.push(fieldChange("kind", ba.kind, bb.kind));
@@ -424,15 +452,30 @@ function boundaryFields(
   if (lineLabel(ba.drawn) !== lineLabel(bb.drawn)) {
     out.push(fieldChange("line", lineLabel(ba.drawn), lineLabel(bb.drawn)));
   }
+  if (ba.attachments || bb.attachments || ba.route || bb.route || ba.limits || bb.limits || ba.stations || bb.stations) {
+    const left = canonicalBoundaryEntry(ba), right = canonicalBoundaryEntry(bb);
+    for (const field of ["route", "bottom", "top", "stations", "attachments"]) {
+      const from = serialField(left[field]), to = serialField(right[field]);
+      if (from !== to) out.push(fieldChange(field, from, to));
+    }
+  }
   out.push(...attrFields(ba.attrs, bb.attrs));
   // 開口 — 名 (あれば)、無ければ (kind, edge, at) で対にし、対はフィールド差分、残りは追加/削除
-  const oSerial = (o: Opening): string => JSON.stringify(canonicalOpeningEntry(o));
-  const ops = pairUp(keyed(ba.openings, openingKey(ma), oSerial), keyed(bb.openings, openingKey(mb), oSerial));
-  for (const [oa, ob] of ops.pairs) out.push(...openingFields(mb, oa, ob));
+  const oSerial = (m: Model) => (o: Opening) => canonicalSerial([
+    canonicalOpeningEntry(o), migration ? openingInterval(m, o) : null,
+  ]);
+  const ops = pairUp(keyed(ba.openings, openingKey(ma), oSerial(ma)), keyed(bb.openings, openingKey(mb), oSerial(mb)));
+  for (const [oa, ob] of ops.pairs) {
+    out.push(...openingFields(mb, oa, ob));
+    if (migration) {
+      const from = openingInterval(ma, oa).join(".."), to = openingInterval(mb, ob).join("..");
+      if (from !== to) out.push(fieldChange(openingLabel(mb)(ob) + " bottom..head (mm above level)", from, to));
+    }
+  }
   for (const o of ops.added) out.push(fieldChange(openingLabel(mb)(o), undefined, describeOpening(o)));
   for (const o of ops.removed) out.push(fieldChange(openingLabel(ma)(o), describeOpening(o), undefined));
   // seg — 名 (あれば)、無ければ (edge, at, w) で対にする
-  const gSerial = (g: Seg): string => JSON.stringify(canonicalSegEntry(g));
+  const gSerial = (g: Seg): string => canonicalSerial(canonicalSegEntry(g));
   const sgs = pairUp(keyed(ba.segs, segKey, gSerial), keyed(bb.segs, segKey, gSerial));
   for (const [ga, gb] of sgs.pairs) {
     const lab = segLabel(gb);
@@ -482,8 +525,8 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     columns: { added: [], removed: [], changed: [] },
   };
   // Compare written definitions only; a grid move is already reported by the grid diff.
-  for (const kind of ["roofs", "beams", "foundations"] as const) {
-    const oldMembers = a[kind] ?? [], newMembers = b[kind] ?? [];
+  for (const kind of ["roofs", "beams", "foundations", "details", "paths"] as const) {
+    const oldMembers = [...(a[kind]?.values() ?? [])], newMembers = [...(b[kind]?.values() ?? [])];
     if (!oldMembers.length && !newMembers.length) continue;
     const left = new Map(oldMembers.map(m => [m.path, canonicalMemberDefinition(m)]));
     const right = new Map(newMembers.map(m => [m.path, canonicalMemberDefinition(m)]));
@@ -495,7 +538,7 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
       if (!next) continue;
       const fields: FieldChange[] = [];
       for (const field of [...new Set([...Object.keys(previous), ...Object.keys(next)])].sort(compareCanonical)) {
-        const from = JSON.stringify(previous[field]), to = JSON.stringify(next[field]);
+        const from = serialField(previous[field]), to = serialField(next[field]);
         if (from !== to) fields.push(fieldChange(field, from, to));
       }
       if (fields.length) changed.push({ path, fields });
@@ -506,6 +549,12 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
   if (a.version !== b.version) d.version = { from: a.version, to: b.version };
   if (a.name !== b.name) {
     d.name = { ...(a.name !== undefined ? { from: a.name } : {}), ...(b.name !== undefined ? { to: b.name } : {}) };
+  }
+
+  const origin = attrFields(a.origin ? canonicalOriginEntry(a.origin) : {}, b.origin ? canonicalOriginEntry(b.origin) : {});
+  if (origin.length) d.origin = origin;
+  if (a.azimuth?.deg !== b.azimuth?.deg) {
+    d.azimuth = { ...(a.azimuth && { from: a.azimuth.deg }), ...(b.azimuth && { to: b.azimuth.deg }) };
   }
 
   function compareStations(axis: string, left: number[], right: number[], namesA: string[], namesB: string[],
@@ -628,37 +677,40 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     }
   }
 
-  // 柱 (ADR-0023) — 位置は書かれないので、比べるのは宣言そのものである。
-  // **宣言順が意味を持つ** (同じ交点は先の宣言が勝つ) ので、順位の入替も差分になる
-  {
-    const label = (c: ColumnDecl): string =>
-      [
+  // Pair each occurrence by the complete declaration. The display label can
+  // abbreviate a level range and cannot safely identify the column.
+  function rank(model: Model) {
+    const items = new Map<string, ColumnItem>();
+    const seen = new Map<string, number>();
+    model.columns.forEach((column, i) => {
+      const c = canonicalColumnEntry(model, column);
+      const key = canonicalSerial(c);
+      const occurrence = seen.get(key) ?? 0;
+      seen.set(key, occurrence + 1);
+      const label = [
         `${c.size} square`,
-        ...(c.depth !== undefined ? [`d:${c.depth}`] : []),
-        c.levels.length > 2 ? `${c.levels[0]}..${c.levels[c.levels.length - 1]}` : c.levels.join(","),
+        ...(c.d !== undefined ? [`d:${c.d}`] : []),
+        c.levels.length > 2 ? `${c.levels[0]}..${c.levels.at(-1)}` : c.levels.join(","),
         ...(c.at ? [`at:${c.at}`] : []),
         ...(c.frame ? [`frame:${c.frame}`] : []),
-        ...(c.sections ? [...c.sections].sort((a,b) => c.levels.indexOf(a.levels[0]!) - c.levels.indexOf(b.levels[0]!)).map(s => `section ${s.levels.join(",")} w:${s.w} d:${s.d}`) : []),
-        ...(c.xNames ? [`x:${c.xNames.join(",")}`] : []),
-        ...(c.yNames ? [`y:${c.yNames.join(",")}`] : []),
-        ...Object.entries(c.attrs).map(([k, v]) => `${k}:${v}`),
+        ...(c.sections ?? []).map(s => `section ${s.levels.join(",")} w:${s.w} d:${s.d}`),
+        ...(c.x ? [`x:${c.x.join(",")}`] : []),
+        ...(c.y ? [`y:${c.y.join(",")}`] : []),
+        ...[...(c.attrs ?? [])].map(([k, v]) => `${k}:${typeof v === "string" && /[\s"\\]/.test(v) ? JSON.stringify(v) : v}`),
       ].join(" ");
-    const rank = (cs: ColumnDecl[]): Map<string, number> => {
-      const m = new Map<string, number>();
-      cs.forEach((c, i) => m.set(label(c), i + 1));
-      return m;
-    };
-    const ra = rank(a.columns);
-    const rb = rank(b.columns);
-    for (const [lab, at] of ra) if (!rb.has(lab)) d.columns.removed.push({ at, label: lab });
-    for (const [lab, at] of rb) if (!ra.has(lab)) d.columns.added.push({ at, label: lab });
-    for (const [lab, at] of ra) {
-      const to = rb.get(lab);
-      if (to !== undefined && to !== at) {
-        d.columns.changed.push({ path: lab, fields: [fieldChange("rank", String(at), String(to))] });
-      }
+      items.set(occurrence + ":" + key, { at: i + 1, label });
+    });
+    return items;
+  }
+  const ra = rank(a), rb = rank(b);
+  for (const [key, item] of ra) {
+    const other = rb.get(key);
+    if (!other) d.columns.removed.push(item);
+    else if (other.at !== item.at) {
+      d.columns.changed.push({ path: item.label, fields: [fieldChange("rank", String(item.at), String(other.at))] });
     }
   }
+  for (const [key, item] of rb) if (!ra.has(key)) d.columns.added.push(item);
 
   // ゾーン — 空間と同じ2パス対応 (uid→パス)
   const zm = matchByUidThenPath([...a.zones.values()], [...b.zones.values()]);
@@ -700,9 +752,10 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
   const tokB = (p: string): string => tokMapB.get(p) ?? p;
   const bKey = (tok: (p: string) => string) => (x: Boundary): string =>
     `${[tok(x.a), tok(x.b)].sort().join("\u0000")}#${x.edge ?? ""}`;
+  const migration = usesMuro2(a) !== usesMuro2(b);
   const bm = pairUp(
-    keyed(a.boundaries, bKey(tokA), (x) => comparable(x, tokA)),
-    keyed(b.boundaries, bKey(tokB), (x) => comparable(x, tokB)),
+    keyed(a.boundaries, bKey(tokA), (x) => comparable(x, tokA, migration ? a : undefined)),
+    keyed(b.boundaries, bKey(tokB), (x) => comparable(x, tokB, migration ? b : undefined)),
   );
   const bItem = (x: Boundary): BoundaryItem => ({
     between: [x.a, x.b].sort() as [string, string],
@@ -716,7 +769,7 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     return kx < ky ? -1 : 1;
   };
   for (const [ba, bb] of bm.pairs) {
-    const fields = boundaryFields(a, b, ba, bb, tokA, tokB);
+    const fields = boundaryFields(a, b, ba, bb, tokA, tokB, migration);
     if (fields.length) {
       d.boundaries.changed.push({
         between: [bb.a, bb.b].sort() as [string, string],
@@ -770,6 +823,11 @@ const betweenLabel = (x: { between: [string, string]; edge?: Edge }): string =>
 /** 差分行 (英語・空なら差分なし)。並びはsemanticDiffが決めた正準順のまま */
 export function renderDiff(d: ModelDiff): string[] {
   const out: string[] = [];
+  if (d.origin) out.push(`± origin ${fmtFields(d.origin)}`);
+  if (d.azimuth) {
+    const { from, to } = d.azimuth;
+    out.push(from === undefined ? `+ azimuth Y ${to}` : to === undefined ? `− azimuth Y ${from}` : `± azimuth Y ${from} → ${to}`);
+  }
   for (const g of d.grid) {
     if (g.kind === "moved") out.push(`± grid ${g.axis} ${g.name} ${g.from} → ${g.to}`);
     else if (g.kind === "added") out.push(`+ grid ${g.axis} ${g.name} ${g.to}`);

@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/paths.md", "docs/reference/diagnostics/opn.md#opn06"],
+  "why": "The symmetric cubic has midpoint (3000,-1800). Its two straight half-chords already total more than 6500 mm. A centred window fits along the curve even though the grid endpoints are only 6000 mm apart."
+}

@@ -2,12 +2,13 @@
 // initialize → tools/list → tower に対する check / doors / write_layer の門番動作。
 
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawn, spawnSync, type ChildProcess } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { checkDrawings, renderDrawings, diffDrawings } from "../src/drawing-file.js";
 import { DRAWING_STYLES, sheetPalette } from "../src/draw/sheet.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -280,4 +281,198 @@ test("MCP: saved spatial mode survives summary, canonical output, plan and asses
     assert.deepEqual(after.spaces, before.spaces);
     assert.equal(after.boundaries.length, 1);
   } finally { c.kill(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("MCP model_summary, spaces and site agree with the curved room integral", async () => {
+  const c = new McpClient();
+  const file = "conformance/cases/paths/main.muro";
+  try {
+    const summary = JSON.parse((await c.call("model_summary", { file })).text);
+    assert.equal(summary.totalFloorM2, 52.8);
+    assert.equal(summary.floorsM2.L1.subtotalM2, 26.4);
+    const rooms = JSON.parse((await c.call("spaces", { file })).text);
+    assert.equal(rooms.find((s: {path: string}) => s.path === "/L1/a").areaM2, 26.4);
+    const site = JSON.parse((await c.call("site", { file })).text);
+    assert.equal(site.totalFloorM2, 52.8);
+  } finally {
+    c.kill();
+  }
+});
+
+test("MCP drains multiple large replies when stdin closes, including the last unterminated request", () => {
+  const file = "examples/joined-library/main.muro";
+  const input = ["canonical_json", "validate", "section_svg"].map((name, id) =>
+    JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: {
+      name, arguments: { file, ...(id === 1 ? { profile: "koyu.profile.schematic-screen", asOf: "2026-12-20" }
+        : id === 2 ? { at: "B1+3000" } : {}) },
+    } })).join("\n");
+  const proc = spawnSync(process.execPath, ["--import", "tsx", "src/mcp.ts"], {
+    cwd: root, input, encoding: "utf8", maxBuffer: 16 * 1024 * 1024, timeout: 30000,
+  });
+  assert.equal(proc.status, 0, proc.stderr);
+  assert.ok(Buffer.byteLength(proc.stdout) > 65536);
+  const lines = proc.stdout.trimEnd().split("\n").map(row => JSON.parse(row));
+  assert.deepEqual(lines.map(row=>row.id), [0, 1, 2]);
+  assert.ok(JSON.parse(lines[0].result.content[0].text).details.Leaf);
+  assert.ok(JSON.parse(lines[1].result.content[0].text).summary);
+  assert.match(lines[2].result.content[0].text, /<\/svg>\s*$/);
+});
+
+function skillInput(skill: string, kind = "muro") {
+  const text = readFileSync(join(root, "skills", skill, "SKILL.md"), "utf8");
+  return text.split("```" + kind + "\n")[1]!.split("```")[0]!;
+}
+
+test("MCP preflights drawing imports, linked buildings and page fit before any replacement", async () => {
+  const c = new McpClient();
+  const dir = mkdtempSync(join(tmpdir(), "koyu-mcp-sheets-"));
+  const file = join(dir, "main.muro"), set = join(dir, "set.muro");
+  const model = skillInput("koyu-draw"), drawing = skillInput("koyu-draw","text");
+  const write = async (file:string, layer:string, content:string, allowErrors?:boolean) =>
+    JSON.parse((await c.call("write_layer", { file, layer, content, allowErrors })).text);
+  try {
+    writeFileSync(file, model);
+    const unknown = drawing.replace("A-101 A3", "A-101 Missing");
+    const rejected = await write(file, "set.muro", unknown);
+    assert.equal(rejected.written, false);
+    assert.match(rejected.parseError, /Unknown frame/);
+    assert.ok(!existsSync(set));
+    assert.ok((await write(file, "set.muro", drawing)).ok);
+    assert.equal((await write(set, "set.muro", drawing.replace("plan L1 1/50", "plan L1 1/1"),true)).written, false);
+    assert.equal((await write(set, "set.muro", model)).written, false);
+    assert.equal(readFileSync(set, "utf8"), drawing);
+    const frame = drawing.slice(drawing.indexOf("frame A3"), drawing.indexOf("drawing A-101"));
+    const shared = "drawing 1.0.0\n" + frame;
+    writeFileSync(set, "# Common frame\n" + drawing.replace(frame, "import ./frame.muro\n"));
+    assert.ok((await write(set, "frame.muro", shared)).ok);
+    const refs = JSON.parse((await c.call("layers", { file: set })).text);
+    assert.deepEqual(refs.map((r:{kind:string})=>r.kind).sort(), ["building","drawing","drawing"]);
+    assert.equal((await write(set, "frame.muro", shared.replace("A3","A4"))).written, false);
+    assert.equal(readFileSync(join(dir, "frame.muro"), "utf8"), shared);
+    const invalid = model.replace("1000,2200", "1000,5200");
+    assert.equal((await write(set, "main.muro", invalid,true)).written, false);
+    assert.equal((await write(file, "main.muro", invalid)).written, false);
+    assert.equal(readFileSync(file, "utf8"), model);
+    assert.equal((await write(file, "unrelated.muro", model)).written, false);
+    assert.ok(!existsSync(join(dir, "unrelated.muro")));
+    assert.equal((await write(set, "main.muro", model.replace("1000,2200","1100,2200"))).pages.length, 3);
+    assert.equal(JSON.parse((await c.call("check", {file:set})).text).ok, true);
+    const inconsistent = model + "\nboundary /L1/room /L1/missing\n";
+    const staged = await write(file, "main.muro", inconsistent, true);
+    assert.equal(staged.ok, false);
+    assert.ok(staged.written);
+    assert.equal(readFileSync(file, "utf8"), inconsistent);
+    assert.ok((await write(file, "main.muro", model)).ok);
+    symlinkSync(join(dir,".."),join(dir,"outside"));
+    assert.equal((await c.call("write_layer", {file,layer:"outside/unknown/layer.muro",content:model})).isError,true);
+  } finally { c.kill(); rmSync(dir, {recursive:true,force:true}); }
+});
+
+test("MCP resolves elevations, curve and joint hosts without a whole canonical model", async () => {
+  const c = new McpClient();
+  const file = "examples/joined-library/main.muro";
+  const query = async (name:string, args:object) => {
+    const r = await c.call(name,{file,...args});
+    assert.ok(!r.isError, r.text.slice(0,200));
+    return JSON.parse(r.text);
+  };
+  try {
+    const {design} = await query("model_summary",{});
+    assert.equal(design.roofs.length,3);
+    assert.deepEqual(design.placementsByType,{D:3});
+    assert.equal(design.doors + design.windows,31);
+    assert.equal(design.attachments,3);
+    const ref = "/L2/east";
+    const room = async (opts:object) => (await query("geometry",{kind:"space",ref,...opts})).items[0];
+    assert.deepEqual((await room({})).floor,[4000,4350]);
+    for (const [x,y,z] of [[20000,9000,4350],[18100,4300,4000]]) {
+      const r = await room({point:{x,y}});
+      assert.deepEqual(r.floor,[z]);
+      assert.deepEqual(r.ceiling,[7070]);
+      assert.equal(r.bodies,undefined);
+    }
+    const general = {kind:"space",ref:"/L1/a",file:"examples/two-rooms.muro"};
+    assert.deepEqual((await query("geometry",general)).items[0].ceiling,[2370,2370]);
+    const forum = await room({ref:"/L1/forum"});
+    assert.equal(forum.ceiling,undefined);
+    assert.equal((await room({ref:"/L2/void"})).floor,undefined);
+    const walls = await query("geometry",{kind:"wall",level:"L2"});
+    const curved = walls.items.find((w:{curve:string})=>w.curve==="/rim");
+    assert.ok(curved.length > 8000);
+    assert.deepEqual(curved.z,[4000,5100]);
+    const roof = (await query("geometry",{kind:"roof",ref:"/east",includeBodies:true})).items[0];
+    assert.ok(roof.bodies.some((b:{top:number[]})=>new Set(b.top).size > 1));
+    const doors = (await query("geometry",{kind:"opening",level:"L1"})).items;
+    const leaf = doors.find((d:{asset:string})=>d.asset==="D");
+    const d = await query("details",{ref:leaf.ref});
+    assert.equal(d.definitions.length,1);
+    assert.equal(d.openings[0].opening.width,leaf.w);
+    const joint = await query("details",{name:"Joint"});
+    assert.equal(joint.joints.length,3);
+    assert.equal(joint.joints[0].values.t,100);
+    assert.equal(joint.joints[0].windows.length,2);
+    assert.equal(joint.joints[0].span,900);
+    for (const args of [{kind:"space",ref,point:{x:"1",y:0}},{kind:"room"},{kind:"wall",ref},
+      {kind:"space",includeBodies:true},{kind:"opening",level:"missing"}]) {
+      assert.ok((await c.call("geometry",{file,...args})).isError);
+    }
+    assert.ok((await c.call("details",{file,ref:"missing"})).isError);
+  } finally { c.kill(); }
+});
+
+test("MCP drawings and sheet preserve printed bytes and page selection, diff matches the drawing API", async () => {
+  const c = new McpClient();
+  const file = "examples/joined-library/drawings.muro";
+  const dir = mkdtempSync(join(tmpdir(),"koyu-sets-"));
+  try {
+    const set = JSON.parse((await c.call("drawings",{file,check:true})).text);
+    assert.deepEqual(set.report,checkDrawings(file));
+    assert.equal(set.language,"ja");
+    assert.deepEqual(set.frames.A3.size,[420,297]);
+    assert.equal(set.drawings.find((d:{id:string})=>d.id==="A-101").views[0].options.refs,"A-201,A-401,A-501");
+    const pages = renderDrawings(file,"A-501");
+    for (const page of [1,2,3]) {
+      const r = await c.call("sheet",{file,id:"A-501",page});
+      assert.equal(r.text,pages.get("A-501-"+page));
+    }
+    for (const page of [0,4,1.2,null]) assert.ok((await c.call("sheet",{file,id:"A-501",page})).isError);
+    const first = join(dir,"first.muro"),after = join(dir,"second.muro");
+    const source = skillInput("koyu-draw"),entry = skillInput("koyu-draw","text");
+    writeFileSync(join(dir,"main.muro"),source);
+    writeFileSync(join(dir,"next.muro"),source.replace("1000,2200","1100,2200"));
+    writeFileSync(first,entry);
+    writeFileSync(after,entry.replace("main.muro","next.muro"));
+    const {model,...change} = JSON.parse((await c.call("diff",{file:first,after})).text);
+    assert.deepEqual(change,diffDrawings(first,after));
+    assert.deepEqual(change.affected,["A-101","A-501"]);
+    assert.deepEqual(model,JSON.parse((await c.call("diff",{
+      file:join(dir,"main.muro"),after:join(dir,"next.muro"),
+    })).text));
+    assert.ok((await c.call("diff",{file,after:join(dir,"main.muro")})).isError);
+  } finally { c.kill(); rmSync(dir,{recursive:true,force:true}); }
+});
+
+test("MCP SVG tools match CLI language, scale and opening filters and reject ignored selections", async () => {
+  const c = new McpClient();
+  const dir = mkdtempSync(join(tmpdir(),"koyu-svg-"));
+  const file = "examples/joined-library/main.muro";
+  try {
+    for (const [cmd,args,flags] of [
+      ["plan",{level:"L1"},["-l","L1"]],["section",{at:"X1+2000"},["--at","X1+2000"]],
+      ["elevation",{face:"S"},["--face","S"]],
+    ] as const) {
+      const name = cmd+"_svg", output = join(dir,cmd+".svg");
+      const p = spawnSync(process.execPath,["--import","tsx","src/cli.ts",cmd,file,...flags,
+        "--language","ja","--scale","0.034","--opening-details","none","-o",output],{cwd:root,encoding:"utf8"});
+      assert.equal(p.status,0,p.stderr);
+      const r = await c.call(name,{file,...args,language:"ja",scale:0.034,openingDetails:false});
+      assert.equal(r.text,readFileSync(output,"utf8"));
+      for(const opts of [{language:"xx"},{scale:-1},{openingDetails:["missing"]},{openingDetail:true}]) {
+        assert.ok((await c.call(name,{file,...args,...opts})).isError);
+      }
+    }
+    const opts = {file,level:"L1"};
+    assert.match((await c.call("plan_svg",opts)).text,/data-detail="Joint"/);
+    assert.doesNotMatch((await c.call("plan_svg",{...opts,jointDetails:false})).text,/data-detail="Joint"/);
+  } finally { c.kill(); rmSync(dir,{recursive:true,force:true}); }
 });

@@ -76,6 +76,7 @@ The order is the ledger's.
 |---|---|---|
 | [GEO01](geo.md#geo01) | error | The regions of one space overlap each other |
 | [GEO02](geo.md#geo02) | error | The regions of two spaces overlap |
+| [GEO03](geo.md#geo03) | error | A path or surface cannot be resolved on its host |
 
 ### VRT — vertical boundaries
 
@@ -102,6 +103,9 @@ The order is the ledger's.
 | [OPN08](opn.md#opn08) | error | An explicit opening position runs off the segment |
 | [OPN09](opn.md#opn09) | error | The opening operation belongs to the other opening kind |
 | [OPN10](opn.md#opn10) | error | A curtain-wall panel count is incompatible or fractional |
+| [OPN11](opn.md#opn11) | error | The wall must contain the specified opening height |
+| [OPN12](opn.md#opn12) | error | A detail disagrees with its host or lacks the selected scope or seams |
+| [OPN13](opn.md#opn13) | error | An opening crosses the finished floor or ceiling of an adjacent space |
 
 ### CMP — area-hosted components
 
@@ -138,6 +142,7 @@ The order is the ledger's.
 |---|---|---|
 | [HGT01](hgt.md) | error | It collides into the floor above |
 | [HGT02](hgt.md) | error | Insufficient coverage for a partial void |
+| [HGT06](hgt.md#hgt06) | error | A detail references a space without a ceiling |
 
 ### SUF — sufficiency
 

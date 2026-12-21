@@ -19,12 +19,20 @@ export { EPS };
 // ---- 基本 ----
 
 /** 符号つき面積 mm² (反時計回りが正)。**シューレースはここにしか無い** */
+// Keep the established evaluation order where the rounding of each
+// coordinate product is below the cross-product tolerance.
+const productLimit = Math.sqrt(CROSS_EPS / Number.EPSILON);
 export function signedArea(poly: Pt[]): number {
+  // Subtract one vertex before multiplication. Absolute survey coordinates
+  // otherwise cancel the area of small roof triangles and finish strips.
+  if (poly.length < 3) return 0;
+  const first = poly[0]!;
+  const ox = Math.abs(first.x) > productLimit ? first.x : 0;
+  const oy = Math.abs(first.y) > productLimit ? first.y : 0;
   let s = 0;
   for (let i = 0; i < poly.length; i++) {
-    const a = poly[i]!;
-    const b = poly[(i + 1) % poly.length]!;
-    s += a.x * b.y - b.x * a.y;
+    const a = poly[i]!, b = poly[(i + 1) % poly.length]!;
+    s += (a.x - ox) * (b.y - oy) - (b.x - ox) * (a.y - oy);
   }
   return s / 2;
 }
@@ -34,6 +42,21 @@ export const area = (poly: Pt[]): number => Math.abs(signedArea(poly));
 
 /** 凸片の集合の面積 mm² (片同士は重ならない前提 — check の GEO01/GEO02 が保証する) */
 export const areaOf = (pieces: Pt[][]): number => pieces.reduce((a, p) => a + area(p), 0);
+
+/** Offset either side of a directed segment by half its thickness. */
+export function thicken(x1: number, y1: number, x2: number, y2: number, t: number): Pt[] {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * (t / 2);
+  const ny = (dx / len) * (t / 2);
+  return [
+    { x: x1 + nx, y: y1 + ny },
+    { x: x2 + nx, y: y2 + ny },
+    { x: x2 - nx, y: y2 - ny },
+    { x: x1 - nx, y: y1 - ny },
+  ];
+}
 
 /** Decompose one simple ring into disjoint convex polygons, retaining the original vertex data. */
 export function convexPieces<T extends Pt>(raw: T[], invalid: (message: string) => never): T[][] {
@@ -89,12 +112,12 @@ export function rectToPoly(r: Rect): Pt[] {
 }
 
 export function bounds(poly: Pt[]): Rect {
-  return {
-    x1: Math.min(...poly.map((p) => p.x)),
-    x2: Math.max(...poly.map((p) => p.x)),
-    y1: Math.min(...poly.map((p) => p.y)),
-    y2: Math.max(...poly.map((p) => p.y)),
-  };
+  let x1 = Infinity, x2 = -Infinity, y1 = Infinity, y2 = -Infinity;
+  for (const p of poly) {
+    x1 = Math.min(x1,p.x); x2 = Math.max(x2,p.x);
+    y1 = Math.min(y1,p.y); y2 = Math.max(y2,p.y);
+  }
+  return {x1,x2,y1,y2};
 }
 
 /** 凸片の集合の外接矩形 (空なら undefined) */
@@ -111,7 +134,7 @@ export function boundsOf(pieces: Pt[][]): Rect | undefined {
  * 以前は 1e-9 m² を閾値にしていたので mm² では 1e-3 mm² となり、
  * 実質どんな破片も生き残っていた。
  */
-export function clipHalf(poly: Pt[], a: Pt, b: Pt, keepLeft: boolean): Pt[] {
+export function clipHalf(poly: Pt[], a: Pt, b: Pt, keepLeft: boolean, minArea: number = AREA_EPS): Pt[] {
   const side = (p: Pt): number => {
     const v = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
     return keepLeft ? v : -v;
@@ -128,28 +151,48 @@ export function clipHalf(poly: Pt[], a: Pt, b: Pt, keepLeft: boolean): Pt[] {
       out.push({ x: p.x + t * (q.x - p.x), y: p.y + t * (q.y - p.y) });
     }
   }
-  return out.length >= 3 && area(out) > AREA_EPS ? out : [];
+  return out.length >= 3 && area(out) > minArea ? out : [];
 }
 
 /** 軸平行の窓の内と外へ割る (どちらも凸片のまま) */
 export function splitByRect(pieces: Pt[][], w: Rect): { inside: Pt[][]; outside: Pt[][] } {
-  const edges: Array<[Pt, Pt]> = [
-    [{ x: w.x1, y: w.y1 }, { x: w.x2, y: w.y1 }],
-    [{ x: w.x2, y: w.y1 }, { x: w.x2, y: w.y2 }],
-    [{ x: w.x2, y: w.y2 }, { x: w.x1, y: w.y2 }],
-    [{ x: w.x1, y: w.y2 }, { x: w.x1, y: w.y1 }],
-  ];
+  return splitByConvex(pieces, rectToPoly(w));
+}
+
+/** Partition convex pieces by a convex footprint in world coordinates. */
+export function splitByConvex(pieces: Pt[][], ring: Pt[], minArea = AREA_EPS): { inside: Pt[][]; outside: Pt[][] } {
+  const left = signedArea(ring) > 0;
   const outside: Pt[][] = [];
   let inside = pieces;
-  for (const [u, v] of edges) {
+  for (const [i, u] of ring.entries()) {
+    const v = ring[(i + 1) % ring.length]!;
     const next: Pt[][] = [];
     for (const p of inside) {
-      const keep = clipHalf(p, u, v, true);
-      const drop = clipHalf(p, u, v, false);
+      const keep = clipHalf(p, u, v, left, minArea);
+      const drop = clipHalf(p, u, v, !left, minArea);
       if (keep.length) next.push(keep);
       if (drop.length) outside.push(drop);
     }
     inside = next;
+  }
+  return { inside, outside };
+}
+
+/** Split a convex tile against a disjoint convex partition of an area. */
+export function splitByRegion(tile: Pt[], pieces: Pt[][]) {
+  const inside: Pt[][] = [];
+  let outside = [tile];
+  for (const part of pieces) {
+    const box = bounds(part);
+    outside = outside.flatMap(p => {
+      if (p.every(v => v.x <= box.x1) || p.every(v => v.x >= box.x2) ||
+          p.every(v => v.y <= box.y1) || p.every(v => v.y >= box.y2)) return [p];
+      const cut = splitByConvex([p], part, 1e-7);
+      if (!cut.inside.length) return [p];
+      inside.push(...cut.inside);
+      return cut.outside;
+    });
+    if (!outside.length) break;
   }
   return { inside, outside };
 }
@@ -199,12 +242,14 @@ export function subtract(piece: Pt[], covers: Pt[][]): Pt[][] {
  * 積んだものから順に引きながら足す — 座標圧縮と違い、斜めの片にも厳密である。
  */
 export function unionArea(pieces: Pt[][]): number {
-  const acc: Pt[][] = [];
+  const acc: { box: Rect; poly: Pt[] }[] = [];
   let total = 0;
   for (const p of pieces) {
     if (p.length < 3) continue;
-    total += areaOf(subtract(p, acc));
-    acc.push(p);
+    const box = bounds(p);
+    const covers = acc.filter(q => boxesOverlap(box, q.box)).map(q => q.poly);
+    total += areaOf(subtract(p, covers));
+    acc.push({box, poly:p});
   }
   return total;
 }
@@ -391,10 +436,19 @@ export function pointIn(p: Pt, poly: Pt[], eps = POINT_EPS): boolean {
   return inside;
 }
 
+// Most strips of a curved perimeter have disjoint projections.
+function boxesOverlap(a: Rect, b: Rect): boolean {
+  return a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
+}
+
 /** 二つの凸片の集合が平面上で重なるか */
 export function overlaps(A: Pt[][], B: Pt[][]): boolean {
+  const boxes = B.map(bounds);
   for (const a of A) {
-    for (const b of B) {
+    const box = bounds(a);
+    for (let j = 0; j < B.length; j++) {
+      if (!boxesOverlap(box, boxes[j]!)) continue;
+      const b = B[j]!;
       let inter: Pt[] = a;
       const ccw = signedArea(b) > 0 ? b : [...b].reverse();
       for (let i = 0; i < ccw.length && inter.length; i++) {
@@ -404,4 +458,21 @@ export function overlaps(A: Pt[][], B: Pt[][]): boolean {
     }
   }
   return false;
+}
+
+/** World gradient of a planar face given heights by vertex. */
+export function gradient(poly: Pt[], zs: number[]): Pt | undefined {
+  const p = poly[0]!,
+    q = poly[1]!,
+    u = q.x - p.x,
+    v = q.y - p.y;
+  const j = poly.findIndex((r) => Math.abs(u * (r.y - p.y) - v * (r.x - p.x)) > 1e-7);
+  if (j < 0) return;
+  const r = poly[j]!,
+    dx = r.x - p.x,
+    dy = r.y - p.y,
+    det = u * dy - v * dx;
+  const a = zs[1]! - zs[0]!,
+    h = zs[j]! - zs[0]!;
+  return { x: (a * dy - h * v) / det, y: (h * u - a * dx) / det };
 }

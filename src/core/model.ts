@@ -2,6 +2,8 @@
 // 一次要素は空間。壁は二つの空間の「境界」という関係であり、物ではない。
 // 形はここには無い。形は生成物である。(docs/writing-architecture.md)
 
+import { canonicalStair, type StairSpec } from "./stair-spec.js";
+import type { DetailDecl } from "./detail.js";
 import * as poly from "./poly.js";
 import { AREA_EPS, PARALLEL_EPS } from "./tolerance.js";
 import type { BeamDecl, FoundationDecl } from "./members.js";
@@ -62,6 +64,8 @@ export const MURO_SUPPORT: readonly { muro: string; since: string; until: string
   { muro: "1.7", since: "0.31.0", until: null },
   { muro: "1.8", since: "0.32.0", until: null },
   { muro: "1.9", since: "0.33.0", until: null },
+  { muro: "2.0", since: "0.35.0", until: null },
+  { muro: "2.0.0", since: "0.35.0", until: null },
 ];
 
 /** The word a version line is written with from 1.2 on. */
@@ -88,23 +92,29 @@ export const LAST_KOYU_SPELLED_VERSION = "1.1";
  * `since` column is written in this vocabulary, and every surface that answers "which muro
  * does this build speak" needs both halves at once.
  */
-export const KOYU_VERSION = "0.34.0";
+export const KOYU_VERSION = "0.35.0";
 
 /**
  * Whether `a` names a later language version than `b`.
  *
  * **Not by index in the ledger** — the whole point is to answer for a version the ledger has
  * never heard of, which is what a file from the future carries. Compared as numbers, because
- * as strings `"0.5" > "1.0"`. A spelling that is not `major.minor` is not a version at all
- * and is never "newer": it is unreadable, which is a different answer.
+ * as strings `"0.5" > "1.0"`. Legacy major.minor declarations compare with a zero patch.
+ * Acceptance still requires an exact entry in MURO_SUPPORT.
  */
 export function isNewerVersion(a: string, b: string): boolean {
-  const shape = /^(\d+)\.(\d+)$/;
+  const shape = /^(\d+)\.(\d+)(?:\.(\d+))?$/;
   const pa = shape.exec(a);
   const pb = shape.exec(b);
   if (!pa || !pb) return false;
   const major = Number(pa[1]) - Number(pb[1]);
-  return major !== 0 ? major > 0 : Number(pa[2]) > Number(pb[2]);
+  const minor = Number(pa[2]) - Number(pb[2]);
+  return (major || minor || Number(pa[3] ?? 0) - Number(pb[3] ?? 0)) > 0;
+}
+
+/** Both accepted spellings of the 2.0 language share all building semantics. */
+export function usesMuro2(model: Pick<Model, "version">): boolean {
+  return isNewerVersion(model.version, "1.9");
 }
 
 /**
@@ -461,7 +471,12 @@ export interface Rect {
 export interface Area {
   /** Reference frame of the local rectangular bounds. Omitted for X/Y. */
   frame?: string;
-  grid: { xa: string; xb: string; ya: string; yb: string };
+  grid?: GridRef;
+  cell?: string[];
+  path?: string;
+  /** World coordinates for a cell or a sampled area path. */
+  outline?: Pt[];
+  pieces?: Pt[][];
   rect: Rect;
   attrs: Attrs;
   line: number;
@@ -480,7 +495,16 @@ interface CellRing {
   pieces?: Pt[][];
 }
 
+export type ProfilePoint = {grid:string; height:string; line:number};
 export interface Space {
+  stair?:StairSpec;
+  /** A whole-room floor on the private model resolved for a wall connection. */
+  jointFloor?: { z: number; name: string; line: number; file?: string };
+  /** Datum perimeter, polygonal projection and integrated area. Derived after boundary selection. */
+  curvedRegion?: { outline: Pt[]; rings?: Pt[][]; pieces: Pt[][]; areaM2: number };
+  /** The datum region could not be measured. The written allocation remains available to check. */
+  curveIssue?: SourceError;
+  profiles?:Partial<Record<"floor"|"ceiling",ProfilePoint[]>>;
   /** パスが同一性。/L1/a のように人間が読める階層で名指す。
    *  パスの第一義は集計の階層 — レベルは既定で先頭セグメントから読むが、
    *  階を跨ぐくくり (メゾネット) は level: 属性で明示する (ADR-0008) */
@@ -554,6 +578,9 @@ export type BoundaryKind = "wall" | "open" | "stair" | "shaft" | "void";
 interface WallGap { end: "start" | "end"; mm: number }
 
 export interface Opening {
+  detail?: string;
+  scope?: "opening" | "both";
+  insert?: "left" | "right";
   kind: "door" | "window";
   /** 参照した建具アセット名 (Reference — ADR-0010) */
   ref?: string;
@@ -627,7 +654,26 @@ export interface DrawnLine {
 }
 
 /** 境界はどちらの空間にも属さない。二つの空間パスを結ぶ第一級の関係 */
+export interface Attachment {
+  label:string;
+  detail:string;
+  room:string;
+  at:number;
+  span:number;
+  scope:import("./row-fields.js").JointScope;
+  edge?:Edge;
+  area?:string;
+  roof?:string;
+  member?:string;
+  corner?:Edge;
+  line:number;
+}
 export interface Boundary {
+  attachments?:Attachment[];
+  route?: string | Curve;
+  limits?:Partial<Record<"bottom"|"top",{height:string;line:number}>>;
+  arc?: {points:string[]; line:number};
+  stations?: {height:string; from:string; to:string; line:number; route?: Curve | string}[];
   a: string;
   b: string;
   kind: BoundaryKind;
@@ -659,11 +705,16 @@ export function srcRef(line: number, file?: string): string {
 
 /** Source dimensions are relative to the named storey, in millimetres. */
 export interface RoofDecl {
+  surface?:string[][];
+  tolerance?: number;
+  trim?:{side:Edge;curve:string;dy:number};
+  partial?: true;
+  lining?:{gap:number;t:number};
   path: string;
   level: string;
   type?: "flat" | "shed" | "gable" | "hip";
-  eaveZ?: number;
-  highZ?: number;
+  eaveZ?: number|string;
+  highZ?: number|string;
   /** Signed world or declared frame dimension direction. */
   rise?: `${"+" | "-"}${string}`;
   /** World or declared frame dimension direction parallel to the ridge. */
@@ -678,7 +729,12 @@ export interface RoofDecl {
   file?: string;
 }
 
+export type Curve = import("./chain.js").Chain<string> & { path: string; line: number; file?: string };
 export interface Model {
+  /** A geometric failure reported by the surface check after composition. */
+  curveIssue?: SourceError;
+  paths?: Curve[];
+  details?: Map<string, DetailDecl>;
   roofs?: RoofDecl[];
   version: string;
   /** Absent means the building reading. Spatial mode leaves unwritten boundaries unresolved. */
@@ -945,6 +1001,14 @@ export function gridRangeOutline(model: Model, range: Rect, frameName?: string):
   return poly.rectToPoly(range).map(({ x, y }) => ({ x, y: yGridAt(model, y, x) }));
 }
 
+export function areaOutline(m: Model, a: Area): Pt[] {
+  return a.outline ?? gridRangeOutline(m, a.rect, a.frame);
+}
+
+export function areaPieces(m: Model, a: Area): Pt[][] {
+  return a.pieces ?? [areaOutline(m, a)];
+}
+
 export function hasPolygonAllocation(s: Space): boolean {
   return Boolean(s.cell || s.rangePolygons);
 }
@@ -961,11 +1025,24 @@ export function allocatedPieces(s: Space): Pt[][] {
 export const regionOf = (s: Space): Pt[][] =>
   s.pieces.length > 0 ? s.pieces : allocatedPieces(s);
 
+/** Use convex pieces for coverage. Keep chord-based regionOf for host selection. */
+export const measuredPieces = (s: Space): Pt[][] => s.curvedRegion?.pieces ?? regionOf(s);
+
+export function containsFootprint(s: Space, shape: Pt[], eps: number, acrossPieces = false): boolean {
+  if (s.curvedRegion?.rings || (acrossPieces && !s.curvedRegion && regionOf(s).length > 1))
+    return poly.subtract(shape, measuredPieces(s)).length === 0;
+  return s.curvedRegion
+    ? !shapeEscapesPolygon(shape, s.curvedRegion.outline, eps)
+    : regionOf(s).some(piece => shape.every(p => pointInPolygon(p, piece, eps)));
+}
+
+export const roundAreaM2 = (value: number) => Math.round(value * 100) / 100;
+
 /** 面積 (壁芯) m²。導出された凸片の合計 — 描かれた線で切られていればその形の面積になる */
 export function areaM2(s: Space): number | undefined {
+  if (s.curveIssue) throw s.curveIssue;
   if (!hasRegion(s)) return undefined;
-  const a = poly.areaOf(regionOf(s)) / 1e6;
-  return Math.round(a * 100) / 100;
+  return roundAreaM2(s.curvedRegion?.areaM2 ?? poly.areaOf(regionOf(s)) / 1e6);
 }
 
 /** 矩形を頂点列へ (反時計回り) */
@@ -1010,7 +1087,7 @@ export function columnSites(
   for (const gx of xs) {
     for (const gy of ys) {
       const point = { x: gx.v, y: yGridAt(model, gy.v, gx.v) };
-      const inside = floors.some(s => regionOf(s).some(p => pointInPolygon(point, p, 1)));
+      const inside = floors.some(s => measuredPieces(s).some(p => pointInPolygon(point, p, 1)));
       if (inside) out.push({ ...point, grid: `${gx.n}/${gy.n}` });
     }
   }
@@ -1143,7 +1220,7 @@ export function isCoveredAbove(model: Model, s: Space): boolean {
     if (o === s || !hasRegion(o) || !o.level) continue;
     const oz = model.levels[o.level]?.z;
     if (oz === undefined || oz <= z) continue;
-    if (poly.overlaps(regionOf(s), regionOf(o))) return true;
+    if (poly.overlaps(measuredPieces(s), measuredPieces(o))) return true;
   }
   return false;
 }
@@ -1222,7 +1299,72 @@ export function effectiveAttr(model: Model, s: Space, key: string): AttrValue | 
 }
 
 /** 空間の有効天井高 mm (space自身のh属性 → レベルのh の順) */
+
+export const CEILING_BOARD = 30;
+export function levelPoint(model:Model,token:AttrValue,line:number):number {
+  const point = stationRef.exec(String(token));
+  const level = point && Object.hasOwn(model.levels,point[1]!) && model.levels[point[1]!];
+  if(!level) throw new SourceError(line,"Unknown level reference "+token);
+  const value = level.z + Number(point![2] ?? 0);
+  if (!Number.isFinite(value)) throw new SourceError(line,"Nonfinite elevation");
+  return value;
+}
+export function profilePoints(model: Model, tokens: string[], line: number): ProfilePoint[] {
+  if (tokens.length < 2) throw new SourceError(line, "Expected two or more grid,level pairs");
+  if (tokens.some(t => t.split(",").length === 3)) {
+    if (tokens.length !== 3) throw new SourceError(line, "A plane needs three grid intersections with elevations");
+    const rows = tokens.map(t => {
+      const parts = t.split(",");
+      if (parts.length !== 3 || parts.some(v => !v)) throw new SourceError(line, "Expected grid,grid,level");
+      const height = parts.pop()!;
+      return { grid: parts.join(","), height, line };
+    });
+    profilePlane(model, rows);
+    return rows;
+  }
+  return tokens.map((token) => {
+    const [grid, height, ...extra] = token.split(",");
+    if (!grid || !height || extra.length || !(gridRef(model, grid) || frameGridRef(model, grid) || model.axes?.has(grid)))
+      throw new SourceError(line, "Expected a grid,level pair");
+    levelPoint(model, height, line);
+    return { grid, height, line };
+  });
+}
+
+export function profilePlane(model: Model, rows: ProfilePoint[]) {
+  if (!rows[0]?.grid.includes(",")) return;
+  const points = rows.map(r => gridPoint(model,r.grid,r.line));
+  const zs = rows.map(r => levelPoint(model,r.height,r.line));
+  const normal = poly.gradient(points,zs);
+  if (points.length !== 3 || !normal)
+    throw new SourceError(rows[0].line, "A plane needs three non-collinear intersections");
+  const p = points[0]!;
+  return { p, normal, at: (q: Pt) => zs[0]! + (q.x-p.x)*normal.x + (q.y-p.y)*normal.y };
+}
+
 export function heff(model: Model, s: Space): number | undefined {
+  if (s.profiles?.ceiling) {
+    if (!s.level || s.attrs["ceiling-z"]!=null || s.attrs.h!=null || s.attrs.detail!=null || s.attrs.ceiling===0)
+      throw new SourceError(s.line,"A ceiling profile needs one host level and no competing ceiling");
+    const plane = profilePlane(model,s.profiles.ceiling);
+    const heights = plane ? allocatedPieces(s).flat().map(plane.at) :
+      s.profiles.ceiling.map(p=>levelPoint(model,p.height,p.line));
+    if(heights.length<2) throw new SourceError(s.line,"A ceiling needs two or more stations");
+    return Math.max(...heights)-model.levels[s.level]!.z+CEILING_BOARD;
+  }
+  const underside=s.attrs["ceiling-z"];
+  if (underside != null) {
+    if (!s.level || s.attrs.h != null || s.attrs.detail != null || s.attrs.ceiling===0)
+      throw new SourceError(s.line,"Incompatible ceiling definitions");
+    const offset = levelPoint(model,underside,s.line) - model.levels[s.level]!.z;
+    if(offset<=0) throw new SourceError(s.line,"Ceiling must be above floor");
+    return offset+CEILING_BOARD;
+  }
+  const detail = s.attrs["detail"];
+  if (typeof detail === "string" && model.details) {
+    const finish = model.details.get(detail)?.bindings.ceiling;
+    return finish === undefined ? undefined : finish + CEILING_BOARD;
+  }
   const own = s.attrs["h"];
   if (typeof own === "number") return own;
   return s.level ? model.levels[s.level]?.h : undefined;
@@ -1316,6 +1458,8 @@ export function newUids(model: Model, count = 1): string[] {
 /** 正準JSONの空間エントリ (書かれた表記・正準順)。semantic diff (ADR-0018) が比較基底として共有する */
 export function canonicalSpaceEntry(s: Space): Record<string, unknown> {
   return {
+    ...(s.stair?{stair:canonicalStair(s.stair)}:{}),
+    ...(s.profiles?{profiles:Object.fromEntries((["floor","ceiling"] as const).filter(k=>s.profiles![k]).map(k=>[k,s.profiles![k]!.map(p=>[p.grid,p.height])]))}:{}),
     ...(s.type !== undefined ? { type: s.type } : {}),
     // 明示の level: (パス先頭セグメントと異なる所属 — メゾネット等) は書かれた構成として保存する。
     // これが無いとJSONだけでは所属レベル (垂直検査・集計・既定境界の前提) を復元できない
@@ -1332,7 +1476,8 @@ export function canonicalSpaceEntry(s: Space): Record<string, unknown> {
       ? {
           areas: sortBySerial(
             s.areas.map((a) => ({
-              at: [a.grid.xa, a.grid.ya, a.grid.xb, a.grid.yb],
+              ...(a.grid ? { at: [a.grid.xa, a.grid.ya, a.grid.xb, a.grid.yb] }
+                : a.cell ? { cell: a.cell } : { path: a.path }),
               ...(Object.keys(a.attrs).length ? { attrs: sortObj(a.attrs) } : {}),
             })),
           ),
@@ -1350,6 +1495,7 @@ export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
   return {
     kind: o.kind,
     ...(o.ref ? { ref: o.ref } : {}),
+    ...(o.detail ? { detail: o.detail } : {}),
     w: o.w,
     ...(o.h !== undefined ? { h: o.h } : {}),
     at: bandPosition(o),
@@ -1357,6 +1503,8 @@ export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
     ...(o.hinge ? { hinge: o.hinge } : {}),
     ...(o.swing ? { swing: o.swing } : {}),
     ...(Object.keys(o.attrs).length ? { attrs: sortObj(o.attrs) } : {}),
+    ...(o.scope ? { scope: o.scope } : {}),
+    ...(o.insert ? { insert: o.insert } : {}),
   };
 }
 
@@ -1382,9 +1530,15 @@ export function canonicalBoundaryEntry(b: Boundary): Record<string, unknown> {
     // 描かれた線は書かれた綴りのまま残す — 頂点座標はビルドの産物であって構成ではない
     // 端点の書き順は図形を変えない (線分は向きを持たない — 導出される凸片は同一) ので、
     // 解決座標の昇順に正準化する。**綴りは保つ** (通り参照のまま — 規則3)
-    ...(b.drawn ? { line: canonicalLineEnds(b.drawn) } : {}),
+    ...(b.drawn && !b.route ? { line: canonicalLineEnds(b.drawn) } : {}),
+    ...(b.limits?.bottom?{bottom:b.limits.bottom.height}:{}),
+    ...(b.limits?.top?{top:b.limits.top.height}:{}),
+    ...(b.route ? {route:typeof b.route === "string" ? b.route : {start:b.route.start, steps:b.route.steps}} : {}),
+    ...(b.stations?{stations:b.stations.map(a=>[a.height,a.from,a.to,...(a.route ? [
+      typeof a.route==="string" ? a.route : {start:a.route.start,steps:a.route.steps}] : [])])}:{}),
     ...(Object.keys(b.attrs).length ? { attrs: sortObj(b.attrs) } : {}),
     ...(b.openings.length ? { openings: sortBySerial(b.openings.map(canonicalOpeningEntry)) } : {}),
+    ...(b.attachments?.length ? {attachments:sortBySerial(b.attachments.map(({line,...row})=>row))} : {}),
     ...(b.segs.length ? { segs: sortBySerial(b.segs.map(canonicalSegEntry)) } : {}),
   };
 }
@@ -1401,7 +1555,7 @@ export function canonicalBoundaryEntry(b: Boundary): Record<string, unknown> {
  */
 export function canonicalBoundaryOrder(model: Model): Boundary[] {
   return [...model.boundaries]
-    .map((b, i) => ({ b, key: JSON.stringify(canonicalBoundaryEntry(b)), i }))
+    .map((b, i) => ({ b, key: canonicalSerial(canonicalBoundaryEntry(b)), i }))
     .sort((p, q) => compareCanonical(p.key, q.key) || p.i - q.i)
     .map((x) => x.b);
 }
@@ -1420,14 +1574,14 @@ export function canonicalBoundaryOrder(model: Model): Boundary[] {
  */
 export function canonicalOpeningOrder(b: Boundary): Opening[] {
   return [...b.openings]
-    .map((o, i) => ({ o, key: JSON.stringify(canonicalOpeningEntry(o)), i }))
+    .map((o, i) => ({ o, key: canonicalSerial(canonicalOpeningEntry(o)), i }))
     .sort((p, q) => compareCanonical(p.key, q.key) || p.i - q.i)
     .map((x) => x.o);
 }
 
 export function canonicalSegOrder(b: Boundary): Seg[] {
   return [...b.segs]
-    .map((g, i) => ({ g, key: JSON.stringify(canonicalSegEntry(g)), i }))
+    .map((g, i) => ({ g, key: canonicalSerial(canonicalSegEntry(g)), i }))
     .sort((p, q) => compareCanonical(p.key, q.key) || p.i - q.i)
     .map((x) => x.g);
 }
@@ -1487,12 +1641,17 @@ export function normalizeRegionOrder(model: Model): void {
 }
 
 /** Source facts shared by canonical JSON and the semantic diff. */
-export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl): Record<string, unknown> {
+export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl | DetailDecl | Curve): Record<string, unknown> {
+  if ("steps" in member) return {start:member.start,steps:member.steps};
+  if ("rows" in member) return { ...(member.joint ? {joint:true} : {}), rows: member.rows.map(({tokens}) =>
+    tokens[0]==="bind" && tokens[1]==="opening"
+      ? [...tokens.slice(0,2), ...tokens.slice(2).sort(compareCanonical)] : tokens) };
   if ("faces" in member) {
     return {
       level: member.level, type: member.type, eaveZ: member.eaveZ, highZ: member.highZ,
       rise: member.rise, ridgeAxis: member.ridgeAxis, slope: member.slope, thickness: member.thickness,
       outline: member.outline, holes: member.holes.length ? member.holes : undefined,
+      trim: member.trim, partial: member.partial, lining: member.lining, surface:member.surface, tolerance:member.tolerance,
       faces: member.faces.length ? member.faces : undefined,
       ...(Object.keys(member.attrs).length ? { attrs: Object.fromEntries(sortObj(member.attrs)) } : {}),
     };
@@ -1506,6 +1665,30 @@ export function canonicalFrame(frame: GridFrame): Record<string, string | number
   return { at: frame.at, angle: frame.angle, [a]: frame.coords[0], [b]: frame.coords[1],
     ...(frame.names?.[0] ? { [`names${a}`]: frame.names[0] } : {}),
     ...(frame.names?.[1] ? { [`names${b}`]: frame.names[1] } : {}) };
+}
+
+export function canonicalOriginEntry(origin: SiteOrigin) {
+  return {
+    epsg: origin.epsg,
+    easting: origin.easting,
+    northing: origin.northing,
+    ...(origin.elevation !== undefined ? { elevation: origin.elevation } : {}),
+    ...(origin.vertical !== undefined ? { vertical: origin.vertical } : {}),
+  };
+}
+
+export function canonicalColumnEntry(model: Model, c: ColumnDecl) {
+  return {
+    size: c.size,
+    ...(c.depth !== undefined ? { d: c.depth } : {}),
+    levels: c.levels,
+    ...(c.at ? { at: c.at } : {}),
+    ...(c.frame ? { frame: c.frame } : {}),
+    ...(c.sections ? { sections: [...c.sections].sort((a,b) => c.levels.indexOf(a.levels[0]!) - c.levels.indexOf(b.levels[0]!)) } : {}),
+    ...(c.xNames ? { x: sortGridNames(model.grid.X.names, c.xNames) } : {}),
+    ...(c.yNames ? { y: sortGridNames(model.grid.Y.names, c.yNames) } : {}),
+    ...(Object.keys(c.attrs).length ? { attrs: sortObj(c.attrs) } : {}),
+  };
 }
 
 export function toCanonical(model: Model): string {
@@ -1554,13 +1737,7 @@ export function toCanonical(model: Model): string {
     // **値はメートル**であって mm ではない (外の枠の中の点だから)。書かれなければ鍵ごと出ない
     ...(model.origin
       ? {
-          origin: {
-            epsg: model.origin.epsg,
-            easting: model.origin.easting,
-            northing: model.origin.northing,
-            ...(model.origin.elevation !== undefined ? { elevation: model.origin.elevation } : {}),
-            ...(model.origin.vertical !== undefined ? { vertical: model.origin.vertical } : {}),
-          },
+          origin: canonicalOriginEntry(model.origin),
         }
       : {}),
     ...(model.azimuth ? { azimuth: model.azimuth.deg } : {}),
@@ -1592,24 +1769,18 @@ export function toCanonical(model: Model): string {
     ...(model.roofs?.length ? {
       roofs: sortObj(Object.fromEntries(model.roofs.map(roof => [roof.path, canonicalMemberDefinition(roof)]))),
     } : {}),
+    ...(model.details?.size ? {
+      details: sortObj(Object.fromEntries([...model.details].map(([id, d]) => [id, canonicalMemberDefinition(d)]))),
+    } : {}),
     ...(assets.size ? { assets } : {}),
+    ...(model.paths ? {paths:sortObj(Object.fromEntries(model.paths.map(p=>[p.path,canonicalMemberDefinition(p)])))} : {}),
     ...(polygons.size ? { polygons } : {}),
     // **柱の宣言順は意味である。**同じ交点に二本は立たず、先の宣言が勝つ (ADR-0023) ので、
     // 並べ替えると別の建物が同一のJSONになる。並べ替えてよいのは宣言の**中**の、
     // 順序に意味の無い通り名の列だけである (ADR-0029)
     ...(model.columns.length
       ? {
-          columns: model.columns.map((c) => ({
-            size: c.size,
-            ...(c.depth !== undefined ? { d: c.depth } : {}),
-            levels: c.levels,
-            ...(c.at ? { at: c.at } : {}),
-            ...(c.frame ? { frame: c.frame } : {}),
-            ...(c.sections ? { sections: [...c.sections].sort((a,b) => c.levels.indexOf(a.levels[0]!) - c.levels.indexOf(b.levels[0]!)) } : {}),
-            ...(c.xNames ? { x: sortGridNames(model.grid.X.names, c.xNames) } : {}),
-            ...(c.yNames ? { y: sortGridNames(model.grid.Y.names, c.yNames) } : {}),
-            ...(Object.keys(c.attrs).length ? { attrs: sortObj(c.attrs) } : {}),
-          })),
+          columns: model.columns.map(c => canonicalColumnEntry(model, c)),
         }
       : {}),
     ...(model.beams?.length ? { beams: sortObj(Object.fromEntries(model.beams.map(m => [m.path, canonicalMemberDefinition(m)]))) } : {}),
@@ -1618,7 +1789,7 @@ export function toCanonical(model: Model): string {
     spaces,
     boundaries,
   };
-  return canonicalStringify(doc) + "\n";
+  return canonicalStringify(doc, 0) + "\n";
 }
 
 /**
@@ -1712,21 +1883,28 @@ function sortObj<T>(o: Record<string, T>): Map<string, T> {
  * this format promises — puts `10` first. `Object.fromEntries` silently undid a correct sort.
  * A `Map` has no such rule, so keys taken from the source are carried in one.
  */
-function canonicalStringify(value: unknown, depth = 0): string {
-  const pad = "  ".repeat(depth + 1);
-  const close = "  ".repeat(depth);
+function canonicalStringify(value: unknown, depth: number | null): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  const next = depth === null ? null : depth + 1;
+  const pad = depth === null ? "" : "\n" + "  ".repeat(depth + 1);
+  const close = depth === null ? "" : "\n" + "  ".repeat(depth);
   if (Array.isArray(value)) {
     if (value.length === 0) return "[]";
-    const items = value.map((v) => pad + canonicalStringify(v, depth + 1));
-    return `[\n${items.join(",\n")}\n${close}]`;
+    const items = value.map(v => pad + canonicalStringify(v, next));
+    return "[" + items.join(",") + close + "]";
   }
-  const entries: Array<[string, unknown]> =
-    value instanceof Map ? [...value.entries()] : Object.entries(value);
-  const kept = entries.filter(([, v]) => v !== undefined);
-  if (kept.length === 0) return "{}";
-  const items = kept.map(([k, v]) => `${pad}${JSON.stringify(k)}: ${canonicalStringify(v, depth + 1)}`);
-  return `{\n${items.join(",\n")}\n${close}}`;
+  const entries: Array<[string, unknown]> = value instanceof Map ? [...value.entries()] : Object.entries(value);
+  const items: string[] = [];
+  for (const [k, v] of entries) {
+    if (v === undefined) continue;
+    items.push(pad + JSON.stringify(k) + (depth === null ? ":" : ": ") + canonicalStringify(v, next));
+  }
+  return items.length ? "{" + items.join(",") + close + "}" : "{}";
+}
+
+/** Use the same ordered keys for equality, content ordering and the printed document. */
+export function canonicalSerial(value: unknown): string {
+  return canonicalStringify(value, null);
 }
 
 /**
@@ -1738,7 +1916,14 @@ function canonicalStringify(value: unknown, depth = 0): string {
  */
 export function sortBySerial<T>(items: T[]): T[] {
   return items
-    .map((it) => [JSON.stringify(it), it] as const)
+    .map((it) => [canonicalSerial(it), it] as const)
     .sort(([x], [y]) => compareCanonical(x, y))
     .map(([, it]) => it);
+}
+
+/** The projections of the cells must cover the parent area to within one area tolerance. */
+export function requireProjectedArea(source: {line:number; file?:string}, expected:number,
+                                     actual:number, message:string) {
+  if (!(Math.abs(expected - actual) <= AREA_EPS))
+    throw new SourceError(source.line, message, source.file);
 }

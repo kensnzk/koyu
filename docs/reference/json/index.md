@@ -63,7 +63,10 @@ npx tsx src/cli.ts json examples/two-rooms.muro
 
 **Two: an exit for programs that have no `.muro` parser.** Outside viewers, exporters, and the MCP tool `canonical_json` read it.
 
-**It is not a foundation.** The semantic diff takes a Model and never goes through the canonical form. Layer composition happens over the layers of `.muro`, and canonicalisation comes after. **There is no reader, and the only way into the system is `parse`** — a deliberate choice that there be one original.
+The [semantic diff](../cli/diff.md) compares composed models. It shares
+the canonical record definitions and ordering rules. It also recognises
+effective equivalences such as an implicit wall and a bare declared wall.
+Only the source parser reads building descriptions.
 
 ## Two versions — of the format and of the language
 
@@ -97,11 +100,16 @@ Keys of record shape (top level, level, space, boundary, opening, `seg`, column)
 - `boundaries` — lexicographic by `between`, ties broken by canonical content order
 - `zones` / `assets` / `polygons` — by key
 
-**Arrays whose declaration order carries no meaning are also sorted by canonical content** — openings, `seg`s, the union of regions, the endpoints of a drawn line. Writing the same composition with the lines in another order yields the same bytes.
+Sort independent areas, openings, segments, wall attachments and the
+regions of a union by the compact JSON of the full record, in canonical
+collation order. Compact JSON uses the same field order and string escaping
+with no whitespace outside strings. Include nested attributes in the key.
+For example, a floor and a ceiling assigned to the same footprint sort by
+their attribute records. Reversing the two declarations preserves the bytes.
 
 **A column's grid names `x`/`y` are the one exception: they go in grid order** ([schema](schema.md)), not collation order. So `x:X11,X2,X10` becomes `["X2","X10","X11"]` — for a grid line, position is the order it was declared in, not the spelling of its name. Only names that were never declared fall back to collation order.
 
-**`columns` is the exception. The declaration order of columns is meaning, so it is never sorted.** Two columns never stand on the same grid intersection and the earlier declaration wins, so swapping two lines changes which columns actually stand. Sorting them would give two different buildings identical bytes, and the whole reason this format exists would be lost for columns. **For an array whose order carries meaning, the canonical order is the declaration order itself.**
+**The declaration order of columns carries meaning.** Two columns never stand on the same grid intersection and the earlier declaration wins, so swapping two lines changes which columns actually stand. Sorting them would give two different buildings identical bytes, and the whole reason this format exists would be lost for columns. **For an array whose order carries meaning, the canonical order is the declaration order itself.**
 
 There is one question to ask before sorting anything: **would reordering this array make it a different composition?** If yes, do not sort. Sorting is not tidying; it is a claim that the order has no meaning.
 
@@ -124,6 +132,19 @@ The only exceptions are spellings that carry no meaning.
 - The vertex list of a `polygon` is geometry (cyclic) and is never reordered
 
 The interior split positions a band derives have no written spelling, so they are spelled by **the floor rule**: the offset from the largest grid line at or below that coordinate (just the grid name when the offset is 0). Both ends of the band, and both ends across it, stay exactly as written.
+
+## Stair rows
+
+A space with [stair rows](../muro/vertical-circulation.md#named-flights-and-landings)
+has a `stair` member. `parts` and `attachments` preserve declaration order
+within each list. Each part carries `kind`, `name` and `path`, plus
+`width` and `risers` for a flight or the optional `z` for a landing.
+A flight's `width` is a number or an ordered array of `{riser, mm}`
+pairs. Interpolated widths are absent from the source.
+`build` holds the written `construction` options when present. A placement
+stores `label`, `detail`, `at` and any `on`, `side` and `scope`.
+Source line numbers, computed stations, solids and resolved details are
+absent. The space attribute `attrs.stair` still selects the direction or route.
 
 ## The byte-level norms
 

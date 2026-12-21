@@ -84,6 +84,20 @@ space /L1/s stair X1..X2 Y1..Y2 stair:N
 space /L2/s stair X1..X2 Y1..Y2
 stack s L1..L2 type:stair`;
 
+test("a named stair evaluates the tread and riser of each flight together", () => {
+  const source = readFileSync("conformance/cases/stair-path/main.muro", "utf8");
+  const report = assessSource(source.replace("L1+1670", "L1+1980"));
+  // The first pace is 696. The second is 584. Both are inside the band.
+  const values = (r: AssessmentReport) => evaluatedOutcomes(r, STAIR_PROPORTION_RULE_ID.id)
+    .map(o => [o.id, o.status]);
+  assert.deepEqual(values(report), [["/L1/s#F","pass"], ["/L1/s#G","pass"]]);
+  // G now has 250 + 2 * 142 = 534. The aggregate 250 + 2 * 198 would pass.
+  const tighter = assessSource(source.replace("L1+1670","L1+1980").replace("X1+4500","X1+4050"));
+  assert.deepEqual(values(tighter), [["/L1/s#F","pass"], ["/L1/s#G","fail"]]);
+  assertSingleFailure(tighter, STAIR_PROPORTION_RULE_ID.id, "caution", "/L1/s");
+  assert.match(tighter.findings[0]!.outcome.message, /#G.*250mm.*142mm.*534mm/);
+});
+
 test("the vertical-run reference fixtures map to the schematic rule identities", () => {
   const runs = referenceExamples("runs.md");
   assertSingleFailure(assessSource(runs[0]!), STAIR_PROPORTION_RULE_ID.id, "caution", "/L1/s");

@@ -4,10 +4,13 @@ import {
   frameCoordinates,
   frameGridRef,
   gridPoint,
+  levelPoint,
   familyFrame,
   isOutside,
+  usesMuro2,
   isSemiOutdoor,
   regionOf,
+  requireProjectedArea,
   SourceError,
   type GridFrame,
   type Model,
@@ -22,6 +25,7 @@ import {
   convexPieces,
   hull,
   subtract,
+  splitByRegion,
   unionArea,
 } from "./poly.js";
 import { AREA_EPS, CROSS_EPS, EPS } from "./tolerance.js";
@@ -31,6 +35,9 @@ export interface RoofVertex extends Pt {
   z: number;
 }
 export interface FormRoof {
+  /** Several sampled sheets of one net overlap in plan. */
+  folded?: true;
+  sampling?: { divisions: number; tolerance: number; bound: number };
   ref: string;
   level: string;
   /** Disjoint convex pieces of the roof projection, excluding holes. */
@@ -38,7 +45,7 @@ export interface FormRoof {
   /** Openings through the inferred roof beneath this roof, if written. */
   holes?: Pt[][];
   /** Top surfaces. Each ring is convex, planar and counter-clockwise in XY. */
-  faces: { vertices: RoofVertex[] }[];
+  faces: { vertices: RoofVertex[]; facet?: number }[];
   /** Modelled vertical thickness in mm. Zero denotes a surface only. */
   thickness: number;
   assumptions: string[];
@@ -53,9 +60,13 @@ const fail = (roof: RoofDecl, message: string): never => {
   throw new SourceError(roof.line, `${roof.path}: ${message}`, roof.file);
 };
 
-function point(model: Model, token: string, line: number): RoofVertex {
+export function roofOffset(model:Model,level:string,z:number|string,line:number):number {
+  if(typeof z==="number")return z;
+  return levelPoint(model,z,line)-model.levels[level]!.z;
+}
+function point(model: Model, token: string, line: number,level?:string): RoofVertex {
   const [x, y, z] = token.split(",");
-  return { ...gridPoint(model, `${x},${y}`, line), z: Number(z ?? 0) };
+  return { ...gridPoint(model, `${x},${y}`, line), z:level&&z!=null&&!Number.isFinite(Number(z))?roofOffset(model,level,z,line):Number(z??0) };
 }
 
 function pieces<T extends Pt>(raw: T[], roof: RoofDecl): T[][] {
@@ -105,7 +116,7 @@ function lower(poly: Pt[], p: Plane, q: Plane): Pt[] {
 }
 
 /** A surveyed face has a single plane; retaining nonplanar vertices would give each consumer a different roof. */
-function facePlane(vertices: RoofVertex[], roof: RoofDecl): Plane {
+export function facePlane(vertices: RoofVertex[], roof: RoofDecl): Plane {
   const a = vertices[0]!,
     b = vertices[1]!;
   const c = vertices.find((p) => Math.abs(cross(a, b, p)) > CROSS_EPS);
@@ -137,6 +148,7 @@ function surfaceArea(vertices: RoofVertex[]): number {
 }
 
 function generatedFaces(
+  model:Model,
   roof: RoofDecl,
   frame: GridFrame | undefined,
   outline: Pt[][],
@@ -146,8 +158,8 @@ function generatedFaces(
   assumptions: string[],
 ): RoofVertex[][] {
   if (!roof.type || !outline.length) return [];
-  const base = roof.eaveZ !== undefined ? datum + roof.eaveZ : undefined;
-  const high = roof.highZ !== undefined ? datum + roof.highZ : undefined;
+  const base = roof.eaveZ !== undefined ? datum + roofOffset(model,roof.level,roof.eaveZ,roof.line) : undefined;
+  const high = roof.highZ !== undefined ? datum + roofOffset(model,roof.level,roof.highZ,roof.line) : undefined;
   const lifted = (ring: Pt[], z: (p: Pt) => number) => ring.map((p) => ({ x: p.x, y: p.y, z: z(p) }));
   const sketchEave = () => {
     if (!sketch || pitch === undefined) return undefined;
@@ -220,7 +232,172 @@ function generatedFaces(
 }
 
 /** Resolve the authored geometry also at parse time, when only an outline or a few panels may exist. */
+// Each group of four consecutive rows and columns is a bicubic Bezier patch.
+// Neighbouring patches share their rim. Sample both directions on the same
+// stations, so every edge of the piecewise planar mesh has a matching edge.
+// For a triangle plane P the residual z-P(x,y) is also bicubic.
+// Interpolation in u and v costs at most max|f''| h^2/8 per axis.
+// Its bilinear interpolant vanishes at three corners. The fourth basis
+// weight on this half-cell is at most 1/4. This bounds the plane residual
+// between samples, including control nets with nonuniform XY spacing.
+function residualBound(net: RoofVertex[][], n: number, decl: RoofDecl) {
+  const diff = (p: RoofVertex, q: RoofVertex, r: RoofVertex) => ({
+    x: 6 * (p.x - 2 * q.x + r.x),
+    y: 6 * (p.y - 2 * q.y + r.y),
+    z: 6 * (p.z - 2 * q.z + r.z),
+  });
+  const du: RoofVertex[] = [],
+    dv: RoofVertex[] = [];
+  for (let j = 0; j < 4; j++)
+    for (let i = 0; i < 2; i++) {
+      du.push(diff(net[j]![i]!, net[j]![i + 1]!, net[j]![i + 2]!));
+      dv.push(diff(net[i]![j]!, net[i + 1]![j]!, net[i + 2]![j]!));
+    }
+  return (face: RoofVertex[], other: RoofVertex) => {
+    const { x, y, k } = facePlane(face, decl);
+    const f = (p: RoofVertex) => p.z - x * p.x - y * p.y;
+    const peak = (values: RoofVertex[]) => values.reduce((m, p) => Math.max(m, Math.abs(f(p))), 0);
+    return (peak(du) + peak(dv)) / (8 * n * n) + Math.abs(f(other) - k) / 4;
+  };
+}
+
+function projectedUnion(faces: RoofVertex[][]) {
+  // Use the full image of the net. Its perimeter alone can double back.
+  const rows=faces.map(poly=>({poly,box:bounds(poly)})).sort((a,b)=>a.box.x1-b.box.x1);
+  let active:typeof rows=[];
+  const pieces:Pt[][]=[];
+  for(const r of rows){
+    active=active.filter(q=>q.box.x2>r.box.x1);
+    const cuts=active.filter(q=>q.box.y2>r.box.y1&&q.box.y1<r.box.y2);
+    pieces.push(...splitByRegion(r.poly,cuts.map(q=>q.poly)).outside.map(poly=>poly.map(({x,y})=>({x,y}))));
+    active.push(r);
+  }
+  return pieces;
+}
+
+function surfaceMesh(
+  model: Model,
+  roof: RoofDecl,
+  n = roof.tolerance ? 6 : 24,
+): {
+  outline: Pt[][];
+  holes: Pt[][];
+  faces: RoofVertex[][];
+  folded?: true;
+  sampling?: FormRoof["sampling"];
+} {
+  let folded=false;
+  const rows = roof.surface!,
+    width = rows[0]!.length;
+  if (rows.length < 4 || width < 4 || (rows.length - 1) % 3 || (width - 1) % 3 || rows.some((r) => r.length !== width))
+    fail(roof, "A surface needs a rectangular grid with 3n+1 controls in each direction");
+  if (
+    roof.type ||
+    roof.faces.length ||
+    roof.outline ||
+    roof.rise ||
+    roof.ridgeAxis ||
+    roof.slope != null ||
+    roof.highZ != null ||
+    roof.eaveZ != null ||
+    !roof.thickness
+  )
+    fail(roof, "A surface supplies its own footprint and elevations and requires t");
+  const control = rows.map((row) => row.map((ref) => point(model, ref, roof.line, roof.level)));
+  const base = model.levels[roof.level]!.z;
+  const blend = (t: number) => [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
+  const faces: RoofVertex[][] = [];
+  let bound = 0, orientation = 0;
+  // Keep the rim for a net without returns. A return needs the union of the cells.
+  const south: Pt[] = [],
+    east: Pt[] = [],
+    north: Pt[] = [],
+    west: Pt[] = [];
+  for (let r = 0; r < rows.length - 1; r += 3)
+    for (let c = 0; c < width - 1; c += 3) {
+      const residual = roof.tolerance
+        ? residualBound(
+            control.slice(r, r + 4).map((row) => row.slice(c, c + 4)),
+            n,
+            roof,
+          )
+        : undefined;
+      const sample = (u: number, v: number) => {
+        const a = blend(u),
+          b = blend(v);
+        let x = 0,
+          y = 0,
+          z = base;
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 4; j++) {
+            const p = control[r + i]![c + j]!,
+              w = b[i]! * a[j]!;
+            x += w * p.x;
+            y += w * p.y;
+            z += w * p.z;
+          }
+        return { x, y, z };
+      };
+      const row = (j: number) => Array.from({ length: n + 1 }, (_, i) => sample(i / n, j / n));
+      let prev = row(0);
+      const xy = ({ x, y }: Pt) => ({ x, y });
+      if (!r) south.push(...prev.slice(0, n).map(xy));
+      for (let j = 1; j <= n; j++) {
+        const next = row(j);
+        if (c + 4 === width) east.push(xy(prev[n]!));
+        if (!c) west.push(xy(next[0]!));
+        for (let i = 0; i < n; i++) {
+          const a = prev[i]!,
+            b = prev[i + 1]!,
+            c = next[i + 1]!,
+            d = next[i]!;
+          const s=cross(a,b,c),t=cross(a,c,d);
+          if (Math.min(Math.abs(s),Math.abs(t))<=CROSS_EPS) fail(roof,"Surface triangle has zero projected area");
+          orientation ||= Math.sign(s);
+          folded ||= orientation*s<0 || orientation*t<0;
+          if (residual) {
+            bound = Math.max(bound, residual([a, b, c], d), residual([a, c, d], b));
+            if (bound > roof.tolerance!) {
+              if (n >= 384) fail(roof, "Cannot satisfy surface tolerance within 384 divisions per patch");
+              return surfaceMesh(model, roof, 2 * n);
+            }
+          }
+          faces.push(s>0?[a,b,c]:[a,c,b], t>0?[a,c,d]:[a,d,c]);
+        }
+        prev = next;
+      }
+      if (r + 4 === rows.length) north.push(...prev.slice(1).map(xy));
+    }
+  const outline = folded ? projectedUnion(faces) : pieces([...south, ...east, ...north.reverse(), ...west.reverse()], roof);
+  if (!folded) requireProjectedArea(roof, areaOf(outline), areaOf(faces),
+    roof.path + ": Surface cells must cover the projected rim once");
+  return {
+    outline,
+    holes: [],
+    faces,
+    ...(folded ? {folded:true as const} : {}),
+    ...(roof.tolerance ? { sampling: { divisions: n, tolerance: roof.tolerance, bound } } : {}),
+  };
+}
+
+function removeHoles(roof: RoofDecl, faces: RoofVertex[][], holes: Pt[][]) {
+  if (!holes.length) return faces;
+  return faces.flatMap(vertices => {
+    const plane = facePlane(vertices,roof);
+    return splitByRegion(vertices,holes).outside.map(cell => cell.map(p => ({x:p.x,y:p.y,z:value(plane,p)})));
+  });
+}
+
 export function readRoofGeometry(model: Model, roof: RoofDecl) {
+  if (roof.surface) {
+    const mesh = surfaceMesh(model, roof);
+    if (!roof.holes.length) return mesh;
+    const holes = roof.holes.flatMap(refs => pieces(refs.map(ref => gridPoint(model,ref,roof.line)),roof));
+    if (holes.some(r => areaOf(subtract(r,mesh.outline)) > AREA_EPS)) fail(roof,"A roof hole extends beyond its outline");
+    return {...mesh, holes, outline: mesh.outline.flatMap(r => splitByRegion(r,holes).outside),
+      faces:removeHoles(roof,mesh.faces,holes)};
+  }
+  if (roof.tolerance != null) fail(roof, "A tolerance requires a surface");
   const datum = model.levels[roof.level]!.z;
   const xy = ({ x, y }: Pt): Pt => ({ x, y });
   const ring = (refs: string[]) =>
@@ -230,7 +407,7 @@ export function readRoofGeometry(model: Model, roof: RoofDecl) {
     );
   const faces: RoofVertex[][] = [];
   for (const refs of roof.faces) {
-    const vertices = refs.map((ref) => point(model, ref, roof.line));
+    const vertices = refs.map((ref) => point(model, ref, roof.line, roof.level));
     facePlane(vertices, roof);
     for (const panel of pieces(vertices, roof)) {
       faces.push(panel.map((vertex) => ({ ...vertex, z: vertex.z + datum })));
@@ -244,10 +421,11 @@ export function readRoofGeometry(model: Model, roof: RoofDecl) {
   if (holes.some((hole) => areaOf(subtract(hole, outline)) > AREA_EPS)) {
     fail(roof, "A roof hole extends beyond its outline");
   }
+  const outer = outline;
   if (holes.length) outline = outline.flatMap((piece) => subtract(piece, holes));
 
   if (faces.length) {
-    if (projections.some((panel) => areaOf(subtract(panel, outline)) > AREA_EPS)) {
+    if (projections.some((panel) => areaOf(subtract(panel, usesMuro2(model) ? outer : outline)) > AREA_EPS)) {
       fail(roof, "A roof face extends beyond its outline");
     }
     if (areaOf(projections) - unionArea(projections) > AREA_EPS) {
@@ -263,7 +441,7 @@ export function readRoofGeometry(model: Model, roof: RoofDecl) {
       fail(roof, "Surveyed faces supply their own geometry; omit independent type dimensions");
     }
   }
-  return { outline, holes, faces };
+  return { outline, holes, faces: usesMuro2(model) ? removeHoles(roof,faces,holes) : faces };
 }
 
 export function roofForms(
@@ -277,7 +455,7 @@ export function roofForms(
     const assumptions: string[] = [];
     let outline = authored.outline;
     let refs = roof.outline ?? [];
-    if (!roof.outline && !roof.faces.length && sketch) {
+    if (!roof.outline && !roof.faces.length && !roof.surface && sketch) {
       ({ outline, refs } = exposedFootprint(model, roof));
       if (outline.length) assumptions.push("outline:exposed-storey");
     }
@@ -287,11 +465,16 @@ export function roofForms(
       if (Math.abs(area(merged) - areaOf(outline)) <= AREA_EPS) outline = [merged];
     }
     const datum = model.levels[roof.level]!.z;
-    const faces = authored.faces.length
-      ? authored.faces
-      : generatedFaces(roof, directionFrame(model, roof, refs), outline, datum, pitches.get(roof.level), sketch, assumptions);
+    // A hole does not give a gable a new ridge or a hip new eaves.
+    const cut = authored.holes.length && usesMuro2(model) && !roof.surface;
+    const outer = cut ? pieces(refs.map(r => gridPoint(model,r,roof.line)),roof) : outline;
+    const faces = roof.faces.length || roof.surface ? authored.faces :
+      removeHoles(roof,generatedFaces(model,roof, directionFrame(model, roof, refs), outer, datum,
+        pitches.get(roof.level), sketch, assumptions),cut ? authored.holes : []);
     return {
       ref: roof.path,
+      ...("folded" in authored && authored.folded ? {folded:true as const} : {}),
+      ...("sampling" in authored && authored.sampling ? {sampling:authored.sampling} : {}),
       level: roof.level,
       outline,
       ...(authored.holes.length ? { holes: authored.holes } : {}),
@@ -299,7 +482,7 @@ export function roofForms(
       thickness: roof.thickness ?? 0,
       assumptions,
       projectedAreaM2: areaOf(outline) / 1e6,
-      modeledProjectionM2: areaOf(faces) / 1e6,
+      modeledProjectionM2: areaOf("folded" in authored && authored.folded ? outline : faces) / 1e6,
       ...(faces.length
         ? { surfaceAreaM2: faces.reduce((sum, panel) => sum + surfaceArea(panel), 0) / 1e6 }
         : {}),
@@ -315,7 +498,7 @@ export function replaceRoofSlabs(slabs: Slab[], roofs: FormRoof[]): Slab[] {
     let covers: Pt[][] = [];
     if (s.kind === "roof")
       covers = roofs.filter((r) => r.level === s.level).flatMap((r) => [...r.outline, ...(r.holes ?? [])]);
-    if (s.kind === "floor") {
+    if (s.kind === "floor" && !s.top) {
       for (const roof of roofs) {
         if (roof.thickness !== s.z1 - s.z0) continue;
         for (const f of roof.faces)
@@ -324,4 +507,69 @@ export function replaceRoofSlabs(slabs: Slab[], roofs: FormRoof[]): Slab[] {
     }
     return covers.length ? subtract(s.outline, covers).map((outline) => ({ ...s, outline })) : [s];
   });
+}
+
+/** Clip each roof plane in a frame along the path chord. Changing the
+ * direction of a written path does not change the retained side. */
+export function trimRoof(roof: FormRoof, decl: RoofDecl, samples: Pt[]) {
+  const { side, dy } = decl.trim!;
+  const a = samples[0]!, b = samples.at(-1)!;
+  const len = Math.hypot(b.x-a.x,b.y-a.y);
+  if (len < EPS) fail(decl,"An eave needs two different endpoints");
+  const u = { x:(b.x-a.x)/len, y:(b.y-a.y)/len };
+  const axis = side === "S" || side === "N" ? u.x : -u.y;
+  if (Math.abs(axis) < 1e-8) fail(decl,"Trim side is parallel to the chord");
+  const sign = Math.sign(axis) * (side === "S" || side === "W" ? 1 : -1);
+  const n = { x:-u.y*sign, y:u.x*sign };
+  const offset = dy*(side === "S" || side === "W" ? 1 : -1);
+  const point = (x:number,y:number) => ({x:a.x+u.x*x+n.x*y,y:a.y+u.y*x+n.y*y});
+  const project = (p:Pt,v:Pt) => (p.x-a.x)*v.x+(p.y-a.y)*v.y;
+  const path = samples.map(p=>({x:project(p,u),y:project(p,n)+offset}));
+  const ext = bounds([...roof.outline.flat().map(p=>({x:project(p,u),y:project(p,n)})),...path]);
+  const l = ext.x1-1, r = ext.x2+1, h = ext.y1-1;
+  const mask = pieces([point(l,path[0]!.y),...path.map(p=>point(p.x,p.y)),point(r,path.at(-1)!.y),
+    point(r,h),point(l,h)],decl);
+  const cut = (polys: Pt[][]) => polys.flatMap(p => splitByRegion(p,mask).outside);
+  const outline = cut(roof.outline);
+  if (!outline.length || !roof.faces.length) fail(decl,"Trim misses the retained roof");
+  const facets = new Map<string,number>();
+  const faces = roof.faces.flatMap(({vertices}) => {
+    const plane = facePlane(vertices,decl);
+    const key = [plane.x,plane.y,plane.k].map(v=>Math.round(v*1e7)).join(",");
+    if (!facets.has(key)) facets.set(key,facets.size);
+    return cut([vertices]).map(poly => ({
+      vertices:poly.map(p=>({x:p.x,y:p.y,z:value(plane,p)})),
+      ...(!decl.surface ? { facet:facets.get(key)! } : {}),
+    }));
+  });
+  if (roof.holes) roof.holes = cut(roof.holes);
+  roof.outline = outline;
+  roof.faces = faces;
+  roof.projectedAreaM2 = areaOf(outline)/1e6;
+  roof.modeledProjectionM2 = roof.folded ? roof.projectedAreaM2 : areaOf(faces.map(f=>f.vertices))/1e6;
+  roof.surfaceAreaM2 = faces.reduce((s,f)=>s+surfaceArea(f.vertices),0)/1e6;
+  if (decl.surface || facets.size < 2) return [];
+  // Clipping can split the same ridge at different stations on the two
+  // panels. Take the common intervals of opposing edges on distinct planes.
+  const edges = faces.flatMap(({ vertices, facet }) => vertices.map((a,i) => {
+    const b = vertices[(i + 1) % vertices.length]!;
+    return { a, b, facet, left: Math.min(a.x,b.x), right: Math.max(a.x,b.x) };
+  })).sort((a,b) => a.left - b.left);
+  const ridges: Pt[][] = [];
+  const eps = 1e-6;
+  for (const [i, edge] of edges.entries()) {
+    const { a, b } = edge;
+    const dx = b.x-a.x, dy = b.y-a.y, length = Math.hypot(dx,dy);
+    if (length <= eps) continue;
+    const along = (p: Pt) => ((p.x-a.x)*dx + (p.y-a.y)*dy) / length;
+    const at = (s: number) => ({ x:a.x + s*dx/length, y:a.y + s*dy/length });
+    for (let j = i+1; j < edges.length && edges[j]!.left <= edge.right + eps; j++) {
+      const other = edges[j]!;
+      if (other.facet === edge.facet || Math.abs(cross(a,b,other.a)) > eps*length ||
+          Math.abs(cross(a,b,other.b)) > eps*length) continue;
+      const lo = Math.max(0,along(other.b)), hi = Math.min(length,along(other.a));
+      if (hi-lo > eps) ridges.push([at(lo), at(hi)]);
+    }
+  }
+  return ridges;
 }

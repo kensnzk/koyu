@@ -1,0 +1,35 @@
+{
+  "Drawing set": {
+    "prefix": "drawing-set",
+    "body": [
+      "drawing 1.0.0",
+      "source ${1:./main.muro}",
+      "language ${2|en,ja|}",
+      "frame A3 420,297",
+      "  viewport 14,14 392,244",
+      "  field title 14,279 5",
+      "  field number 364,279 5",
+      "drawing ${3:A1} A3 \"${4:Plan}\"",
+      "  plan ${5:L1} 1/${6:100}"
+    ]
+  },
+  "Drawing view": {
+    "prefix": "drawing-view",
+    "body": [
+      "drawing ${1:A2} ${2:A3} \"${3:Section}\"",
+      "  ${4|section,plan,elevation,detail,schedule,ceiling,roof,interior,finishes,areas,site,stair,parts,index|} ${5:X1+2000} 1/${6:100}"
+    ]
+  },
+  "Wall joint": {
+    "prefix": "attach",
+    "body": [
+      "  attach ${1:label} ${2:Joint} at:${3:0.5} span:${4:600}"
+    ]
+  },
+  "Sheet revision": {
+    "prefix": "revision",
+    "body": [
+      "revision ${1:A} ${2:date} \"${3:Change}\""
+    ]
+  }
+}

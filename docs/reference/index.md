@@ -13,6 +13,7 @@ The volumes follow koyu's surfaces — the words you write, the messages the too
 
 | Volume | What it answers |
 |---|---|
+| [Drawing notation](drawing.md) | A drawing entry, its frames, views, references and print settings |
 | [Every .muro construct](muro/index.md) | How is this word spelled? What may it carry, and what happens if you leave it out? |
 
 One page per declaration: `space`, `zone`, `boundary`, `door`, `window`, `column`, `import`, `over`/`drop` and the rest. Each declaration's page owns its attributes and defaults; rules that span layers live in [composition](muro/composition.md).

@@ -1,0 +1,16 @@
+muro 2.0
+grid X 0 4000
+grid Y 0 3000
+level L1 100 h:2600 slab:150
+space /L1/r room X1..X2 Y1..Y2
+space /out outside:1
+detail A
+  plan point L 0,0
+  plan point R 1200,0
+  section point S 0,500
+  section point H 0,2100
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line p glass L R
+  section line s glass S H
+boundary /L1/r /out
+  window detail:A edge:S

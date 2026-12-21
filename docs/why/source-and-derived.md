@@ -5,15 +5,32 @@ mode: explanation
 
 # Derived information
 
-**There is no form in a `.muro` file.** Plans, areas, the inside/outside distinction, circulation — none of it is written in the source; all of it is derived.
+A muro project records the design information shared by its drawings.
+Koyu derives the general plan from the spaces and boundaries. It cuts
+the building bodies to produce a general section. The author can also
+draw a local plan or section and bind its dimensions to the building.
 
-This is not thrift but a definition of role. **Geometry is about to become available from reality.** Scanning, SLAM, photogrammetry, splats — the means of acquiring form keep getting cheaper. There is no reason to hold in the source what you will be able to capture.
+## Drawing definitions and application state
 
-**And some things never come out of a point cloud.** What kind of space is this. Whose boundary is this, between which two spaces. May this door be used. Since when. **Meaning, relation and identity cannot be observed. They can only be written.**
+The aim of the open format is for another office to reproduce a drawing
+from the project files and their resources with a compatible version of
+koyu. An editor can store the project in a database. Access rights, review
+comments and the current viewport belong to the application.
 
-So this description holds what can only be written. **Not holding form in the source is not a compromise; it is the definition of the role.** And holding only what must be written makes it small. Small enough that a whole building fits into a machine's field of view — **smallness is not the goal but a consequence of the role.**
+Consider a window with a [local detail](../reference/muro/detail.md).
+The detail supplies the opening width, sill and head. A general plan can
+show the window symbol while a larger plan shows the jambs. Both plans
+use the same opening in the same wall. Changing the width affects both
+plans. Changing which plan shows the jambs affects only that sheet.
 
-## One table
+The building file retains the type, placement and detail. The [CLI](../reference/cli/index.md#opening-details)
+and [drawing API](../reference/api/index.md#opening-details-on-each-sheet)
+take the view and detail selection on each call. A [drawing file](../reference/cli/sheet.md)
+stores a sheet number, frame, scale and view alongside a reference to the
+building. Its opening schedule counts placements in that same building.
+An editor can exchange both files with the referenced artwork.
+
+## Building inputs and derived results
 
 The two columns are not paired rows; each is an independent list.
 
@@ -25,6 +42,7 @@ The two columns are not paired rows; each is an independent list.
 | `grid` and `level` | vertical adjacency |
 | the site polygon (`polygon`) | semi-outdoor and covered-above |
 | assets and zones | passability |
+| local detail paths, dimensions and bindings | resolved opening intervals and projected detail paths |
 | uncounted subdivisions (`area` / `seg`), `uid` | the plan, daylight inputs, frontage and coverage ratio, canonical JSON |
 
 That table answers two beginner questions at once.
@@ -33,45 +51,19 @@ That table answers two beginner questions at once.
 
 **"I want to declare this space semi-outdoor."** — You cannot. Semi-outdoor is derived. A space with a region that meets the exterior across an `open` or `air:1` boundary is semi-outdoor ([Default boundaries](silence.md)).
 
-## Only the given carries coordinates
+## Building and drawing coordinates
 
-Inside the source there are three tiers.
+A space uses grid references. [Boundary paths](../reference/muro/paths.md)
+use grid endpoints and local controls. A site polygon uses surveyed
+coordinates. An opening detail uses its own plan and section coordinates.
+The opening placement locates those views on the host boundary.
 
-| Tier | What it is | Coordinates | Substance |
-|---|---|---|---|
-| **the given** | grid lines, levels, the site polygon | **yes — the one absolute origin** | no |
-| **relations** | what lies between two spaces | uniquely determined by the given | **lives here** |
-| **spaces** | carry name, use and meaning | none; positioned relative to the given | no |
+## Derivation and drawing
 
-> **The given grants coordinates, relations hold substance, spaces hold names.**
-
-**Grid lines, levels and the site polygon come from survey and from decisions; they are not products of design.** That is why they may carry coordinates. Put the other way round: what is written is the given, and what is not written is the product of design. That is how "form is not written" and "the site polygon is written" stop contradicting each other.
-
-```muro-part
-grid X 0 8400 16800 25200          # given — set by survey and structural planning
-level L1 0 h:4200 slab:1400        # given
-polygon /site -2600,-7000 38000,-7000 38000,15600 2000,16800   # given — the one written form
-space /L1/lobby hall X1..X3 Y1..Y2 # refers to the given; holds no coordinates
-```
-
-The position of a space is always written as a grid reference (`X2+450` and the like). **There is no route by which a raw coordinate reaches a space.**
-
-## What has no seat holds only containment
-
-Things that do not live on a relation — equipment placed in a space, for instance — are held by a reference to a type plus **which space contains them**. No form can be built from containment.
-
-**Containment is meaning, not place.** Try to derive place from containment and you need a placement mechanism, and then this description becomes **a placement tool**. Ruling that containment grants no seat is what closes that door.
-
-Columns sit in between. A column's position is written nowhere; it **appears where a grid crossing meets a floor** — the given meeting the given, so it has a seat. It is the rule that makes walls appear from boundaries, applied to a point element ([column](../reference/muro/column.md)).
-
-## Derivation and generation are different
-
-One step outside derivation lies **generation**.
-
-- **Derivation** — what is uniquely determined by the written composition: areas, segments, columns, riser counts, floors and roofs. The same source always yields the same thing.
-- **Generation** — how the derived form is shown: line weight, colour, symbols, annotation, scale.
-
-**"The same composition yielding several forms" is a defect.** What may be plural is the appearance, not the form. That line is enforced by machine — see [Determinism of derivation](form-must-be-unique.md).
+Derivation establishes the building geometry. The drawing uses the
+selected cut and applicable local replacements, then applies the sheet
+scale and graphic conventions. The same building supports several
+drawings. See [Determinism of derivation](form-must-be-unique.md).
 
 Take riser counts. Neither risers nor treads nor slope is written in the source. They are derived from **the region, the floor-to-floor height, and a declaration of which way is up**.
 

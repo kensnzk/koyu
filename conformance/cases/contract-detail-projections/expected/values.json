@@ -1,0 +1,17 @@
+{
+  "/openings/0/w": 1400,
+  "/openings/0/cx": 2400,
+  "/openings/0/z0": 750,
+  "/openings/0/z1": 2300,
+  "/slabs/1/kind": "ceiling",
+  "/slabs/1/z0": 2700,
+  "/slabs/1/z1": 2730,
+  "/detailInstances/0/elevationOrigin": 40,
+  "/detailInstances/0/shapes/0/segments/1/end": { "x": 1440, "y": 23 },
+  "/detailInstances/0/shapes/1/segments/1/end": { "x": 23, "y": 2200 },
+  "/detailInstances/0/shapes/2/segments/1/end": { "x": 1440, "y": 2200 },
+  "/detailInstances/0/shapes/3/offset": -120,
+  "/detailInstances/0/shapes/4/a": { "x": 23, "y": 2200 },
+  "/detailInstances/0/shapes/5/segments/0/radius": 100,
+  "/detailInstances/0/shapes/6/b": { "x": 500, "y": 700 }
+}

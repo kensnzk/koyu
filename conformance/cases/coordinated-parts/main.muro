@@ -1,0 +1,37 @@
+muro 2.0
+grid X 0 6000
+grid Y 0 5000
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+space /out outside:1
+space /L1/a room X1..X2 Y1..Y2
+detail Bay
+  let t 8
+  plan point L 0,0
+  plan point R 1200,0
+  section point S 0,700
+  section point H 0,2100
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  part Glass glass
+    plan L R 1200,t 0,t
+    section S H t,2100 t,700
+  plan note pane Glass.p2 1240,80 "Pane"
+  section dim height Glass.p1 Glass.p2 -50
+  plan part Left base -200,-100 -18,-100 -18,100 -200,100
+  plan part Right base 1218,-100 1400,-100 1400,100 1218,100
+  plan part Outer finish -200,-140 -18,-140 -18,-100 -200,-100
+  plan replace wall Left.p1 Left.p4 Right.p2 Right.p3
+  section part Lower base -100,0 100,0 100,700 -100,700
+  section part Upper base -100,2100 100,2100 100,2400 -100,2400
+  section replace wall Lower.p1 Lower.p2 Upper.p4 Upper.p3
+  section part Threshold finish 100,0 600,0 600,-25 100,-25
+  section replace floor Threshold.p1 Threshold.p2
+  group ceiling
+  section point C 100,host.ceiling
+  section part Board finish C 680,C.y 680,C.y+30 100,C.y+30
+  section replace ceiling Board.p1 Board.p2
+boundary /L1/a /out edge:S t:200
+  window detail:Bay insert:left scope:both
+boundary /L1/a /out edge:N
+boundary /L1/a /out edge:E
+boundary /L1/a /out edge:W

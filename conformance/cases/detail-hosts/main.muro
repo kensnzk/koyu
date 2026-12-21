@@ -1,0 +1,35 @@
+muro 2.0
+grid X 0 4200
+grid Y 0 3600
+level L1 0 h:2800 slab:150
+space /L1/a room X1..X2 Y1..Y2 h:2600
+space /out outside:1
+detail Bay
+  plan point L 0,0
+  plan point R 1500,0
+  plan line Pane glass L R
+  plan point P -80,-host.half
+  plan point Q -80,host.half
+  match wall.faces P Q
+  plan line Face base P Q
+  plan dim Thickness P Q 40
+  section point S 0,740
+  section point H 0,2100
+  section line Edge glass S H
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  section point A -host.half,S.y-130
+  section point B host.half,A.y
+  section point C -host.half,H.y+90
+  section point D host.half,C.y
+  section part Lower base A B B.x,S.y S A.x,S.y
+  section part Upper base C D D.x,H.y H C.x,H.y
+  replace A B C D
+  group ceiling
+  section point T host.half,host.ceiling
+  section line Finish board T T.x+250,T.y
+boundary /L1/a /out edge:E t:200
+boundary /L1/a /out edge:W t:200
+boundary /L1/a /out edge:S t:300
+  window detail:Bay name:One scope:both insert:left
+boundary /L1/a /out edge:N t:220
+  window detail:Bay name:Two scope:opening

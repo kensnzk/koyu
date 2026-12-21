@@ -74,7 +74,7 @@ In muro 1.8, `cell:<point>;<point>;<point>…` traces the outer perimeter of one
 An indented `hole` child excludes an inner perimeter from this space. List its corners as space-separated grid points. Each inner perimeter must lie strictly inside the outer perimeter and remain separate from the other holes. A neighbouring space can occupy that region and share its edges. The declaration applies to this space on its own level.
 
 ```muro
-muro 1.9
+muro 2.0.0
 mode spatial
 grid X 0 2000 6000 8000
 grid Y 0 1000 2000 3000 6000
@@ -207,7 +207,7 @@ Three worth naming.
 ## daylight — the scope is declared
 
 ```muro
-muro 1.9
+muro 2.0.0
 grid X 0 4000
 grid Y 0 5000
 level L1 0 h:2400 slab:150

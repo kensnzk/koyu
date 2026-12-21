@@ -16,7 +16,7 @@ Every piece of output on this page was obtained by actually running it.
 - **One line, one message.** Newline-delimited JSON in on stdin, newline-delimited JSON out on stdout. There are no `Content-Length` headers.
 - **Blank lines are skipped.**
 - **A malformed line is dropped in silence.** A line that is not readable as JSON gets no error back — that is the stdio convention.
-- **When stdin closes, the process exits 0.**
+- At EOF the server handles a final complete request without a newline and drains pending responses before exiting.
 - **Notifications get no reply.** A message without an `id` (`notifications/initialized`, say) is accepted and answered with nothing.
 - **Responses are ignored.** A message without a `method` is dropped.
 
@@ -57,44 +57,11 @@ An empty object.
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 ```
 
-Every tool comes back as `name` / `description` / `inputSchema`. There is no paging and no `nextCursor`. The order is the implementation's declaration order: `model_summary`, `check`, `layers`, `write_layer`, `new_uids`, `doors`, `spaces`, `light`, `validate`, `site`, `plan_svg`, `section_svg`, `elevation_svg`, `canonical_json`.
-
-Each `inputSchema` is plain JSON Schema carrying only `type: "object"`, `properties` and `required`. `file` is always `{"type":"string"}`.
-
-```text
-  {
-   "name": "plan_svg",
-   "description": "Generates and returns the plan SVG for a level (form is generated, not written — the lowest level doubles as the site plan)",
-   "inputSchema": {
-    "type": "object",
-    "properties": {
-     "file": {
-      "type": "string",
-      "description": "Path to the entry .muro file (imports are composed automatically)"
-     },
-     "level": {
-      "type": "string",
-      "description": "Level name (e.g. L5)"
-     }
-    },
-    "required": [
-     "file",
-     "level"
-    ]
-   }
-  },
-```
-
-There are only four distinct `required` lists.
-
-| `required` | Tools |
-|---|---|
-| `["file"]` | `model_summary` `check` `layers` `new_uids` `spaces` `light` `validate` `site` `canonical_json` |
-| `["file","layer","content"]` | `write_layer` |
-| `["file","from","to"]` | `doors` |
-| `["file","level"]` | `plan_svg` |
-
-`new_uids`'s `count` and `spaces`'s `level` appear in `properties` but not in `required`.
+Each entry carries `name`, `description` and `inputSchema` in declaration
+order. Read `properties` and `required` from the live schema. Undeclared
+tool arguments fail. The [tool index](index.md#tools) gives the file
+kind and the purpose of each operation. Every entry takes `file`.
+The list has no continuation cursor.
 
 ## tools/call
 
@@ -112,8 +79,9 @@ What comes back is a `content` array with one element. No `structuredContent` is
 
 **The text has two shapes.**
 
-- **Tools that return a string** — only `plan_svg`. The SVG source goes in verbatim.
-- **Everything else** — the return value written with `JSON.stringify(value, null, 1)`. **The indent is one space.**
+- **Tools that return a string** — `plan_svg`, `section_svg`, `elevation_svg` and `sheet`. The SVG source goes in verbatim.
+- **JSON tools** return one-space-indented JSON. `canonical_json` preserves
+  canonical collation even for numeric-looking names such as `10` and `2`.
 
 That one-space indent matters for [`canonical_json`](tools-read.md#canonical_json). The file [`koyu json`](../cli/json.md) writes is indented two spaces, so **the two are not byte-identical.** Key order and values are.
 
@@ -179,7 +147,7 @@ There is no space with a region on level L9
 |---|---|
 | `initialize` | `protocolVersion` / `capabilities` / `serverInfo` / `instructions` |
 | `ping` | `{}` |
-| `tools/list` | `{tools: [...]}` — 12 of them |
+| `tools/list` | `{tools: [...]}` |
 | `tools/call` | `{content: [{type:"text", text}], isError?: true}` |
 | `resources/list` | `{resources: []}` — **always empty** |
 | `prompts/list` | `{prompts: []}` — **always empty** |

@@ -15,7 +15,10 @@
 // locale 引数は持たない — 同じ文言の台帳を二つ持たないためである。
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { migrateCommand } from "./migrate.js";
+import { sheetPdf } from "./draw/pdf.js";
+import { checkDrawings, diffDrawings, listDrawings, renderDrawings } from "./drawing-file.js";
+import { dirname, join } from "node:path";
 import { check, checkDiagnostics, type Diagnostic } from "./core/diagnose.js";
 import { areaSchedule } from "./core/area-schedule.js";
 import { derive } from "./core/derive.js";
@@ -49,6 +52,7 @@ import { componentSvgFiles, parseFile } from "./parse-file.js";
 import { svgPlan } from "./draw/plan.js";
 import { svgAxo } from "./draw/axo.js";
 import { referenceCut, svgElevation, svgSection } from "./draw/section.js";
+import { detailSheet, type OpeningDetailOptions } from "./draw/detail.js";
 import { DRAWING_STYLES } from "./draw/sheet.js";
 import { axisOf } from "./core/section.js";
 import { slopeText, verticalRuns } from "./core/vertical.js";
@@ -112,12 +116,12 @@ function opt(rest: string[], ...names: string[]): string | undefined {
  * used to be indistinguishable from no `--by` at all, which would report "grouped by nothing"
  * while looking like it had grouped.
  */
-function optAll(rest: string[], name: string): string[] {
+function optAll(rest: string[], name: string, expected: string): string[] {
   const found: string[] = [];
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] !== name) continue;
     const v = rest[i + 1];
-    if (v === undefined || v.startsWith("-")) die(`${name} takes an attribute key: ${name} lease.category`);
+    if (v === undefined || v.startsWith("-")) die(`${name} takes ${expected}`);
     found.push(v);
   }
   return found;
@@ -228,7 +232,60 @@ function drawingOptions(args: string[]) {
   if (args.includes("--style") && drawingStyle === undefined) {
     die(`--style requires one of ${DRAWING_STYLES.join(" / ")}`);
   }
-  return { ...roofSketchOptions(args), drawingStyle };
+  const language = enumOpt(args, ["en","ja"] as const, "--language");
+  if (args.includes("--language") && !language) die("--language requires en or ja");
+  return { ...roofSketchOptions(args), drawingStyle, language };
+}
+
+function openingDetailOptions(model: Model, args: string[]): OpeningDetailOptions {
+  const values = optAll(args, "--opening-details", "all, none or asset:<name>");
+  if (!values.length) return {};
+  if (values.length === 1 && (values[0] === "all" || values[0] === "none")) {
+    return { openingDetails: values[0] === "all" };
+  }
+  const assets = new Set<string>();
+  for (const value of values) {
+    if (!value.startsWith("asset:")) die("Use --opening-details all, none or one or more asset:<name> selections");
+    const name = value.slice("asset:".length);
+    const asset = model.assets.get(name);
+    if (!asset || asset.kind === "component") die(`--opening-details requires a door or window asset: ${name}`);
+    assets.add(name);
+  }
+  return { openingDetails: o => o.asset !== undefined && assets.has(o.asset) };
+}
+
+function drawDetail(model: Model, args: string[]): number {
+  const seen = new Set<string>();
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i]!;
+    const key = flag === "-s" ? "--scale" : flag === "-o" ? "--out" : flag;
+    if (!["--detail", "--for", "--view", "--scale", "--style", "--language", "--out"].includes(key)) {
+      die(`section --detail does not take ${flag}`);
+    }
+    const value = args[i + 1];
+    if (!value || (value.startsWith("-") && !(key === "--for" && /^-\d/.test(value)))) die(`${flag} requires a value`);
+    if (seen.has(key)) die(`Repeated option: ${flag}`);
+    seen.add(key);
+  }
+  const name = opt(args, "--detail")!.normalize("NFC");
+  const scale = numOpt(args, "-s", "--scale");
+  const { drawingStyle,language } = drawingOptions(args);
+  const target = opt(args, "--for")?.normalize("NFC");
+  const form = derive(model);
+  const suffix = target ? "-" + encodeURIComponent(target) : "";
+  const outPath = opt(args, "-o", "--out") ?? `out/detail-${name}${suffix}.svg`;
+  const view = enumOpt(args, ["plan", "section", "elevation"] as const, "--view");
+  let svg: string;
+  try {
+    svg = detailSheet(form, { name, opening: target, scale, drawingStyle, language, view }).svg;
+  } catch (error) {
+    if (error instanceof RangeError) die(error.message);
+    throw error;
+  }
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, svg);
+  console.log(`Generated the detail: ${outPath}`);
+  return 0;
 }
 
 function main(argv: string[]): number {
@@ -247,13 +304,66 @@ function main(argv: string[]): number {
   }
   if (!cmd || !file) {
     console.log(
-      "Usage: koyu <check|validate|layers|diff|plan|axo|section|elevation|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]\n" +
+      "Usage: koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]\n" +
         "  check:    --json (emit Diagnostic[] as JSON) / --strict (exit 1 if there are warnings) — structural consistency only\n" +
         "  validate: --profile <id> --as-of <YYYY-MM-DD> [--json] — architectural judgement (not what check guarantees)\n" +
         "  layers:   the layers that took part in composition, weakest first. --attrs for the provenance of each attribute\n" +
         "  diff:  koyu diff <a.muro> <b.muro> [--json] — the difference in the language of composition (0=no difference / 1=differences / 2=the input is broken)",
     );
     return 2;
+  }
+
+  if (cmd === "migrate") return migrateCommand([file,...rest]);
+
+  if (cmd === "sheet") {
+    if(["--check","--list","--diff"].includes(rest[0]??"")){
+      const json=rest.at(-1)==="--json";
+      const args=json ? rest.slice(0,-1) : rest;
+      if(args.length!==(args[0]==="--diff"?2:1) || args[1]?.startsWith("-"))
+        die("Usage: koyu sheet <set> (--check | --list | --diff <set>) [--json]");
+      try{
+        const out=args[0]==="--diff" ? diffDrawings(file,args[1]!) :
+          args[0]==="--list" ? listDrawings(file) : checkDrawings(file);
+        if(json) console.log(JSON.stringify(out));
+        else if("ok" in out) {
+          for(const e of out.errors) console.error(e);
+          for(const w of out.warnings) console.error("Warning: "+w);
+          console.log(out.pages.length+" pages, "+out.errors.length+" errors, "+out.warnings.length+" warnings");
+        }else if("drawings" in out) for(const d of out.drawings) console.log(d.id,d.title,d.frame,d.views.map(v=>v.kind+" "+v.target).join(", "));
+        else console.log(JSON.stringify(out,null,2));
+        return "ok" in out && !out.ok ? 1 : 0;
+      }catch(err){console.error((err as Error).message);return 1;}
+    }
+    const options = new Map<string,string>();
+    for (let i=0; i<rest.length; i+=2) {
+      const key = rest[i] === "--out" ? "-o" : rest[i]!, value = rest[i+1];
+      if (!["--id","-o","--pdf"].includes(key) || !value || value.startsWith("-") || options.has(key))
+        die("Usage: koyu sheet <drawings.muro> [--id <number>] [-o <directory>] [--pdf <set.pdf>]");
+      options.set(key,value);
+    }
+    const pdf = options.get("--pdf");
+    if (pdf && !/\.pdf$/i.test(pdf)) die("--pdf expects a .pdf path");
+    const dir = options.get("-o") ?? "out";
+    try {
+      const pages = renderDrawings(file,options.get("--id"));
+      if (pdf) {
+        const bytes = sheetPdf(pages);
+        mkdirSync(dirname(pdf),{recursive:true});
+        writeFileSync(pdf,bytes);
+        console.log(pdf);
+        if (!options.has("-o")) return 0;
+      }
+      mkdirSync(dir, {recursive:true});
+      for (const [id,svg] of pages) {
+        const path = join(dir,id+".svg");
+        writeFileSync(path,svg);
+        console.log(path);
+      }
+      return 0;
+    } catch (err) {
+      console.error((err as Error).message);
+      return 1;
+    }
   }
 
   if (cmd === "diff") {
@@ -308,6 +418,9 @@ function main(argv: string[]): number {
     throw e;
   }
 
+  if (cmd === "axo" && rest.includes("--opening-details")) {
+    die("--opening-details applies to a plan, section or elevation");
+  }
   switch (cmd) {
     case "check": {
       const strict = rest.includes("--strict");
@@ -402,7 +515,10 @@ function main(argv: string[]): number {
       const explicit = opt(rest, "-o");
       const outFile =
         explicit ?? `${file.replace(/\.muro$/, "")}-${level}.svg`;
-      const svg = svgPlan(model, { level, ...drawingOptions(rest), componentSvgs: componentSvgFiles(model, level) });
+      const svg = svgPlan(model, {
+        level, scale: numOpt(rest, "-s", "--scale"), ...drawingOptions(rest),
+        ...openingDetailOptions(model, rest), componentSvgs: componentSvgFiles(model, level),
+      });
       mkdirSync(dirname(outFile), { recursive: true });
       writeFileSync(outFile, svg);
       console.log(`Generated the plan: ${outFile}`);
@@ -455,6 +571,7 @@ function main(argv: string[]): number {
       return 0;
     }
     case "stats": {
+      if (model.curveIssue) throw model.curveIssue;
       if (rest.includes("--geometry")) {
         console.log(JSON.stringify(areaSchedule(derive(model, roofSketchOptions(rest))), null, 2));
         return 0;
@@ -465,7 +582,7 @@ function main(argv: string[]): number {
       const byType = new Map<string, number>();
       // One grouping per --by, in the order they were written, and none at all without one.
       // A default key would put back the single privileged grouping that `use` was (ADR-0061).
-      const byKey = optAll(rest, "--by");
+      const byKey = optAll(rest, "--by", "an attribute key: --by lease.category");
       const grouped = new Map<string, Map<string, number>>(byKey.map((k) => [k, new Map()]));
       let semiTotal = 0;
       let outdoorTotal = 0;
@@ -637,18 +754,21 @@ function main(argv: string[]): number {
       return 0;
     }
     case "section": {
+      if (rest.includes("--detail")) return drawDetail(model, rest);
+      if (rest.includes("--for")) die("--for requires --detail");
       // The section. **The cut is named by a grid line**, because the notation writes no
       // coordinate directly (docs/reference/muro/positions.md) and a plane is a position too
       const at = opt(rest, "--at");
       if (!at) {
         console.log(
-          "Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [-s <scale>] [--style <name>] [-o <out.svg>]",
+          "Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [--style <name>] [-o <out.svg>]\n" +
+          "       koyu section <file.muro> --detail <name> [--for <opening>] [--view <view>] [-s <scale>] [--style <name>] [-o <out.svg>]",
         );
         return 2;
       }
       const sc = numOpt(rest, "-s", "--scale");
       const outPath = opt(rest, "-o", "--out") ?? `out/section-${at}.svg`;
-      const options = { ...drawingOptions(rest), atRef: at, ...(sc !== undefined ? { scale: sc } : {}) };
+      const options = { ...drawingOptions(rest), ...openingDetailOptions(model, rest), atRef: at, ...(sc !== undefined ? { scale: sc } : {}) };
       const named = namedAxisGeometry(model, at);
       let svg: string;
       if (named) {
@@ -685,7 +805,7 @@ function main(argv: string[]): number {
       const frame = opt(rest, "--frame");
       if (rest.includes("--frame") && (!frame || !model.frames?.has(frame))) die(`Unknown elevation frame: ${frame ?? "(missing)"}`);
       const outPath = opt(rest, "-o", "--out") ?? `out/elevation-${frame ? frame + "-" : ""}${face}.svg`;
-      const svg = svgElevation(model, { face, frame, ...drawingOptions(rest), ...(sc !== undefined ? { scale: sc } : {}) });
+      const svg = svgElevation(model, { face, frame, ...drawingOptions(rest), ...openingDetailOptions(model, rest), ...(sc !== undefined ? { scale: sc } : {}) });
       mkdirSync(dirname(outPath), { recursive: true });
       writeFileSync(outPath, svg);
       console.log(`Generated the elevation: ${outPath}`);
@@ -707,12 +827,13 @@ function main(argv: string[]): number {
           console.log(`${head}\t${r.path}`);
           continue;
         }
-        const shape =
+        const shape = r.form==="path" ? r.parts.filter(p=>p.kind==="flight").map(p=>
+          p.name+" "+p.risers+" risers of "+Math.round((p.z1-p.z0)/p.risers!)+"mm, tread "+Math.round(p.tread!)+"mm").join(", ") :
           r.device === "stair"
             ? `${qty(r.risers, "riser", "risers")} of ${Math.round(r.riser)}mm, tread ${Math.round(r.tread)}mm`
             : `slope ${slopeText(r.slope)}`;
         console.log(
-          `${head}\trise ${r.rise}mm\t${r.form === "return" ? "return" : "straight"}\t${shape}\tgoing ${Math.round(r.going)}mm\t${r.path}`,
+          `${head}\trise ${r.rise}mm\t${r.form}\t${shape}\tgoing ${Math.round(r.going)}mm\t${r.path}`,
         );
       }
       return 0;
@@ -744,7 +865,7 @@ function main(argv: string[]): number {
         }
       }
       const spaces = [...model.spaces.values()].filter((s) => hasRegion(s) && s.level);
-      const overrides = spaces.filter((s) => typeof s.attrs["h"] === "number");
+      const overrides = spaces.filter((s) => typeof s.attrs["h"] === "number" || s.attrs.detail !== undefined);
       for (const s of overrides) {
         console.log(`Per-space ceiling height: ${s.path} h:${heff(model, s)}`);
       }

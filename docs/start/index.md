@@ -17,6 +17,10 @@ What you will have at the end:
 
 **The tool speaks English.** Its output is pasted here exactly as it appears; `✔` marks success, `⚠` a warning, and `✖` an error. Names written in the examples stay in Japanese, because they are the author's words, not the tool's.
 
+For the next exercise, [produce a coordinated drawing set](../examples/joined-library.md)
+from a building with different grid frames. Change a shared opening
+detail and identify the affected sheets.
+
 ## Getting ready
 
 All you need is Node.js (22 or newer). This page works from a clone of the repository. Installing from npm and the other routes are in [Installing koyu](install.md).

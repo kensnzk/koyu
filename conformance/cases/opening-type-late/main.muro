@@ -1,0 +1,11 @@
+muro 2.0
+grid X 0 6000
+grid Y 0 3000
+level L1 0 h:3000 slab:180
+asset D door w:900 h:2100
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/a /out
+  door D name:Left edge:S at:0.25
+  door D name:Right edge:S at:0.75 w:900
+import revise.muro

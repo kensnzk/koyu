@@ -1,0 +1,103 @@
+muro 2.0
+name Drafting
+unit mm
+
+grid X 0 3000 6000 8200 10400
+grid Y 0 4000 slope:1/4
+axis Normal X2,Y1 X2-1000,Y1+4250
+level L1 150 h:3200 slab:200
+
+detail J
+  let span 1640
+  let base 720
+  let glass 8
+  let half host.half
+  let outside half+36
+  let inside half+19
+  plan point L 0,0
+  plan point R span,0
+  section point S 0,base
+  section point H 0,2230
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+
+  section point A -half,base-330
+  section point B half,A.y
+  section point C -half,H.y+275
+  section point D half,C.y
+  replace A B C D
+  section part edge substrate A B half,base-44 29,base-44 29,base-57 -half,base-57
+  section part lining finish half,base-330 inside,base-330 inside,base-30 half,base-30
+  section part cavity insulation -outside,base-330 -half,base-330 -half,base-57 -outside,base-57
+  section part carrier substrate -outside-36,base-330 -outside-18,base-330 -outside-18,base-80 -outside-36,base-80
+  section line layer membrane -outside-36,base-330 -outside-36,base-77 -outside-9,base-77 -outside+2,base-54 -2,base-54 -2,base-42
+  section part packing support -41,base-50 23,base-50 23,base-33 -41,base-33
+  section part return metal -outside-61,base-81 -outside-61,base-60 -64,base-41 -64,base-18 -61,base-18 -61,base-44 -outside-57,base-63 -outside-57,base-81
+  section part lip metal -60,base-32 -56,base-32 -56,base-6 -18,base-6 -18,base+18 -22,base+18 -22,base-2 -60,base-2
+  section part rail metal -56,base-32 46,base-32 46,base-1 24,base-1 24,base+19 20,base+19 20,base-6 42,base-6 42,base-28 -56,base-28
+  section part seat support -17,base-6 18,base-6 18,base S -17,base
+  section part inner glass -glass,base -3,base -3,H.y -glass,H.y
+  section part outer glass 9,base 15,base 15,H.y 9,H.y
+  section part gasket rubber -18,base-1 -18,base+15 arc -13,base+20 -glass,base+15 -glass,base-1
+  section part strip rubber 15,base 15,base+13 arc 17.5,base+15.5 20,base+13 20,base
+  section part board finish 50,base-29 inside+20,base-29 arc inside+25,base-24 inside+20,base-19 50,base-19
+  section line backing membrane 45,base-36 101,base-36 101,base-65 109,base-65
+  section part cap metal -45,H.y+32 -45,H.y-15 -41,H.y-15 -41,H.y+28 42,H.y+28 42,H.y-15 46,H.y-15 46,H.y+32
+  section part head substrate -half,H.y+44 half,H.y+44 D C
+  section part cover finish half,H.y+44 inside,H.y+44 inside,H.y+275 half,H.y+275
+  section part topseal rubber -41,H.y-9 -8,H.y-9 -8,H.y+6 -41,H.y+6
+  section part spacer support 15,H.y-9 42,H.y-9 42,H.y+6 15,H.y+6
+  section line stop glass -8,H.y H 15,H.y
+  section dim opening_height S H -outside-115
+  section dim substrate_width A B -48
+  section dim cover_width -outside-36,base-330 -half,base-330 -48
+  section dim return_depth -outside-61,base-60 -64,base-60 130
+  section note label_a -half-21,base-180 -outside-105,base-237 "D01"
+  section note label_b 24,base-13 214,base+52 "D02"
+  section note label_c 11,H.y-160 200,H.y-188 "D03"
+  section note label_d 68,H.y+44 214,H.y+96 "D04"
+  section note label_e -13,base+17 -180,base+145 "D05"
+
+  plan point FaceA -260,-half
+  plan point FaceB -260,half
+  match wall.faces FaceA FaceB
+  plan part left substrate FaceA -34,-half -34,half FaceB
+  plan part right substrate span+34,-half span+260,-half span+260,half span+34,half
+  plan part liningL insulation -260,-outside -34,-outside -34,-half -260,-half
+  plan part liningR insulation span+34,-outside span+260,-outside span+260,-half span+34,-half
+  plan line wrapL membrane -260,-outside-7 -25,-outside-7 -25,-60 -17,-60 -17,28
+  plan line wrapR membrane span+260,-outside-7 span+25,-outside-7 span+25,-60 span+17,-60 span+17,28
+  plan part jambL metal -19,-53 28,-53 28,-49 -15,-49 -15,39 28,39 28,43 -19,43
+  plan part jambR metal span+19,-53 span-28,-53 span-28,-49 span+15,-49 span+15,39 span-28,39 span-28,43 span+19,43
+  plan part liteA glass 0,-glass span,-glass span,-3 0,-3
+  plan part liteB glass 0,9 span,9 span,15 0,15
+  plan part spacerL rubber L 0,9 -7,9 arc -11.5,4.5 -7,0
+  plan part spacerR rubber R span,9 span+7,9 arc span+11.5,4.5 span+7,0
+  plan dim span_dim L R -245
+  plan dim wall_dim FaceA FaceB 56
+  plan dim left_depth -34,half 0,half 61
+  plan note key_a -15,-41 69,-137 "P01"
+  plan note key_b span+20,33 span-142,91 "P02"
+
+detail C
+  section point datum 0,2460
+  bind ceiling height:datum.y
+  section part plate finish -225,datum.y-12 228,datum.y-12 228,datum.y datum -225,datum.y
+  section part channel metal -75,datum.y -75,datum.y+46 -43,datum.y+46 -43,datum.y+42 -71,datum.y+42 -71,datum.y+4 -43,datum.y+4 -43,datum.y
+  section part hanger metal -64,datum.y+46 -57,datum.y+46 -57,datum.y+220 -64,datum.y+220
+  section line profile membrane -225,datum.y+30 -112,datum.y+30 arc -101,datum.y+34 -96,datum.y+43 -96,datum.y+220
+  section dim length -64,datum.y+46 -64,datum.y+220 94
+  section note mark 81,datum.y-6 141,datum.y+77 "C01"
+
+space /L1/a room X1..X3 Y1..Y2 detail:C
+space /L1/b room X3..X5 Y1..Y2 h:2880
+space /out outside:1
+boundary /L1/a /L1/b t:160
+  door w:900 h:2100
+boundary /L1/a /out edge:S t:300
+  window detail:J name:W1 insert:left
+boundary /L1/b /out edge:N t:220
+  window detail:J name:W2 insert:right
+boundary /L1/a /out edge:N t:220
+boundary /L1/a /out edge:W t:220
+boundary /L1/b /out edge:E t:220
+boundary /L1/b /out edge:S t:220

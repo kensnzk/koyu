@@ -1,0 +1,30 @@
+muro 2.0.0
+name Studio
+unit mm
+origin epsg:6677 easting:1 northing:2 elevation:3 vertical:6695
+azimuth Y 0
+grid X 0 4000
+grid Y 0 6000
+frame AB at:X1,Y1 angle:12 A:0,4000 B:0,6000
+axis D0 X1,Y1 X2,Y2
+level L1 0 h:3200 slab:200
+asset D door w:800 name:Leaf
+polygon /L1 -1000,-1000 5000,-1000 5000,7000 -1000,7000
+zone /L1 site:1 name:First
+detail Trim joint
+  section part Plate steel 0,50 10,50 10,200 0,200
+space /L1/r room X1..X2 Y1..Y2 name:Rm
+  area X1..X2 Y1..Y1+1000 name:Desk floor-z:L1+100
+space /out outside:1
+boundary /L1/r /out edge:S name:South spec:Blk
+  window w:1500 h:1600 at:0.5 sill:500 name:Window
+boundary /L1/r /out edge:N
+  seg w:400 at:0.5 name:Seg fire:60
+boundary /L1/r /out edge:E
+boundary /L1/r /out edge:W
+  attach trim Trim at:0.5 span:400 scope:section
+column 500 L1 x:X1,X2 name:C spec:RC
+beam /b level:L1 from:X1,Y1 to:X2,Y2 w:400 d:700
+foundation /p level:L1 type:pad at:X1,Y1 w:1800 d:2000 t:700 top:-600
+roof /r level:L1 type:flat eave-z:3580 t:180 qa.tag:1
+path /arch X1,Y1 arc X1-200,Y1+3000 X1,Y2

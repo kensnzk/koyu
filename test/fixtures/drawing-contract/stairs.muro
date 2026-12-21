@@ -1,0 +1,11 @@
+drawing 1.0.0
+source ../../../conformance/cases/stair-path/main.muro
+import ./frames.muro
+drawing Plan A3 Stairs
+  stair /L1/s 1/25 view:plan
+drawing Left A3 Uphill
+  stair /L1/s 1/30 view:longitudinal flight:G side:left details:none
+drawing Right A3 Uphill
+  stair /L1/s 1/30 view:longitudinal flight:G side:right details:all
+drawing Cross A3 Across
+  stair /L1/s 1/25 view:cross flight:G step:3 crop:-300,1200,1500,3700

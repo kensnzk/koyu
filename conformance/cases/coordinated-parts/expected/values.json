@@ -1,0 +1,10 @@
+{
+  "/detailInstances/0/shapes/0/id": "Glass",
+  "/detailInstances/0/shapes/1/id": "Glass",
+  "/detailInstances/0/shapes/2/a/x": 1200,
+  "/detailInstances/0/shapes/3/b/y": 2100,
+  "/detailInstances/0/targets/plan": true,
+  "/detailInstances/0/targets/section": true,
+  "/detailInstances/0/joins/floor/1/x": 600,
+  "/detailInstances/0/joins/ceiling/1/y": 2970
+}

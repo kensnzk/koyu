@@ -5,16 +5,17 @@ mode: reference
 
 # The VS Code extension
 
-Colours `.muro`, and on every save runs `koyu check` and puts the diagnostics in the Problems panel. **The extension holds neither a parser nor a rule** — the colour comes from a grammar file, the red from the CLI.
-
-## It does two things only
-
-| Job | Where it comes from |
-|---|---|
-| Colour | `editors/vscode/syntaxes/koyu.tmLanguage.json` — the one and only grammar. The documentation site reads the same file |
-| Red | It calls `koyu check --json` and copies the returned `Diagnostic[]` into VS Code's diagnostics |
-
-**There is one gate.** The CLI, agents over MCP, and the editor all see the same answer from the same `check`. The extension never judges anything on its own.
+The extension uses the shared grammar and the CLI. Building entries run
+`koyu check --json`. A drawing header selects `koyu sheet --check --json`.
+Set `koyu.drawingEntry` to the drawing entry for imported frames. An
+imported frame without an entry setting is skipped on save if it has
+neither a source nor a sheet declaration. Problems
+use the file and line in the message or the sheet declaration when known.
+An invalid drawing version still goes to the drawing reader. If an
+import error names several input locations, the problem uses the
+innermost location. A delayed response from an earlier check of the same
+entry cannot replace diagnostics from a more recent request.
+The `drawing-set` and `revision` snippets insert a sheet and its issue data.
 
 ## Installing it
 

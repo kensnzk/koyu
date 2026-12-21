@@ -1,0 +1,38 @@
+drawing 1.0.0
+info project Common
+info office West
+frame A3 420,297
+  viewport 10,10 400,235
+  line 5,5 415,5 415,292 5,292 5,5
+  line 5,250 415,250
+  text "Issue record" 10,247 2.5
+  label number 10,257 2.5
+  field number 10,265 4
+  label title 70,257 2.5
+  field title 70,265 4
+  label scale 130,257 2.5
+  field scale 130,265 4
+  label page 190,257 2.5
+  field page 190,265 4
+  label project 250,257 2.5
+  field project 250,265 4
+  label office 310,257 2.5
+  field office 310,265 4
+  label client 370,257 2.5
+  field client 370,265 4
+  label author 10,276 2.5
+  field author 10,284 4
+  label checked 70,276 2.5
+  field checked 70,284 4
+  label date 130,276 2.5
+  field date 130,284 4
+  label status 190,276 2.5
+  field status 190,284 4
+  label revision 250,276 2.5
+  field revision 250,284 4
+  label issued 310,276 2.5
+  field issued 310,284 4
+  label change 370,276 2.5
+  field change 370,284 4
+frame Wide 1189,841
+  viewport 10,10 1169,821

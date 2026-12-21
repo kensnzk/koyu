@@ -23,7 +23,7 @@ mode: reference
 
 ## It is stateless
 
-**Every tool takes a required `file` argument.** `file` is the path of the entry `.muro`; for a building split into layers with `import`, pass the base layer's file.
+**Every tool takes a required `file` argument.** Use the building entry for model queries and the drawing entry for sheet queries. `check`, `diff`, `layers` and `write_layer` accept both kinds.
 
 One call goes: resolve the path, read the entry, follow the `import`s, compose, answer the question, forget. **There is no session, no open document, no cache, no undo stack.** Call it twice with the same arguments and it composes twice.
 
@@ -34,7 +34,7 @@ Re-composing is cheap. The bundled nine-layer tower takes about 6 ms; the larges
 ## Registering it
 
 ```sh
-claude mcp add koyu -- npx -p @kensnzk/koyu koyu-mcp
+claude mcp add koyu -- node /absolute/path/to/koyu/dist/mcp.js
 ```
 
 Per-client instructions, and how to register a development build (`node /path/to/koyu/dist/mcp.js`), are on [Registering it with a client](install.md).
@@ -53,7 +53,7 @@ model_summary  →  layers  →  write_layer  →  check ──errors──→ f
 
 1. **Grasp the building with [`model_summary`](tools-read.md#model_summary).** Layer composition, levels, zones, assets, areas and the `check` counts come back in one call, which tells you which file to read next.
 2. **Read the original with [`layers`](tools-read.md#layers).** The full text of every composed layer comes back.
-3. **Write with [`write_layer`](tools-write.md#write_layer).** A whole-file replacement, not a diff. The response carries the `check` result from immediately after the write, so editing and verifying take one round trip.
+3. **Write with [`write_layer`](tools-write.md#write_layer).** A whole-file replacement, not a diff. The response carries the candidate check and says whether the file was saved.
 4. **[`check`](tools-verify.md#check) is the gatekeeper.** If errors come back, fix them and write again.
 5. **Confirm the consequences with [`doors`](tools-ask.md#doors) / [`light`](tools-ask.md#light) / [`site`](tools-ask.md#site).** Move a partition and circulation and daylight change; change an area and coverage changes. `check` was not looking at any of that.
 
@@ -65,18 +65,23 @@ model_summary  →  layers  →  write_layer  →  check ──errors──→ f
 | [`layers`](tools-read.md#layers) | `file` | `{file, source}` for every composed layer |
 | [`spaces`](tools-read.md#spaces) | `file`, `level`? | The spaces — path, type, name, level, area, semi-outdoor flag, originating layer |
 | [`canonical_json`](tools-read.md#canonical_json) | `file` | The canonical JSON (one composed model) |
-| [`write_layer`](tools-write.md#write_layer) | `file`, `layer`, `content` | Replaces a layer wholesale. Returns `written` plus the `check` from right after |
+| [`write_layer`](tools-write.md#write_layer) | `file`, `layer`, `content` | Checks a candidate and returns `written`. See `allowErrors` for staged building edits. |
 | [`new_uids`](tools-write.md#new_uids) | `file`, `count`? | Fresh persistent identity tokens |
-| [`check`](tools-verify.md#check) | `file` | Structural consistency — `ok`, `errors`/`warnings`, `diagnostics` |
+| [`check`](tools-verify.md#check) | `file` | Building consistency with diagnostics, or drawing preflight |
 | [`validate`](tools-verify.md#validate) | `file` `profile` `asOf` | Architectural verdicts under a named profile — a full `AssessmentReport` |
 | [`doors`](tools-ask.md#doors) | `file`, `from`, `to` | The fewest-doors route, or `{unreachable: true}` |
 | [`light`](tools-ask.md#light) | `file` | Floor area and effective window area for every space written `daylight:1` |
 | [`site`](tools-ask.md#site) | `file` | Site area, road frontage, coverage ratio, floor-area ratio |
+| [`geometry`](tools-read.md#geometry) | `file`, `kind`, `level`?, `ref`?, `point`?, `includeBodies`? | Heights and geometry of the selected subjects |
+| [`details`](tools-read.md#details) | `file`, `name`?, `ref`? | Detail definitions, placements and host dimensions |
+| [`drawings`](tools-ask.md#drawings) | `file`, `check`? | Drawing list and optional preflight |
+| [`sheet`](tools-ask.md#sheet) | `file`, `id`, `page`? | SVG of the numbered page |
+| [`diff`](tools-read.md#diff) | `file`, `after` | Building or drawing set comparison |
 | [`plan_svg`](tools-ask.md#plan_svg) | `file`, `level`, `drawingStyle`? | The plan SVG for that level, as a string |
 | [`section_svg`](tools-ask.md#section_svg) | `file`, `at`, `look`?, `drawingStyle`? | The section cut at a grid reference, as a string |
 | [`elevation_svg`](tools-ask.md#elevation_svg) | `file`, `face`, `frame`?, `drawingStyle`? | The elevation of one face, as a string |
 
-`?` marks an optional argument. The JSON-RPC surface — what `initialize` announces, the shape of a `tools/call` result, how errors come back — is on [The protocol](protocol.md).
+`?` marks an optional argument. See [standalone SVG options](tools-ask.md#standalone-svg-options) for language, scale and selection. The JSON-RPC surface — what `initialize` announces, the shape of a `tools/call` result, how errors come back — is on [The protocol](protocol.md).
 
 ## Do not conflate the two greens
 

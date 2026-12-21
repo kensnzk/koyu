@@ -5,11 +5,24 @@ mode: reference
 
 # Every construct in .muro
 
-**One line, one statement.** These are all the lines `.muro` has — no brackets, no terminators, no nesting. Each line's own page holds the detail.
+**One line, one statement.** These are all the lines `.muro` has. A detail part can have consecutive projection rows. Each line's own page holds the detail.
 
 ```text
 keyword positional… key:value…
 ```
+
+## Choose the source of geometry
+
+- Use [grids and frames](grid.md) to position [spaces](space.md).
+  A cell can join different frames.
+- Use [paths and stations](paths.md#supported-combinations) for wall
+  traces and changing heights. Use a named [area](area.md) to limit
+  a floor or ceiling change. See [roof](roof.md) for covers above them.
+- Define a [detail](detail.md) for shared dimensions and local linework.
+  Place an opening by [type](asset.md) or attach a connection to a wall or stair.
+- Select views, scales, registers and frames in a separate
+  [drawing entry](../drawing.md). Follow the [joined library](../../examples/joined-library.md)
+  through a revision.
 
 ## Lines with no indentation
 
@@ -18,10 +31,15 @@ A line that starts flush is a declaration in its own right.
 | Line | What it declares |
 |---|---|
 | [`mode spatial`](mode.md) | leaves unwritten boundaries unresolved. Base layer only, once; requires muro 1.6 |
-| [`muro 1.7`](version.md) | the language version this file is read under. Base layer only, once |
+| [`path /front X1,Y1 cubic 2000,-800 4000,-800 X2,Y1`](paths.md) | a grid-anchored path shared by boundaries, areas, roof trims and stairs |
+| [`detail A`](detail.md) | local views, bindings and checks |
+| [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
+| [`muro 2.0.0`](version.md) | the language version this file is read under. Base layer only, once |
 | [`name 街角の複合ビル`](name.md) | the name of the building. The rest of the line is the value. Once |
 | [`unit mm`](name.md) | the unit of length. v0 is mm only |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
+| [`frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000`](grid.md) | a rotated pair of grid families |
+| [`axis D0 X2,Y1 X1,Y2`](grid.md) | an axis through two grid intersections |
 | [`level L1 0 h:3600 slab:600`](level.md) | a level — name, z, ceiling height, slab thickness. A range such as `L4..L10` requires `pitch:` |
 | [`space /L5/A/ldk ldk X1..X2 Y1..Y2`](space.md) | **a space** — path, type, region. The primary element |
 | [`roof /cover level:L1 type:gable`](roof.md) | a building roof or canopy with a traced or derived footprint and optional top faces |
@@ -30,7 +48,7 @@ A line that starts flush is a declaration in its own right.
 | [`stack ev L1..L11 type:shaft`](stack.md) | a vertical stack, declared at once. Puts a vertical boundary on each consecutive pair of levels |
 | [`zone /L3..L10/A lease.category:exclusive`](zone.md) | a counted aggregation. No geometry; gathers the spaces under a path prefix |
 | [`asset SD1 door w:800 h:2000`](asset.md) | a reusable opening definition, or a component footprint and plan SVG reference |
-| [`polygon /site -2600,-7000 …`](polygon.md) | the site shape. **The only line that writes a shape from free vertices off the grid** |
+| [`polygon /site -2600,-7000 …`](polygon.md) | the site shape. Site vertices use world coordinates |
 | [`origin epsg:6677 easting:… northing:…`](origin.md) | where the model's `(0,0,0)` sits in a coordinate reference system. **In metres.** Once |
 | [`azimuth Y 347.5`](azimuth.md) | the true bearing of the +Y axis, clockwise from true north. Once |
 | [`beam /frame/b1 level:L2 …`](members.md) | a horizontal member with two grid-relative endpoints and a rectangular section |
@@ -46,14 +64,23 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 
 | Line | Parent | What it declares |
 |---|---|---|
-| [`outline`, `hole`, `face`](roof.md) | `roof` | projected perimeter, opening in the roof, or surveyed sloping panel |
+| [`let`, `part`, `use`, `plan`, `section`, `elevation`, `bind`, `match`, `group`, `replace`, `plan replace`](detail.md) | `detail` | local dimensions, paths, marks and shared point references |
+| [`flight F /run width:1200 risers:10`, `landing M /pad`](vertical-circulation.md) | `space` with `stair:path` | an ordered flight or landing on a shared path |
+| [`construction waist:180 rail:900`](vertical-circulation.md) | stair `space` | optional construction dimensions |
+| [`attach finish Tread at:step`](detail.md#stair-connections) | stair `space` | the same attachment instruction at a stair location |
+| [`hole X2,Y2 X4,Y2 X4,Y4 X2,Y4`](space.md) | `space` with a cell | inner perimeter |
+| [`floor`, `ceiling`](paths.md) | `space` | ordered grid profiles or planes through three grid intersections |
+| [`line /front`, `line … z:L1`, `bottom`, `top`](paths.md) | `boundary` | an existing run's path, lines at successive elevations, or vertical limits |
+| [`lining`, `trim`](paths.md) | `roof` | ceiling lining and eave cut |
+| [`outline`, `hole`, `face`, `surface`, `tolerance`](roof.md) | `roof` | projected perimeter, opening in the roof, surveyed sloping panel control row or vertical residual limit |
 | [`door w:900 from-end:150`](door.md) | `boundary` / `stack` | an opening that is passed through |
 | [`window w:1800 h:1200 edge:S`](window.md) | `boundary` / `stack` | an opening that admits light. Not passed through |
 | [`seg w:1800 from-start:150 spec:ガラス`](seg.md) | `boundary` / `stack` | an uncounted segmentation of a boundary |
-| [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a drawn line — the boundary realised as an act of design. One per boundary |
+| [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a two-point cut |
+| [`attach foot Base at:0.5 span:900`](detail.md#wall-connections) | `boundary` | a local connection, optionally restricted to one view |
 | [`section L3 w:600 d:700`](column.md) | explicit `column` | changes the rectangular section on the named storeys |
 | [`outline X1,Y1 …`](members.md) | mat `foundation` | grid-relative perimeter |
-| [`area X1..X2 Y1..Y2 floor:タイル`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
+| [`area cell:…`, `area path:/bay`, `area X1..X2 Y1..Y2 floor:タイル`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
 | [`space /L1/wet wet w:4800`](band.md) | `band` | a band member. Carries a width `w:` instead of a region |
 | [`+ window w:600 name:W1`](over-drop.md) | `over` | adds to a set. `name:` is required |
 | [`- door D2`](over-drop.md) | `over` | removes from a set, by name |

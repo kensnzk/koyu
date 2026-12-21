@@ -33,19 +33,20 @@ import { svgPlan } from "@kensnzk/koyu/draw";
 | `@kensnzk/koyu/model` | `Model` and the questions the model answers on its own | not pulled |
 | `@kensnzk/koyu/diagnostics` | structural-consistency diagnostics and the code ledger | not pulled |
 | `@kensnzk/koyu/graph` | adjacency, passability, routes, boundary segments | not pulled |
-| `@kensnzk/koyu/form` | `derive`, the `Form` types, the [constructors of matter](../form/index.md), and [`sectionForm` / `elevationForm`](../form/section.md) — including axis and directed-line vertical sections | not pulled |
+| `@kensnzk/koyu/form` | `derive`, [`formBodies`](../form/index.md#reading-solid-geometry), the `Form` types, the [constructors of matter](../form/index.md), and [`sectionForm` / `elevationForm`](../form/section.md) — including axis and directed-line vertical sections | not pulled |
 | `@kensnzk/koyu/analysis` | the analysis protocol: run one analysis under an explicit context and profile | not pulled |
 | `@kensnzk/koyu/diff` | the semantic difference between two models | not pulled |
 | `@kensnzk/koyu/vocabulary` | the attribute ledger | not pulled |
 | `@kensnzk/koyu/validate` | the rule SPI, the runner, `AssessmentReport` | not pulled |
 | `@kensnzk/koyu/validate/builtin` | the rules, the rule set and the profile koyu ships | not pulled |
 | `@kensnzk/koyu/draw` | `svgPlan`, `svgAxo`, `svgSection`, `svgElevation` and their option types; `svgSection` draws axis or directed-line cuts and caller reference guides; and the base every drawing is made from — [`planMarks`](../form/marks.md) for a plan, [`sceneOf`](../form/scene.md) for a 3D scene | not pulled |
-| `@kensnzk/koyu/node` | `parseFile`, `parseFileWith` and `componentSvgFiles` | pulled |
+| `@kensnzk/koyu/node` | `parseFile`, `parseFileWith`, `componentSvgFiles` and [drawing sets](#drawing-sets) | pulled |
 | `@kensnzk/koyu/examples/*` | the source of a bundled building, for tests and evaluation | — |
 | `@kensnzk/koyu/assets/*` | the standard component asset declarations and plan SVG files | — |
+| `@kensnzk/koyu/schema.json` | [Notation and drawing dictionary](../muro/attributes.md), including the canonical key tables | — |
 | `@kensnzk/koyu/syntax` | the editor grammar (TextMate grammar as JSON), shared by VS Code and Shiki | — |
 
-The module entrances are imported as JavaScript. The asset, example and syntax entries are data, so the `node:fs` column does not apply. **This table is every subpath the package publishes.** A test binds each declared subpath to an appearance on this page.
+The module entrances are imported as JavaScript. The asset, example, dictionary and syntax entries are data, so the `node:fs` column does not apply. **This table is every subpath the package publishes.** A test binds each declared subpath to an appearance on this page.
 
 **root is not a shorthand for the other modules.** It re-exports no domain name at all — a caller who wants `areaM2` imports `/model`, and a caller who wants `derive` imports `/form`. A name absent from the table below is outside the promise of the root, however visible it is in the source.
 
@@ -130,6 +131,10 @@ unevaluated results. See [spatial models](../muro/mode.md) for the full contract
 
 **An empty diagnostic list does not mean the building works.** `checkDiagnostics` says only that what is written is not self-contradictory as data. A two-storey house with not one door declared stays sealed shut with an empty list. The architectural judgement is made separately by `assess`, under a profile you name.
 
+[Model differences](../cli/diff.md) include optional
+`ModelDiff.origin` field changes and `ModelDiff.azimuth` angle changes.
+The API, CLI and MCP compare the same composed model values.
+
 ## Resolving a grid intersection
 
 ```ts
@@ -198,6 +203,16 @@ could — no test binds prose to a type.
 promise; a name absent from it is not one, however visible it is in the source. For what each name
 means, read the declaration.
 
+## Local detail views
+
+Use `detailSheet(derive(model), { name, opening, view })` from
+`@kensnzk/koyu/draw` for an authored [detail](../muro/detail.md).
+`name` identifies the detail declaration. Supply `opening` as a unique opening
+label or full Form reference when the detail depends on its placement.
+Omit `view` for all drawn views or choose `plan`, `section` or `elevation`.
+The result has `svg`, `width` and `height`. The views have local coordinates
+and do not share a building-to-sheet transform.
+
 ## SVG sheet coordinates
 
 From `@kensnzk/koyu/draw`, call `planSheet`, `sectionSheet` or `elevationSheet`
@@ -213,8 +228,31 @@ already accounts for the viewing direction.
 
 Plan, section and elevation SVGs trace shared edges before scaling and
 rounding. A single path can contain several contours, including holes for
-openings. Separate depths, cut and background faces, roof facets and stair
-steps retain their boundaries. The Form retains the individual pieces.
+openings. Point contacts keep separate contours. Cut and background
+faces, stair steps and roof planes retain their boundaries. On
+[profiled projections](../form/section.md#projected-outlines-on-a-sheet),
+samples of a single surface can merge across depth after occlusion.
+The Form retains the individual pieces.
+
+## Drawing sets
+
+Import the following from `@kensnzk/koyu/node`. The input to each
+operation can be an entry path or a loaded `DrawingSet`.
+
+- `loadDrawingSet(entry, overlay?)` reads imports and checks the building.
+  The optional callback takes an absolute path and returns replacement
+  text or `undefined` for a disk read. Frame backgrounds remain files.
+- `listDrawings(input)` returns the source path, file list, language,
+  sheet IDs, paper sizes, resolved fields, targets and options.
+- `checkDrawings(input)` returns the [inspection report](../cli/sheet.md#inspect-without-writing).
+- `renderDrawings(input, id?)` returns a `Map<string,string>` from printed
+  page number to self-contained SVG. `drawingFile` is an alias for the same function.
+  `sheetPdf(pages)` returns a Buffer with the [PDF prerequisites](../cli/sheet.md#print-pdf).
+- `diffDrawings(before, after)` returns `buildingChanged` (canonical data),
+  `sourceChanged` (path), `settings` (changed sheet declarations, resolved
+  frames or language), `affected` (different SVG bytes), `added` and
+  `removed` (page IDs). Preserve external inputs separately when comparing
+  revisions which use the same file path for different artwork.
 
 ## Multiple sheets from one model
 
@@ -234,6 +272,47 @@ const elevation = drawings.elevationSheet({ face: "S" });
 Keep the model unchanged while using the set. Prepare a new set for a new
 model, plan cut height or `roofSketches` setting. A directed section still
 takes its own `cut` line.
+
+### Opening codes on plans
+
+Set `openingTags` on a plan to `"typed"` or `"all"` to include
+[opening schedule codes](../drawing.md#opening-schedule) with leaders.
+Omission or `"none"` hides the codes.
+
+### Opening details on each sheet
+
+Plans, building sections and elevations accept `openingDetails`. Omit it or pass
+`true` to use all applicable [insertions](../muro/detail.md). Pass
+`false` for ordinary cuts and symbols. A predicate receives the resolved
+opening and selects the insertions to use. `asset` identifies a type and
+`ref` identifies an occurrence. A name may repeat across boundaries.
+
+```ts
+const general = drawings.planSheet({ level: "L3", openingDetails: false });
+const windows = drawings.planSheet({
+  level: "L3", openingDetails: opening => opening.asset === "WBay"
+});
+const entrance = drawings.sectionSheet({
+  axis: "X", at: 43200, openingDetails: opening => opening.asset === "Pair"
+});
+```
+
+Selection precedes clipping on that sheet. Unselected openings retain
+their bound dimensions and ordinary wall and finish geometry. An opening
+cut still needs an insertion direction, a replacement for the requested view
+and an applicable cut. The same option works on individual sheet and SVG
+calls, including directed sections. A selected opening front follows the
+wall station and vertical drift. Its paths are clipped to the visible
+opening in an elevation or beyond the cut, without detail annotations.
+Selection has no effect on solids,
+the public `derive` result or the standalone detail sheet.
+
+## Drawing language
+
+Set `language: "ja"` for Japanese or `language: "en"` for English on
+a plan, section, elevation, axonometric or local detail. The default is
+English. See [sheet language](../drawing.md#sheet-language-and-annotations)
+for font requirements and the distinction between captions and literal text.
 
 ## SVG palettes
 

@@ -219,6 +219,34 @@ What `validate` says about the site is three things: whether the building escape
 
 ---
 
+## drawings
+
+Give a drawing `file` to list the source, composed drawing files,
+language, frames and numbered sheets with their view settings,
+references and revision fields. Add `check: true` for a `report`
+covering all pages. For a malformed entry use [check](tools-verify.md#check)
+to obtain an error report even if the list cannot be composed.
+
+## sheet
+
+Give a drawing `file` and drawing number `id`. Optional `page` selects
+a page within that number, starting at 1. The default is the first
+page. Unknown numbers and out-of-range pages fail. The result is the
+SVG source for that page. Print PDF with the [CLI](../cli/sheet.md).
+
+```json
+{"name":"sheet","arguments":{"file":"examples/joined-library/drawings.muro","id":"A-501","page":2}}
+```
+
+## Standalone SVG options
+
+`plan_svg`, `section_svg` and `elevation_svg` take optional `language`
+(`en` or `ja`), `scale` (positive SVG units per model millimetre)
+and `openingDetails`. Use a boolean, `all` or `none`, or a nonempty
+list of door and window asset names. The plan and section also take
+`jointDetails` as a boolean. Omitting the selections keeps the
+applicable details. These choices leave bound dimensions intact.
+
 ## plan_svg
 
 > Generates and returns the plan SVG for a level (form is generated, not written — the lowest level doubles as the site plan)
@@ -265,7 +293,7 @@ The look (colours, line weights, typeface) is not frozen. A new version may chan
 |---|---|---|
 | `file` | yes | The entry `.muro` path |
 | `at` | yes | The cutting plane, as a grid reference with an optional offset — `X3`, `01+450`, `Y3′-600`. Independent axes take no offset |
-| `look` | no | The direction of view. It must cross the plane: `E`/`W` for an X reference, `N`/`S` for a Y one. Defaults to `W` and `N` |
+| `look` | no | The direction of view. It must cross the plane: `E`/`W` for an X reference, `N`/`S` for a Y one. Defaults to `W` and `N`. Use `left` or `right` for a named axis |
 | `drawingStyle` | no | Sheet palette: `ink` (default), `blueprint` or `classic` |
 
 **The plane is named in the notation's own words.** The source never writes a coordinate ([positions](../muro/positions.md)), so neither does a cut — and `at` resolves through the very function `at:X3+450` resolves through on an opening.

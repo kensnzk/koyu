@@ -12,7 +12,7 @@ Writes the plan drawing of one level as SVG. **There is no operation anywhere th
 ## Arguments
 
 ```text
-koyu plan <entry.muro> [-l <level>] [-o <out.svg>] [--style <name>]
+koyu plan <entry.muro> [-l <level>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja] [--opening-details <selection>]
 ```
 
 Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
@@ -21,11 +21,14 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 
 | Flag | Effect |
 |---|---|
+| `--opening-details <selection>` | Select [opening details](index.md#opening-details) for this plan. |
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
+| `--language` | [Drawing language](index.md#drawing-language) for generated text. |
+| `-s <scale>` / `--scale <scale>` | Drawing scale in pixels per millimetre. |
 | `-l <level>` / `--level <level>` | The level to draw. Defaults to **the first level declared** |
 | `-o <path>` | Where to write. Defaults to `<the entry path with .muro removed>-<level>.svg` |
 
-There is no long form of `-o` (no `--out`), and no flag for scale or cut height.
+Use `-o` for output. The plan cut height is fixed on the CLI.
 
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 

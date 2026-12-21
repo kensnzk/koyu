@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs"],
+  "why": "A 450 degree flight rises by 160 mm per riser. The receiving slab underside is at 3780 mm. Tread 10 has 2180 mm to the underside above, while tread 11 would have 2020 mm. The opening starts at tread 11."
+}

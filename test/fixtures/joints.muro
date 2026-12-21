@@ -1,0 +1,61 @@
+muro 2.0.0
+grid X 0 3000 6000
+grid Y 0 5000
+level L1 0 h:3100 slab:200
+level R 4200 slab:200
+detail Foot joint
+  let t 220
+  bind t t
+  section point F 110,-120
+  bind floor F.y
+  match slab 200
+  section part Base concrete -110,0 110,0 110,360 -110,360
+  section part Pan finish F 600,F.y 600,host.floorBase 110,host.floorBase
+  section replace wall Base.p1 Base.p3
+  section replace floor Pan.p1 Pan.p3
+  section note FL Pan.p2 880,20 "FL {host.floor} mm"
+  plan part Core concrete -400,-host.half 400,-host.half 400,host.half -400,host.half
+  plan replace wall Core.p1 Core.p3
+detail Soffit joint
+  bind ceiling 2850
+  match t 220
+  section part Board gypsum host.half,host.ceiling 650,host.ceiling 650,host.ceilingTop host.half,host.ceilingTop
+  section replace ceiling Board.p1 Board.p3
+detail Eave joint
+  bind roof 3600
+  bind roofT 200
+  match eave -500
+  section part Slab concrete host.eave,host.roofBase 500,host.roofBase 500,host.roof host.eave,host.roof
+  section replace roof Slab.p1 Slab.p3
+detail Cap joint
+  bind top 3950
+  match roof 3600
+  section part Upstand concrete -host.half,host.roof host.half,host.roof host.half,host.top -host.half,host.top
+  section part Flash metal -145,host.top 145,host.top 145,host.top+35 -145,host.top+35
+  section replace wall Upstand.p1 Upstand.p3
+detail Corner joint
+  match returnT 160
+  plan part Return concrete -80,-110 80,-110 80,330 -80,330
+  plan part End concrete 80,-110 360,-110 360,110 80,110
+  plan replace wall -80,-110 360,110
+  plan replace return -80,-110 80,330
+detail Beam joint
+  match memberDepth 400
+  section part Beam steel -200,host.memberBase 200,host.memberBase 200,host.memberTop -200,host.memberTop
+  section replace member Beam.p1 Beam.p3
+space /out outside:1
+space /L1/room room X1..X3 Y1..Y2
+  area X1..X3 Y1..Y1+1000 name:bay
+boundary /L1/room /out edge:S
+  attach foot Foot at:0.5 span:1200 area:bay
+  attach ceiling Soffit at:0.5 span:1200
+  attach eave Eave at:0.5 span:1200 roof:/roof
+  attach coping Cap at:0.5 span:1200 roof:/roof
+  attach return Corner at:0 corner:W scope:plan
+boundary /L1/room /out edge:W t:160
+boundary /L1/room /out edge:E
+boundary /L1/room /out edge:N
+  attach beam Beam member:/beam
+beam /beam level:L1 from:X1,Y2 to:X3,Y2 w:400 d:500 top:2700
+roof /roof level:L1 type:flat
+  outline X1-500,Y1-500 X3+500,Y1-500 X3+500,Y2+500 X1-500,Y2+500

@@ -7,7 +7,7 @@
 # 敷地 = zone site:1 (宣言面積と導出面積を site コマンドが突き合わせる)。
 # L1の平面図はそのまま配置図兼用になる。
 
-muro 1.9
+muro 2.0.0
 name 小さな戸建住宅
 unit mm
 
@@ -71,7 +71,7 @@ boundary /site/north /out/n edge:N t:120 spec:ブロック塀 air:1 h:1200
 
 # ---- 2階: 上階の外壁は方角別のexteriorに面する ----
 boundary /home/bed1 /out/road edge:S t:150 spec:EW
-  window w:2600 h:2200 sill:800
+  window w:2600 h:2100 sill:800
 boundary /home/bed1 /out/w edge:W t:150 spec:EW
 boundary /home/bed1 /out/n edge:N t:150 spec:EW
 boundary /home/bed1 /home/void t:120 spec:LGS

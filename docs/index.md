@@ -9,6 +9,12 @@ mode: explanation
 
 The distinction is not housekeeping: the two carry [separate version lines](reference/stability.md), and a file declares which language it is written in, not which program will open it.
 
+**muro is an open notation for architectural drawings and the design
+information they share.** A project can carry local plans and sections
+alongside the spaces and openings they describe. See [drawing definitions
+and application state](why/source-and-derived.md#drawing-definitions-and-application-state)
+for the information needed to reproduce a sheet outside an editor.
+
 **Space is the primary element.** A wall is not a thing; it is the boundary relation between two spaces. An opening is a connection cut into that boundary. The source describes spaces, boundaries and the dimensions of building elements. Core uses these declarations to derive plans, areas and circulation.
 
 One room is written like this. Four lines, and it is a complete file.

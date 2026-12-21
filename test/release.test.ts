@@ -82,7 +82,7 @@ test("the muro ledger and the koyu version agree (ADR-0042 代償1)", () => {
   assert.equal(KOYU_VERSION, pkg.version, "KOYU_VERSION tracks package.json");
 
   for (const row of MURO_SUPPORT) {
-    assert.match(row.muro, /^\d+\.\d+$/, `muro version is major.minor: ${row.muro}`);
+    assert.match(row.muro, /^\d+\.\d+(?:\.\d+)?$/, `invalid muro version: ${row.muro}`);
     assert.match(row.since, /^\d+\.\d+\.\d+$/, `since is a plain release: ${row.muro} -> ${row.since}`);
     if (row.until !== null) {
       assert.match(row.until, /^\d+\.\d+\.\d+$/, `until is a plain release: ${row.muro} -> ${row.until}`);
@@ -144,7 +144,7 @@ test("language version sync: the published norm, the examples and the canonical 
   // The version norm of the published documentation agrees with the implementation ledger.
   // The page lists the accepted versions on one line, oldest first — the order is the norm,
   // because the newest is decided by index and not by how the string sorts.
-  const inOrder = new RegExp(SUPPORTED_LANGUAGE_VERSIONS.map((v) => v.replace(".", "\\.")).join("\\s+"));
+  const inOrder = new RegExp(SUPPORTED_LANGUAGE_VERSIONS.map((v) => v.replace(/\./g, "\\.")).join("\\s+"));
   for (const page of ["docs/reference/muro/version.md"]) {
     const md = read(page);
     assert.match(md, inOrder, `the accepted versions, in order, in ${page}`);

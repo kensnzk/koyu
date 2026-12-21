@@ -18,6 +18,9 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 
+import { formBodies } from "../src/core/bodies.js";
+import { sectionForm } from "../src/core/section.js";
+import { sceneOf } from "../src/draw/scene.js";
 import { checkDiagnostics } from "../src/core/diagnose.js";
 import { derive, type Form } from "../src/core/derive.js";
 import { parse } from "../src/core/parse.js";
@@ -341,4 +344,123 @@ test("wall join: no bundled building is left with an open corner", () => {
   ]) {
     assertClosed(derive(parseFile(join(root, f))), f);
   }
+});
+
+const twoRuns = `muro 2.0.0
+grid X 0 4000 9000 13000
+grid Y 0 3000
+level L1 0 h:2600 slab:200
+level R 3800 slab:200
+space /L1/a room X1..X2 Y1..Y2
+space /L1/b room X3..X4 Y1..Y2
+space /out outside:1
+boundary /L1/a /out t:200
+boundary /L1/b /out edge:S t:200
+boundary /L1/b /out edge:N t:200
+boundary /L1/b /out edge:W t:200
+boundary /L1/b /out edge:E t:200
+`;
+
+function horizontalWalls(f: Form, z: number) {
+  return formBodies(f).filter(b => b.of === "boundary" && b.bottom.every(h => h < z) && b.top.every(h => h > z))
+    .map(b => b.poly.map((p,i) => {
+      const q = b.cap?.[i] ?? p, t = (z-b.bottom[i]!)/(b.top[i]!-b.bottom[i]!);
+      return {x: p.x + (q.x-p.x)*t, y: p.y + (q.y-p.y)*t};
+    }));
+}
+const countAt = (polys: Pt[][], x: number, y: number) => polys.filter(r => pointIn({x,y},r,1e-6)).length;
+
+test("a remote cubic preserves the same joined wall references, cut and occupied area", () => {
+  const forms = [twoRuns, twoRuns.replace("edge:S t:200", "edge:S t:200\n  line X3,Y1 cubic 1200,-600 2800,-600 X4,Y1")]
+    .map(src => derive(parse(src)));
+  assert.ok(!forms[0]!.storeys && forms[1]!.storeys);
+  const measurements = forms.map(f => {
+    const rings = horizontalWalls(f, 1200).filter(r => r.every(p => p.x < 7000));
+    assert.equal(areaOf(rings), 2800000);
+    assert.equal(unionArea(rings), 2800000);
+    for (const [x,y] of [[0,0],[4000,0],[4000,3000],[0,3000]] as const) {
+      for (const i of [-25,25]) for (const j of [-25,25]) assert.equal(countAt(rings,x+i,y+j),1);
+    }
+    const cuts = sectionForm(f,{axis:"X",at:-25,look:"E"}).entities
+      .filter(e => e.class === "cut" && e.of === "boundary")
+      .map(e => [e.ref, Math.min(...e.polygon.map(p=>p.u)),Math.max(...e.polygon.map(p=>p.u))]);
+    assert.equal(cuts.length,1);
+    return {cuts, refs: formBodies(f).filter(b=>b.of==="boundary" && b.poly[0]!.x<7000).map(b=>b.ref)};
+  });
+  assert.deepEqual(measurements[0], measurements[1]);
+});
+
+test("the stair corner has one layer of material in the fitted plan, scene and body cuts", () => {
+  const f = derive(parseFile(join(root, "examples/joined-library/main.muro")));
+  const plan = f.plans.find(p=>p.level==="L1")!.entities.flatMap(e =>
+    e.of==="boundary" && e.class==="cut" && e.polygon ? [e.polygon] : []);
+  const scene = sceneOf(f).nodes.flatMap(e =>
+    e.of==="boundary" && e.level==="L1" && e.solid ? [e.solid.ring] : []);
+  for (const z of [250,1400,3300,4300,6800,8450]) {
+    const rings = horizontalWalls(f,z);
+    assert.ok(rings.length > 0 && Math.abs(areaOf(rings)-unionArea(rings)) < 0.01, "wall overlap at " + z);
+  }
+  for (const rings of [plan, scene, ...[0.01,1200,3999.99].map(z => horizontalWalls(f,z))]) {
+    assert.equal(countAt(rings,-20,-20),1);
+    assert.equal(countAt(rings,20,20),1);
+    assert.equal(countAt(rings,-60,-60),0);
+  }
+});
+
+test("a sloping return and a thicker low end join only over their common height", () => {
+  const input = twoRuns.replace("edge:S t:200", "edge:S t:300\n  top L1+1050")
+    .replace("edge:N t:200", "edge:N t:200\n  line X3,Y2 X4,Y2 z:L1\n  line X3,Y2-380 X4,Y2-380 z:R");
+  const f = derive(parse(input));
+  for (const z of [50,1049,1051,1200,3700]) {
+    const rings = horizontalWalls(f,z).filter(r=>r[0]!.x>7000);
+    assert.ok(Math.abs(unionArea(rings)-areaOf(rings)) < 0.01);
+    for (const x of [8975,9025,12975,13025]) {
+      assert.equal(countAt(rings,x,3000-z/10-20),1);
+      assert.equal(countAt(rings,x,3000-z/10+20),1);
+      assert.equal(countAt(rings,x,-25),z<1050 ? 1 : 0);
+    }
+  }
+});
+
+test("a curved rail at a three-way junction meets the outside wall without a wedge of double material",()=>{
+  const m=parse(`muro 2.0.0
+grid X 0 9600
+grid Y 0 12000 16500
+level L1 0 h:3000 slab:220
+level R 3600 slab:220
+space /out outside:1
+space /L1/a room X1..X2 Y1..Y2
+space /L1/b room X1..X2 Y2..Y3
+boundary /L1/a /out edge:W t:280
+  line X1,Y1 arc X1-1150,Y1+6000 X1,Y2
+boundary /L1/b /out edge:W t:280
+boundary /L1/a /L1/b t:120 h:1200 air:1
+  line X1,Y2 cubic 2400,0 2200,-1800 4800,-1800 cubic 7400,-1800 7200,0 X2,Y2`);
+  const f=derive(m,{cut:600});
+  const rings=f.plans[0]!.entities.flatMap(e=>e.of==="boundary" && e.class==="cut" &&
+    e.polygon?.some(p=>Math.abs(p.x)<400 && Math.abs(p.y-12000)<400) ? [e.polygon] : []);
+  assert.ok(rings.length>=4);
+  assert.ok(Math.abs(areaOf(rings)-unionArea(rings))<.01);
+  for (const x of [20,95,120]) for(const y of [11959.9,11960.1])
+    assert.equal(countAt(rings,x,y),1);
+});
+
+test("wall material stops at a sloping soffit across a high plan cut",()=>{
+  const f=derive(parse(`muro 2.0.0
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2400 slab:200
+level R 5000 slab:200
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/a /out edge:S t:200
+  top /roof
+roof /roof level:L1 type:shed eave-z:3000 rise:+X slope:3/14 t:200
+  outline X1-500,Y1-500 X2+500,Y1-500 X2+500,Y2+500 X1-500,Y2+500`),{cut:3550});
+  const wall=f.boundaries.find(w=>w.segment.edgeOfA==="S")!;
+  const pieces=f.plans[0]!.entities.flatMap(e=>e.class==="cut" && e.ref===wall.ref && e.polygon?[e.polygon]:[]);
+  assert.ok(pieces.length);
+  const ends=pieces.flat().map(p=>p.x);
+  assert.ok(ends.some(x=>Math.abs(x-3000)<.01));
+  assert.ok(Math.max(...ends)-Math.min(...ends)<3200);
 });

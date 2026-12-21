@@ -1,0 +1,7 @@
+{
+  "/joints/0/scope": "local",
+  "/joints/0/shapes/0/segments/0/end/x": 20,
+  "/joints/1/scope": "section",
+  "/joints/1/shapes/0/start/y": -20,
+  "/joints/1/shapes/0/segments/1/end/y": 0
+}

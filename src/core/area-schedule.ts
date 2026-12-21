@@ -28,6 +28,19 @@ export function areaSchedule(form: Form) {
   const implicitRoofSlabs = form.slabs.filter((slab) => slab.kind === "roof").map((slab) => ({
     space: slab.space, level: slab.level, areaM2: area(slab.outline) / 1e6,
   }));
+  if (form.storeys) {
+    // A shaped slab has one body per strip and no entry in form.slabs.
+    const byRoom = new Map<string, number>();
+    for (const body of form.storeys.bodies) {
+      if (body.of !== "slab" || body.kind !== "roof") continue;
+      byRoom.set(body.ref, (byRoom.get(body.ref) ?? 0) + area(body.cap ?? body.poly));
+    }
+    for (const room of form.storeys.rooms) {
+      const projection = byRoom.get(room.ref);
+      if (projection !== undefined)
+        implicitRoofSlabs.push({space:room.ref, level:room.level, areaM2:projection / 1e6});
+    }
+  }
   const columns = form.columns.map((column) => ({
     ref: column.ref, level: column.level, areaM2: column.w * column.d / 1e6,
     volumeM3: column.w * column.d * (column.z1 - column.z0) / 1e9,

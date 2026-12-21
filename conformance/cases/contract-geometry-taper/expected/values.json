@@ -1,0 +1,12 @@
+{
+  "/runs/0/form": "path",
+  "/runs/0/rise": 2600,
+  "/runs/0/riser": 200,
+  "/runs/0/width": 1000,
+  "/runs/0/parts/0/stations/0/left": {"x": 1000, "y": 2500},
+  "/runs/0/parts/0/stations/0/right": {"x": 1000, "y": 1500},
+  "/runs/0/solids/0/rect/y1": 1475,
+  "/runs/0/solids/0/rect/y2": 2525,
+  "/runs/0/solids/0/z1": 200,
+  "/runs/0/solids/11/z1": 2400
+}

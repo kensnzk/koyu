@@ -1,0 +1,14 @@
+{
+  "/openings/0/asset": "Pair",
+  "/openings/0/detail": "Entry",
+  "/openings/0/style": "sliding-double",
+  "/openings/0/w": 1800,
+  "/openings/0/z0": 100,
+  "/openings/0/z1": 2450,
+  "/openings/1/asset": "W",
+  "/openings/1/detail": "Bay",
+  "/openings/1/style": "fixed",
+  "/openings/1/w": 2200,
+  "/openings/1/z0": 780,
+  "/openings/1/z1": 2480
+}

@@ -6,8 +6,13 @@
 // 使い方:  koyu-mcp   (カレントディレクトリ基準の相対パスでファイルを指定)
 // エージェントのループ: layers で読む → write_layer で書く → check が門番 → doors/stats/light/site で帰結を確かめる
 
-import { mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { designSummary, details, geometry, geometryKinds } from "./mcp-form.js";
+import { semanticDiff } from "./diff.js";
+import type { FormOpening } from "./form.js";
+import { listDrawings, renderDrawings, diffDrawings } from "./drawing-file.js";
+import { isDrawingFile, writeLayer } from "./mcp-files.js";
 import { daylightInputs } from "./core/light.js";
 import {
   hasRegion,
@@ -45,7 +50,7 @@ import {
   type Model,
   type Space,
 } from "./model.js";
-import { componentSvgFiles, parseFile, parseFileWith } from "./parse-file.js";
+import { componentSvgFiles, parseFile, loadDrawingSet, checkDrawings } from "./parse-file.js";
 
 // ---- モデルの読み込みと要約 ----
 
@@ -68,23 +73,6 @@ function load(file: string): Model {
  */
 function layerFiles(model: Model): string[] {
   return [...model.layers];
-}
-
-/** A path as the filesystem sees it; the spelling if it cannot be resolved — the same rule as layer identity (`parse-file.ts`) */
-function real(path: string): string {
-  try {
-    return realpathSync.native(path);
-  } catch {
-    return path;
-  }
-}
-
-/** entryディレクトリ境界の検査 — 文字列prefixではなく相対パスで判定する (ADR-0013) */
-function assertInside(entryDir: string, targetDir: string): void {
-  const rel = relative(entryDir, targetDir);
-  if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
-    throw new Error("Cannot write outside the entry's directory");
-  }
 }
 
 function summarize(model: Model, file: string, by: readonly string[] = []): unknown {
@@ -116,6 +104,7 @@ function summarize(model: Model, file: string, by: readonly string[] = []): unkn
   const components = placedComponents(model).components;
   return {
     name: model.name,
+    design: designSummary(model),
     ...(model.mode ? { mode: model.mode } : {}),
     unit: model.unit,
     layers: layerFiles(model),
@@ -209,6 +198,10 @@ const FILE_PROP = {
 };
 const SHEET_PROPS = {
   ...FILE_PROP,
+  language: {type:"string",enum:["en","ja"]},
+  scale: {type:"number",exclusiveMinimum:0,description:"SVG units per model millimetre"},
+  openingDetails: {oneOf:[{type:"boolean"},{enum:["all","none"]},{type:"array",items:{type:"string"},minItems:1}],
+    description:"Show opening details or select door and window types by name"},
   drawingStyle: { type: "string", enum: DRAWING_STYLES, description: "Sheet palette (default: ink)" },
 };
 function optionalDrawingStyle(value: unknown): DrawingStyle | undefined {
@@ -247,10 +240,51 @@ const keys = (v: unknown, name: string): string[] => {
   return v as string[];
 };
 
+function optionalString(a: Json, key: string) {
+  return a[key] === undefined ? undefined : str(a[key],key);
+}
+
+function optionalFlag(a: Json, key: string) {
+  const v = a[key];
+  if (v !== undefined && typeof v !== "boolean") throw Error(key + " must be boolean");
+  return v;
+}
+
+function svgOptions(model: Model, args: Json) {
+  const {language, scale, openingDetails} = args;
+  if (language !== undefined && language !== "ja" && language !== "en") throw Error("language must be en or ja");
+  if (scale !== undefined && (typeof scale !== "number" || !Number.isFinite(scale) || scale <= 0))
+    throw Error("scale must be a positive number of SVG units per millimetre");
+  function selection() {
+    if (openingDetails === undefined || typeof openingDetails === "boolean") return openingDetails;
+    if (openingDetails === "all" || openingDetails === "none") return openingDetails === "all";
+    const names = keys(openingDetails, "openingDetails");
+    if (!names.length) throw Error("Select at least one opening type");
+    const assets = new Set(names);
+    for (const name of names) {
+      const asset = model.assets.get(name);
+      if (!asset || asset.kind === "component") throw Error("Unknown opening asset " + name);
+    }
+    return (o: Readonly<FormOpening>) => !!o.asset && assets.has(o.asset);
+  }
+  return {drawingStyle: optionalDrawingStyle(args.drawingStyle), language: language as "ja"|"en"|undefined,
+    scale, openingDetails:selection(), jointDetails: optionalFlag(args,"jointDetails")};
+}
+
+function probe(value: unknown) {
+  if (value === undefined) return;
+  if (value === null || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some(k => k !== "x" && k !== "y"))
+    throw Error("point needs only x and y");
+  const {x,y} = value as Json;
+  if (typeof x !== "number" || !Number.isFinite(x) || typeof y !== "number" || !Number.isFinite(y))
+    throw Error("point needs finite x and y coordinates in millimetres");
+  return {x,y};
+}
+
 const TOOLS: Record<string, Tool> = {
   model_summary: {
     description:
-      "Summary of the building: name, levels, layer composition, zones, reusable assets, placed components, areas, and check counts. Call this first. Pass by:[\"lease.category\"] to also get floor area grouped by those attribute keys",
+      "Summary of the building, including paths, levels, layers, zones, opening types, component placements, roofs, details, areas and check counts. Call this first. Pass by:[\"lease.category\"] to also get floor area grouped by those attribute keys",
     schema: {
       type: "object",
       properties: {
@@ -271,10 +305,12 @@ const TOOLS: Record<string, Tool> = {
   },
   check: {
     description:
-      "The gatekeeper of the build: composes the layers and checks structural consistency. Errors and warnings carry layer:line. Call it after every edit. **This says nothing about architectural soundness** — that is the validate tool",
+      "For a drawing entry, preflights all configured pages. For a building, composes the layers and checks structural consistency. Errors and warnings carry layer:line. Call it after every edit. **This says nothing about architectural soundness** — that is the validate tool",
     schema: { type: "object", properties: FILE_PROP, required: ["file"] },
     run: (a) => {
-      const m = load(str(a.file, "file"));
+      const file = str(a.file, "file");
+      if (isDrawingFile(file)) return checkDrawings(file);
+      const m = load(file);
       const r = check(m);
       return {
         ok: r.errors.length === 0,
@@ -293,53 +329,29 @@ const TOOLS: Record<string, Tool> = {
     schema: { type: "object", properties: FILE_PROP, required: ["file"] },
     run: (a) => {
       const file = str(a.file, "file");
-      const m = load(file);
-      return layerFiles(m).map((f) => ({ file: f, source: readFileSync(f, "utf8") }));
+      if (isDrawingFile(file)) {
+        const set = loadDrawingSet(file);
+        return [...set.files, ...set.model.layers].map(f => ({
+          file: f, kind: set.files.includes(f) ? "drawing" : "building", source: readFileSync(f, "utf8"),
+        }));
+      }
+      return layerFiles(load(file)).map((f) => ({ file: f, source: readFileSync(f, "utf8") }));
     },
   },
   write_layer: {
     description:
-      "Checks a layer (.muro file) before replacing it. Content that would make the composition unparsable is never written (the original stays intact). Check errors are returned but the write still happens, so that an edit spanning several layers can be made in steps — fix it and write again. History is left to git",
+      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors in muro 2.0.0. Check written before proceeding.",
     schema: {
       type: "object",
       properties: {
         ...FILE_PROP,
         layer: { type: "string", description: "Path of the .muro file to write (relative to the entry, or absolute)" },
         content: { type: "string", description: "The full text of the layer (a whole-file replacement)" },
+        allowErrors: { type: "boolean", description: "Allow an intermediate structural error on a building entry only. Defaults to true for legacy building versions before 2.0." },
       },
       required: ["file", "layer", "content"],
     },
-    run: (a) => {
-      const file = str(a.file, "file");
-      const content = str(a.content, "content");
-      // Resolve to the real path: it stops a spelling that goes through a symlink from slipping
-      // past the boundary check, and it matches the identity the composition counts layers by
-      // (mismatch would make the gatekeeper validate stale content)
-      const entryDir = real(resolve(dirname(resolve(file))));
-      const target = resolve(entryDir, str(a.layer, "layer"));
-      if (!target.endsWith(".muro")) throw new Error("Only .muro files can be written");
-      assertInside(entryDir, real(dirname(target)));
-      // 門番は書き込みの前 — 差し替え内容で仮想合成し、parse不能なら原本に触れない (ADR-0013)。
-      // 合成に参加しないファイルの内容は検証されない (importされた時のcheckが捕まえる)
-      let m: Model;
-      try {
-        m = parseFileWith(resolve(file), (p) => (p === target ? content : undefined));
-      } catch (e) {
-        return {
-          written: false,
-          target,
-          ok: false,
-          parseError: e instanceof Error ? e.message : String(e),
-        };
-      }
-      const r = check(m);
-      mkdirSync(dirname(target), { recursive: true });
-      assertInside(realpathSync(entryDir), realpathSync(dirname(target))); // symlink経由の脱出も塞ぐ
-      const tmp = `${target}.tmp-${process.pid}`;
-      writeFileSync(tmp, content);
-      renameSync(tmp, target); // 同一ディレクトリ内のrename — 中途半端なファイルを残さない
-      return { written: target, ok: r.errors.length === 0, spaces: m.spaces.size, ...r };
-    },
+    run: (a) => writeLayer(str(a.file, "file"), str(a.layer, "layer"), str(a.content, "content"), a.allowErrors),
   },
   new_uids: {
     description:
@@ -465,17 +477,66 @@ const TOOLS: Record<string, Tool> = {
       };
     },
   },
+  drawings: {
+    description: "List the source, resolved sheets, settings, selections and references. Set check to preflight all pages.",
+    schema: { type: "object", properties: {...FILE_PROP, check:{type:"boolean"}}, required:["file"] },
+    run: a => {
+      const file = str(a.file,"file");
+      const review = optionalFlag(a,"check");
+      const set = loadDrawingSet(file);
+      return {...listDrawings(set), frames:Object.fromEntries(set.frames), ...(review && {report:checkDrawings(set)})};
+    },
+  },
+  sheet: {
+    description: "Render one numbered sheet as SVG. Page is one-based within this drawing, default 1.",
+    schema: { type:"object", properties:{...FILE_PROP,id:{type:"string"},page:{type:"integer",minimum:1}}, required:["file","id"] },
+    run: a => {
+      const file = str(a.file,"file"), id = str(a.id,"id");
+      const page = a.page === undefined ? 1 : a.page;
+      if (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1) throw Error("Invalid page");
+      const sheets = renderDrawings(file,id);
+      const svg = [...sheets.values()][page-1];
+      if (!svg) throw Error(id+" has "+sheets.size+" page(s)");
+      return svg;
+    },
+  },
+  geometry: {
+    description: "Read measured Form geometry by kind, level or reference. A space point queries actual elevations in world mm. Request bodies for one ref to read the per-vertex rings.",
+    schema: { type:"object", properties:{...FILE_PROP, kind:{type:"string",enum:geometryKinds},
+      level:{type:"string"}, ref:{type:"string"}, includeBodies:{type:"boolean"},
+      point:{type:"object",additionalProperties:false,properties:{x:{type:"number"},y:{type:"number"}},required:["x","y"]},
+    }, required:["file","kind"] },
+    run: a => geometry(load(str(a.file,"file")), {kind:str(a.kind,"kind"), level:optionalString(a,"level"),
+      ref:optionalString(a,"ref"),includeBodies:optionalFlag(a,"includeBodies"),point:probe(a.point)}),
+  },
+  details: {
+    description: "Retrieve written detail rows, bound openings, room ceilings, joints, host dimensions and replacement windows. Filter by definition name or placed ref.",
+    schema: { type:"object", properties:{...FILE_PROP, name:{type:"string"},ref:{type:"string"}},required:["file"] },
+    run: a => details(load(str(a.file,"file")),optionalString(a,"name"),optionalString(a,"ref")),
+  },
+  diff: {
+    description: "Compare two building entries or two drawing sets. Drawing comparisons include the semantic building difference and affected pages.",
+    schema: { type:"object", properties:{...FILE_PROP,after:{type:"string",description:"Revised entry path"}},required:["file","after"] },
+    run: a => {
+      const file = str(a.file,"file"), after = str(a.after,"after");
+      const drawing = isDrawingFile(file);
+      if (drawing !== isDrawingFile(after)) throw Error("Compare two buildings or two drawing sets");
+      if (!drawing) return semanticDiff(load(file),load(after));
+      const left = loadDrawingSet(file), right = loadDrawingSet(after);
+      return {...diffDrawings(left,right), model: semanticDiff(left.model,right.model)};
+    },
+  },
   plan_svg: {
     description: "Generates and returns the plan SVG for a level (form is generated, not written — the lowest level doubles as the site plan)",
     schema: {
       type: "object",
-      properties: { ...SHEET_PROPS, level: { type: "string", description: "Level name (e.g. L5)" } },
+      properties: { ...SHEET_PROPS, jointDetails:{type:"boolean"}, level: { type: "string", description: "Level name (e.g. L5)" } },
       required: ["file", "level"],
     },
     run: (a) => {
       const model = load(str(a.file, "file"));
       const level = str(a.level, "level");
-      return svgPlan(model, { level, drawingStyle: optionalDrawingStyle(a.drawingStyle), componentSvgs: componentSvgFiles(model, level) });
+      return svgPlan(model, { level, ...svgOptions(model,a), componentSvgs: componentSvgFiles(model, level) });
     },
   },
   section_svg: {
@@ -485,6 +546,7 @@ const TOOLS: Record<string, Tool> = {
       type: "object",
       properties: {
         ...SHEET_PROPS,
+        jointDetails:{type:"boolean"},
         at: {
           type: "string",
           description: "Grid reference for the cut — X3, 01+450, Y3′-600. A plane on a grid line usually runs along a wall; offset it to cut through the rooms",
@@ -500,7 +562,7 @@ const TOOLS: Record<string, Tool> = {
     run: (a) => {
       const model = load(str(a.file, "file"));
       const at = str(a.at, "at");
-      const options = { atRef: at, drawingStyle: optionalDrawingStyle(a.drawingStyle) };
+      const options = { atRef: at, ...svgOptions(model,a) };
       if (namedAxisGeometry(model, at)) {
         if (a.look !== undefined && a.look !== "left" && a.look !== "right") throw new Error("A named axis is viewed to its left or right");
         return svgSection(model, { ...options, cut: referenceCut(model, at, a.look === "right")! });
@@ -537,15 +599,18 @@ const TOOLS: Record<string, Tool> = {
       },
       required: ["file", "face"],
     },
-    run: (a) => svgElevation(load(str(a.file, "file")), {
-      face: edge(a.face, "face"), frame: a.frame === undefined ? undefined : str(a.frame, "frame"),
-      drawingStyle: optionalDrawingStyle(a.drawingStyle),
-    }),
+    run: (a) => {
+      const model = load(str(a.file, "file"));
+      return svgElevation(model, {face:edge(a.face,"face"),frame:optionalString(a,"frame"),...svgOptions(model,a)});
+    },
   },
   canonical_json: {
     description: "The canonical JSON (machine format — one composed model, byte-stable). The ground for diffing and for external connections",
     schema: { type: "object", properties: FILE_PROP, required: ["file"] },
-    run: (a) => JSON.parse(toCanonical(load(str(a.file, "file")))),
+    // Only indentation differs on the wire. Parsing into an object would
+    // reorder numeric-looking asset and level names before the reply.
+    run: a => toCanonical(load(str(a.file, "file"))).trimEnd()
+      .replace(/^(?:  )+/gm, spaces => spaces.slice(spaces.length / 2)),
   },
 };
 
@@ -591,7 +656,7 @@ function handle(msg: Json): void {
           },
         },
         instructions:
-          "Server for koyu, a space-first architectural description. Grasp the building with model_summary, read the original layers with layers, and edit with write_layer. check is the gatekeeper of the build and returns errors tagged layer:line — it guarantees structural consistency only. validate delivers the architectural verdicts, which are a separate and unfrozen surface. doors/light/site/spaces are different questions put to the same description. Form (the drawings — plan_svg, section_svg, elevation_svg) is generated, never written.",
+          "Use model_summary for a building, geometry for measured bodies, and details for placements. Use drawings and sheet for a drawing set. Read layers before write_layer and inspect written. A drawing entry checks all pages including edits to its building. Use check as the consistency gatekeeper, validate for assessment, and diff for revisions.",
       });
       return;
     }
@@ -603,20 +668,25 @@ function handle(msg: Json): void {
         tools: Object.entries(TOOLS).map(([name, t]) => ({
           name,
           description: t.description,
-          inputSchema: t.schema,
+          inputSchema: { ...t.schema, additionalProperties: false },
         })),
       });
       return;
     }
     case "tools/call": {
       const name = params.name as string;
-      const tool = TOOLS[name];
+      const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
       if (!tool) {
         rpcError(id, -32602, `Unknown tool: ${name}`);
         return;
       }
       try {
-        const out = tool.run((params.arguments ?? {}) as Json);
+        const args = (params.arguments ?? {}) as Json;
+        const properties = tool.schema.properties as Json;
+        for (const key of Object.keys(args)) {
+          if (!Object.hasOwn(properties, key)) throw Error("Unknown argument " + key + " for " + name);
+        }
+        const out = tool.run(args);
         const text = typeof out === "string" ? out : JSON.stringify(out, null, 1);
         result(id, { content: [{ type: "text", text }] });
       } catch (e) {
@@ -654,4 +724,10 @@ process.stdin.on("data", (chunk: string) => {
     }
   }
 });
-process.stdin.on("end", () => process.exit(0));
+// stdout may still hold a large JSON response when the client closes stdin.
+// Let Node drain pending writes. Accept a complete final request without LF.
+process.stdin.on("end", () => {
+  if (!buf.trim()) return;
+  try { handle(JSON.parse(buf) as Json); }
+  catch { /* Same malformed-line policy as the streaming reader. */ }
+});

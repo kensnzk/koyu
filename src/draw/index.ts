@@ -9,6 +9,7 @@
 
 export { DRAWING_STYLES, type DrawingSheet, type DrawingStyle } from "./sheet.js";
 export { prepareDrawings } from "./prepare.js";
+export { detailSheet } from "./detail.js";
 export { planSheet, svgPlan, type PlanOptions } from "./plan.js";
 export {
   planMarks,

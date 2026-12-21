@@ -1,0 +1,9 @@
+muro 2.0.0
+grid X 0 4000
+grid Y 0 6000
+level L1 0 h:3200 slab:200
+space /L1/r room X1..X2 Y1..Y2
+  area X1..X2 Y1..Y1+1000 name:Ceiling ceiling-z:L1+2800
+  area X1..X2 Y1..Y1+1000 name:Desk floor-z:L1+100
+space /out outside:1
+boundary /L1/r /out

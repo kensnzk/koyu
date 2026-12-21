@@ -31,7 +31,9 @@ The key order is fixed.
 | `axes` | if an `axis` is declared | axis name → pair of primary grid-point references |
 | `levels` | **always** | name → `{ z, h?, slab?, underground? }`; keys in collation order |
 | `roofs` | if declared | path → level, roof parameters, grid-relative outline, holes and panels |
+| `details` | if declared | name → `{ rows }` or `{ joint: true, rows }` in collation order. Each row is an array of tokens after quote and comment processing. Row order preserves expression dependencies and drawing order. |
 | `assets` | if declared | name → `{ kind, attrs? }`; keys in collation order |
+| `paths` | if declared | path → `{ start, steps }`. Each step preserves its kind, control points and end reference. |
 | `polygons` | if declared | path → `[[x, y], …]`; keys in collation order |
 | `columns` | if declared | an array, **in declaration order** |
 | `beams` / `foundations` | if declared | path → section, grid references and level-relative elevations |
@@ -128,7 +130,7 @@ A rotated orthogonal grid adds one entry per declaration in `frames`. The frame 
 
 ## roofs, beams and foundations
 
-These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written level-relative height. The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.0 must also support the declared Muro edition before interpreting these fields.
+These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written height. In muro 2.0.0 a `surface` contains ordered rows of grid-point strings with heights. The `cover:partial` setting adds `partial: true`. A `trim` carries its side, curve path and signed offset in `dy` for every side. The rows retain the controls of the [bicubic surface](../muro/roof.md#bicubic-surfaces). The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.0 must also support the declared Muro edition before interpreting these fields.
 
 ## zones
 
@@ -162,7 +164,9 @@ A zone carries attributes only. No region, no type.
 | `holes` | for a cell with inner perimeters | one array of corner references per hole, normalized in the same way as `cell`, then sorted by the normalized reference sequences |
 | `at` | for rectangular allocations | four grid names. **A flat quadruple for a single rectangle, an array of quadruples for several**, sorted by canonical content |
 | `attrs` | if there are attributes | keys in collation order |
-| `areas` | if `area` was written | an array of `{ at, attrs? }` in canonical content order |
+| `profiles` | for a sloping floor or ceiling | `floor` and/or `ceiling`, each an ordered list of grid and elevation pairs |
+| `stair` | for explicit [stair rows](../muro/vertical-circulation.md) | `{ parts, build?, attachments }`. Parts keep flight and landing order. Flight widths are millimetres or ordered `{ riser, mm }` stations. Construction fields form `build`. Attachments keep their labels, detail names and selectors. |
+| `areas` | if `area` was written | an array of [area](../muro/area.md#canonical-json) entries in canonical content order, each with exactly one of `at`, `cell` or `path` and optional `attrs` |
 
 The quadruple is `[X start, Y start, X end, Y end]`. A reversed notation (`X2..X1`) is normalised to ascending coordinates.
 
@@ -195,7 +199,11 @@ A component placement is represented entirely by ordinary area attributes: `name
 | `t` | if written | wall thickness in mm |
 | `air` | only when true | `true`. Something that does not enclose (a rail, a fence) |
 | `edge` | if written | `N` / `E` / `S` / `W` — narrows the segments to one face seen from a |
-| `line` | if written | the endpoint pair of a drawn line, **as grid words**, in ascending resolved coordinates |
+| `route` | for a wall path | a path reference or an inline `{ start, steps }` |
+| `stations` | for successive wall sections | ordered arrays `[height, from, to]` with an optional fourth entry for the route |
+| `bottom` / `top` | for explicit wall limits | written height reference, including a roof reference at the top |
+| `attachments` | for [wall connections](../muro/detail.md#wall-connections) | sorted rows with label, detail, room, station `at`, span, scope and any selectors. Source locations are omitted. |
+| `line` | for a straight drawn line | the endpoint pair of a drawn line, **as grid words**, in ascending resolved coordinates |
 | `attrs` | if there are attributes | `spec`, `fire`, `h`, … |
 | `openings` | if there are openings | canonical content order |
 | `segs` | if there are `seg`s | canonical content order |
@@ -227,12 +235,25 @@ A boundary with a drawn line.
 
 **Default boundaries do not appear here.** Touching spaces default to a wall, but canonical JSON holds only the written composition.
 
+Boundary `attachments` hold the sorted [joint placements](../muro/detail.md#wall-connections).
+Each row keeps the label, detail, adjacent room, station fraction, span,
+scope and any named targets. Resolved dimensions belong to the Form.
+
 ## openings
+
+A bound opening includes its resolved `w` and `h`. When written, `scope` and `insert` are fields on the opening. The resolved host geometry and section cuts stay out of the source document. Its bottom and top above the floor come from the referenced detail.
+
+An opening can carry both `ref` and `detail`. A default on the type
+remains in the asset's `attrs.detail`. The composed opening includes the
+effective detail name whether inherited or written at the placement.
 
 | Key | Present | Content |
 |---|---|---|
 | `kind` | **always** | `door` / `window` |
+| `scope` | if written | apply the opening alone or check the ceiling as well |
+| `insert` | if written | orientation of the placed replacement in general views |
 | `ref` | when an asset is used | the asset name |
+| `detail` | when a [detail](../muro/detail.md) supplies `w` and `h` | the definition name. A space keeps its ceiling reference in `attrs.detail`. |
 | `w` | **always** | width in mm |
 | `h` | if written | height in mm |
 | `at` | **always** | **a number for a ratio, a string such as `from-start:150` or `from-end:0` for a gap, a grid reference string through 1.8**. Unwritten it is `0.5` |
@@ -258,6 +279,46 @@ A boundary with a drawn line.
 
 A `seg` is an uncounted segment — it appears in no area and no graph, and carries only an override over an interval.
 
+## Nested record keys
+
+The `canonical.nested` section of `@kensnzk/koyu/schema.json` lists the
+fields that can occur in each record. Map keys supplied by authors, such
+as space paths and detail names, are data. In a frame, substitute each
+of its two axis letters for `{axis}`. Lists of keys include optional
+fields and alternatives. A path step, for example, carries `via` only
+on an arc, and `c1` and `c2` only on a cubic.
+
+| Record | Possible fields |
+|---|---|
+| `origin` | `epsg` `easting` `northing` `elevation` `vertical` |
+| `grid` | `X` `Y` `namesX` `namesY` `slopeY` |
+| `frames` | `at` `angle` `{axis}` `names{axis}` |
+| `zones` | `attrs` |
+| `assets` | `kind` `attrs` |
+| `columns.sections` | `levels` `w` `d` |
+| `beams` | `level` `top` `from` `to` `w` `d` |
+| `foundations` | `level` `top` `t` `type` `at` `frame` `from` `to` `w` `d` `outline` |
+| `roofs` | `level` `type` `eaveZ` `highZ` `rise` `ridgeAxis` `slope` `thickness` `outline` `holes` `faces` `surface` `tolerance` `trim` `partial` `lining` `attrs` |
+| `roofs.trim` | `side` `curve` `dy` |
+| `roofs.lining` | `gap` `t` |
+| `paths` | `start` `steps` |
+| `paths.steps` | `kind` `end` `via` `c1` `c2` |
+| `details` | `rows` `joint` |
+| `spaces.areas` | `at` `cell` `path` `attrs` |
+| `spaces.profiles` | `floor` `ceiling` |
+| `boundaries.attachments` | `label` `detail` `room` `at` `span` `scope` `edge` `area` `roof` `member` `corner` |
+| `spaces.stair` | `parts` `build` `attachments` |
+| `stair.build` | `waist` `rail` `post` `wall` `curb` `clearance` `side` |
+| `stair.attachments` | `label` `detail` `at` `scope` `side` `on` |
+| `flight` | `kind` `name` `path` `width` `risers` |
+| `flight.width` | `riser` `mm` |
+| `landing` | `kind` `name` `path` `z` |
+
+A [stair part](index.md#stair-rows) selects `flight` or `landing` by
+`kind`. The `flight.width` record describes each station of a variable
+width. A constant width remains a number. Inline wall routes use the
+same keys as paths.
+
 ## Neighbouring pages
 
 - [Canonical JSON](index.md) — the three stability rules and the byte-level norms
@@ -265,3 +326,5 @@ A `seg` is an uncounted segment — it appears in no area and no graph, and carr
 - [boundary](../muro/boundary.md) / [space](../muro/space.md) — the notation that produces this
 - [seg](../muro/seg.md) / [area](../muro/area.md) — uncounted segments
 - [column](../muro/column.md) — why declaration order is meaning
+
+In muro 2.0.0 `paths` maps an address to its written `start` and ordered `steps`. A boundary `route` is a path address or an inline chain. The two-point cut keeps its `line` field. A station records height, start and end. A space profile retains grid and level references. Detail rows keep their source order, with opening fields sorted by key. Sampled body vertices and projected drawing commands stay out of canonical JSON.

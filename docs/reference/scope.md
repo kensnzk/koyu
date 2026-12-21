@@ -58,6 +58,30 @@ Even the types are separate. Core returns `Diagnostic { code, severity }`; valid
 
 **Overlap in section belongs to core because it is the sectional case of overlap in plan.** A ceiling below and a floor above occupying the same z is the same kind of contradiction as two space regions overlapping, and no single shape can be made from it. Architectural judgements about height — storey height, eaves height, setback envelopes — are not guaranteed; those are the validation face.
 
+The top-level [detail name](muro/detail.md) can use Japanese characters. References resolve by the same NFC spelling across layers. A detail supplies only its declared opening and ceiling dimensions to the building. The host checks are [OPN11](diagnostics/opn.md#opn11), [OPN12](diagnostics/opn.md#opn12), [OPN13](diagnostics/opn.md#opn13) and [HGT06](diagnostics/hgt.md#hgt06). A detail can also read wall and ceiling dimensions, and replace a selected [plan strip](form/plan.md#detail-replacement) or [section cut](form/section.md#detail-replacement). Two projections of one part share a material and a checked transverse interval. A selected floor or ceiling span must meet the room finish in the requested section. Core does not infer full material continuity or three-dimensional extent from paths.
+
+An [opening elevation](muro/detail.md#opening-elevations) shares its horizontal extent with the plan and its vertical extent with the section for each jointly declared part.
+
+A type and a detail on the same opening must agree on the stated dimensions.
+The [matching rules](muro/asset.md#local-details-on-a-type-or-placement) also
+apply when a stronger layer changes the type.
+
+Muro 2.0.0 resolves door and window defaults from the [composed asset](muro/asset.md).
+A placement can override individual values, so the type name alone does
+not guarantee identical dimensions across placements.
+
+The [drawing selection](api/index.md#opening-details-on-each-sheet)
+controls which local drawings replace the ordinary cuts and which fronts appear in visible openings.
+All sheets share the opening dimensions and building bodies.
+A [drawing set](cli/sheet.md) adds sheet frames, plan tags and opening schedules. Codes match within a set. The tag layout does not test every possible collision with drawn geometry.
+The sheet command checks the referenced building, view boxes and [title block labels](drawing.md#drawing-entries-and-reusable-frames).
+[Sheet language and notes](drawing.md#sheet-language-and-annotations) affect the printed page. Language selection leaves the building and its canonical form unchanged.
+The [drawing checks](drawing.md#drawing-checks) also compare placements, cuts, schedules and the scene.
+The building check alone does not assess paper layout or title text.
+Imported [DXF and PDF frames](drawing.md#existing-drawing-frames)
+supply paper artwork for SVG and PDF output. The processor reads no building information
+from these resources.
+
 ## What is not guaranteed
 
 **Daylight, area ratios, floor area ratio, envelope continuity, whether a stair is climbable, whether a door can physically be installed, means of escape, street frontage — and every other question of architectural validity.** Plus **the meaning of [carried-tier](muro/attributes.md) attributes**.
@@ -90,7 +114,7 @@ Core holds the questions of quantity and graph. **It just never says pass or fai
 |---|---|---|
 | Daylight | floor area and effective window area | whether it meets 1/7 (`koyu.schematic.daylight.ratio`) |
 | Site | site area, frontage length, building area, total floor area and their ratios | 2m of frontage (`koyu.schematic.site.frontage`), escape beyond the line (`koyu.schematic.site.escape`) |
-| Vertical runs | riser count, riser, going, slope | whether it is cramped (`koyu.schematic.stair.proportion`), whether the slope is acceptable (`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`) |
+| Vertical runs | riser count, riser, going, slope, [named stair geometry and written clearance](form/vertical-runs.md#stair-construction) | whether it is cramped (`koyu.schematic.stair.proportion`), whether the slope is acceptable (`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`) |
 | Envelope | outline runs no declared boundary reaches, and the default wall on them | whether the building should be open there instead |
 | Circulation | the minimum-door route and passability | whether you can reach the outside (`access.*`) |
 | Columns and openings | [column](muro/column.md) dimensions and centres from grid intersections or explicit offsets, openings on a segment | whether they collide (`koyu.schematic.column.blocksdoor`) |

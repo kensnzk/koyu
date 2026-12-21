@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/index.md"],
+  "why": "One 1400 by 1550 mm pane has an 8 mm transverse interval from 15 to 23 mm. The opening starts 650 mm above a 100 mm floor. In the elevation the semicircle and cubic have two endpoints after the start, so the third vertex names the cubic end."
+}

@@ -21,10 +21,15 @@ Omitted, it is `at:0.5` (the middle). `at` points at the opening's **center**.
 | [OPN08](#opn08) | error | An explicit opening position runs off the segment |
 | [OPN09](#opn09) | error | The opening operation belongs to the other opening kind |
 | [OPN10](#opn10) | error | A curtain-wall panel count is incompatible or fractional |
+| [OPN11](#opn11) | error | The wall must contain the specified opening height |
+| [OPN12](#opn12) | error | A detail disagrees with its host or lacks the selected scope or seams |
+| [OPN13](#opn13) | error | An opening crosses the finished floor or ceiling of an adjacent space |
 
 A `seg` follows the same placement rules, and [SEG04–SEG08](seg.md) correspond one to one with OPN04–OPN08. An opening on a vertical boundary (`stair`, `shaft`, `void`) is not interpreted, which [VRT05](vrt.md#vrt05) says. How to get a code is on [Reading a diagnostic](reading.md).
 
 **An opening that could not be placed receives no further check.** One that failed on any of OPN04–OPN08 is not examined for its `hinge` axis (OPN01), and drops out of the population for overlap (OPN02). You cannot ask the direction or the distance of something that has no position.
+
+For a [curved run](../muro/paths.md), OPN02 compares centre distances measured along the path. OPN06 checks width against the same run length and OPN08 measures the gap from the selected end of that run.
 
 Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code.
 
@@ -268,3 +273,87 @@ not round or infer a different layout.
 
 **Fix** — write a positive whole count on a curtain-wall window, or remove `panels:`. When the
 value comes from an asset, correct the asset; unchanged instances are not reported again.
+
+## OPN11 — opening outside a wall {#opn11}
+
+`error`
+
+```muro-bad
+muro 2.0.0
+grid X 0 4000
+grid Y 0 3000
+level L1 100 h:2600 slab:150
+space /L1/r room X1..X2 Y1..Y2
+space /out outside:1
+detail A
+  plan point L 0,0
+  plan point R 1200,0
+  section point S 0,500
+  section point H 0,3500
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line p glass L R
+  section line s glass S H
+boundary /L1/r /out
+  window detail:A edge:S
+```
+
+In muro 2.0.0 a written door height or an explicit sill fixes the opening
+head, including a height inherited from a door type. The bottom plus the
+height must fit the storey. A door with no sill starts at the level.
+An explicit wall top uses the surface checks. A [detail](../muro/detail.md)
+requires a solid wall with a known height. Place its bottom at or above
+FL and its head at or below the wall top. Check the boundary kind, level
+and section coordinates.
+
+## OPN12 — detail inconsistent at an opening {#opn12}
+
+`error`
+
+```muro-bad
+muro 2.0.0
+grid X 0 4000
+grid Y 0 3000
+level L1 0 h:2800 slab:150
+space /L1/r room X1..X2 Y1..Y2
+space /out outside:1
+detail A
+  plan point L 0,0
+  plan point R 1200,0
+  plan point P -20,-110
+  plan point Q -20,110
+  match wall.faces P Q
+  plan line edge base P Q
+  plan line p glass L R
+  section point S 0,500
+  section point H 0,2100
+  section line s glass S H
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+boundary /L1/r /out t:300
+  window detail:A edge:S name:W
+```
+
+The two marked faces span 220 mm on a 300 mm wall. Read `-host.half` and `host.half` at these points. The same check compares an included ceiling with the room, checks the requested group and replacement edges, and evaluates lengths and paths at the host. Correct the [detail or its application](../muro/detail.md). The diagnostic identifies the opening and both sides of the boundary.
+The reported file and line locate the placement. For an imported expression
+or arc, the message also gives the file and line of the failing instruction.
+
+## OPN13 — opening crosses the finished floor or ceiling {#opn13}
+
+`error`
+
+```muro-bad
+muro 2.0.0
+grid X 0 6000
+grid Y 0 5000
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+space /out outside:1
+space /L1/a room X1..X2 Y1..Y2
+  floor X1,L1 X2,L1+300
+boundary /L1/a /out edge:S t:200
+  door w:900 h:2100
+boundary /L1/a /out edge:N
+boundary /L1/a /out edge:E
+boundary /L1/a /out edge:W
+```
+
+The floor rises across the door. In muro 2.0.0, for rooms with explicit finish geometry the check intersects the sill and head footprints with each adjacent floor and ceiling cell. This includes the underside of a [roof lining](../muro/roof.md) where one is fitted. A floor above the sill or a ceiling below the head by more than the [length tolerance](../form/index.md) fails. The message identifies the opening, room, face and largest penetration in millimetres. Check the entire width. Provide a matching landing, set the opening bottom with `sill`, or revise the profile. The check only covers derived faces and frames. It does not check clearances for moving leaves.

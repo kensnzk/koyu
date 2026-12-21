@@ -104,6 +104,11 @@ offset is capped at half the landing depth.
 
 **The rail branch comes before the class filter.** A rail stands 1100 high against a plane cutting at 1200, so every rail interval is classified `below`. Asking the class first draws no handrail and no fence at all, silently.
 
+When a wall ends partway up a fitted rail, the join can split the rail into
+stacked bodies. The plan uses the highest visible axis of that span. It joins
+consecutive spans of the same boundary and class where their ends meet.
+The plan draws posts at both ends of each continuous run, including on curves.
+
 ## Getting back to what was written
 
 A mark's `written` gives its place in **canonical boundary order** — the order `canonicalBoundaryOrder(model)` returns, never an index into `model.boundaries`. Declaration order is information the canonical form discards, so indexing by it reads another boundary's `spec` and nothing throws.

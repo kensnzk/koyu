@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/asset.md", "docs/reference/muro/composition.md"],
+  "why": "The left door inherits the stronger width of 1100 mm. The right door states 900 mm at its placement."
+}

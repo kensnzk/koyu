@@ -1,0 +1,22 @@
+muro 2.0.0
+grid X 0 2000
+grid Y 0 6500
+level L1 0 h:2900 slab:200
+level L2 3400 h:2900 slab:200
+detail Base joint
+  let thickness 20
+  section part Trim stone 0,0 thickness,0 thickness,90 0,90
+detail Tread joint
+  use finish Base thickness
+  section part Facing stone 0,-finish host.tread,-finish host.tread,0 0,0
+space /L1/s X1..X2 Y1..Y2 stair:N
+  attach tread Tread at:start scope:section
+space /L2/s X1..X2 Y1..Y2
+stack s L1..L2 type:stair
+space /out outside:1
+boundary /L1/s /out edge:S
+  attach base Base scope:local
+boundary /L1/s /out edge:N
+boundary /L1/s /out edge:W
+boundary /L1/s /out edge:E
+boundary /L2/s /out

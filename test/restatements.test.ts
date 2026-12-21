@@ -33,6 +33,7 @@ import {
 } from "../src/core/model.js";
 import { SCHEMATIC_RULES } from "../src/validate/builtin/index.js";
 import { ATTR_LEDGER } from "../src/core/vocabulary.js";
+import { ROW_FIELDS } from "../src/core/row-fields.js";
 
 /** Fences holding muro that is meant to be spelled correctly. */
 const CHECKED_MURO_FENCES = new Set(["muro", "muro-part", "muro-warn", "muro-fail", "muro-caution"]);
@@ -146,9 +147,7 @@ const BLOCKS = governedBlocks();
 
 /**
  * Three or more version-shaped tokens with nothing but separators between
- * them. Single digit either side, because that is what a language version is —
- * `1097.80 m2` and `36.4%` are not versions, and requiring the shape keeps
- * them out without an exclusion list.
+ * them. Include a patch number when present.
  *
  * The separators have to cover how the docs actually write a list. Narrower
  * ones missed real drift: `**0.1 / 0.2 / …**` in diagnostics/ver.md and
@@ -156,7 +155,7 @@ const BLOCKS = governedBlocks();
  * until backticks, slashes, asterisks and the word "and" were allowed
  * between the tokens.
  */
-const VERSION_RUN = /\b\d\.\d\b(?:(?:[\s,'"`*/[\]]|\band\b|\bor\b)+\b\d\.\d\b){2,}/g;
+const VERSION_RUN = /\b\d+\.\d+(?:\.\d+)?\b(?:(?:[\s,'"`*/[\]]|\band\b|\bor\b)+\b\d+\.\d+(?:\.\d+)?\b){2,}/g;
 
 test("a list of accepted language versions equals SUPPORTED_LANGUAGE_VERSIONS", () => {
   const expected = SUPPORTED_LANGUAGE_VERSIONS.join(" ");
@@ -168,7 +167,7 @@ test("a list of accepted language versions equals SUPPORTED_LANGUAGE_VERSIONS", 
       // put something in front of it — `console.log(DEFAULT, SUPPORTED)`
       // prints the default version and then the list, and joining a fence
       // back together makes those one run.
-      const written = (run.match(/\d\.\d/g) ?? []).join(" ");
+      const written = (run.match(/\d+\.\d+(?:\.\d+)?/g) ?? []).join(" ");
       if (!written.includes(expected)) seen.add(`${source.where}: ${written}`);
     }
   }
@@ -229,7 +228,7 @@ test("a version named by its role in prose agrees with the ledger", () => {
       // on purpose: "not following the newest — ... the accepted versions are 0.1, ..." names
       // no version for the role, and a wide window would read the list as its claim.
       const after = line.text.slice(m.index);
-      const v = /\b(\d\.\d)\b/.exec(after.slice(0, 45));
+      const v = /\b(\d+\.\d+(?:\.\d+)?)\b/.exec(after.slice(0, 45));
       if (v && v[1] !== role.expected) {
         wrong.push(`${line.where}: ${v[1]} claimed as ${role.name} (it is ${role.expected})`);
       }
@@ -258,7 +257,7 @@ test("a muro example declares the newest language version", () => {
     // **Both spellings.** A matcher that knows one of them goes blind at the release that
     // changes it: after the 1.2 cut this found nothing at all and passed on an empty set,
     // which is the same defect the release-file walk had and was fixed for.
-    for (const [, word, written] of block.text.matchAll(/^(koyu|muro) (\d\.\d)\b/gm)) {
+    for (const [, word, written] of block.text.matchAll(/^(koyu|muro) (\d+\.\d+(?:\.\d+)?)\b/gm)) {
       seen++;
       if (written !== NEWEST_LANGUAGE_VERSION) stale.push(`${block.where}: ${word} ${written}`);
     }
@@ -290,23 +289,37 @@ test("a muro example declares the newest language version", () => {
  */
 test("every attribute key in a muro block is in ATTR_LEDGER", () => {
   const ledger = new Set<string>();
-  for (const kind of Object.values(ATTR_LEDGER)) for (const key of Object.keys(kind)) ledger.add(key);
+  for (const [owner, fields] of Object.entries(ATTR_LEDGER)) {
+    if (!Object.hasOwn(ROW_FIELDS, owner)) for (const key of Object.keys(fields)) ledger.add(key);
+  }
   const unknown: string[] = [];
   for (const block of BLOCKS) {
     if (!CHECKED_MURO_FENCES.has(block.fence)) continue;
+    let parent = "";
     for (const raw of block.text.split("\n")) {
-      // `#` starts a comment. A trailing one carries prose, and prose is
+      // # starts a comment. A trailing one carries prose, and prose is
       // where the only false positive came from: "# default: out of scope".
       const code = raw.replace(/\s#.*$/, "");
       if (code.trimStart().startsWith("#")) continue;
       // Frame station-list fields are named by the two letters in that declaration.
       const families = /^\s*frame\s+([A-Z]{2})\b/.exec(code)?.[1];
-      for (const token of code.split(/\s+/)) {
+      if (/^\S/.test(code)) parent = code.split(/\s+/)[0]!;
+      const row = code.trimStart();
+      // A detached fragment can omit its parent. With a parent, attach
+      // can use only the options of the declared host.
+      const candidates = Object.keys(ROW_FIELDS).filter(owner => {
+        const [context, name] = owner.includes(".") ? owner.split(".") : ["", owner];
+        return row.startsWith(name + " ") &&
+          (!context || !parent || context === (parent === "space" ? "stair" : parent));
+      });
+      for (const token of row.split(/\s+/)) {
         const key = /^([a-zA-Z][a-zA-Z0-9_-]*):/.exec(token)?.[1];
         // A namespaced key is deliberately outside the ledger — that is the
         // boundary between "we have not looked at this" and "we looked".
-        if (key === undefined || ledger.has(key) || key.includes(".")) continue;
+        if (key === undefined || key.includes(".")) continue;
         if (families && key.length === 1 && families.includes(key)) continue;
+        if (candidates.length ? candidates.some(owner => Object.hasOwn(ATTR_LEDGER[owner]!, key)) : ledger.has(key))
+          continue;
         unknown.push(`${block.where} [${block.fence}]: ${key}:`);
       }
     }
@@ -430,7 +443,7 @@ test("a version declaration in the documentation is spelled with the word its ve
   const wrong: string[] = [];
   for (const block of BLOCKS) {
     if (!CHECKED_MURO_FENCES.has(block.fence) && block.fence !== "muro-bad") continue;
-    for (const [, word, version] of block.text.matchAll(/^(koyu|muro) (\d\.\d)$/gm)) {
+    for (const [, word, version] of block.text.matchAll(/^(koyu|muro) (\d+\.\d+(?:\.\d+)?)$/gm)) {
       const wants = isNewerVersion(version!, LAST_KOYU_SPELLED_VERSION) ? "muro" : "koyu";
       if (word !== wants) wrong.push(`${block.where}: ${word} ${version} (${version} is declared \`${wants} ${version}\`)`);
     }

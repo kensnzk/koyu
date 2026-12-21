@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/vertical-circulation.md#named-flights-and-landings"],
+  "why": "G46. A 2600 mm rise split into 13 equal risers gives 200 mm per rise. The first station is 500 mm to either side of Y=2000. Width increases by 50 mm per tread."
+}

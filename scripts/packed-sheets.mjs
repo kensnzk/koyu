@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+test("offline installation", async t => {
+  const cwd = mkdtempSync(join(tmpdir(), "koyu-packed-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const [pkg] = JSON.parse(execFileSync("npm", [
+    "pack", "--offline", "--ignore-scripts", "--json", "--pack-destination", cwd,
+  ], { encoding: "utf8" }));
+  for (const {path} of pkg.files) {
+    const emit = /^dist\/(.*?)(?:\.js|\.d\.ts)(?:\.map)?$/.exec(path);
+    if (emit) assert.ok(existsSync("src/" + emit[1] + ".ts"), "Stale build output in package: " + path);
+  }
+  writeFileSync(join(cwd, "package.json"), '{"private":true}');
+  execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "./" + pkg.filename], { cwd });
+  await t.test("the installed dictionary matches the checked-in contract", () => {
+    const data = execFileSync(process.execPath, ["-e",
+      'process.stdout.write(JSON.stringify(require("@kensnzk/koyu/schema.json")))'], { cwd });
+    assert.deepEqual(JSON.parse(data.toString()), JSON.parse(readFileSync("src/schema.json", "utf8")));
+  });
+  const koyu = (...args) => execFileSync("node_modules/.bin/koyu", args, { cwd });
+  await t.test("the installed CLI prints the archive using only the packed inputs", () => printArchive(cwd, koyu));
+  await t.test("installed commands and extracted skills agree on a revision", () => exerciseSkills(cwd, koyu));
+});
+
+function printArchive(cwd, koyu) {
+  const archive = "node_modules/@kensnzk/koyu/test/fixtures/riverside-archive/";
+  const svg = name => readFileSync(join(cwd, name + ".svg"), "utf8");
+  koyu("check", archive + "main.muro", "--strict");
+  koyu("sheet", archive + "drawings.muro", "-o", "book");
+  assert.ok(svg("book/A-101").includes('data-background="dxf"'));
+  assert.ok(svg("book/A-201").includes('data-detail="ReadingBay"'));
+  assert.ok(svg("book/A-302").includes('data-front="ReadingBay"'));
+  koyu("sheet", archive + "sections.muro", "-o", "section");
+  assert.ok(svg("section/A-202").includes('data-background="pdf"'));
+  koyu("sheet", archive + "ja.muro", "-o", "ja", "--pdf", "ja.pdf");
+  assert.ok(svg("ja/A-101").includes('data-tag="Pair.2"'));
+  assert.ok(svg("ja/A-503").includes('data-code="Pair.2"'));
+  assert.ok(svg("ja/A-602").includes('data-view="elevation"'));
+  execFileSync(process.env.KOYU_PYTHON || "python3", ["-c", String.raw`
+import pymupdf
+doc = pymupdf.open("ja.pdf")
+assert len(doc) == 3
+assert "RiversideArchive \u2014" in doc[0].get_text()
+for page, label in zip(doc, ["E3 / A-602", "\u5efa\u5177\u7b26\u53f7", "\u59ff\u56f3"]):
+    assert label in page.get_text(), label
+    assert page.get_drawings() and not page.get_images()
+`], { cwd });
+}
+
+function unpack(cwd, name) {
+  const file = join(cwd, name + ".zip");
+  const folder = join(cwd, "standalone-" + name);
+  execFileSync("zip", ["-q", "-X", "-r", file, name, "-i", "*.md", "*.muro"], { cwd: "skills" });
+  execFileSync("unzip", ["-q", file, "-d", folder]);
+  const text = readFileSync(join(folder, name, "SKILL.md"), "utf8");
+  assert.ok(text.includes("name: " + name));
+  return (label, language = "muro") => {
+    const start = text.indexOf("`" + label + "`");
+    assert.ok(start >= 0, label);
+    const block = text.slice(start).split("```" + language + "\n")[1];
+    assert.ok(block, label);
+    return block.split("```")[0];
+  };
+}
+
+function exerciseSkills(cwd, koyu) {
+  const author = unpack(cwd, "koyu-author");
+  const validate = unpack(cwd, "koyu-validate");
+  const draw = unpack(cwd, "koyu-draw");
+  const revise = unpack(cwd, "koyu-revise");
+  const pit = validate("pit.muro");
+  const model = draw("main.muro");
+  const set = draw("set.muro", "text");
+  assert.equal(revise("main.muro"), model);
+  const next = model.replace("1000,2200", "1100,2200");
+  for (const [file, input] of [
+    ["hall.muro", author("hall.muro")], ["pit.muro", pit], ["main.muro", model], ["next.muro", next],
+  ]) {
+    writeFileSync(join(cwd, file), input);
+    koyu("check", file, "--strict");
+  }
+  koyu("section", "hall.muro", "--at", "X2", "-o", "hall.svg");
+  const section = readFileSync(join(cwd, "hall.svg"), "utf8");
+  assert.ok(section.includes('data-of="opening"') && section.includes('data-detail="Base"'));
+  koyu("section", "hall.muro", "--detail", "Base", "--for", "foot", "-o", "base.svg");
+  assert.ok(readFileSync(join(cwd, "base.svg"), "utf8").includes("Floor 0"));
+  writeFileSync(join(cwd, "set.muro"), set);
+  writeFileSync(join(cwd, "next-set.muro"), set.replace("./main.muro", "./next.muro"));
+  const check = JSON.parse(koyu("sheet", "set.muro", "--check", "--json"));
+  assert.equal(check.ok, true);
+  assert.deepEqual(check.pages, ["A-101", "A-201", "A-501"]);
+  koyu("sheet", "set.muro", "--id", "A-501", "-o", "out");
+  const diff = JSON.parse(koyu("sheet", "set.muro", "--diff", "next-set.muro", "--json"));
+  assert.deepEqual(diff.affected, ["A-101", "A-501"]);
+
+  const file = "node_modules/@kensnzk/koyu/examples/joined-library/main.muro";
+  execFileSync(process.execPath, ["--input-type=module", "--eval", `
+    import assert from "node:assert/strict";
+    import { formBodies, derive } from "@kensnzk/koyu/form";
+    import { parseFile } from "@kensnzk/koyu/node";
+    const bodies = formBodies(derive(parseFile("${file}")));
+    assert.ok(bodies.some(b => b.cap));
+    assert.ok(bodies.some(b => b.of === "roof" && new Set(b.top).size > 1));
+  `], { cwd });
+
+  const calls = [
+    ["write_layer", { file: "pit.muro", layer: "pit.muro", content: pit.replace("L2-500", "L2-850") }],
+    ["drawings", { file: "set.muro", check: true }],
+    ["sheet", { file: "set.muro", id: "A-501" }],
+    ["diff", { file: "set.muro", after: "next-set.muro" }],
+    ["write_layer", { file: "set.muro", layer: "main.muro", content: next }],
+    ["details", { file: "main.muro", name: "Leaf" }],
+    ["geometry", { file, kind: "space", ref: "/L2/east", point: { x: 20000, y: 9000 } }],
+    ["canonical_json", { file }],
+  ];
+  const input = calls.map(([name, args], id) =>
+    JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } })).join("\n");
+  const data = execFileSync("node_modules/.bin/koyu-mcp", [], { cwd, input, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
+  const replies = data.trimEnd().split("\n").map((line, i) => {
+    const { id, result } = JSON.parse(line);
+    assert.equal(id, i);
+    assert.ok(!result.isError, result.content[0].text.slice(0, 240));
+    return calls[i][0] === "sheet" ? result.content[0].text : JSON.parse(result.content[0].text);
+  });
+  assert.equal(replies.length, calls.length);
+  const [blocked, drawings, svg, change, saved, detail, point, canonical] = replies;
+  assert.equal(blocked.written, false);
+  assert.match(JSON.stringify(blocked), /50 mm/);
+  assert.equal(readFileSync(join(cwd, "pit.muro"), "utf8"), pit);
+  assert.deepEqual(drawings.report, check);
+  assert.equal(svg, readFileSync(join(cwd, "out/A-501.svg"), "utf8"));
+  assert.deepEqual(change.affected, diff.affected);
+  assert.equal(saved.ok, true);
+  assert.equal(readFileSync(join(cwd, "main.muro"), "utf8"), next);
+  assert.equal(detail.openings[0].opening.width, 1100);
+  assert.deepEqual(point.items[0].floor, [4350]);
+  assert.ok(canonical.details.Leaf);
+}

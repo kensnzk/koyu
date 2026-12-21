@@ -5,7 +5,7 @@ mode: reference
 
 # The koyu command
 
-`koyu` takes one `.muro` file, composes it, and answers a question about it. Every subcommand shares the same derivations; the CLI, the MCP server, and the public API are different entrances to the same answers.
+`koyu` composes building entries or a drawing set. See [diff](diff.md), [migrate](migrate.md) and [sheet](sheet.md) for comparisons and batches. Every subcommand shares the same derivations; the CLI, the MCP server, and the public API are different entrances to the same answers.
 
 ## Running it
 
@@ -22,21 +22,23 @@ npx tsx src/cli.ts check examples/two-rooms.muro
 npm run koyu -- check examples/two-rooms.muro
 ```
 
-**The human-facing output is in English.** It uses the same words as the machine-facing surfaces (diagnostics, findings, MCP), and there is no argument to switch locale — so that the same wording is never maintained in two ledgers.
+Diagnostic messages are in English. [Drawing language](#drawing-language) selects generated labels.
 
 ## The common shape
 
 ```text
-koyu <check|validate|layers|diff|plan|axo|section|elevation|doors|graph|stats|levels|runs|light|site|json> <entry.muro> [args...]
+koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <entry.muro> [args...]
 ```
 
 **What you pass is always one path, the entry.** Even for a building split into layers with `import`, pass only the base layer's file (`examples/house/main.muro`, say). Composition happens from scratch on every run, and no intermediate state is stored anywhere.
 
-[`diff`](diff.md) is the one exception: it takes a second file path after the first.
+[`diff`](diff.md) takes a second file path. [`migrate`](migrate.md) accepts one or more building entries.
 
 ## The entry, and how import resolves
 
 An `import` path resolves **relative to the file the `import` line is written in** — not relative to the entry, and not relative to the working directory. So copying just the base layer's file somewhere else will not compose; you get `Cannot read file: ./assets.muro`.
+
+The [sheet command](sheet.md) takes a companion drawing entry. Its imports supply reusable frames. The referenced building composes separately.
 
 Passing one of the split layers on its own dies, because that layer has neither `grid` nor `level`.
 
@@ -91,7 +93,7 @@ npx tsx src/cli.ts --help
 ```
 
 ```text
-Usage: koyu <check|validate|layers|diff|plan|axo|section|elevation|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]
+Usage: koyu <check|validate|layers|diff|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]
   check:    --json (emit Diagnostic[] as JSON) / --strict (exit 1 if there are warnings) — structural consistency only
   validate: --profile <id> --as-of <YYYY-MM-DD> [--json] — architectural judgement (not what check guarantees)
   layers:   the layers that took part in composition, weakest first. --attrs for the provenance of each attribute
@@ -117,11 +119,13 @@ Unknown command: frobnicate
 | [`check`](check.md) | Does what is written hold together as data | `--json` `--strict` | 0 / 1 |
 | [`validate`](validate.md) | Is it sound as architecture, under a named profile (not what check guarantees) | `--profile` `--as-of` `--json` | 0 / 1 / 2 |
 | [`layers`](layers.md) | Which layers composed, and which layer gave which value | `--attrs` | 0 / 1 |
+| [`migrate`](migrate.md) | Compare 1.9 entries with 2.0.0 and inspect affected pages | `--keep-positions`, `--drawings`, `--json`, `--patch` | 0 / 1 / 2 |
 | [`diff`](diff.md) | What did this edit change about the composition | `--json` | 0 / 1 / 2 |
-| [`plan`](plan.md) | The plan drawing (SVG) | `-l` `-o` `--style` | 0 / 1 / 2 |
-| [`axo`](axo.md) | The axonometric (SVG) | `-o` `-d` `-l` `-s` `--no-walls` `--ceilings` `--style` | 0 / 1 / 2 |
-| [`section`](section.md) | The section cut at a grid reference (SVG) | `--at` `--look` `-s` `-o` `--style` | 0 / 1 / 2 |
-| [`elevation`](elevation.md) | The elevation of one face (SVG) | `--face` `-s` `-o` `--style` | 0 / 1 / 2 |
+| [`plan`](plan.md) | The plan drawing (SVG) | `-l` `-s` `-o` `--style` `--language` `--opening-details` | 0 / 1 / 2 |
+| [`axo`](axo.md) | The axonometric (SVG) | `-o` `-d` `-l` `-s` `--no-walls` `--ceilings` `--style` `--language` | 0 / 1 / 2 |
+| [`section`](section.md) | A building section at a grid reference or a named local detail (SVG) | `--at` `--look` `--opening-details` `--detail` `--for` `--view` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
+| [`elevation`](elevation.md) | The elevation of one face (SVG) | `--face` `--frame` `--opening-details` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
+| [`sheet`](sheet.md) | Print a drawing set with frames and opening schedules (SVG, PDF) | `--id` `-o` `--pdf` | 0 / 1 / 2 |
 | [`doors`](doors.md) | How many doors from here to there | — | 0 / 1 / 2 |
 | [`graph`](graph.md) | What is this space next to, and how | — | 0 / 1 |
 | [`stats`](stats.md) | What are the areas | `--by` | 0 / 1 / 2 |
@@ -148,6 +152,31 @@ They differ down to the type. `check` returns `Diagnostic { code, severity }`; `
 - [koyu-mcp](../mcp/index.md) — the same derivations for agents
 - [The public API](../api/index.md) — the same derivations from a program
 - [.muro reference](../muro/index.md) — how to write the file you pass in
+
+## Opening details
+
+Use `--opening-details` for a plan, building section or elevation. Each output
+selects its own [local replacements](../muro/detail.md).
+
+| Selection | Result |
+|---|---|
+| `--opening-details all` or omitted | Use every applicable insertion. |
+| `--opening-details none` | Keep the ordinary cuts and symbols at the bound opening dimensions. |
+| `--opening-details asset:WBay` | Insert details only on openings of the declared door or window type `WBay`. |
+
+Repeat the flag with another `asset:<name>` to include more types.
+Combining a list with `all` or `none`, naming a component or an unknown
+type, or using this flag on a standalone detail is a usage error. The
+[drawing API](../api/index.md#opening-details-on-each-sheet) also allows
+selection by individual placement.
+
+## Drawing language
+
+Pass `--language ja` or `--language en` (default) to `plan`, `section`,
+`elevation` or `axo`. This includes `section --detail`. The option selects
+the generated captions. It preserves authored names and notes.
+For multiple views set the [sheet language](../drawing.md#sheet-language-and-annotations)
+in the drawing entry.
 
 ## Drawing styles
 

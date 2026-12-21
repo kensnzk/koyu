@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { formBodies } from "../src/core/bodies.js";
+import { areaOf } from "../src/core/poly.js";
 import { derive, runPrism } from "../src/core/derive.js";
 import { checkDiagnostics } from "../src/core/diagnose.js";
 import { pointInPolygon, toCanonical, type Pt } from "../src/core/model.js";
@@ -84,4 +86,30 @@ space /L1/bath A1..A2 B1..B2
   near(fixture.footprint[1]!,toWorld(600,0));
   assert.equal(fixture.rotation,20);
   assert.ok(!checkDiagnostics(model).some(d=>["CMP02","SEG02"].includes(d.code)));
+});
+
+test("rotated stair openings and guards retain their frame when a separate room has an arc", () => {
+  const text = source.replace("1.8", "2.0.0").replaceAll(/at:A[12]\+1500/g, "at:0.5") + `
+space /out outside:1
+space /L1/main room X1..X2 Y1..Y2
+boundary /L1/main /out edge:S
+  line X1,Y1 arc X1+4000,Y1-600 X2,Y1`;
+  const m = parse(text);
+  assert.deepEqual(checkDiagnostics(m).filter(d => d.severity === "error"), []);
+  const f = derive(m);
+  const bodies = formBodies(f);
+  for (const level of ["L2", "L3"]) {
+    const ref = "/" + level + "/stair";
+    const arrival = bodies.filter(b => b.ref === ref && b.kind === "floor");
+    // 3 m x 1 m entry and a 300 mm strip between the flights.
+    assert.ok(Math.abs(areaOf(arrival.map(b => b.poly)) - (3000 * 1000 + 300 * 3200)) < 0.01);
+    const guard = bodies.find(b => b.level === level && b.of === "run" && b.kind === "rail")!;
+    const rails = f.plans.find(p=>p.level===level)!.entities.filter(e=>e.role==="rail");
+    assert.equal(rails.length,level==="L2"?0:1);
+    if(level==="L2") assert.equal(guard,undefined);
+    else near(guard.poly[0]!, toWorld(0, 930));
+  }
+  const lift = bodies.filter(b => b.ref === "/L2/lift");
+  const roof = lift.find(b => b.kind === "roof")!;
+  assert.equal(lift.find(b => b.of === "space")!.top[0], roof.bottom[0]);
 });

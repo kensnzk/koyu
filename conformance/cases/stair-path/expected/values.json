@@ -1,0 +1,14 @@
+{
+  "/runs/0/form": "path",
+  "/runs/0/risers": 20,
+  "/runs/0/parts/0/risers": 10,
+  "/runs/0/parts/0/z1": 1670,
+  "/runs/0/parts/1/z0": 1670,
+  "/runs/0/parts/1/z1": 1670,
+  "/runs/0/parts/2/z0": 1670,
+  "/runs/0/parts/2/z1": 3400,
+  "/runs/0/parts/2/rect/y1": 3700,
+  "/runs/0/parts/2/rect/x2": 4500,
+  "/runs/0/solids/0/z1": 167,
+  "/runs/0/solids/0/z0": -200
+}

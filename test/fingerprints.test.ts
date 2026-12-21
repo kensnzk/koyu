@@ -96,6 +96,8 @@
 // Muro 1.6 keeps canonical format 2.0. Only explicit source version declarations
 // change existing canonical fingerprints; every existing Form fingerprint is retained.
 
+// G60 measures the changed receiving floors under connected ramps and escalators.
+// Every other solid and the canonical bytes of basement, complex and twin are unchanged.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
@@ -110,32 +112,43 @@ import { parseFile } from "../src/parse-file.js";
 const root = fileURLToPath(new URL("..", import.meta.url));
 
 /** entry → [canonical SHA-256, Form SHA-256]. Both columns were first measured at v0.17.0 */
-// Muro 1.9 replaces grid-based opening positions with measured gaps. All Form hashes stay fixed.
+// Muro 2.0 applies written sills. The house and twin entries also limit the affected windows to the host wall height.
+// FormOpening.asset identifies the type in 2.0. Removing just that field reproduces the earlier Form hashes.
+// In the 2.0 experiment, a partial void removes the lower ceiling
+// within the shared footprint. Only house (both entries), complex and
+// twin have this change to rooms, slabs and plans. No canonical data moves.
+// In 2.0, a rail joins only within its own height. This splits the
+// affected returns in complex, house (both), mansion, office, tower
+// and twin. The canonical column is unchanged.
 const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
-  "examples/spatial/main.muro": ["2cda3cd7533295a8110eee125bd8257db61abad373d679819de53d6c59c5ac2e", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
+  "examples/spatial/main.muro": ["eb3ab13826cdc7e0f1b31cf8424447011ffd3f0c9e3941d56b03148e6c417826", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
   "examples/basement/main.muro": [
-    "63d596e6b16ae8c473843826b837b17376223b439e2901a86af80935fefdf396",
-    "ec6c647018cb1a14713d3a771b6dc0f32b6f2c3b782cf40fe78c9a8a150167ba",
+    "b5f3bdac9e41e3b7e055563290cf507e9a083dbc98f9ee7d48972b8a24eb8c0b",
+    "05be7957b394b4812f183667fe72de0c76f613aa3c6bb5d28a3e0af84cbd8c96",
   ],
   "examples/complex/main.muro": [
-    "afed892130408235a7533c4bc4c40f63ee5d10433f12400036f2ff4a3ae5d6c1",
-    "946a452b02bf467081804f089eab4db72f3002ae5a8b13a955c5027ba7df17f0",
+    "6b07da392498438671ed3a7d0dd4cf29c0369b5b24b3ecb1b8ee6c671ca42603",
+    "d303e4d2221299488b0e2a569e0fd3f9e2355951b4434ce0628cf335c743af40",
   ],
   "examples/house.muro": [
-    "ef989c4c9ef349892ce8ecf017d5561f47e1e780a438530a86f8de0ceaec4afd",
-    "26145386b412fe7a6cfa041493c3371c7190f7a0ea9c6616df95ae489a591ccb",
+    "2cb8c1e1059311cf7b4deec6c702bd3214edcf7dbefe7dbc8f8e9d74a974de86",
+    "cc9ecb27892575d7cb6bc4feff956876473233ce963214e17f052160a09a3478",
   ],
   "examples/house/main.muro": [
-    "4541b6ca77eab800d0b4a0e499347ce9d869f0bb056cdcef5b6f66c77d91ac9c",
-    "2eaf9e454f0b1d91bb481f75dbc56f17ce81f21fceecae1b1b623fb5dbbc8974",
+    "64830139b2308b002c72e861803bace61b73e02064997d1cdda2c91b04b6696b",
+    "18940ae96d5b965a8ddab362cf2d2cd04209da0e23cb35d5db57f1fc51632566",
+  ],
+  "examples/joined-library/main.muro": [
+    "14297efad5c0a5e54b04fa9e41ba2eab631225b8261eb487c8568edb5e7f0275",
+    "4b85477bb99850358cf84c741cb6a592a35679b3a28b9874568f26a0184089b0",
   ],
   "examples/mansion.muro": [
-    "04e6df52de486de478e97ddf9ea7599f39b3975c40aa7b712f7e3a3520b4117d",
-    "c5afa884e909bce64ab64277e00af6af617de420be5c6a71917b1dcd227dcb43",
+    "bfc860659abc6d8f084c4caf63f3ad9bd902acb61e580aefbb607763dd58df33",
+    "b1cd5c58e04b11964cee4bd5da93a7b95239d03ddac1d8cef7b553f91d6eee99",
   ],
   "examples/office.muro": [
-    "7ef42da2a266e1f6158317e96cb075be554694bcfe7a576585896bd88044f6e0",
-    "7cf1f4c1fe0aa53033118cac9f596a2913cf37e006f403259563f5e5d244e697",
+    "f2d626bec8a93ced1eba9a4532f4028535ec53579b1fa26c98185ea0f9fd24da",
+    "fab2b6277ba3539e943b8596a16532dd514f832b9b78ad82b0bf332953e7c0ca",
   ],
   "examples/steps/01-one-room.muro": [
     "4c23e5f10c4b43bb8dacd5220d6e3c7035bd79bb2f8a205f07bcb23f54e85b8d",
@@ -158,19 +171,19 @@ const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
     "d4c0a82880f05d127f92948247121b3df1a1a599527690240f7b0ca24c91aace",
   ],
   "examples/steps/06-finished.muro": [
-    "1960c14f8de32951fd649719a55737f3173ea57bf60eff4a6c8f01f63a8cc142",
+    "fa6688981384dfe2a3ff4b5fd64ca034840e2e41f62b5a3bc197a1a10d206c4a",
     "433b74d5b0ccffb19bce6cc415375236f8e33ecfa9b4139d328a64138e41adc6",
   ],
   "examples/tower/main.muro": [
-    "69b8741ee2bf14247a1b90263a47fa9731a4c9660cb67b4a59a40409b7b7f33f",
-    "f7e0e47145a555da4cb2ff38a888c473771d19059a637a257c2771ec38b04702",
+    "5e863e763ecc6b09d6bbe0989536c0ca74f1a5ca38c29458ea31bc4f5947e35a",
+    "407c13ba39bdb4893e521b9dc09fff753fd7143ef0ac406e9e98c6a834673cb7",
   ],
   "examples/twin/main.muro": [
-    "8bcaa5ef497e10fe05501bf5a0467a0e306a0e92002094c89cba24fb9fd0f8e4",
-    "bfbbfccdba79a58b72f73344de02ecce17fe12b06a136464baad7aed2c92a69e",
+    "41d8a73c2ea73e37a78286f22ad69d97f836d3a04943387d0f09bbdc75d36208",
+    "40eb79a688785cad16fc2389030bd14c60b985e6cf682969f02e5ac824ab8483",
   ],
   "examples/two-rooms.muro": [
-    "013b1149f30ca460cf06405b1be63d531251c09484c52741d9c294f9d2eb2eeb",
+    "5cc43c9e53f5c232fd94042d0ceca1ca8d8461101ead77971029bbfc8ee539d9",
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
 };

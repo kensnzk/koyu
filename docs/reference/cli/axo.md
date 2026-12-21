@@ -10,7 +10,7 @@ Writes an axonometric as SVG. Floors, roofs, walls, columns and vertical runs ar
 ## Arguments
 
 ```text
-koyu axo <entry.muro> [-o <out.svg>] [--style <name>] [-d NE|NW|SE|SW] [-l <levels>] [-s <scale>] [--no-walls] [--ceilings]
+koyu axo <entry.muro> [-o <out.svg>] [--style <name>] [--language en|ja] [-d NE|NW|SE|SW] [-l <levels>] [-s <scale>] [--no-walls] [--ceilings]
 ```
 
 Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
@@ -20,6 +20,7 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 | Flag | Default | Effect |
 |---|---|---|
 | `--style <name>` | `ink` | Sheet palette: `ink`, `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
+| `--language` | `en` | [Drawing language](index.md#drawing-language) for generated text. |
 | `-o <path>` / `--out <path>` | `out/axo.svg` | Where to write. The directory is created if missing |
 | `-d <dir>` / `--dir <dir>` | `SE` | Viewing direction. `NE`, `NW`, `SE`, `SW` only |
 | `-l <spec>` / `--levels <spec>` | all levels | Levels to draw. A range `L1..L5` or a list `L1,L3` |
@@ -32,6 +33,11 @@ A range does not require digits at its endpoints. A name like `R` works as an en
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
 ## Output
+
+For fitted storeys and profiled walls, the projection orders faces by
+depth. Where faces cross, the drawing splits the projected polygons
+so the nearer surface is visible on each side of the crossing. Each
+piece retains the source identifier and fill of its face.
 
 ```sh
 npx tsx src/cli.ts axo examples/basement/main.muro -o out/axo.svg

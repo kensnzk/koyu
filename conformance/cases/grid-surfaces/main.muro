@@ -1,0 +1,39 @@
+muro 2.0.0
+name GridStudy
+unit mm
+grid X 1000 4000 7000 10000
+grid Y 0 2000 4000 6000 slope:1/5
+frame AB at:X3+4000,Y1 angle:30 A:0,3000,6000 B:0,2000,4000,8000
+level L1 0 h:2800 slab:200
+level L2 4200 h:2700 slab:200
+level R 8200 slab:180
+space /out outside:1
+path /spine A1,B3 cubic 2000,800 4000,800 A3,B3
+path /arc X1,Y1 arc X2,Y1-600 X3,Y1
+space /L1..L2/main room X1..X3 Y1..Y3 + X1..X2 Y3..Y4
+boundary /L1..L2/main /out edge:S
+  line /arc
+  window w:1800 h:1200 sill:800
+boundary /L1..L2/main /out edge:W
+boundary /L1..L2/main /out edge:N
+boundary /L1..L2/main /out edge:E
+space /L1/hall room A1..A3 B1..B3
+  floor A1,L1 A2,L1+300 A3,L1
+  ceiling B1,L1+3000 B2,L1+2700 B3,L1+3000
+  area A1+500..A2-500 B1+500..B2-500 name:ramp floor-z:"A1+500,L1+100 A2-500,L1+200"
+space /L1/back room A1..A3 B3..B4
+boundary /L1/hall /L1/back
+  line /spine z:L1
+  line A1,B3-300 A3,B3-300 z:L2
+  window w:1500 h:1200 sill:750
+boundary /L1/hall /out
+boundary /L1/back /out
+space /L2/hall room cell:A1,B1;A3,B1;A3,B3;A1,B3
+  floor A1,L2 A2,L2+150 A3,L2
+  area A1+500..A2-500 B1+500..B2-500 name:drop ceiling-z:L2+2300
+space /L2/back room A1..A3 B3..B4
+boundary /L2/hall /L2/back
+  line /spine
+  window w:1500 h:1200 sill:750
+boundary /L2/hall /out
+boundary /L2/back /out

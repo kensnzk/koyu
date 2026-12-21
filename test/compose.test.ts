@@ -2,7 +2,7 @@
 // 一棟マージ時のコンフリクト検出。examples/house/ が実証モデル。
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -312,24 +312,23 @@ test("layer identity: the same file reached through a symlink is one layer, not 
   assert.equal(m.layers.length, 2, "the entry and one layer — the symlink is the same file");
 });
 
-test("layer identity: on a case-insensitive filesystem, two spellings are one layer", () => {
+test("layer identity follows the filesystem for imports differing only by case", t => {
   const dir = mkdtempSync(join(tmpdir(), "koyu-case-"));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
   writeFileSync(
     join(dir, "b.muro"),
     ["grid X 0 3000", "grid Y 0 3000", "level L1 0 h:2700 slab:150", "space /L1/b room X1..X2 Y1..Y2"].join("\n"),
   );
-  // On a case-sensitive filesystem B.muro does not exist, so the import cannot be read at all —
-  // the premise does not hold there, so skip
-  let caseInsensitive = true;
-  try {
-    readFileSync(join(dir, "B.muro"), "utf8");
-  } catch {
-    caseInsensitive = false;
+  const entry = join(dir, "main.muro");
+  const upper = join(dir, "B.muro");
+  writeFileSync(entry, "koyu 1.1\nimport ./b.muro\nimport ./B.muro\n");
+  const alias = existsSync(upper);
+  if (!alias) {
+    assert.throws(() => parseFile(entry), /main\.muro:line 3: Cannot read file: \.\/B\.muro/);
+    writeFileSync(upper, "space /out outside:1\n");
   }
-  if (!caseInsensitive) return;
-
-  writeFileSync(join(dir, "main.muro"), "koyu 1.1\nimport ./b.muro\nimport ./B.muro\n");
-  const m = parseFile(join(dir, "main.muro"));
+  const m = parseFile(entry);
   assert.deepEqual(check(m).errors, []);
-  assert.equal(m.layers.length, 2, "the entry and one layer — the two spellings are the same file");
+  assert.equal(m.layers.length, alias ? 2 : 3);
+  assert.equal(m.spaces.has("/out"), !alias);
 });

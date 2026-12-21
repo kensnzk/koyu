@@ -1,0 +1,6 @@
+drawing 1.0.0
+source ./main.muro
+import ./templates/frames.muro
+
+drawing A-202 Side "Entry section"
+  section X8+4800 1/125 look:W details:Pair

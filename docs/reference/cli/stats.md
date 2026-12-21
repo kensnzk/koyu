@@ -11,6 +11,10 @@ For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries 
 
 Gives floor areas by level, reports semi-outdoor and outdoor separately, and totals by zone and by type — and, when you name one with `--by`, by any attribute key.
 
+Room totals use [datum areas](../form/regions.md#curved-boundaries)
+rounded per room before addition. A sloping floor contributes the plan
+area. A change of plan cut height leaves the totals unchanged.
+
 ## Arguments
 
 ```text

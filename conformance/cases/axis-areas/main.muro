@@ -1,0 +1,15 @@
+muro 2.0.0
+grid X 0 4000
+grid Y 0 4000
+axis D1 X1,Y1 X1+1000,Y1-1000
+axis D2 X2,Y1 X1,Y2
+axis D3 X2,Y2 X2+1000,Y2-1000
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+space /out outside:1
+path /bay X1+500,Y1+1000 X2-500,Y1+1000 arc X1+2000,Y1+500 X1+500,Y1+1000
+space /L1/a room X1..X2 Y1..Y2
+  ceiling D1,L1+3000 D2,L1+2700 D3,L1+3000
+  area cell:X1,Y1;X2,Y1;X2,Y2 name:ramp floor-z:"D1,L1 D2,L1+200 D3,L1"
+  area path:/bay name:drop ceiling-z:L1+2300
+boundary /L1/a /out

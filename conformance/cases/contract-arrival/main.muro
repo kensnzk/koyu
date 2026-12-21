@@ -1,0 +1,25 @@
+muro 2.0.0
+grid X 0 6000
+grid Y 0 6000
+level L1 0 h:2900 slab:200
+level L2 3400 h:2900 slab:200
+path /one X1+1200,Y1+1000 X1+1200,Y1+3700
+path /pad X1+600,Y1+3700 X1+1800,Y1+3700 X1+1800,Y1+4900 X1+600,Y1+4900 X1+600,Y1+3700
+path /two X1+1800,Y1+4300 X1+4500,Y1+4300
+detail Library joint
+  let depth 20
+  section part Trim stone 0,0 depth,0 depth,90 0,90
+  section part Other steel host.t,0 host.t+10,0 host.t+10,25 host.t,25
+detail Edge joint
+  use Facing Library Trim
+space /L1/s stair X1..X2 Y1..Y2 stair:path
+  flight F /one width:1200 risers:10
+  landing M /pad z:L1+1670
+  flight G /two width:1200 risers:10
+  construction waist:200 rail:900 post:900 curb:60
+  attach edge Edge at:side side:right on:G scope:local
+space /L2/s stair X1..X2 Y1..Y2
+  area X1+4500..X2 Y1+3650..Y1+4950 name:Arrival floor-z:L2+350
+stack s L1..L2 type:stair
+space /out outside:1
+boundary /L1..L2/s /out

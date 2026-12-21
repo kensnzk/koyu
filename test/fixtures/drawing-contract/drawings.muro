@@ -1,0 +1,53 @@
+drawing 1.0.0
+source ./main.muro
+language en
+info project "East Hall"
+import ./frames.muro
+info client Trust
+info author AB
+info checked CD
+info date 2026-11-01
+info status Tender
+revision R1 2026-11-02 "First issue"
+drawing P A3 "Floor plan"
+  revision R2 2026-11-03 "Second issue"
+  plan L1 1/50 cut-width:0.35 hatch:diagonal grid-line:dash dims:both details:W tags:all refs:S,D,Q
+  text "Units in mm" 330,220 3
+  note "See D" 320,200 330,205 3
+drawing S A3 Section
+  section X1+2000 1/50 look:E cut-width:0.5 hatch:none grid-line:solid dims:overall details:all refs:D levels:all
+drawing E A3 Elevation
+  elevation S 1/50 grid-line:centre dims:chain levels:storeys details:W
+drawing R A3 Side
+  elevation S 1/50 frame:AB levels:none details:none
+drawing D A3 Window
+  detail Bay 1/10 for:Pane view:plan
+drawing M A3 Details
+  detail Bay 1/10 for:Pane view:section box:0,0,190,235 caption:Height align:left
+  detail Bay 1/20 for:Pane view:elevation box:200,0,200,235 caption:Front align:right
+drawing Q A3 Schedule
+  schedule all 1/50 columns:2 rows:1 details:W refs:D
+drawing T Wide Table
+  schedule typed 1/50 rows:1 fields:code,front,type,name,kind,qty,width,height,sill,head,style,panels,hinge,swing,spec,fire,detail,wall,levels,rooms,placements,shop.glass widths:32,60,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,50,100,50
+drawing A A3 Areas
+  areas L1 1/50
+drawing C A3 Ceiling
+  ceiling L1 1/50
+drawing H A3 Roof
+  roof all 1/50
+drawing B A3 Site
+  site all 1/100
+drawing J A3 Interior
+  interior /L1/r 1/50 face:S details:W
+drawing F A3 Finishes
+  finishes L1 1/1 rows:8
+drawing G A3 Parts
+  parts all 1/1 rows:15
+drawing I A3 Index
+  index all 1/1 rows:10
+drawing L A3 Local
+  plan L1 1/10 crop:1000,-500,3000,500 tags:typed align:centre
+drawing Z A3 Sill
+  section X1+2000 1/10 crop:-500,-200,500,1200
+drawing O A3 Front
+  elevation S 1/10 crop:1000,200,3000,2400

@@ -71,6 +71,8 @@ export type {
   VerticalRun,
 } from "./core/vertical.js";
 
+export { formBodies, type FormBody, type FormSubject } from "./core/bodies.js";
+
 export { areaSchedule } from "./core/area-schedule.js";
 
 export type { FormRoof, RoofVertex } from "./core/roof.js";

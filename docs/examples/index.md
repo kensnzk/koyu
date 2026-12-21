@@ -5,9 +5,14 @@ mode: explanation
 
 # The bundled buildings
 
-Eight buildings ship with the repository, from a two-room minimum to a twin-tower redevelopment of 141,449 m² gross. **Every one of them passes `koyu check`.** In a notation where being able to read the drawing means you were able to write it, the examples are not an appendix — they are the entrance.
+The examples range, from a two-room minimum to a twin-tower redevelopment of 141,449 m² gross. **Every one of them passes `koyu check`.** In a notation where being able to read the drawing means you were able to write it, the examples are not an appendix — they are the entrance.
 
 They are roughly in order of difficulty and mostly build on one another. Each page is organised as "what this example shows **first**", a representative excerpt, and the questions worth putting to it with the answers that actually came back.
+
+## Grids, details and sheets
+
+Use the [joined library](joined-library.md) to follow a wall from its
+allocation through the section, the opening register and a revision.
 
 ## Scale
 

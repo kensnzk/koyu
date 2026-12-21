@@ -1,6 +1,6 @@
 ---
 name: koyu-author
-description: Write muro, the text notation where space is the primary element and walls, floors and openings are derived rather than drawn. Use this skill whenever a building has to be written down as `.muro` — "間取りを考えて", "design a floor plan", "lay out a 1LDK", "この敷地に平屋を", "add a room to this plan", "make the corridor wider" — and whenever .muro files, koyu or ugatsu are mentioned. Use it even when the request names no notation: producing muro and letting koyu check it is how a plan gets written here. Do NOT use it for website or UI layout, garden and landscape plans, PCB or mechanical layout, seating charts, or arranging furniture inside a room that already exists.
+description: Write a new muro building from spatial and dimensional inputs, including grids, levels, curves, roof surfaces and attached details.
 ---
 
 # Writing muro
@@ -36,7 +36,7 @@ Two facts about the notation decide whether what you write means what you meant:
 ## A whole small building
 
 ```muro
-muro 1.9
+muro 2.0.0
 name Flat on a tight site
 unit mm
 
@@ -135,31 +135,67 @@ The stair spaces must overlap in plan. Write all the layers before checking —
 composition is resolved at parse time, so there is nothing to gain from checking
 them one at a time.
 
-## Check, then hand over
+## Curved wall, ceiling region and wall base
 
-```sh
-# In the koyu repository:
-node dist/cli.js check main.muro
-# Anywhere else (npx cannot resolve the bin from inside the package's own tree):
-npx -p @kensnzk/koyu koyu check main.muro
+Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use the local executable. In a checkout, build with `npm run build`
+and substitute `node dist/cli.js` for `koyu` from that directory.
+
+Save as `hall.muro`.
+
+```muro
+muro 2.0.0
+grid X 0 3000 6000
+grid Y 0 4500
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+path /edge X1,Y1 cubic 1200,-700 4200,-500 X3,Y1
+detail Base joint
+  match t 100
+  section part C concrete -host.half,0 host.half,0 host.half,350 -host.half,350
+  section replace wall C.p1 C.p3
+  section note FL C.p1 -600,240 "Floor {host.floor}"
+space /out outside:1
+space /L1/hall room X1..X3 Y1..Y2
+  area X1+500..X2 Y1+500..Y2-500 name:drop ceiling-z:"X1+500,L1+2500 X2,L1+2800"
+boundary /L1/hall /out edge:S
+  line /edge
+  door w:1000 h:2100
+boundary /L1/hall /out edge:N
+  attach foot Base at:0.5 span:900
+boundary /L1/hall /out edge:W
+boundary /L1/hall /out edge:E
 ```
 
-It runs in well under a second. If the `koyu` MCP server is connected instead of
-a shell, its `check` tool is the same judge.
+```sh
+koyu check hall.muro --json
+koyu section hall.muro --at X2 -o hall.svg
+koyu section hall.muro --detail Base --for foot -o base.svg
+```
 
-Green means one form derives from the description — that the description is
-*consistent*, not that the building is any good. `check` reads no type word, no
-dimension and no route: a sealed building with rooms 900mm across is green. What
-`validate` judges, and what it does not, is [koyu-validate](../koyu-validate/SKILL.md).
+The cubic starts and ends on the grid. Its controls are millimetres
+along and left of that chord. The ceiling profile spans the named drop.
+The north wall accepts the base only when its thickness matches 100 mm.
+`X2` intersects the door and the middle of the 900 mm attachment.
+Check the section for both and the separate detail for the floor note.
+Use `use Local Earlier Name` for a part or a host-independent `let` in
+an earlier detail. A wall and a stair accept the same projection choices
+on `attach`. Use `scope:local` for a separate detail without `bind` or
+replacement. A single view requires the corresponding projection.
+An unresolved attachment needs the correct
+wall segment and station. A failed `match` requires comparing the two
+dimensions with their design sources. Keep unresolved values explicit.
+See [profiles and details](REFERENCE.md#local-elevations) for rotated
+grids, shared parts, roofs and choices of height source.
 
-Check, fix everything listed in one edit, check again, and stop. If the second
-pass is green, hand over. If a third pass still fails, the notation is not the
-problem — say which decision the file cannot express.
+## Check, then hand over
 
-The deliverable is **the `.muro` files themselves**; they open at
-[ugatsu.dev](https://ugatsu.dev) by drag and drop (plan, 3D, areas, space
-graph). Do not run `stats`, `light`, `doors` or `site` unless the question is
-actually about areas, daylight, circulation or the site.
+Run `koyu check main.muro --json` on the entry and resolve each error
+at its reported layer and line. A structural check covers written
+dimensions and references. A sealed room can still pass. Use
+`koyu validate` for separate assessment. When drawings are part of the
+request run `koyu sheet set.muro --check --json` to exercise their cuts.
+Deliver the entry and every referenced file together.
 
 ## When it complains
 
@@ -176,3 +212,10 @@ Worked examples that check green:
 [examples/flat-1ldk.muro](examples/flat-1ldk.muro) (two bands, 33.62 m²) and
 [examples/office/](examples/office/main.muro) (three layers, stair-joined,
 138.24 m²). They are here to show what the notation does, not what to build.
+
+## MCP
+
+For a connected `koyu-mcp` server, `model_summary` lists paths,
+types and attachments. Call `geometry` with the building `file`,
+`kind: "space"` and `ref: "/L1/hall"`. Check `details` with
+`name: "Base"` for the placed section and replacement window.

@@ -7,6 +7,10 @@ mode: reference
 
 Gives site area, road frontage, building coverage ratio and floor area ratio. They are derived from the composition rather than declared — the volume-study numbers of schematic design.
 
+For curved rooms the footprint uses the union of sampled outlines at
+the storey datums. A site without a polygon uses the same projection
+including site spaces. Floor totals use the [room areas](stats.md).
+
 ## Arguments
 
 ```text

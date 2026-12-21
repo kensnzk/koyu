@@ -1,0 +1,14 @@
+muro 2.0.0
+grid X 0 1000 2000 3000
+grid Y 0 1000 2000 3000
+level L1 0 h:2600 slab:180
+level R 3400 slab:180
+space /out outside:1
+space /L1/hall room X1+200..X4-200 Y1+200..Y4-200
+boundary /L1/hall /out
+roof /hall level:L1 t:180
+  surface X1,Y1,R X2,Y1,R+400 X3,Y1,R+400 X4,Y1,R
+  surface X1,Y2,R+200 X2,Y2,R+600 X3,Y2,R+600 X4,Y2,R+200
+  surface X1,Y3,R+200 X2,Y3,R+600 X3,Y3,R+600 X4,Y3,R+200
+  surface X1,Y4,R X2,Y4,R+400 X3,Y4,R+400 X4,Y4,R
+  lining 100 30

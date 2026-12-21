@@ -1,8 +1,15 @@
+import { includesKey, placements, readAttachment, readFields } from "./row-fields.js";
 // koyu v0 — 記法パーサ
 // 一行が一文。図面が数百年運んできた抽象度を、そのままテキストにする。
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
 // 分担して書き、合成時のコンフリクト (パス・アセット・グリッドの重複) は言葉のエラーになる。
 
+import { stairRow } from "./stair-spec.js";
+import { verticalRun } from "./vertical.js";
+import { deriveCurvedRegions } from "./curved-regions.js";
+import {readChain, arc} from "./chain.js";
+import { spline } from "./spline.js";
+import {chords,isLocal,localPair,resolveSpans} from "./curve-frame.js";
 import {
   type Area,
   type Asset,
@@ -16,12 +23,12 @@ import {
   type GridFrame,
   DEFAULT_LANGUAGE_VERSION,
   type Edge,
-  gridRef,
+  gridRef, levelPoint, profilePoints, heff,
   frameGridRef,
   gridRangeOutline,
   gridPoint as resolvePoint,
   type GridPosition,
-  isNewerVersion,
+  isNewerVersion, usesMuro2,
   KOYU_VERSION,
   LAST_KOYU_SPELLED_VERSION,
   MURO_KEYWORD,
@@ -39,13 +46,11 @@ import {
   SUPPORTED_LANGUAGE_VERSIONS,
   type Zone,
 } from "./model.js";
-import { convexPieces, signedArea } from "./poly.js";
+import { bounds, convexPieces, signedArea } from "./poly.js";
 import { matOutline, memberRef, type BeamDecl, type FoundationDecl } from "./members.js";
-import { readRoofGeometry } from "./roof.js";
+import { declareDetail, finishDetail, type DetailDecl } from "./detail.js";
+import { readRoofGeometry,roofOffset } from "./roof.js";
 import { deriveDefaultBoundaries, derivePieces } from "./graph.js";
-
-/** 境界のトポロジー語 — 増やすのは最後の手段である (docs/reference/muro/attributes.md 規則1) */
-const BOUNDARY_KINDS = new Set(["wall", "open", "stair", "shaft", "void"]);
 
 const EDGES = new Set(["N", "E", "S", "W"]);
 
@@ -79,6 +84,36 @@ interface BandMember {
 }
 
 function checkModeVersion(model: Model): void {
+  const first = model.details?.values().next().value;
+  if (first && !usesMuro2(model)) throw new SourceError(first.line, "detail requires muro 2.0.0", first.file);
+  for (const s of model.spaces.values()) {
+    if (!usesMuro2(model) && (s.attrs["ceiling-z"] != null ||
+      s.areas.some(a=>a.attrs["floor-z"]!=null || a.attrs["ceiling-z"]!=null)))
+      throw new SourceError(s.line,"Surface elevations require muro 2.0.0",s.file);
+    if (s.profiles?.ceiling || s.attrs["ceiling-z"] != null) heff(model, s);
+    const id = s.attrs.detail;
+    if (id === undefined) continue;
+    if (typeof id === "string" && model.details?.get(id)?.mixed && model.details.get(id)?.bindings.ceiling === undefined) {
+      throw new SourceError(s.line, "A host-dependent ceiling detail cannot supply the room height", s.file);
+    }
+    if (typeof id !== "string" || model.details?.get(id)?.bindings.ceiling === undefined) {
+      throw new SourceError(s.line, "Unknown ceiling detail: " + id, s.file);
+    }
+    if (s.attrs.h !== undefined || s.attrs.ceiling === 0) {
+      throw new SourceError(s.line, "A ceiling detail conflicts with h or ceiling:0", s.file);
+    }
+  }
+  for (const asset of model.assets.values()) {
+    if (asset.attrs.scope !== undefined || asset.attrs.insert !== undefined) {
+      throw new SourceError(asset.line, "Set scope and insert on the opening placement", asset.file);
+    }
+    if (asset.attrs.detail !== undefined) {
+      if (!usesMuro2(model) || asset.kind === "component") {
+        throw new SourceError(asset.line, "A detail requires a muro 2.0.0 door or window asset", asset.file);
+      }
+      checkTypeDimensions(model, asset, String(asset.attrs.detail), asset.line, asset.file);
+    }
+  }
   if (!isNewerVersion(model.version, "1.8")) {
     const named = namedStationSource(model);
     if (named) throw new SourceError(named.line, "Explicit grid names require muro 1.9", named.file);
@@ -155,19 +190,35 @@ export type LayerLoader = (
   ref: string,
 ) => { key: string; src: string };
 
+// Keep authored values separate while composing. A value equal to a type
+// default may still be an explicit override. No parse state escapes in Model.
+interface Placement {
+  kind: Opening["kind"];
+  asset?: Asset;
+  attrs: Attrs;
+  line: number;
+  file?: string;
+  legacy?: Opening;
+}
+
+class Composition {
+  seen = new Set<string>();
+  placements = new Map<Boundary, Placement[]>();
+
+  openings(boundary: Boundary): Placement[] {
+    const existing = this.placements.get(boundary);
+    if (existing) return existing;
+    const rows: Placement[] = [];
+    this.placements.set(boundary, rows);
+    return rows;
+  }
+}
+
 export function parse(source: string): Model {
   const model = emptyModel();
-  ingest(model, source, undefined, new Set(), undefined);
-  // Put the region spellings into canonical order before cutting — both the cutting and the
-  // default boundaries read `rects`, so without this the written order of `+` stays in the shape
-  normalizeRegionOrder(model);
-  // 描かれた線で領域を切り分けてから、既定の壁を導く (ADR-0022 / docs/reference/form/index.md)。
-  // 逆順だと、線で接触が消えた組にも既定境界が生まれ、線分ゼロの境界に
-  // 出所の無い BND04 が出る — 書いていない関係を責めることになる
-  checkModeVersion(model);
-  derivePieces(model);
-  deriveDefaultBoundaries(model);
-  return model;
+  const state = new Composition();
+  ingest(model, source, undefined, state, undefined);
+  return finishModel(model, state);
 }
 
 /** ローダーを介した合成の入口。entry もローダーで読む (ADR-0010) */
@@ -179,7 +230,13 @@ export function parseWith(loader: LayerLoader, entry: string): Model {
   } catch {
     throw new SourceError(0, `Cannot read file: ${entry}`);
   }
-  ingestLayer(model, layer.key, layer.src, new Set(), loader);
+  const state = new Composition();
+  ingestLayer(model, layer.key, layer.src, state, loader);
+  return finishModel(model, state);
+}
+
+function finishModel(model: Model, state: Composition): Model {
+  resolveOpeningTypes(model, state);
   // Put the region spellings into canonical order before cutting — both the cutting and the
   // default boundaries read `rects`, so without this the written order of `+` stays in the shape
   normalizeRegionOrder(model);
@@ -189,6 +246,18 @@ export function parseWith(loader: LayerLoader, entry: string): Model {
   checkModeVersion(model);
   derivePieces(model);
   deriveDefaultBoundaries(model);
+  deriveCurvedRegions(model);
+  for(const s of model.spaces.values()) {
+    if(!s.stair && s.attrs.stair!=="path") continue;
+    const fail=(msg:string)=>{throw new SourceError(s.line,msg+" at "+s.path,s.file);};
+    if(!usesMuro2(model)) fail("Stair rows require muro 2.0.0");
+    if(s.attrs.stair==="path") {
+      if(s.stair?.parts.at(-1)?.kind!=="flight") fail("stair:path requires a flight and must end with one");
+      for(const key of ["form","entry","flights","landing","turn","arrival-at","riser","tread"])
+        if(s.attrs[key]!==undefined) fail("stair:path conflicts with "+key);
+    } else if(s.stair?.parts.length) fail("Named flights require stair:path");
+    if(!verticalRun(model,s)) fail("Stair rows require a resolvable run between two levels");
+  }
   return model;
 }
 
@@ -225,22 +294,22 @@ function ingestLayer(
   model: Model,
   key: string,
   src: string,
-  seen: Set<string>,
+  state: Composition,
   loader: LayerLoader | undefined,
 ): void {
-  if (seen.has(key)) return; // 同じレイヤーは一度だけ合成される (USDのsublayerと同じ)
-  seen.add(key);
+  if (state.seen.has(key)) return; // 同じレイヤーは一度だけ合成される (USDのsublayerと同じ)
+  state.seen.add(key);
   // **この push の順序が層の強度順序である** (docs/reference/muro/import.md 規則1)。
   // entry が添字0で最も弱く、後の層ほど強い。同じ層が二度 import されても最初の位置を保つ
   model.layers.push(key);
-  ingest(model, src, key, seen, loader);
+  ingest(model, src, key, state, loader);
 }
 
 function ingest(
   model: Model,
   source: string,
   file: string | undefined,
-  seen: Set<string>,
+  state: Composition,
   loader: LayerLoader | undefined,
 ): void {
   /** この層の強度。単一ソースの parse では層が無いので 0 とする */
@@ -250,6 +319,7 @@ function ingest(
   let currentColumn: Model["columns"][number] | undefined;
   let currentMat: (FoundationDecl & { type: "mat" }) | undefined;
   let currentRoof: RoofDecl | undefined;
+  let detail: DetailDecl | undefined;
   let over: OverTarget | undefined;
   let band: BandDecl | undefined; // 帯は次の非字下げ行か層の終わりで展開される (ADR-0019)
   // **原本は NFC として読む** (ADR-0036)。`が` は一つの符号位置とも「か + 濁点」とも綴れ、
@@ -268,58 +338,142 @@ function ingest(
       const [head, ...rest] = tokens as [string, ...string[]];
 
     if (indented) {
-      if (over && (head === "+" || head === "-" || head === "=")) {
+      if (detail) {
+        if (
+          head === "plan" ||
+          head === "elevation" ||
+          head === "section" ||
+          head === "bind" ||
+          head === "use" ||
+          head === "let" ||
+          head === "part" ||
+          head === "group" ||
+          head === "match" ||
+          head === "replace"
+        ) {
+          detail.rows.push({ tokens, line: ln });
+        } else throw new SourceError(ln, "Unknown detail instruction: " + head);
+      } else if (over && (head === "+" || head === "-" || head === "=")) {
         // 1.0 の語である — 出所を残す (VER04。上書きの跡は合成後に残らない — ADR-0038)
         model.compositionEdits.push({ word: head, subject: rest.join(" "), line: ln, file });
-        applySetEdit(model, over, head, rest, ln, layer);
+        applySetEdit(model, over, head, rest, ln, state, file);
       } else if (over) {
-        throw new SourceError(
-          ln,
-          `Only + (add) / - (remove) / = (replace) may sit directly under over: ${head}`,
-        );
-      } else if (currentRoof && (head === "outline" || head === "hole" || head === "face")) {
+        throw new SourceError(ln, `Only + (add) / - (remove) / = (replace) may sit directly under over: ${head}`);
+      } else if (currentRoof && head === "trim") {
+        if (
+          !usesMuro2(model) ||
+          currentRoof.trim ||
+          rest.length !== 3 ||
+          !["S","N","E","W"].includes(rest[0]!) ||
+          !Number.isFinite(+rest[2]!)
+        )
+          throw new SourceError(ln, "Expected trim S|N|E|W /curve offset");
+        currentRoof.trim = { side: rest[0] as "S"|"N"|"E"|"W", curve: rest[1]!, dy: +rest[2]! };
+      } else if (currentRoof && head === "tolerance") {
+        if (
+          !usesMuro2(model) ||
+          currentRoof.tolerance != null ||
+          rest.length !== 1 ||
+          !(Number(rest[0]) > 0) ||
+          !Number.isFinite(+rest[0]!)
+        )
+          throw new SourceError(ln, "Expected a positive surface tolerance in mm");
+        currentRoof.tolerance = Number(rest[0]);
+      } else if (currentRoof && head === "lining") {
+        if (
+          !usesMuro2(model) ||
+          !rest.every((x) => Number.isFinite(+x)) ||
+          currentRoof.lining ||
+          rest.length !== 2 ||
+          !(+rest[0]! >= 0 && +rest[1]! > 0)
+        )
+          throw new SourceError(ln, "Expected lining gap thickness");
+        currentRoof.lining = { gap: +rest[0]!, t: +rest[1]! };
+      } else if (currentRoof && (head === "outline" || head === "hole" || head === "face" || head === "surface")) {
         if (rest.length < 3) throw new SourceError(ln, `A roof ${head} needs at least three vertices`);
-        const vertices = rest.map(vertex => {
-          if (head !== "face") return memberRef(model, vertex, ln);
+        const vertices = rest.map((vertex) => {
+          if (head !== "face" && head !== "surface") return memberRef(model, vertex, ln);
           const parts = vertex.split(",");
           if (parts.length !== 3) throw new SourceError(ln, "A face vertex takes X-ref,Y-ref,level-relative-z");
-          const z = toNumber(parts.pop()!, ln, "Face elevation");
-          if (!Number.isFinite(z)) throw new SourceError(ln, "A roof face elevation must be finite");
+          const token = parts.pop()!;
+          const z =
+            usesMuro2(model) && /^[^+0-9.\-]/u.test(token) ? token : toNumber(token, ln, "Face elevation");
+          if (!Number.isFinite(roofOffset(model, currentRoof!.level, z, ln)))
+            throw new SourceError(ln, "A roof face elevation must be finite");
           return `${memberRef(model, parts.join(","), ln)},${z}`;
         });
-        if (head === "face") currentRoof.faces.push(vertices);
+        if (head === "surface") {
+          if (!usesMuro2(model)) throw new SourceError(ln, "A roof surface requires muro 2.0.0");
+          (currentRoof.surface ??= []).push(vertices);
+        } else if (head === "face") currentRoof.faces.push(vertices);
         else if (head === "hole") currentRoof.holes.push(vertices);
         else {
           if (currentRoof.outline) throw new SourceError(ln, "A roof has one outer outline");
           currentRoof.outline = vertices;
         }
+      } else if (currentSpaces.length && (head === "flight" || head === "landing" || head === "construction" || (head === "attach" && currentSpaces.every(s=>s.attrs.stair!=null)))) {
+        for(const space of currentSpaces) stairRow(space,head,rest,ln);
       } else if (head === "hole") {
-        if (!currentSpaces.length || currentSpaces.some(s => !s.cell)) {
+        if (!currentSpaces.length || currentSpaces.some((s) => !s.cell)) {
           throw new SourceError(ln, "A space hole is written directly under a space with a cell perimeter");
         }
         const hole = { ...parseCellRing(model, rest, ln), line: ln };
         for (const s of currentSpaces) (s.cell!.holes ??= []).push(hole);
+      } else if ((head === "floor" || head === "ceiling") && currentSpaces.length) {
+        if (!usesMuro2(model) || rest.length < 2)
+          throw new SourceError(ln, "Expected two or more grid,level pairs in muro 2.0.0");
+        const points = profilePoints(model, rest, ln);
+        for (const space of currentSpaces) {
+          const table = (space.profiles ??= {});
+          if (table[head]) throw new SourceError(ln, "Duplicate surface profile");
+          table[head] = points;
+        }
+      } else if ((head === "bottom" || head === "top") && current.length) {
+        if (!usesMuro2(model) || rest.length !== 1)
+          throw new SourceError(ln, "Expected a level reference or a roof path for the upper limit");
+        for (const b of current) {
+          const limits = (b.limits ??= {});
+          if (limits[head]) throw new SourceError(ln, "Duplicate wall limit");
+          limits[head] = { height: rest[0]!, line: ln };
+        }
       } else if (head === "door" || head === "window") {
         if (current.length === 0) {
           throw new SourceError(ln, `${head} is written indented directly under boundary`);
         }
-        for (const b of current) b.openings.push(parseOpening(head, rest, ln, model));
+        for (const b of current) state.openings(b).push(parseOpening(head, rest, ln, model, file));
       } else if (head === "section") {
-        if (!currentColumn?.at) throw new SourceError(ln, "A section override is written directly under a column with an explicit centre");
+        if (!currentColumn?.at)
+          throw new SourceError(ln, "A section override is written directly under a column with an explicit centre");
         const levels = columnLevels(model, rest[0], ln, true);
         const attrs = parseAttrs(rest.slice(1), ln);
         const w = memberDimension(attrs, "w", ln);
         const d = memberDimension(attrs, "d", ln);
         rejectExtraMemberAttrs(attrs, ln);
-        const sections = currentColumn.sections ??= [];
-        if (levels.some(l => !currentColumn!.levels.includes(l) || sections.some(s => s.levels.includes(l)))) {
-          throw new SourceError(ln, "Column section levels must belong to the column run and may be assigned only once");
+        const sections = (currentColumn.sections ??= []);
+        if (levels.some((l) => !currentColumn!.levels.includes(l) || sections.some((s) => s.levels.includes(l)))) {
+          throw new SourceError(
+            ln,
+            "Column section levels must belong to the column run and may be assigned only once",
+          );
         }
         sections.push({ levels, w, d });
       } else if (head === "outline" && currentMat) {
         if (currentMat.outline.length) throw new SourceError(ln, "A mat foundation has one outline");
-        currentMat.outline = rest.map(token => memberRef(model, token, ln));
+        currentMat.outline = rest.map((token) => memberRef(model, token, ln));
         matOutline(model, currentMat);
+      } else if (head === "attach") {
+        if (!current.length || !usesMuro2(model))
+          throw new SourceError(ln,"Use attach below a muro 2.0.0 wall boundary");
+        const {label, detail, fields} = readAttachment("boundary.attach", rest, ln, message => {
+          throw new SourceError(ln, message, file);
+        });
+        const {at=0.5,span=1,scope="both",room,area,edge,corner,roof,member}=fields;
+        for(const b of current) {
+          if(b.kind!=="wall" || b.air) throw new SourceError(ln,"A joint needs a material wall");
+          (b.attachments??=[]).push({label,detail,room:room??b.a,at,span,scope,
+            ...(edge?{edge}:{}),...(corner?{corner}:{}),
+            ...(member?{member}:{}),...(roof?{roof}:{}),...(area?{area}:{}),line:ln});
+        }
       } else if (head === "seg") {
         if (current.length === 0) {
           throw new SourceError(ln, "seg is written indented directly under boundary");
@@ -330,10 +484,43 @@ function ingest(
         if (current.length === 0) {
           throw new SourceError(ln, "line is written indented directly under boundary");
         }
-        const drawn = parseDrawnLine(rest, ln, model);
+        const height = rest.at(-1)?.startsWith("z:")
+          ? readFields("boundary.line", [rest.pop()!], reason => { throw new SourceError(ln, reason, file); }).z
+          : undefined;
+        if (!usesMuro2(model) && (height !== undefined || rest.length !== 2))
+          throw new SourceError(ln, "A line needs two grid points. Paths and heights require muro 2.0.0");
         for (const b of current) {
-          if (b.drawn) throw new SourceError(ln, `One boundary carries one line: ${b.a} | ${b.b}`);
-          b.drawn = { ...drawn };
+          if (
+            (b.drawn || b.route || b.stations) &&
+            !(height !== undefined && b.stations?.length)
+          )
+            throw new SourceError(ln, "One boundary carries one line: " + b.a + " | " + b.b);
+          if (height !== undefined && rest.length === 2) {
+            levelPoint(model, height, ln);
+            parseDrawnLine(rest, ln, model);
+            (b.stations ??= []).push({ height, from: rest[0]!, to: rest[1]!, line: ln });
+          } else if (rest.length === 2) {
+            b.drawn = parseDrawnLine(rest, ln, model);
+          } else {
+            const ref = rest.length === 1 && rest[0]?.startsWith("/") ? rest[0] : undefined;
+            const route = ref ? model.paths?.find((p) => p.path === ref) : readRoute(model, rest, "line", ln, file);
+            if (!route) throw new SourceError(ln, "Unknown path: " + ref);
+            // A diagonal chord first cuts the allocation using the existing two-point rule.
+            const ends = [route.start, route.steps.at(-1)!.end];
+            const chord = parseDrawnLine(ends, ln, model);
+            if (height !== undefined) {
+              levelPoint(model, height, ln);
+              if (b.stations) {
+                b.stations.push({height,from:ends[0]!,to:ends[1]!,line:ln,route: ref ?? route});
+                continue;
+              }
+              b.stations = [{ height, from: ends[0]!, to: ends[1]!, line: ln }];
+            }
+            b.route = ref ?? route;
+            if (chord.a.x !== chord.b.x && chord.a.y !== chord.b.y) b.drawn = chord;
+            const step = route.steps[0]!;
+            if (step.kind === "arc" && route.steps.length === 1 && !isLocal(step.via)) b.arc = { points: [route.start, step.via, step.end], line: ln };
+          }
         }
       } else if (head === "area") {
         if (band) {
@@ -369,6 +556,8 @@ function ingest(
     currentColumn = undefined;
     currentMat = undefined;
     currentRoof = undefined;
+    if (detail) finishDetail(detail,model);
+    detail = undefined;
     over = undefined;
     switch (head) {
       // **The version line is the only declaration that names the language, which is why it
@@ -437,7 +626,7 @@ function ingest(
         // A version declaration can follow an earlier boundary or import.
         if (isNewerVersion(v, "1.8")) {
           for (const b of model.boundaries) {
-            const ref = b.openings.find(o => o.atRef) ?? b.segs.find(o => o.atRef);
+            const ref = state.placements.get(b)?.find(p => p.legacy?.atRef)?.legacy ?? b.segs.find(o => o.atRef);
             if (ref) centreRatio(ref.atRef, ref.line, b.file);
           }
         }
@@ -468,7 +657,7 @@ function ingest(
         } catch {
           throw new SourceError(ln, `Cannot read file: ${rel}`);
         }
-        ingestLayer(model, layer.key, layer.src, seen, loader);
+        ingestLayer(model, layer.key, layer.src, state, loader);
         break;
       }
       case "over": {
@@ -531,6 +720,17 @@ function ingest(
           line: ln,
           ...(file ? { file } : {}),
         });
+        break;
+      }
+      case "detail":
+        detail = declareDetail(model, rest, ln, file);
+        break;
+      case "path": {
+        const name=rest[0];
+        if(!usesMuro2(model) || !name?.startsWith("/") || name.split("/").slice(1).some(p=>!p) || model.paths?.some(p=>p.path===name))
+          throw new SourceError(ln, "Expected a unique path /name in muro 2.0.0");
+        const route=readRoute(model,rest.slice(1),name,ln,file);
+        (model.paths??=[]).push(route);
         break;
       }
       case "roof": {
@@ -958,6 +1158,7 @@ function ingest(
       throw e;
     }
   }
+  if (detail) finishDetail(detail,model);
   // 層の終わりで閉じる帯 (最終行が帯の要素だった場合)
   if (band) {
     try {
@@ -1063,9 +1264,11 @@ function parseRoof(rest: string[], ln: number, file: string | undefined, model: 
   const level = takeString(attrs, "level");
   if (!level || !Object.hasOwn(model.levels, level)) throw new SourceError(ln, "roof level must name a declared level");
   const type = takeString(attrs, "type");
-  if (type !== undefined && type !== "flat" && type !== "shed" && type !== "gable" && type !== "hip") {
+  if (type !== undefined && !includesKey(placements.roof.type, type)) {
     throw new SourceError(ln, `Unknown roof type: ${type}`);
   }
+  const cover = usesMuro2(model) ? takeString(attrs,"cover") : undefined;
+  if (cover != null && !includesKey(placements.roof.cover, cover)) throw new SourceError(ln, "Use cover:partial or omit cover");
   const rise = takeString(attrs, "rise");
   const knownDirection = (axis: string) =>
     axis === "X" || axis === "Y" || !!familyFrame(model, axis);
@@ -1082,17 +1285,19 @@ function parseRoof(rest: string[], ln: number, file: string | undefined, model: 
     slope = rawSlope.startsWith("+") ? NaN : readRatio(rawSlope);
     if (!Number.isFinite(slope) || slope <= 0) throw new SourceError(ln, "slope takes a positive rise/run ratio");
   }
-  const eaveZ = takeNumber(attrs, "eave-z", ln);
-  const highZ = takeNumber(attrs, "high-z", ln);
+  const zValue=(key:string)=>usesMuro2(model)&&typeof attrs[key]==="string"
+    ?takeString(attrs,key):takeNumber(attrs,key,ln);
+  const eaveZ=zValue("eave-z"), highZ=zValue("high-z");
+  const resolve=(n:number|string)=>roofOffset(model,level,n,ln);
   const thickness = takeNumber(attrs, "t", ln, { positive: true });
-  if ([eaveZ, highZ, thickness].some(value => value !== undefined && !Number.isFinite(value))) {
+  if ([eaveZ, highZ, thickness].some(value => value !== undefined && !Number.isFinite(resolve(value)))) {
     throw new SourceError(ln, "Roof heights and thickness must be finite");
   }
-  if (highZ !== undefined && eaveZ !== undefined && (slope !== undefined || highZ <= eaveZ)) {
+  if (highZ !== undefined && eaveZ !== undefined && (slope !== undefined || resolve(highZ) <= resolve(eaveZ))) {
     throw new SourceError(ln, "Use two increasing heights, or one height and a slope");
   }
   if (type === "flat" && (slope !== undefined || highZ !== undefined)) throw new SourceError(ln, "A flat roof uses eave-z");
-  return { path, level, type, rise: rise as RoofDecl["rise"], ridgeAxis, slope, eaveZ, highZ, thickness,
+  return { path, level, type, ...(cover ? {partial: true} : {}), rise: rise as RoofDecl["rise"], ridgeAxis, slope, eaveZ, highZ, thickness,
     holes: [], faces: [], attrs, line: ln, file };
 }
 
@@ -1147,10 +1352,11 @@ function parseMember(model: Model, kind: "beam" | "foundation", rest: string[], 
   } else {
     const type = takeString(attrs, "type");
     const t = dim("t");
+    if (!type || !includesKey(placements.foundation.type, type))
+      throw new SourceError(line, "A foundation type is pad, strip or mat");
     if (type === "pad") member = { ...base, type, at: point("at"), ...takeMemberFrame(model, attrs, line), w: dim("w"), d: dim("d"), t };
     else if (type === "strip") member = { ...base, type, ...span(), t };
-    else if (type === "mat") member = { ...base, type, outline: [], t };
-    else throw new SourceError(line, "A foundation type is pad, strip or mat");
+    else member = { ...base, type, outline: [], t };
   }
   rejectExtraMemberAttrs(attrs, line);
   return member;
@@ -1485,6 +1691,18 @@ function parseRegion(
  * 端点は通り語の対 (`<X通り>,<Y通り>`、どちらもオフセット可)。
  * **生の座標も角度も書けない** — 位置を定めるのは常に線であり、線の端点は通りである
  */
+function readRoute(model:Model, tokens:string[], name:string, line:number, file?:string) {
+  const chain = readChain(tokens,line,t=>{
+    if (isLocal(t)) localPair(t,line);
+    else resolvePoint(model,t,line);
+    return t;
+  });
+  const route = {path:name,line,file,...chain};
+  for (const span of resolveSpans(model,route))
+    if (span.length === 3) arc(...span,line);
+  return route;
+}
+
 function parseDrawnLine(
   rest: string[],
   ln: number,
@@ -1504,6 +1722,30 @@ function parseDrawnLine(
 
 /** 数えない分節: 室内の領域 (床材の切替など) */
 function parseArea(rest: string[], ln: number, model: Model): Area {
+  const shape = rest[0];
+  if (rest.slice(1).some(t => t.startsWith("cell:") || t.startsWith("path:")))
+    throw new SourceError(ln, "Use one area outline before the attributes");
+  if (shape?.startsWith("cell:") || shape?.startsWith("path:")) {
+    if (!usesMuro2(model)) throw new SourceError(ln, "Area outlines require muro 2.0.0");
+    const attrs = parseAttrs(rest.slice(1), ln);
+    if (shape.startsWith("cell:")) {
+      const { refs, outline, pieces } = parseCellRing(model, shape.slice(5).split(";"), ln);
+      return { cell: refs, rect: bounds(outline), outline, pieces, attrs, line: ln };
+    }
+    const path = shape.slice(5), route = model.paths?.find(p => p.path === path);
+    if (!route) throw new SourceError(ln, "Unknown area path " + path);
+    const outline = [resolvePoint(model, route.start, ln)];
+    for (const chord of chords(route)) {
+      if (chord.steps.length !== 1 || chord.steps[0]!.kind !== "line")
+        for (const {x, y} of spline(model, chord).samples.slice(1, -1)) outline.push({x, y});
+      outline.push(resolvePoint(model, chord.steps.at(-1)!.end, ln));
+    }
+    const first = outline[0]!, last = outline.at(-1)!;
+    if (Math.hypot(last.x - first.x, last.y - first.y) < 1e-6) outline.pop();
+    if (signedArea(outline) < 0) outline.reverse();
+    const pieces = convexPieces(outline, msg => { throw new SourceError(ln, path + " " + msg); });
+    return { path, rect: bounds(outline), outline, pieces, attrs, line: ln };
+  }
   const regionTokens = rest.filter((t) => t.includes(".."));
   const attrTokens = rest.filter((t) => !t.includes(".."));
   const r = parseRegion(regionTokens, ln, model);
@@ -1626,10 +1868,10 @@ function parseBoundary(rest: string[], ln: number): Boundary {
   const attrs = parseAttrs(rest.slice(2), ln);
   const t = takeNumber(attrs, "t", ln, { positive: true });
   const kindRaw = takeString(attrs, "type") ?? "wall";
-  if (!BOUNDARY_KINDS.has(kindRaw)) {
+  if (!includesKey(placements.boundary.type, kindRaw)) {
     throw new SourceError(
       ln,
-      `A boundary type is ${[...BOUNDARY_KINDS].join(" / ")}: ${kindRaw}`,
+      `A boundary type is ${placements.boundary.type.join(" / ")}: ${kindRaw}`,
     );
   }
   const air = takeNumber(attrs, "air", ln);
@@ -1640,7 +1882,7 @@ function parseBoundary(rest: string[], ln: number): Boundary {
   return {
     a,
     b,
-    kind: kindRaw as Boundary["kind"],
+    kind: kindRaw,
     ...(t !== undefined ? { t } : {}),
     ...(air === 1 ? { air: true } : {}),
     ...(edge ? { edge } : {}),
@@ -1656,7 +1898,8 @@ function parseOpening(
   rest: string[],
   ln: number,
   model: Model,
-): Opening {
+  file?: string,
+): Placement {
   // 先頭の非 key:value トークンは建具アセット参照 (Instance←Reference — ADR-0010)。
   // アセットの属性を既定とし、インスタンスの属性が上書きする
   let ref: string | undefined;
@@ -1665,23 +1908,98 @@ function parseOpening(
     ref = rest[0];
     tokens = rest.slice(1);
   }
-  const attrs: Attrs = {};
-  if (ref) {
-    const asset = model.assets.get(ref);
-    if (!asset) throw new SourceError(ln, `Undefined opening asset: ${ref}`);
-    if (asset.kind !== kind) {
-      throw new SourceError(ln, `The asset ${ref} is a ${asset.kind} (it cannot be used as a ${kind})`);
-    }
-    Object.assign(attrs, asset.attrs);
+  const asset = ref ? model.assets.get(ref) : undefined;
+  if (ref && !asset) throw new SourceError(ln, `Undefined opening asset: ${ref}`);
+  if (asset && asset.kind !== kind) {
+    throw new SourceError(ln, `The asset ${ref} is a ${asset.kind} (it cannot be used as a ${kind})`);
   }
-  const instance = parseAttrs(tokens, ln);
+  const attrs = parseAttrs(tokens, ln);
+  if (usesMuro2(model) && attrs.detail !== undefined && !model.details?.has(String(attrs.detail))) {
+    throw new SourceError(ln, "Unknown opening detail: " + attrs.detail);
+  }
+  // Older editions capture the defaults and resolve grid references at use.
+  // In 2.0 the referenced asset remains live until all layers are composed.
+  const legacy = usesMuro2(model) ? undefined : readOpening(kind, attrs, ln, model, asset);
+  return { kind, asset, attrs, line: ln, file, legacy };
+}
+
+function mergeOpeningAttrs(attrs: Attrs, instance: Attrs): void {
   if (hasPosition(instance)) {
     delete attrs.at;
     delete attrs["from-start"];
     delete attrs["from-end"];
   }
   Object.assign(attrs, instance);
+}
 
+function resolveOpeningTypes(model: Model, state: Composition): void {
+  for (const boundary of model.boundaries) {
+    const rows = state.placements.get(boundary);
+    if (!rows) continue;
+    boundary.openings = rows.map(({ kind, attrs, asset, line, file, legacy }) => {
+      if (!usesMuro2(model) && legacy) return legacy;
+      try {
+        const resolved = readOpening(kind, attrs, line, model, asset);
+        if (asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
+          checkTypeDimensions(model, asset, resolved.detail, line, file);
+        }
+        return resolved;
+      } catch (e) {
+        if (e instanceof SourceError && !e.file) throw new SourceError(e.line, e.raw, file, e.code);
+        throw e;
+      }
+    });
+  }
+}
+
+function openingDimensions(model: Model, kind: Asset["kind"], detail: string, line: number, file?: string) {
+  const binding = model.details?.get(detail)?.bindings.opening;
+  if (!binding) throw new SourceError(line, "Unknown opening detail: " + detail, file);
+  if (kind === "door" && binding.sill !== 0) {
+    throw new SourceError(line, "A door detail must start at floor level", file);
+  }
+  return { w: binding.width, h: binding.head - binding.sill, sill: binding.sill };
+}
+
+// Compare only after all layers have supplied their defaults. The detail
+// owns its dimensions. A type may state matching dimensions as constraints.
+function checkTypeDimensions(model: Model, asset: Asset, detail: string, line: number, file?: string) {
+  const actual = openingDimensions(model, asset.kind, detail, line, file);
+  const standard = asset.attrs.detail;
+  const inherited = standard !== undefined && standard !== detail
+    ? openingDimensions(model, asset.kind, String(standard), asset.line, asset.file)
+    : undefined;
+  for (const key of ["w", "h", "sill"] as const) {
+    const expected = asset.attrs[key] ?? inherited?.[key];
+    if (expected !== undefined && expected !== actual[key]) {
+      throw new SourceError(line,
+        `Asset ${asset.name} requires ${key}:${expected} but detail ${detail} gives ${key}:${actual[key]}`, file);
+    }
+  }
+}
+
+function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: Model, asset?: Asset): Opening {
+  const ref = asset?.name;
+  const attrs = { ...asset?.attrs };
+  mergeOpeningAttrs(attrs, instance);
+
+  const detail = takeString(attrs, "detail");
+  const scope = takeString(attrs, "scope");
+  const insert = takeString(attrs, "insert");
+  if ((scope || insert) && !detail) throw new SourceError(ln, "scope and insert require a detail on the opening");
+  if (scope !== undefined && !includesKey(placements.opening.scope, scope)) throw new SourceError(ln, "Expected scope:opening or scope:both");
+  if (insert !== undefined && !includesKey(placements.opening.insert, insert)) throw new SourceError(ln, "Expected insert:left or insert:right");
+  if (detail !== undefined) {
+    if (instance.w !== undefined || instance.h !== undefined || instance.sill !== undefined) {
+      throw new SourceError(ln, "A detail supplies both opening dimensions. Omit w, h and sill on the placement");
+    }
+    const size = openingDimensions(model, kind, detail, ln);
+    attrs.w = size.w;
+    attrs.h = size.h;
+  } else if (usesMuro2(model) && attrs.sill !== undefined &&
+      (typeof attrs.sill !== "number" || !Number.isFinite(attrs.sill) || attrs.sill < 0)) {
+    throw new SourceError(ln, "Expected a nonnegative sill");
+  }
   const w = takeNumber(attrs, "w", ln);
   if (w === undefined || w <= 0) {
     throw new SourceError(ln, `${kind} requires a width w:(mm) (the asset may supply it)`);
@@ -1700,6 +2018,9 @@ function parseOpening(
   return {
     kind,
     ...(ref ? { ref } : {}),
+    ...(detail ? { detail } : {}),
+    ...(scope ? { scope } : {}),
+    ...(insert ? { insert } : {}),
     w,
     ...(h !== undefined ? { h } : {}),
     ...at,
@@ -1815,8 +2136,12 @@ function applyAttr(
 }
 
 /** 集合の要素を名で引く (合成の規則3 — 同一性は「含む対象 + その中で一意な名」) */
+function editName(item: { attrs: Attrs; legacy?: Opening }): string {
+  return String((item.legacy ?? item).attrs.name ?? "");
+}
+
 function findNamed<T extends { attrs: Attrs }>(list: T[], name: string): T[] {
-  return list.filter((x) => String(x.attrs["name"] ?? "") === name);
+  return list.filter(x => editName(x) === name);
 }
 
 /**
@@ -1960,10 +2285,10 @@ function applyBoundaryAttr(
   }
   if (key === "type") {
     const kind = String(v);
-    if (!BOUNDARY_KINDS.has(kind)) {
-      throw new SourceError(ln, `A boundary type is ${[...BOUNDARY_KINDS].join(" / ")}: ${kind}`);
+    if (!includesKey(placements.boundary.type, kind)) {
+      throw new SourceError(ln, `A boundary type is ${placements.boundary.type.join(" / ")}: ${kind}`);
     }
-    b.kind = kind as Boundary["kind"];
+    b.kind = kind;
   } else if (key === "t") {
     if (typeof v !== "number" || !(v > 0)) throw new SourceError(ln, `t is written as a positive number: t:${v}`);
     b.t = v;
@@ -1994,7 +2319,8 @@ function applySetEdit(
   op: "+" | "-" | "=",
   rest: string[],
   ln: number,
-  layer: number,
+  state: Composition,
+  file?: string,
 ): void {
   const what = rest[0];
   if (!what) throw new SourceError(ln, `${op} takes door / window / seg / area after it`);
@@ -2012,7 +2338,7 @@ function applySetEdit(
   }
   for (const b of target.boundaries) {
     if (what === "door" || what === "window") {
-      editList(model, b.openings, op, args, ln, () => parseOpening(what, args, ln, model), what);
+      editList(model, state.openings(b), op, args, ln, () => parseOpening(what, args, ln, model, file), what);
     } else if (what === "seg") {
       editList(model, b.segs, op, args, ln, () => parseSeg(args, ln, model), "seg");
     } else {
@@ -2022,7 +2348,7 @@ function applySetEdit(
 }
 
 /** 一つの集合に対する追加・削除・置換 */
-function editList<T extends Area | Opening | Seg>(
+function editList<T extends Area | Placement | Seg>(
   model: Model,
   list: T[],
   op: "+" | "-" | "=",
@@ -2033,11 +2359,11 @@ function editList<T extends Area | Opening | Seg>(
 ): void {
   if (op === "+") {
     const made = make();
-    if (String(made.attrs["name"] ?? "") === "") {
+    if (editName(made) === "") {
       throw new SourceError(ln, `A ${what} added with + requires name: (it is the name later statements point to)`);
     }
-    if (findNamed(list, String(made.attrs["name"])).length > 0) {
-      throw new SourceError(ln, `Duplicate ${what} name: ${made.attrs["name"]}`);
+    if (findNamed(list, editName(made)).length > 0) {
+      throw new SourceError(ln, `Duplicate ${what} name: ${editName(made)}`);
     }
     list.push(made);
     return;
@@ -2056,7 +2382,25 @@ function editList<T extends Area | Opening | Seg>(
   }
   // = は書いた属性だけを差し替える (全置換ではない — 名は残る)
   const patch = parseAttrs(args.slice(1), ln);
-  const item = list[idx]!;
+  const target: Area | Placement | Seg = list[idx]!;
+  let item: Area | Opening | Seg;
+  if ("kind" in target) {
+    if (patch.detail !== undefined || patch.scope !== undefined || patch.insert !== undefined) {
+      throw new SourceError(ln, "Replace a detail-bound opening with - and + to change its binding");
+    }
+    if (usesMuro2(model)) {
+      if (hasPosition(patch)) parseAt({ ...patch }, ln, model);
+      for (const k of ["w", "h"]) takeNumber({ ...patch }, k, ln, { positive: true });
+      if (patch.sill !== undefined && (typeof patch.sill !== "number" || patch.sill < 0 || !Number.isFinite(patch.sill))) {
+        throw new SourceError(ln, "Expected a nonnegative sill");
+      }
+    }
+    mergeOpeningAttrs(target.attrs, patch);
+    if (!target.legacy || usesMuro2(model)) return;
+    item = target.legacy;
+  } else {
+    item = target;
+  }
   if ("at" in item && (patch["from-start"] !== undefined || patch["from-end"] !== undefined ||
       (isNewerVersion(model.version, "1.8") && patch.at !== undefined))) {
     const position = parseAt(patch, ln, model);

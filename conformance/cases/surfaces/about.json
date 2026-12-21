@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/paths.md", "docs/reference/muro/roof.md", "docs/reference/muro/detail.md"],
+  "why": "The west arc passes through x = -1000. At half the east span the two 800 mm handles contribute 600 mm. Integrating the displacement gives 2.4 square metres in addition to the 6 by 6 metre allocation. The north wall moves 600 mm over 4000 mm. At the plan cut it moves 180 mm. Its lower face is at y = 5700. The roof projects to 15 by 9 metres."
+}

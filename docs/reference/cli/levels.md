@@ -67,7 +67,7 @@ Both absences are reported separately by [`koyu check`](check.md): an undetermin
 
 ## Per-space ceiling heights
 
-Spaces carrying `h:` are listed at the end, with the effective ceiling height — the value in force for that space.
+Spaces carrying `h:` or a [ceiling detail](../muro/detail.md) are listed at the end, with the effective ceiling height — the value in force for that space.
 
 ```sh
 npx tsx src/cli.ts levels examples/office.muro

@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/grid.md", "docs/reference/muro/area.md", "docs/reference/muro/paths.md"],
+  "why": "The diagonal at x+y=4000 fixes the ridge of a triangular ramp and the low point of the ceiling. A circular segment assigns a separate underside above part of that ramp."
+}

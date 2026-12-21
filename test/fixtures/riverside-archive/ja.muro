@@ -1,0 +1,14 @@
+drawing 1.0.0
+language ja
+source ./main.muro
+import ./frames.muro
+
+drawing A-101 A3 "L3"
+  plan L3 1/150 details:WBay,Pair tags:typed
+  text "E3 / A-602" 14,255 3
+
+drawing A-503 A3 "L1-L5"
+  schedule typed 1/75 rows:4 fields:code,front,qty,width,height,sill,levels widths:40,66,35,40,40,40,131
+
+drawing A-602 A3 "E3"
+  detail Entry 1/20 for:E3

@@ -1,3 +1,5 @@
+import { cutInk, dimensionRows, gridDash, rowMargin, levelMarks, surfaceLevels, type Measurements } from "./drafting.js";
+import { wording } from "./language.js";
 // koyu — the section and the elevation (ADR-0064)
 //
 // **There is not one rule of shape here.** Which bodies the plane crossed, which stand behind it,
@@ -11,10 +13,11 @@
 // `cut` comes back empty and everything is `beyond`. Writing it as a second renderer would be
 // writing the same painter twice and inviting the two to drift.
 
-import { derive, type DeriveOptions, type Form } from "../core/derive.js";
+import { deriveBase, type DeriveOptions } from "../core/derive.js";
 import { displayName, frameLineName, frameGridRef, gridRef, gridPoint, namedAxisGeometry, yGridAt, type Edge, type Model, type Pt } from "../core/model.js";
 import {
   defaultLook,
+  openingFront,
   verticalViews,
   type FormSection,
   type LineFormSection,
@@ -23,10 +26,14 @@ import {
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
+import { detailPath, sheetJoints, sheetInstances, type OpeningDetailOptions } from "./detail.js";
+import { sectionLabel } from "./section-labels.js";
+import { textWidth, type Box } from "./paper.js";
+import { simplifyProjection, visibleFaces } from "./visible.js";
 import { faces } from "./contours.js";
-import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type SheetOptions } from "./sheet.js";
+import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type DraftOptions } from "./sheet.js";
 
-export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
+export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
   /** which axis the plane is named on. `"X"` means the plane `x = at` */
   axis: SectionAxis;
   /** where the plane sits, world mm */
@@ -42,7 +49,7 @@ export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, She
 }
 
 /** A section whose plane follows a directed line in plan. */
-export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
+export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
   cut: SectionLine;
   /** a caller-owned name for the cut */
   atRef?: string;
@@ -59,7 +66,7 @@ export interface SectionGuide {
   showVertices?: boolean;
 }
 
-export interface ElevationOptions extends Pick<DeriveOptions, "roofSketches">, SheetOptions {
+export interface ElevationOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
   /** the side the viewer stands on. `S` is the south elevation, seen from the south */
   face: Edge;
   /** Read the face in this rotated grid frame. Omit to use world directions. */
@@ -90,20 +97,22 @@ export function svgSection(model: Model, opts: SectionOptions | LineSectionOptio
 }
 
 export function sectionSheet(model: Model, opts: SectionOptions | LineSectionOptions): DrawingSheet {
-  return renderSection(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+  return renderSection(model, verticalViews(deriveBase(model, { roofSketches: opts.roofSketches })), opts);
 }
 
 export function renderSection(
   model: Model, views: ReturnType<typeof verticalViews>, opts: SectionOptions | LineSectionOptions,
 ): DrawingSheet {
   const { form } = views;
+  const t = wording(opts.language);
+  const details = sheetInstances(form, opts);
   if ("cut" in opts) {
     const section = views.section({
       cut: opts.cut,
       ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
-    });
+    }, details, sheetJoints(form,opts));
     const where = opts.atRef ?? `(${opts.cut.x1}, ${opts.cut.y1})–(${opts.cut.x2}, ${opts.cut.y2})`;
-    return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — section along ${where}`, opts.guides);
+    return sheet(model, views, section, opts, `${model.name ?? t("Untitled")} — ${opts.language==="ja" ? t("section") : "section along"} ${where}`, opts.guides);
   }
   const look = opts.look ?? defaultLook(opts.axis);
   const section = views.section({
@@ -111,14 +120,15 @@ export function renderSection(
     at: opts.at,
     ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     look,
-  });
+  }, details, sheetJoints(form,opts));
   const where = opts.atRef ?? `${opts.axis} ${opts.at}`;
   return sheet(
     model,
-    form,
+    views,
     section,
     opts,
-    `${model.name ?? "Untitled"} — section at ${where} looking ${look}`,
+    opts.language==="ja" ? `${model.name ?? t("Untitled")} — ${t("section")} ${where} (${t(look)}${t("looking")})`
+      : `${model.name ?? "Untitled"} — section at ${where} looking ${look}`,
     opts.guides,
   );
 }
@@ -128,23 +138,23 @@ export function svgElevation(model: Model, opts: ElevationOptions): string {
 }
 
 export function elevationSheet(model: Model, opts: ElevationOptions): DrawingSheet {
-  return renderElevation(model, verticalViews(derive(model, { roofSketches: opts.roofSketches })), opts);
+  return renderElevation(model, verticalViews(deriveBase(model, { roofSketches: opts.roofSketches })), opts);
 }
 
 export function renderElevation(
   model: Model, views: ReturnType<typeof verticalViews>, opts: ElevationOptions,
 ): DrawingSheet {
-  const { form } = views;
+  const t = wording(opts.language);
   if (opts.frame !== undefined) {
     const grid = model.frames?.get(opts.frame);
     if (!grid) throw new Error(`Undefined grid frame: ${opts.frame}`);
     const section = views.elevation(opts.face, grid);
     const family = opts.face === "S" || opts.face === "N" ? 1 : 0;
-    return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.frame} ${opts.face} elevation`,
+    return sheet(model, views, section, opts, `${model.name ?? t("Untitled")} — ${opts.frame} ${t(opts.face)}${opts.language==="ja" ? "" : " "}${t("elevation")}`,
       [], frameLineName(grid, family, 0));
   }
   const section = views.elevation(opts.face);
-  return sheet(model, form, section, opts, `${model.name ?? "Untitled"} — ${opts.face} elevation`);
+  return sheet(model, views, section, opts, `${model.name ?? t("Untitled")} — ${t(opts.face)}${opts.language==="ja" ? "" : " "}${t("elevation")}`);
 }
 
 /**
@@ -158,13 +168,14 @@ export function renderElevation(
  */
 function sheet(
   model: Model,
-  form: Form,
+  views: ReturnType<typeof verticalViews>,
   section: FormSection | LineFormSection,
-  opts: SheetOptions & { scale?: number },
+  opts: DraftOptions & OpeningDetailOptions & { scale?: number; measure?:Measurements },
   heading: string,
   guides: SectionGuide[] = [],
   parallelGridLine?: string,
 ): DrawingSheet {
+  const { form, facets } = views;
   const palette = sheetPalette(opts.drawingStyle);
   const s = opts.scale ?? 0.05;
 
@@ -195,26 +206,34 @@ function sheet(
   }
 
   const ML = 132; // the left margin carries the level names and their heights
-  const MR = 84;
+  const MR = 84+rowMargin(opts)+(opts.levels==="all"?80:0);
   const MT = 84;
-  const MB = 84;
+  const MB = 84+rowMargin(opts);
   const W = (maxU - minU) * s + ML + MR;
   const H = (maxZ - minZ) * s + MT + MB;
   const x = (u: number) => (u - minU) * s + ML;
   const y = (z: number) => (maxZ - z) * s + MT;
   const sx = (u: number) => r2(x(u));
   const sy = (z: number) => r2(y(z));
+  const measure=opts.measure;
+  if(measure)measure.origin={x:x(0),y:y(0)};
+  function record(e:SectionEntity,loops?:Pt[][]){
+    if(e.of==="opening" || e.of==="roof" || e.of==="slab")
+      measure?.contours.push({subject:e.of+" "+e.ref,rings:loops??[e.polygon.map(p=>({x:p.u,y:p.z}))],closed:true});
+  }
   const paths = (items: SectionEntity[]) => faces(items,
     (a, b) => a.of !== "roof" && a.of !== "run" && a.of === b.of && a.ref === b.ref && a.kind === b.kind && a.depth === b.depth &&
       a.polygon.length > 2 && b.polygon.length > 2,
     e => e.polygon.map(p => ({ x: p.u, y: p.z })),
   );
-  const point = (i: number, u: number, z: number) => `${i === 0 ? "M" : "L"} ${sx(u)} ${sy(z)}`;
+  // Sheet rounding can collapse distinct vertices of a small projected face.
+  const point = (i: number, u: number, z: number) => `${i === 0 ? "M" : "L"} ${x(u)} ${y(z)}`;
   const path2d = (e: SectionEntity, loops?: Pt[][]) => loops
     ? loops.map(poly => poly.map((p, i) => point(i, p.x, p.y)).join(" ") + " Z").join(" ")
     : e.polygon.map((p, i) => point(i, p.u, p.z)).join(" ") + " Z";
 
-  const parts: string[] = openSheet(W, H, palette);
+  const parts: string[] = openSheet(W, H, palette,opts.language);
+  const cutStyle=cutInk(opts,palette,parts);
 
   // ---- the air the plane opened ----
   // Behind everything, because it is not a surface. It is the storey's volume, and it shows only
@@ -227,19 +246,58 @@ function sheet(
   // An opening sits inside the wall it pierces, at the same distance, so it is painted after the
   // walls of its own depth rather than being sorted against them by a tie nobody decided.
   beyond.sort((a, b) => b.depth - a.depth || rank(a) - rank(b));
-  for (const [e, loops] of paths(beyond)) {
+  const openingsByRef = new Map(form.openings.map(o => [o.ref,o]));
+  const show = opts.openingDetails;
+  const fronts = new Map(form.detailInstances?.filter(d => d.elevationOrigin !== undefined &&
+    show !== false && (typeof show !== "function" || show(openingsByRef.get(d.ref)!))).map(d => [d.ref,d]));
+  const sampled = new Set(model.roofs?.filter(r => r.surface || r.trim).map(r => r.path));
+  function facet(e: SectionEntity, i: number) {
+    if (e.of === "roof") return sampled.has(e.ref) ? facets.get(e) : i;
+    if (!form.storeys && !form.profile) return e.depth;
+  }
+  const visible = form.storeys || form.profile || fronts.size
+    ? visibleFaces(beyond,new Set(fronts.keys()),facet) : paths(beyond);
+  const obstacles:Box[] = [];
+  let frontId = 0;
+  for (const [e, loops] of visible) {
+    record(e,loops);
     const face = e.of === "opening" ? palette.glass : memberInk(palette, e.of) ?? palette.beyond;
+    const outline = path2d(e,loops);
     parts.push(
-      `<path ${subjectAttrs(e.of, e.ref)} d="${path2d(e, loops)}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
+      `<path ${subjectAttrs(e.of, e.ref)} d="${outline}" fill="${face}" stroke="${e.polygon.length === 2 ? face : palette.ink}" stroke-width="${e.polygon.length === 2 ? 1.2 : 0.35}" stroke-opacity="0.5"/>`,
     );
+    if (e.of==="opening" && rooms.length) {
+      const b=box(e.polygon);
+      const ext=new Extent();
+      for (const loop of loops ?? []) for (const p of loop) ext.see(p.x,p.y);
+      const x0=ext.empty ? b.u0 : ext.min0, x1=ext.empty ? b.u1 : ext.max0;
+      const y0=ext.empty ? b.z0 : ext.min1, y1=ext.empty ? b.z1 : ext.max1;
+      obstacles.push({x:x0*s,y:y0*s,width:(x1-x0)*s,height:(y1-y0)*s});
+    }
+    const front = e.of === "opening" && fronts.get(e.ref);
+    if (!front) continue;
+    const id = "opening-front-" + frontId++;
+    const shapes = openingFront(form,section,openingsByRef.get(e.ref)!,front);
+    parts.push(
+      `<defs><clipPath id="${id}"><path d="${outline}"/></clipPath></defs>`,
+      `<g ${subjectAttrs("opening", e.ref)} data-front="${esc(front.name)}" clip-path="url(#${id})" fill="none" stroke="${palette.ink}" stroke-linejoin="round">`,
+    );
+    for (const shape of shapes) {
+      const vertices = simplifyProjection(shape.points);
+      if (vertices.length < 2) continue;
+      const coords = vertices.map((p,i) => point(i,p.x,p.y)).join(" ");
+      const fill = shape.kind === "line" ? "none" : shape.material === "glass" ? palette.glass : palette.room;
+      parts.push(`<path ${subjectAttrs(shape.kind,shape.id)} d="${coords}" fill="${fill}" stroke-width="${shape.material==="symbol"?.45:.75}"/>`);
+    }
+    parts.push("</g>");
   }
 
   // ---- the storey ladder ----
   // A level datum is to a section what a grid line is to a plan, so it is drawn as one.
-  for (const l of form.levels) {
+  if(opts.levels!=="none") for (const l of form.levels) {
     if (l.z < minZ - 1 || l.z > maxZ + 1) continue;
     parts.push(
-      `<line x1="${ML - 26}" y1="${sy(l.z)}" x2="${W - MR + 26}" y2="${sy(l.z)}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="7 3 1.5 3"/>`,
+      `<line x1="${ML - 26}" y1="${sy(l.z)}" x2="${W - MR + 26}" y2="${sy(l.z)}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
       `<text x="${ML - 34}" y="${sy(l.z) - 4}" text-anchor="end" font-size="10" fill="${palette.grid}">${esc(l.name)}</text>`,
       `<text x="${ML - 34}" y="${sy(l.z) + 9}" text-anchor="end" font-size="8.5" fill="${palette.faint}">${l.z >= 0 ? "+" : ""}${l.z}</text>`,
     );
@@ -251,7 +309,7 @@ function sheet(
   // line is a convention of the sheet, exactly like the slab `axo` puts under a building, and the
   // reference page says so. It is drawn at z = 0 because that is where the ground storey sits in
   // every model that does not say otherwise, and because nothing in the source can say otherwise.
-  if (minZ - 1 <= 0 && 0 <= maxZ + 1) {
+  if (opts.levels!=="none" && minZ - 1 <= 0 && 0 <= maxZ + 1) {
     parts.push(
       `<line x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}" stroke="${palette.ink}" stroke-width="1.2"/>`,
       `<text x="${W - MR + 26}" y="${sy(0) + 14}" text-anchor="end" font-size="8" fill="${palette.label}">z 0</text>`,
@@ -296,23 +354,57 @@ function sheet(
   for (const { name, u } of gridMarks) {
     if (u < minU - 1 || u > maxU + 1) continue;
     parts.push(
-      `<line x1="${sx(u)}" y1="${MT - 26}" x2="${sx(u)}" y2="${H - MB + 26}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="7 3 1.5 3"/>`,
+      `<line x1="${sx(u)}" y1="${MT - 26}" x2="${sx(u)}" y2="${H - MB + 26}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
       `<circle cx="${sx(u)}" cy="${MT - 40}" r="11" fill="none" stroke="${palette.grid}" stroke-width="1"/>`,
       `<text x="${sx(u)}" y="${MT - 36}" text-anchor="middle" font-size="10" fill="${palette.grid}">${esc(name)}</text>`,
     );
+  }
+
+  // Profiles replace clipped cut entities in core. Never paint out neighbours.
+  // The model already supplies the clip rectangle and signed local transform.
+  for (const [i, replacement] of (section.replacements ?? []).entries()) {
+    const { ref, detail, centre, across, floor, clip } = replacement;
+    const xy = (p: Pt) => `${x(centre + across * p.x)} ${y(floor + p.y)}`;
+    const id = "profile-" + i;
+    parts.push(
+      replacement.fullPaths
+        ? ""
+        : replacement.outline
+          ? `<defs><clipPath id="${id}"><polygon points="${replacement.outline.map((p) => x(p.x) + "," + y(p.y)).join(" ")}"/></clipPath></defs>`
+          : `<defs><clipPath id="${id}"><rect x="${x(clip.left)}" y="${y(clip.top)}" width="${s * (clip.right - clip.left)}" height="${s * (clip.top - clip.bottom)}"/></clipPath></defs>`,
+      `<g ${subjectAttrs(replacement.joint?"joint":"opening", ref)} data-detail="${esc(detail)}"${replacement.fullPaths ? "" : ` clip-path="url(#${id})"`} stroke="${palette.ink}" stroke-linejoin="round">`,
+    );
+    for (const [index, shape] of replacement.paths.entries()) {
+      const projected = replacement.projected?.[index];
+      if(measure){
+        const points=projected?.points??[shape.start,...shape.segments.map(s=>s.end)].map(p=>({x:centre+across*p.x,y:floor+p.y}));
+        measure.contours.push({subject:ref+" "+shape.id,rings:[points],closed:shape.kind==="part"});
+      }
+      const path = projected
+        ? projected.points.map((p, i) => (i ? "L" : "M") + x(p.x) + " " + y(p.y)).join(" ") +
+          (shape.kind === "part" ? "Z" : "")
+        : detailPath(shape, xy, s, across);
+      const part = shape.kind === "part";
+      parts.push(
+        `<path ${subjectAttrs(shape.kind, shape.id)} data-material="${esc(shape.material).replace(/"/g, "&quot;")}" d="${path}" ` +
+          `fill="${part ? palette.room : "none"}" stroke-width="${part ? 0.95 : 0.6}"/>`,
+      );
+    }
+    parts.push("</g>");
   }
 
   // ---- what the plane cut ----
   // Solid ink, painted last, exactly as a plan paints its black bands last. There is no operation
   // that paints an opening back out in the paper colour: a wall arrives as the run of intervals its
   // openings split it into, so the hole is in it from the start.
-  for (const [e, loops] of paths(matter)) {
+  for (const [e, loops] of form.storeys ? visibleFaces(matter,new Set(),facet) : paths(matter)) {
+    record(e,loops);
     const colour = memberInk(palette, e.of) ?? palette.ink;
-    const stroke = e.polygon.length === 2 ? ` stroke="${colour}" stroke-width="1.4"` : "";
-    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(e, loops)}" fill="${colour}"${stroke}/></g>`);
+    parts.push(`<g ${subjectAttrs(e.of, e.ref)}><path d="${path2d(e, loops)}" ${cutStyle(colour,e.polygon.length===2)}/></g>`);
   }
   // A leaf the plane cut is not matter in the way a wall is — it reads as the opening it fills.
   for (const [e, loops] of paths(openings)) {
+    record(e,loops);
     parts.push(
       `<path d="${path2d(e, loops)}" fill="${e.kind === "window" ? palette.glass : palette.room}" stroke="${palette.ink}" stroke-width="1"/>`,
     );
@@ -340,24 +432,52 @@ function sheet(
   }
 
   // ---- the rooms, named ----
+  const cutCeilings = new Map<string,number>();
+  const varying=new Set<string>();
+  for(const e of matter) if(e.of==="slab" && e.kind==="ceiling") {
+    for(const h of surfaceLevels(e,views.levels)) {
+      const z=cutCeilings.get(e.ref)??h;
+      if(Math.abs(h-z)>1e-5) varying.add(e.ref);
+      cutCeilings.set(e.ref,Math.min(z,h));
+    }
+  }
+  const labelBounds:Box[]=[];
+  const groups = new Map<string,SectionEntity[]>();
   for (const e of rooms) {
-    const space = model.spaces.get(e.ref);
+    const group=groups.get(e.ref) ?? [];
+    group.push(e);
+    groups.set(e.ref,group);
+  }
+  for (const [ref,group] of groups) {
+    const space = model.spaces.get(ref);
     if (!space) continue;
-    const b = box(e.polygon);
-    if ((b.u1 - b.u0) * s < 46 || (b.z1 - b.z0) * s < 22) continue; // no room for the words
-    const cx = sx((b.u0 + b.u1) / 2);
-    const cy = sy((b.z0 + b.z1) / 2);
+    const label = sectionLabel(group,displayName(space),s,obstacles);
+    if (!label) continue;
+    const cx = sx(label.u), cy = sy(label.z)+1;
+    const width=label.fit??Math.max(46,textWidth(displayName(space),12));
+    labelBounds.push({x:cx-width/2,y:cy-12,width,height:27});
+    obstacles.push({x:label.u*s-width/2,y:label.z*s-15,width,height:27});
+    const fit = label.fit ? ` textLength="${label.fit}" lengthAdjust="spacingAndGlyphs"` : "";
+    const halo = ` paint-order="stroke" stroke="${palette.room}" stroke-width="2"`;
+    const soffit=cutCeilings.get(ref);
+    const uniform=label.height!==undefined || (form.storeys && !varying.has(ref));
     parts.push(
-      `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="12" fill="${palette.ink}">${esc(displayName(space))}</text>`,
-      `<text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="9" fill="${palette.label}">h ${Math.round(b.z1 - b.z0)}</text>`,
+      `<text x="${cx}" y="${cy}"${fit}${halo} text-anchor="middle" font-size="12" fill="${palette.ink}">${esc(displayName(space))}</text>`,
+      soffit===undefined || !uniform || space.profiles || space.areas.some(a=>a.attrs["floor-z"]!=null || a.attrs["ceiling-z"]!=null) ? "" : `<text x="${cx}" y="${cy + 12}"${halo} text-anchor="middle" font-size="9" fill="${palette.label}">${opts.language==="ja" ? "CH=" : "h "}${Math.round(soffit-label.bottom)}</text>`,
     );
   }
 
+  if(opts.levels==="all") parts.push(levelMarks(matter.length?matter:beyond,W-MR+34,sy,H-20,palette,views.levels,measure));
+  const stations=gridMarks.map(m=>m.u).filter(u=>u>=minU-1 && u<=maxU+1),levels=form.levels.map(l=>l.z);
+  if(rowMargin(opts))measure?.axes.push(stations,levels);
+  parts.push(dimensionRows(opts,palette,stations,x,H-MB+34),
+    dimensionRows(opts,palette,levels,y,W-MR+(opts.levels==="all"?142:34),true));
   parts.push(`<text x="${ML - 62}" y="${H - 18}" font-size="12" fill="${palette.ink}">${esc(heading)}</text>`, "</svg>");
   return {
     svg: parts.join("\n") + "\n",
     width: W,
     height: H,
+    labelBounds,
     modelToSheet: [s, 0, 0, -s, x(0), y(0)],
   };
 }

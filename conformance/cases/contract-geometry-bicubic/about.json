@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/roof.md"],
+  "why": "G31. Equally spaced control points span a 3 m square. Lifting the middle rows and columns changes the top elevations while preserving the entire 9 square metre projection."
+}

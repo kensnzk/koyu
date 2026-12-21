@@ -63,6 +63,13 @@ cut/opening 4   swing/opening 2
 
 You can read the wall intervals splitting across three classes. Intervals spanning the cut (z = 1200) are `cut`; head walls are `above`; sill walls are `below`.
 
+On fitted storeys a low wall whose entire top is below the cut
+retains a `below` wall mark. The plan shows its outline as a fine
+line. A curved `air:1` rail shows its axis with posts at the ends of
+the continuous run. A window sill in a taller wall stays hidden. The upper void and
+its projection on the lower plan use the same perimeter. Diagonal
+marks stop at the perimeter, including where it curves inward.
+
 ## The cut height is an input to Form, not part of it
 
 ```ts
@@ -78,7 +85,7 @@ If a boundary has matter, each of [the intervals it was split into by openings](
 
 **An interval carries both the footprint and the centre line.** The footprint is the body with [its junctions settled](bodies.md), so at a corner it is not the centre line thickened and the axis cannot be recovered from it. Drawing the interval as thick or as a single line (a rail or fence that does not enclose) is a judgement about appearance; **repairing a corner is not one, and there is nothing left on the drawing side to repair.**
 
-An opening carries the band of the leaf itself, and a door is followed by a `swing` entity. Sliding and automatic doors have no arc — only the segment from hinge to leaf tip.
+An opening carries the band of the leaf itself. A door has a `swing` entity when the plan cuts it in muro 2.0.0, including a cut exactly at the head or sill within the span tolerance. Earlier versions include the operation independently of the cut. Sliding and automatic doors have no arc — only the segment from hinge to leaf tip.
 
 The black band in a plan **is the "cut interval" of `Form` itself**. There is nowhere an operation that paints over it in the paper colour.
 
@@ -114,6 +121,15 @@ For the two spaces joined by a `void` boundary, **the derived shape of the upper
 
 **`koyu plan` treats the lowest storey's plan as a site plan too, and draws the site boundary there — and only there — as a dash-double-dot line** (grid lines are dash-dot, so the two are told apart by style). That is a judgement about the composition of the sheet, not shape. Neither which level it lands on nor the line style is inside [what freezes](../stability.md).
 
+## Detail replacement
+
+A selected [plan detail](../muro/detail.md#local-replacement-in-a-plan) applies at `z0 <= cutZ < z1`. Koyu retains the door operation, removes the schematic opening cut and subtracts the wall strip between the two seam stations from the host cut. Adjacent strips use the same normals and height-dependent translation as the wall. The seams must stay within the run and clear other openings and replacements.
+
+The strip must contain the complete opening cut. A projected part must
+occupy area inside the strip. A shared edge alone cannot replace a cut.
+
+Each entry of `replacements` carries the opening `ref`, `boundaryRef`, detail name, clip polygons and projected material paths. When `fullPaths` is true, draw the projected paths in full. Otherwise clip them to the union of those polygons. Dimensions and notes stay in the local drawing. For curved and inclined doors the operation uses the displaced jambs at the cut elevation. The swing radius is the chord length between those jambs.
+
 ## Neighbouring pages
 
 - [Form](index.md) — what `Form` holds and does not hold
@@ -124,3 +140,11 @@ For the two spaces joined by a `void` boundary, **the derived shape of the upper
 - [Constants and tolerances](constants.md) — `CUT_HEIGHT` and `STEP_MARK`
 - [koyu plan](../cli/plan.md) — turning this set into SVG
 - [koyu axo](../cli/axo.md) — the same `Form` seen as a solid
+
+## Cuts through fitted wall heads
+
+A high cut through a sloping [roof connection](../muro/roof.md#roofs-on-fitted-storeys)
+intersects the edges of the upper wall ring. Only material reaching the
+cut belongs to the cut polygon. At a three-way junction on a curved
+wall, the tangent face continues across the participating wall ends.
+Outside the connection the wall follows its sampled path.
