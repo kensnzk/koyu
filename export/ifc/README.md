@@ -16,6 +16,11 @@ server, not koyu's.** koyu's own tools stay free of runtime dependencies; asking
 to shell out to Python would make Python a requirement of koyu in everything but the manifest. An
 agent that needs both connects both.
 
+Rooms with local floor and ceiling levels use the resolved height regions
+as solids of one IfcSpace. A Form with shaped storeys needs the wall and
+slab bodies in `storeys`. The bridge refuses that input before writing or
+replacing an IFC file. The same refusal leaves the MCP server running.
+
 **Nothing here ships on npm.** `package.json` lists what goes to the registry as an allowlist
 (`dist`, `src`, `examples`, `editors`, `NOTICE`), so `ifcopenshell` and `pyproj` never become
 dependencies of koyu.

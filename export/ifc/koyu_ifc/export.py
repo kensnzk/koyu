@@ -188,16 +188,23 @@ def export(data: dict) -> ifcopenshell.file:
     by_storey_spaces = defaultdict(list)
     for s in data["spaces"]:
         attrs = space_attrs.get(s["path"], {})
+        if s.get("heightRegions"):
+            solids = (
+                b.extrude(r["poly"], r["floor"], r["ceiling"])
+                for r in s["heightRegions"] if "ceiling" in r
+            )
+        else:
+            solids = (
+                b.extrude(piece, float(s.get("z0", 0.0)), float(s.get("z1", 0.0)))
+                for piece in s["outline"]
+            )
         product = f.create_entity(
             "IfcSpace",
             GlobalId=global_id("space", space_identity(s["path"], attrs)),
             Name=s["path"],
             LongName=attrs.get("name"),
             ObjectPlacement=placed_in(s.get("level")),
-            Representation=b.shape(
-                b.extrude(piece, float(s.get("z0", 0.0)), float(s.get("z1", 0.0)))
-                for piece in s["outline"]
-            ),
+            Representation=b.shape(solids),
             CompositionType="ELEMENT",
             PredefinedType="INTERNAL" if s.get("indoor") else "EXTERNAL",
         )

@@ -210,3 +210,12 @@ back room to the hall, giving areas of 21.6 and 26.4 m² respectively.
 - Beams and foundations retain their own coordinates, including references to secondary frames. [GEO03](../diagnostics/geo.md#geo03) reports incompatible geometry.
 
 Grid holes, structural outlines and surveyed site polygons keep their own straight edges. Local drawings allow mixed sequences of all three segment kinds.
+
+## IFC export
+
+The separate IFC exporter accepts a stepped room made from height regions
+on ordinary storeys. The regions form one space with separate floor and
+ceiling elevations per cell. A Form with `storeys` uses a different set of
+bodies for walls and slabs. The exporter reports an unsupported building
+before writing a file in that case. It also refuses ordinary cells with
+per-vertex slab heights. This includes a ramp inside a named area.

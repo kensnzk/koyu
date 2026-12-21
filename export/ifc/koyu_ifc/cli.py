@@ -19,13 +19,12 @@ FORM_SCRIPT = Path(__file__).resolve().parents[1] / "bin" / "koyu-form.mjs"
 
 
 def read_model(entry: Path) -> dict:
-    """Ask koyu for the model. Its stderr is passed through — a diagnostic is worth reading."""
+    """Report bridge errors to the caller without terminating the MCP process."""
     result = subprocess.run(
         ["node", str(FORM_SCRIPT), str(entry)], capture_output=True, text=False
     )
     if result.returncode != 0:
-        sys.stderr.write(result.stderr.decode("utf-8", "replace"))
-        raise SystemExit(result.returncode)
+        raise ValueError(result.stderr.decode("utf-8", "replace").strip() or "Cannot read the building")
     return json.loads(result.stdout)
 
 
@@ -39,8 +38,11 @@ def main(argv: list = None) -> int:
 
     args = parser.parse_args(argv)
     out = args.out or args.entry.with_suffix(".ifc")
-    data = read_model(args.entry)
-    f = export(data)
+    try:
+        f = export(read_model(args.entry))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
     out.parent.mkdir(parents=True, exist_ok=True)
     f.write(str(out))
 

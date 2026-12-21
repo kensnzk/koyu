@@ -57,3 +57,32 @@ def test_the_current_format_is_one_this_exporter_reads(pair):
 def test_spatial_model_is_refused_before_export():
     with pytest.raises(ValueError, match="spatial mode"):
         export({"canonical": {"format": "koyu-canonical/2.0", "mode": "spatial", "unit": "mm"}})
+
+
+@pytest.mark.parametrize("case", ["paths", "surfaces", "local-slope"])
+def test_shaped_storeys_cannot_overwrite_an_ifc(case, tmp_path, capsys):
+    from koyu_ifc.cli import main
+
+    entry = Path(__file__).resolve().parents[3] / "conformance/cases" / case / "main.muro"
+    output = tmp_path / "existing.ifc"
+    output.write_bytes(b"previous issue")
+    assert main(["export", str(entry), "-o", str(output)]) == 1
+    assert "shaped storeys" in capsys.readouterr().err
+    assert output.read_bytes() == b"previous issue"
+
+
+def test_ifc_server_survives_refusal_of_a_shaped_storey(tmp_path, capsys, monkeypatch):
+    import io
+    import json
+    from koyu_ifc.mcp import main
+
+    entry = Path(__file__).resolve().parents[3] / "conformance/cases/paths/main.muro"
+    output = tmp_path / "archive.ifc"
+    params = {"name": "export_ifc", "arguments": {"file": str(entry), "out": str(output)}}
+    calls = [{"id": 1, "method": "tools/call", "params": params}, {"id": 2, "method": "tools/list"}]
+    monkeypatch.setattr(sys, "stdin", io.StringIO("".join(json.dumps(c) + "\n" for c in calls)))
+    assert main() == 0
+    first, second = map(json.loads, capsys.readouterr().out.splitlines())
+    assert "shaped storeys" in first["error"]["message"]
+    assert second["result"]["tools"][0]["name"] == "export_ifc"
+    assert not output.exists()
