@@ -1,0 +1,52 @@
+# Local drawings, connections and opening types
+
+Lengths and elevations are in millimetres. The portable inputs are
+`contract-detail-projections` and `contract-detail-stair`. Their expected
+values follow from the written dimensions. The TypeScript tests also compare
+canonical records, model differences, bodies, plan cuts and section cuts.
+The host tests compare the exercised reads, bindings and replacement views
+with the dictionary.
+
+| ID | Required result | Source in docs | Test files | Existing test |
+| --- | --- | --- | --- | --- |
+| D01 | A decomposed accent in the detail name and a different order of binding fields give the same NFC key, canonical rows and placement, with an empty difference. A joint keeps its joint flag. | reference/muro/detail.md | detail-contract, detail | - |
+| D02 | Adding the 1400 span to station 40 gives R at 1440. Adding 1550 to the 650 sill gives H at 2200. | reference/muro/detail.md | detail-contract, conformance | - |
+| D03 | The elevation line starts at (40,650), follows the radius 100 semicircle through (140,750), then a cubic to (500,700). The cubic end is vertex 3. | reference/muro/detail.md | detail-contract, conformance | - |
+| D04 | The plan dimension measures 40 to 1440 at offset −120. The Glass note points from the section vertex (23,2200) to (240,2290). The elevation dimension reaches vertex 3 at offset 75. | reference/muro/detail.md | detail-contract, conformance | - |
+| D05 | Pane uses glass in all projections. Plan and section share depth 15 to 23, plan and elevation share stations 40 to 1440, and section and elevation share heights 650 to 2200. A 1 mm mismatch fails. | reference/muro/detail.md | detail-contract, coordination | - |
+| D06 | Plan and section points bind a 1400 by 1550 window centred at 2400. With level 100 its limits are 750 and 2300. An elevation alone can supply the same dimensions on a type at level 120, giving 770 and 2320. | reference/muro/detail.md | detail-contract, conformance, coordination | - |
+| D07 | A room bound to the 2600 underside on level 100 gets a ceiling slab from 2700 to 2730. | reference/muro/detail.md | detail-contract, detail, detail-instances | - |
+| D08 | A face match at station −80 resolves both sides of the 220 and 300 walls at ±110 and ±150 respectively. | reference/muro/detail.md | detail-contract, detail-instances | - |
+| D09 | A winning window type supplies width 1400, centre 1100, sill 700 and head 2200. The explicit 1200 width and midpoint keep centre 2100. A type can also supply a detail, operation, panel count and carried attributes. | reference/muro/asset.md | detail-contract, opening-assets | - |
+| D10 | Editing sill 650 to 750 moves the 1000 high window head from 1650 to 1750. Both differences name the sill. The 1.9 input carries 650 and keeps the 2000 lintel. | reference/muro/window.md | detail-contract, coordination | - |
+| D11 | A south door edits swing a to b. Both canonical records and both differences keep the side. The east hinge stays at (2550,0) and the leaf end moves from y 900 in the room to −900 outside. | reference/muro/door.md | detail-contract, opening-operations | - |
+| D12 | The right jamb seen from inside is west on a south door. A start gap of 400 places the hinge at 400 and the opposite jamb at 1300. Both differences identify the position edit. | reference/muro/door.md | detail-contract, coordination | - |
+| D13 | Each listed style gives its own plan symbols. Double hinged doors give two arcs, bypass doors keep panels within the opening and a 1400 curtain wall with four panels has mullions at 1750, 2100 and 2450. | reference/muro/door.md | detail-contract, opening-styles | - |
+| D14 | The opening scope drops the final ceiling group including point T. Both retains T and Finish at 2570 under a 2600 room top. | reference/muro/detail.md | detail-contract, detail-instances | - |
+| D15 | Adding insert:right on Two appears in canonical data and in both differences. The north cut removes the leaf and wall from 610 to 2190 across 3490 to 3710. The south insertion and all solid bodies stay unchanged. | reference/muro/detail.md | detail-contract, detail-instances | - |
+| D16 | Plan replacement removes the wall between stations 2200 and 3800. The glass inside it spans 2400 to 3600 and transverse 0 to 8. | reference/muro/detail.md | detail-contract, coordination, replacement-integrity | - |
+| D17 | A targeted section replacement leaves only z 2400 to 4000 of the selected wall. A partial crossing preserves the ordinary cut. | reference/form/section.md | detail-contract, replacement-integrity | - |
+| D18 | The floor cut retains intervals 0 to 100 and 600 to 5000. The ceiling cut retains 0 to 100 and 680 to 5000. | reference/form/section.md | detail-contract, coordination | - |
+| D19 | The second room on an east edge receives a section at station 1250 with a 600 span. The insertion includes 950 and 1550, excludes adjacent stations 949 and 1551, and leaves the plan intact. Selected area, corner, member and roof survive serialization. | reference/muro/detail.md | detail-contract, detail-review | - |
+| D20 | Wall thickness 220 gives a 110 half. Assigning bottom 140 and top 3950 leaves wall solids from 140 to 3400 and 3600 to 3950 around the roof. Both plan and section accept wall material. | reference/muro/detail.md | detail-contract, detail-review | - |
+| D21 | A −120 floor decision on the bay keeps the adjacent finish at zero. Its 200 slab ends at −320. Binding slab 240 instead yields −360 inside and −240 outside the bay. | reference/muro/detail.md | detail-contract, detail-review | - |
+| D22 | A ceiling decision at 2850 puts its upper face at 2880 and receives the Board section. | reference/muro/detail.md | detail-contract, coordination | - |
+| D23 | The selected roof has top 3600, thickness 200, lower face 3400 and eave −500. Its section receives the Slab part. | reference/muro/detail.md | detail-contract, detail-review | - |
+| D24 | The west return reads 160. Its plan receives Return and the corner section receives Seal. | reference/muro/detail.md | detail-contract, coordination | - |
+| D25 | The beam reads 6000 along the wall and 400 across it, with base 2200 and top 2700. A lowered beam at cut height accepts a plan web and a section part. | reference/muro/detail.md | detail-contract, coordination | - |
+| D26 | Flight G has 300 going, 173 rise per step and 1200 width. The first detail reads floor 1843, rail 900, waist 200, curb 60 or wall 560. Each of nine tread cuts receives 20 of finish. | reference/muro/detail.md | detail-contract, stair-construction, conformance | - |
+| D27 | The landing and start are at 1670, the end at 3400. Posts on G sit at steps 1, 4, 7 and 9. Rail datums are 986.5 above post bases. The right side sits at y 3720. Local scope leaves both general views unchanged. | reference/muro/detail.md | detail-contract, stair-construction | - |
+| D28 | Even equal thickness assignments on the same wall give GEO03 at the competing placement and identify both declarations and placements. | reference/muro/detail.md | detail-contract, detail-review | - |
+| D29 | Importing the 20 length on a stair places the facing from −20 to 0. Importing Trim instead gives the alias facing and its own vertices at (0,0) and (20,90). | reference/muro/detail.md | detail-contract, stair-construction | - |
+| D30 | A missing beam reference gives GEO03 at the attachment. A slab comparison requiring 250 against 200 gives GEO03 at the comparison and identifies the owning attachment. | reference/diagnostics/geo.md | detail-contract, detail-review | - |
+| D31 | Importing Trim alone on a stair must still yield the same 20 by 90 stone part when a separate part in the defining joint reads wall thickness. | reference/muro/detail.md | selection-contract | - |
+| D32 | A section at x −740 across the curved wall must place one Plate when only one crossing lies in the 400 span at the quarter station. A 6000 span covering both crossings must report ambiguity. | reference/form/section.md | selection-contract | - |
+| D33 | Nested aliases on the stair retain only the selected stone projections, 40 by 20 in plan and 20 by 90 in section, and a 50 dimension offset. | reference/muro/detail.md | joint-selection | - |
+| D34 | A 210 slab gives depth 30. A required wall thickness on the stair points to the expression on line 9. A combined scope reads the receiving ceiling at 2570 and ends at 2590. Missing host values and a degenerate arc report OPN12 at the affected placements with the imported expression location. | reference/muro/detail.md | joint-selection | - |
+| D35 | Reading Datum.x and Guide.p2 does not require the wall thickness of Datum.y and Guide.p1. Reading Guide.p1 requires it. | reference/muro/detail.md | joint-selection | - |
+| D36 | In either viewing direction, the two stations select the lower or upper intersections at X −740 on radii 5000 and 4990 within 0.45 mm radially and heights 50 to 200. | reference/form/section.md | joint-selection | - |
+| D37 | A 4 mm span selects the quarter station. A 10 mm offset follows that crossing outside the span. Moving the cut 10 mm selects nothing. An 80 lateral offset also follows the selected branch. | reference/form/section.md | joint-selection | - |
+| D38 | A coincident cut is ambiguous. A missing intersection with radius 4700 reports the placement. | reference/form/section.md | joint-selection | - |
+| D39 | Seams may end at the host limit or at the next opening. Crossing either limit by 1 mm fails. | reference/form/plan.md | joint-selection | - |
+| D40 | Thickness dimensions resolve to 220 and 300. Invalid group order, incomplete seams, isolated anchors and a 190 seam across a 200 wall fail. | reference/muro/detail.md | joint-selection | - |
+| D41 | A TypeError inside joint evaluation propagates unchanged through structural diagnostics. | reference/diagnostics/geo.md | joint-selection | - |

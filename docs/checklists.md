@@ -218,6 +218,14 @@ same read-only comparison as CI. It checks owner and tier, editor words,
 joint permissions and the published canonical key tables. Domain rules
 such as conflicting geometry still need positive and negative cases.
 
+Assign each new owner and key in [the acceptance field list](../test/acceptance/fields.txt).
+Add an expected observation and its named test to the
+[acceptance checklist](../test/acceptance/README.md). Confirm an independently
+calculated value or a specific diagnostic for the new input. Run
+`npm run gate:quality` to check all observations together. Assign every test
+file to one responsibility. Each named observation must pass exactly once
+in its assigned suite. Missing, skipped, pending or failed tests block a pass.
+
 ## Changing the attribute ledger
 
 ### Held by machine

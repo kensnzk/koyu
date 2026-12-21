@@ -176,6 +176,12 @@ expected values. An implementation can check their canonical records,
 diagnostics and geometry without running the drawing tools. The cases
 include a roof control net, a variable-width flight and detail projections.
 
+For koyu, `npm run acceptance` and `npm run gate:quality` run the same
+required observations, including drawing and PDF checks. They need the
+[printing tools](cli/sheet.md#print-pdf). Missing, skipped, pending or
+failing observations prevent a pass. The tests measure the documented
+inputs and outcomes. Execution counts alone cannot establish conformance.
+
 ## Neighbouring pages
 
 - [Scope](scope.md) — what a green `check` means

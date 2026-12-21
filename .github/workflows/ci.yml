@@ -14,6 +14,20 @@ jobs:
       - name: Verify schema dictionary, references and editor grammar
         run: npm run gate:schema
       - run: npm run typecheck
-      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare PDF printing and Japanese fonts
+        run: |
+          python3 -m pip install --only-binary=:all: PyMuPDF==2.3
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk zip unzip
+          chrome=$(command -v google-chrome)
+          "$chrome" --version
+          echo "KOYU_CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Run all tests with the acceptance and PDF checks
+        run: npm run gate:quality
+      - name: Check the installed CLI, Node API, MCP, skills and printed pages
+        run: node --test scripts/packed-sheets.mjs
       - run: npm run check:examples
       - run: npm run gate:examples
