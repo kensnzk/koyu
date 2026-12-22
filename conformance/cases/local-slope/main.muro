@@ -1,0 +1,13 @@
+muro 2.0.0
+grid X 0 2000 6000 8000
+grid Y 0 1000 3000 4000
+level L1 12800 h:2600 slab:170
+level R 16600 slab:170
+space /L1/hall hall X1..X4 Y1..Y4
+  area X2..X3 Y2..Y3 name:ramp floor-z:"X2,L1+400 X3,L1+10"
+space /out outside:1
+boundary /L1/hall /out
+roof /east level:L1 type:flat eave-z:3700 t:200
+  outline X2,Y1 X4,Y1 X4,Y4 X2,Y4
+roof /west level:L1 type:shed eave-z:3400 high-z:3700 rise:+X t:200
+  outline X1,Y1 X2,Y1 X2,Y4 X1,Y4

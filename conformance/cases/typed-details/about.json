@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/asset.md", "docs/reference/muro/detail.md", "docs/reference/form/index.md"],
+  "why": "The door selects a matching detail at its placement. The window inherits one from its type. Both keep the type and the operation. The level adds 100 mm to each bound vertical interval."
+}

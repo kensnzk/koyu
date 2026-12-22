@@ -6,7 +6,7 @@ mode: reference
 # mode — spatial models
 
 ```muro
-muro 1.9
+muro 2.0.0
 mode spatial
 grid X 0 4000 8000
 grid Y 0 4000

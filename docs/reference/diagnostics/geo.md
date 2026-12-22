@@ -11,6 +11,7 @@ A space says which part of the plan it occupies as rectangles of grid references
 |---|---|---|
 | [GEO01](#geo01) | error | The regions of one space overlap each other |
 | [GEO02](#geo02) | error | The regions of two spaces overlap |
+| [GEO03](#geo03) | error | A path or surface cannot be resolved on its host |
 
 Overlap in section — a ceiling below colliding into the floor above — is the same idea in a different family, and [HGT](hgt.md) says it. How to get a code is on [Reading a diagnostic](reading.md).
 
@@ -54,7 +55,7 @@ boundary /L1/b /out
 
 `Space regions overlap: /L1/a and /L1/b`
 
-**Cause** — two spaces on the same level occupy the same place. The diagnostic's `related` carries the position of the one written later.
+**Cause** — two spaces on the same level occupy the same place. The check includes the sampled regions of curved rooms at the storey datum, even when their allocations are disjoint. The diagnostic's `related` carries the position of the one written later.
 
 **Note** — the check is confined to **spaces on the same level**. Spaces on different storeys overlapping in plan is the ordinary case; that is not overlap but vertical adjacency.
 
@@ -73,3 +74,32 @@ boundary /L1/home/bed /out
 ```
 
 Writing the dwelling itself as a `space` and nesting further `space`s inside it does not stand up. **Spaces do not overlap** is the rule of the plan, and hierarchy is carried by the path, not by geometry. Zone diagnostics are on [ZON](zon.md).
+
+## GEO03 — incompatible path or surface {#geo03}
+
+`error`
+
+```muro-bad
+muro 2.0.0
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2600 slab:200
+space /L1/hall room X1..X2 Y1..Y2
+  area X1..X2 Y1..Y2 name:platform floor-z:L1+2700
+space /out outside:1
+boundary /L1/hall /out
+```
+
+The raised floor crosses the ceiling. Check the [surface references and supported combinations](../muro/paths.md).
+Koyu checks these shapes after the ordinary consistency scans succeed.
+
+If a curved perimeter fails to resolve, the written path remains available
+in canonical JSON. Reading an unresolved room's area raises a source error.
+The statistics, site report and daylight inputs stop at that error so the
+straight grid allocation cannot be mistaken for a measured floor.
+
+A [wall connection](../muro/detail.md#wall-connections) also requires a
+single owner for each dimension. For a competing decision, keep the
+assignment in one location and change the other to a check or a host
+reference. Check the actual section as well. Coverage of a selected
+rectangle depends on the cut.

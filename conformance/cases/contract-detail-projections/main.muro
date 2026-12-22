@@ -1,0 +1,32 @@
+muro 2.0.0
+grid X 0 4800
+grid Y 0 3600
+level L1 100 h:3000 slab:200
+detail Bay
+  let face 15
+  let t 8
+  let span 1400
+  plan point L 40,face
+  plan point R L.x+span,face
+  section point S face,650
+  section point H face,S.y+1550
+  part Pane glass
+    plan L R R.x,face+t L.x,face+t
+    section S H face+t,H.y face+t,S.y
+    elevation 40,650 1440,650 1440,2200 40,2200
+  plan dim Width Pane.p1 Pane.p2 -120
+  section note Label Pane.p3 240,H.y+90 "Glass"
+  elevation line Fan steel 40,650 arc 140,750 240,650 cubic 300,650 400,680 500,700
+  elevation dim Reach Fan.p1 Fan.p3 75
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  group ceiling
+  section point C 0,2600
+  section line Surface board C 180,C.y
+  bind ceiling height:C.y
+space /L1/r room X1..X2 Y1..Y2 detail:Bay
+space /out outside:1
+boundary /L1/r /out edge:S
+  window detail:Bay scope:both
+boundary /L1/r /out edge:N
+boundary /L1/r /out edge:W
+boundary /L1/r /out edge:E

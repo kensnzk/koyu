@@ -1,3 +1,4 @@
+import { japaneseFont, languageAttributes, type Language } from "./language.js";
 import { koyuMark } from "./brand.js";
 
 // Shared presentation for standalone SVG sheets. The selected palette belongs to one render.
@@ -7,6 +8,8 @@ export type DrawingStyle = (typeof DRAWING_STYLES)[number];
 /** SVG viewport and the transform from plan (x,y) or projected (u,z) millimetres. */
 export interface DrawingSheet {
   svg: string;
+  /** Space labels and opening tags reserved on this page. */
+  labelBounds?: import("./paper.js").Box[];
   width: number;
   height: number;
   /** SVG matrix(a b c d e f), before rounding individual coordinates. */
@@ -14,8 +17,19 @@ export interface DrawingSheet {
 }
 
 export interface SheetOptions {
+  /** Language of generated captions. Written labels retain their own text. */
+  language?: Language;
   /** Colour scheme of the SVG drawing. */
   drawingStyle?: DrawingStyle;
+}
+
+export interface DraftOptions extends SheetOptions {
+  dims?: "none" | "chain" | "overall" | "both";
+  levels?: "none" | "storeys" | "all";
+  gridLine?: "solid" | "dash" | "centre";
+  hatch?: "solid" | "diagonal" | "none";
+  /** Cut edge weight in millimetres at four sheet units per millimetre. */
+  cutWidth?: number;
 }
 
 const classic = {
@@ -74,9 +88,9 @@ export function subjectAttrs(subject: string, ref: string): string {
 }
 
 /** The opening element, the paper under the drawing, and the mark in the corner. */
-export function openSheet(w: number, h: number, palette: SheetPalette): string[] {
+export function openSheet(w: number, h: number, palette: SheetPalette, language?:Language): string[] {
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="'Hiragino Sans','Noto Sans JP',sans-serif">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${language==="ja" ? japaneseFont : "'Hiragino Sans','Noto Sans JP',sans-serif"}"${languageAttributes(language)}>`,
     `<rect width="${w}" height="${h}" fill="${palette.paper}"/>`,
     koyuMark(14, 13, MARK_WIDTH, palette.ink),
   ];

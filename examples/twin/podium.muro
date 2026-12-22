@@ -266,18 +266,18 @@ boundary /L4/tN /out edge:E t:120 spec:パラペット+手すり air:1 h:1200
 boundary /L2/s01 /out t:300 spec:カーテンウォール
   line X2,Y5-2100 X4,Y4
 boundary /L2/s01 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.75
+  window CW1 h:4600 at:0.75
 boundary /L2/s02 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.3
-  window CW1 at:0.7
+  window CW1 h:4600 at:0.3
+  window CW1 h:4600 at:0.7
 boundary /L2/s04 /out t:300 spec:カーテンウォール
   line X19-8400,Y4 X19,Y5
 boundary /L2/s04 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.35
+  window CW1 h:4600 at:0.35
 boundary /L2/gal /out edge:S t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L2/gal /out edge:N t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L2/s01 /out edge:W t:300 spec:カーテンウォール
   window W2
 boundary /L2/mallSw /out edge:W t:300 spec:カーテンウォール
@@ -289,35 +289,35 @@ boundary /L2/n01 /out edge:W t:300 spec:カーテンウォール
   window W2
 boundary /L2/mallSe /out edge:E t:300 spec:カーテンウォール
 boundary /L2/e02 /out edge:E t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L2/n05 /out edge:E t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L2/mallNe /out edge:E t:300 spec:カーテンウォール
 boundary /L2/nE /out edge:E t:300 spec:カーテンウォール
 boundary /L2/n01 /out t:300 spec:カーテンウォール
   line X2,Y12-4200 X4,Y12
 boundary /L2/n01 /out edge:N t:300 spec:カーテンウォール
-  window CW1 at:0.7
+  window CW1 h:4600 at:0.7
 boundary /L2/n02 /out edge:N t:300 spec:カーテンウォール
-  window CW1 at:0.3
+  window CW1 h:4600 at:0.3
 boundary /L2/nE /out t:300 spec:カーテンウォール
   line X19-4200,Y12 X19,Y12-2100
 boundary /L2/nE /out edge:N t:300 spec:カーテンウォール
-  window CW1 at:0.3
+  window CW1 h:4600 at:0.3
 boundary /L3/s01 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.3
-  window CW1 at:0.7
+  window CW1 h:4600 at:0.3
+  window CW1 h:4600 at:0.7
 boundary /L3/s02 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.3
+  window CW1 h:4600 at:0.3
 boundary /L3/s04 /out edge:S t:300 spec:カーテンウォール
-  window CW1 at:0.3
+  window CW1 h:4600 at:0.3
 boundary /L3/s04 /out edge:E t:300 spec:カーテンウォール
 boundary /L3/mallSe /out edge:E t:300 spec:カーテンウォール
 boundary /L3/e02 /out edge:E t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L3/mallNe /out edge:E t:300 spec:カーテンウォール
 boundary /L3/nE /out edge:E t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L4/mallSw /out edge:W t:300 spec:カーテンウォール
 boundary /L4/w01 /out edge:W t:300 spec:カーテンウォール
 boundary /L4/acorr /out edge:W t:300 spec:カーテンウォール
@@ -325,7 +325,7 @@ boundary /L4/w04 /out edge:W t:300 spec:カーテンウォール
 boundary /L4/mallNw /out edge:W t:300 spec:カーテンウォール
 boundary /L4/mallSe /out edge:E t:300 spec:カーテンウォール
 boundary /L4/e02 /out edge:E t:300 spec:カーテンウォール
-  window CW1
+  window CW1 h:4600
 boundary /L4/mallNe /out edge:E t:300 spec:カーテンウォール
 
 boundary /L3/gal /out edge:S t:300 spec:カーテンウォール

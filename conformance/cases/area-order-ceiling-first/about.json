@@ -1,0 +1,7 @@
+{
+  "pins": [
+    "docs/reference/json/index.md",
+    "docs/reference/muro/area.md"
+  ],
+  "why": "The same two independent assignments in reverse order retain the same bytes."
+}

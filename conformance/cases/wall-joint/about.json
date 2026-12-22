@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/section.md"],
+  "why": "The assigned strip lies 120 mm below the storey. Its 200 mm slab puts the soffit 320 mm below the same datum. The panel starts on the interior face of a 180 mm wall."
+}

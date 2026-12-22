@@ -34,6 +34,7 @@ export interface DaylightInput {
  */
 export function daylightInputs(model: Model): DaylightInput[] {
   if (model.mode === "spatial") throw new Error("Daylight is not evaluated in spatial mode");
+  if (model.curveIssue) throw model.curveIssue;
   const out: DaylightInput[] = [];
   for (const s of model.spaces.values()) {
     if (!hasRegion(s)) continue;

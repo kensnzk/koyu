@@ -1,0 +1,11 @@
+{
+  "/storeys/rooms/1/ref": "/L1/hall",
+  "/storeys/rooms/1/floorProfile/1/x": 3000,
+  "/storeys/rooms/1/floorProfile/1/z": 300,
+  "/storeys/rooms/1/ceilingProfile/1/z": 2700,
+  "/storeys/rooms/1/features/0/profile/0/z": 100,
+  "/storeys/rooms/1/features/0/profile/1/z": 200,
+  "/storeys/rooms/4/ref": "/L2/hall",
+  "/storeys/rooms/4/floorProfile/1/z": 4350,
+  "/storeys/rooms/4/features/0/ceiling": 6500
+}

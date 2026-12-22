@@ -1,0 +1,7 @@
+{
+  "/joints/0/values/floor": -120,
+  "/joints/0/values/floorBase": -320,
+  "/joints/0/shapes/0/start/x": 90,
+  "/joints/0/shapes/1/text": "FL -120",
+  "/joints/0/datum": 100
+}

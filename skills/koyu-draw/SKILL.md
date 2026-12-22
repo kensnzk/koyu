@@ -1,0 +1,119 @@
+---
+name: koyu-draw
+description: Compose, check and print drawing sets from a muro building. Use for sheet numbers, plans, sections, details, opening schedules, frame imports, references and PDF export.
+---
+
+# Draw from a building
+
+Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use the local executable. In a checkout, build with `npm run build`
+and substitute `node dist/cli.js` for `koyu` from that directory.
+
+Use separate entry files for the building and the drawing set. The
+`source` reference is relative to the drawing file. Use `import` there
+for shared frames, and in the building for building layers.
+
+## A plan, its section and the opening register
+
+Save this building as `main.muro` in a working directory.
+
+```muro
+muro 2.0.0
+name ReadingRoom
+grid X 0 3000 6000
+grid Y 0 4500
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+detail Leaf
+  elevation point L 0,0
+  elevation point H 1000,2200
+  bind opening width:H.x-L.x bottom:L.y top:H.y
+  elevation part frame metal L H.x,0 H 0,H.y
+  elevation line swing symbol 965,36 35,1100 965,2164
+asset D door detail:Leaf
+space /out outside:1
+space /L1/room room X1..X3 Y1..Y2
+boundary /L1/room /out
+  door D edge:S
+```
+
+Save this adjacent file as `set.muro`.
+
+```text
+drawing 1.0.0
+source ./main.muro
+language en
+revision A 2026-12-20 "Opening set"
+frame A3 420,297
+  viewport 12,12 396,245
+  line 8,8 412,8 412,289 8,289 8,8
+  line 8,262 412,262
+  field title 24,280 5
+  field scale 250,280 4
+  field number 362,280 5
+drawing A-101 A3 "Plan"
+  plan L1 1/50 tags:typed refs:A-201,A-501 dims:both
+drawing A-201 A3 "Cross section"
+  section X2 1/50 levels:all
+drawing A-501 A3 "Openings"
+  schedule typed 1/25 columns:3
+```
+
+```sh
+koyu check main.muro --json
+koyu sheet set.muro --list --json
+koyu sheet set.muro --check --json
+koyu sheet set.muro --id A-501 -o out
+koyu sheet set.muro -o out --pdf out/set.pdf
+```
+
+Check all pages before issuing a selection. The check renders the current
+set in memory. It does not inspect old files in the output directory.
+Verify a known dimension on the exported PDF at the requested scale.
+Printing needs local Chrome
+or Chromium and Python 3 with PyMuPDF. Set `KOYU_CHROME` and `KOYU_PYTHON`
+to their executable paths when discovery fails. The SVG command works
+without the printer. For Japanese sheet labels choose `language ja` and
+install a font covering the written text. This leaves authored names intact.
+
+## Placement and checks
+
+- Paper dimensions run right and down from the top left in millimetres.
+  Keep the label baseline and text bounds outside the viewport. A frame
+  can import PDF or DXF background geometry. Inspect the resulting text
+  and page scale before adopting it.
+- `X2` cuts the opening. The plan points to A-201 and A-501. If a
+  reference fails, check the number, section line, level and selection.
+  A schedule of `typed` openings excludes untyped placements. Select
+  `all` with `tags:all` on the plan to include them.
+- `Leaf` supplies the front and clear dimensions. Reuse `D` on a door.
+  Edit the definition to revise the type. The register groups matching
+  instances and reports quantity. Review every page if it paginates.
+- Use `details:none` to suppress local inserts on a general view, or
+  `details:Name` to select a definition. A `detail Name 1/5` view
+  may need `for:` with the exact placed reference. Resolve the host,
+  cut and replacement extents when a local insertion fails.
+- On a fit error, compare the plotted model size at the specified scale
+  with the viewport. Check the paper, scale and crop before changing
+  any source dimension. Print at actual size.
+
+For enlarged views use `plan` or `section` with `crop:x1,y1,x2,y2` in
+model units. Select a separately issued connection with `detail` and
+`for`. Its `scope:local` keeps it out of the general views.
+
+### Stairs
+
+Use `stair /L1/stair 1/50` for the compact sheet. Select `view:plan`,
+`view:longitudinal flight:F2 side:right` or `view:cross flight:F1 step:5`
+only when separate projections are needed. Use a full placement such as
+`for:"/L1/stair#finish.F1.3"` on a repeated detail. Check the receiving
+floor in the section and the plan of the level above. For a spiral,
+match the shared riser on the two plans and check the tread widths
+with cross sections. A developed profile follows the walking line.
+
+## MCP
+
+With `koyu-mcp` call `drawings` with the set `file` and `check: true`.
+Use `sheet` with the same entry, `id: "A-501"` and `page: 1` for
+one SVG. Use `plan_svg` on the building for a standalone view.
+Its `scale` is SVG units per millimetre. Paper scales belong in the set.

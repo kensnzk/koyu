@@ -1,0 +1,27 @@
+muro 2.0
+grid X 0 6000
+grid Y 0 4000
+level L1 100 h:3000 slab:180
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+detail Entry
+  plan point L 0,0
+  plan point R 1800,0
+  section point S 0,0
+  section point H 0,2350
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line Track metal L R
+  section line Panel glass S H
+detail Bay
+  plan point L 0,0
+  plan point R 2200,0
+  section point S 0,680
+  section point H 0,2380
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line Pane glass L R
+  section line PaneEdge glass S H
+asset Pair door w:1800 h:2350 style:sliding-double
+asset W window detail:Bay style:fixed
+boundary /L1/a /out
+  door Pair name:E3 detail:Entry edge:S at:0.25
+  window W name:N3 edge:S at:0.75

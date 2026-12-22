@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/area.md", "docs/reference/muro/paths.md", "docs/reference/form/bodies.md"],
+  "why": "The west and east ends are 400 and 10 mm above 12800. The 170 mm slab still starts at 12630. The area occupies the middle two metres of the room in Y. Both independent roofs keep their identities."
+}

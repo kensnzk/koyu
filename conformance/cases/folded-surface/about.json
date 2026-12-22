@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/roof.md"],
+  "why": "A flat 9 m by 9 m lower panel returns over the last 3 m, rising at 45 degrees. The fold has a single footprint and two different heights over the same stations."
+}

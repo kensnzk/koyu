@@ -16,7 +16,7 @@ Composition keeps six rules. **It is usable only when all six hold.** The conseq
 **The order of the `import` lines is the declaration of strength.** The tree of nested imports flattened depth-first is the layer order, and **later layers are stronger**. The entry is index 0 and the weakest. A layer imported twice keeps its first position — it is composed only once.
 
 ```muro-part
-muro 1.9
+muro 2.0.0
 grid X 0 4000 8000
 level L1 0 h:2700 slab:300
 import ./plan.muro        # layer 1
@@ -55,6 +55,10 @@ over asset SD1 w:900
 ```
 
 `over` takes a space, a zone, a boundary, a level, or an asset. **The kind of target follows from how the line is written** — one path is a space (a zone if no space has it), two paths a boundary, and `level` or `asset` followed by a name the corresponding element. The spelling and the constraints are in [over / drop](over-drop.md).
+
+In muro 2.0.0 a [door or window reference](asset.md) inherits the composed
+type even when the placement precedes a stronger override. Explicit values
+on the placement still take precedence.
 
 Strength is compared **per attribute**. A stronger layer holding an opinion about `h` does not silence a weaker layer's `spec` if the stronger layer says nothing about `spec`.
 
@@ -166,7 +170,7 @@ VER04  A koyu 0.5 file uses a 1.0 word: over /L1/a h:2500 (a composition overrid
 VER04  A koyu 0.5 file uses a 1.0 word: drop /L1/b (a composition removal) — raise the version to koyu 1.0
 ```
 
-A file with no version declaration is read as `1.1` — frozen, not following the newest — so it never sees this diagnostic. The accepted versions are `0.1`, `0.2`, `0.3`, `0.4`, `0.5`, `1.0`, `1.1`, `1.2`, `1.3`, `1.4`, `1.5`, `1.6`, `1.7`, `1.8` and `1.9`, and older-to-newer runs in that order.
+A file with no version declaration is read as `1.1` — frozen, not following the newest — so it never sees this diagnostic. The accepted versions are `0.1`, `0.2`, `0.3`, `0.4`, `0.5`, `1.0`, `1.1`, `1.2`, `1.3`, `1.4`, `1.5`, `1.6`, `1.7`, `1.8`, `1.9`, `2.0` and `2.0.0`, and older-to-newer runs in that order.
 
 ## See also
 

@@ -1,0 +1,74 @@
+{
+  "format": "koyu-canonical/2.0",
+  "muro": "2.0.0",
+  "unit": "mm",
+  "grid": {
+    "X": [
+      0,
+      4000
+    ],
+    "Y": [
+      0,
+      6000
+    ]
+  },
+  "levels": {
+    "L1": {
+      "z": 0,
+      "h": 3200,
+      "slab": 200
+    }
+  },
+  "spaces": {
+    "/L1/r": {
+      "type": "room",
+      "at": [
+        "X1",
+        "Y1",
+        "X2",
+        "Y2"
+      ],
+      "areas": [
+        {
+          "at": [
+            "X1",
+            "Y1",
+            "X2",
+            "Y1+1000"
+          ],
+          "attrs": {
+            "ceiling-z": "L1+2800",
+            "name": "Ceiling"
+          }
+        },
+        {
+          "at": [
+            "X1",
+            "Y1",
+            "X2",
+            "Y1+1000"
+          ],
+          "attrs": {
+            "floor-z": "L1+100",
+            "name": "Desk"
+          }
+        }
+      ]
+    },
+    "/out": {
+      "attrs": {
+        "outside": 1
+      }
+    }
+  },
+  "boundaries": [
+    {
+      "between": [
+        "/L1/r",
+        "/out"
+      ],
+      "a": "/L1/r",
+      "kind": "wall"
+    }
+  ]
+}

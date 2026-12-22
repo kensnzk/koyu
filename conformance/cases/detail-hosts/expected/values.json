@@ -1,0 +1,12 @@
+{
+  "/detailInstances/0/label": "Two",
+  "/detailInstances/0/host/scope": "opening",
+  "/detailInstances/0/wall/0/y": -110,
+  "/detailInstances/0/replace/1/x": 110,
+  "/detailInstances/1/label": "One",
+  "/detailInstances/1/host/scope": "both",
+  "/detailInstances/1/wall/0/y": -150,
+  "/detailInstances/1/replace/1/x": 150,
+  "/detailInstances/1/ceiling": 2570,
+  "/detailInstances/1/insert": "left"
+}

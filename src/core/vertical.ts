@@ -7,47 +7,33 @@
 // 段割り・踊り場・勾配・立体・平面の切断をルールで生成する。
 // 段数も踏面も勾配も書かれない — 書かないが検査する (RUN06 / RUN07)。
 
-import { frameGridRef, framePoint, allocatedPieces, type GridFrame, hasPolygonAllocation, hasRegion, gridRef, isNewerVersion, levelsSorted, regionOf, type Edge, type Model, type Pt, type Rect, type Space } from "./model.js";
+import { jointModel } from "./joints.js";
+import { hasFloorChanges, receivingRooms, runFloor } from "./run-floors.js";
+import { directions } from "./row-fields.js";
+import { SourceError, frameGridRef, framePoint, allocatedPieces, type GridFrame, hasPolygonAllocation, hasRegion, gridRef, isNewerVersion, usesMuro2, levelsSorted, regionOf, type Edge, type Model, type Pt, type Rect, type Space } from "./model.js";
+import { pathStair, stairSolids, stairPlan, type Station } from "./stairs.js";
+import type { StairBuild } from "./stair-spec.js";
 import { boundsOf, rectToPoly, subtract } from "./poly.js";
 import { EPS, SPAN_EPS } from "./tolerance.js";
 
-/** 装置。トポロジーではなく形の生成規則を選ぶ語 */
-export type RunDevice = "stair" | "ramp" | "escalator" | "lift";
-/** 宣言に使う属性キー = 装置名。値は上る向き (lift だけ 1) */
-export const RUN_KEYS: readonly RunDevice[] = ["stair", "ramp", "escalator", "lift"];
+import { runDecls, type RunDevice, CUT_HEIGHT, ARROW_SPAN_MIN, DEFAULT_RISER_MAX, ENTRY_LANDING,
+  LANDING_MIN, LANE_ESCALATOR, SLAB_T, STEP_MARK, TREAD_SOLID, TREAD_TARGET } from "./run-spec.js";
+export { runDecls, type RunDevice, CUT_HEIGHT, ARROW_SPAN_MIN, DEFAULT_RISER_MAX, ENTRY_LANDING,
+  LANDING_MIN, LANE_ESCALATOR, SLAB_T, STEP_MARK, TREAD_SOLID, TREAD_TARGET };
+export { RUN_KEYS, type RunDecl } from "./run-spec.js";
 
-/** 折返しの形式。曲線は導入しない — 螺旋は折返しの連続として書く (ADR-0021) */
+/** Forms of a directional run. A named stair uses its path instead. */
 export type RunForm = "straight" | "return";
 export const RUN_FORMS: readonly RunForm[] = ["straight", "return"];
 
-/** 既定の蹴上げ上限 mm (riser: で上書き) */
-export const DEFAULT_RISER_MAX = 180;
-/** 折返し階段の踊り場を導くときの目標踏面 mm (tread: で上書き) */
-export const TREAD_TARGET = 300;
-/** 平面図の切断面 — FLからの高さ mm */
-export const CUT_HEIGHT = 1200;
-/** 踊り場の最小奥行 mm */
-export const LANDING_MIN = 1100;
-/** 乗り込みの床の既定の奥行 mm (entry: で上書き) — 扉が段板に直接ぶつからないための帯 */
-export const ENTRY_LANDING = 1100;
-/** エスカレーター一台の既定の呼び幅 mm (lane: で上書き) */
-export const LANE_ESCALATOR = 1200;
-/** 平面のエスカレーターの段の刻みのピッチ mm */
-export const STEP_MARK = 400;
-/** 段板の見付け厚 (立体) mm */
-export const TREAD_SOLID = 200;
-/** 斜路・エスカレーター床版の厚さ mm */
-export const SLAB_T = 200;
-/**
- * The shortest visible run interval that still carries a direction arrow, in mm.
- *
- * Below this the arrow would be longer than what it points along. The comparison is strict, so an
- * interval of exactly this length carries none.
- */
-export const ARROW_SPAN_MIN = 900;
-
 /** 走りと踊り場の一区間。局所座標は t (走り方向) と s (進行方向の左からの幅) */
 export interface RunPart {
+  name?:string;
+  stations?:Station[];
+  /** The first tread under the upper floor opening on a self-crossing flight. */
+  openFrom?:number;
+  widths?:{riser:number;mm:number}[];
+  cells?:Pt[][];
   /** World footprint when rect is expressed in a rotated frame. */
   outline?: Pt[];
   kind: "flight" | "landing";
@@ -86,7 +72,8 @@ export interface VerticalRun {
   /** 宣言した空間のパス */
   path: string;
   device: RunDevice;
-  form: RunForm;
+  form: RunForm | "path";
+  build?:StairBuild;
   level: string;
   /** 上の到達先レベル (無ければ undefined — lift は同レベルで閉じる) */
   upper?: string;
@@ -120,25 +107,7 @@ export interface VerticalRun {
   going: number;
 }
 
-// ---- 宣言の読み取り ----
-
-export interface RunDecl {
-  device: RunDevice;
-  /** 書かれた値 (未検証) */
-  value: string;
-}
-
-/** 空間に書かれた縦動線の宣言をすべて返す (複数は RUN01) */
-export function runDecls(s: Space): RunDecl[] {
-  const out: RunDecl[] = [];
-  for (const k of RUN_KEYS) {
-    const v = s.attrs[k];
-    if (v !== undefined) out.push({ device: k, value: String(v) });
-  }
-  return out;
-}
-
-const EDGES = new Set<string>(["N", "E", "S", "W"]);
+const EDGES = new Set<string>(directions);
 const OPPOSITE: Record<Edge, Edge> = { N: "S", S: "N", E: "W", W: "E" };
 
 // ---- 局所座標 (t = 進む向き / s = 進行方向の左からの距離) ----
@@ -175,6 +144,7 @@ function extent(rect: Rect, up: Edge): { length: number; width: number } {
  * ここでは黙って落とし、check が RUN01..RUN05 として言葉にする。
  */
 export function verticalRuns(model: Model): VerticalRun[] {
+  model=jointModel(model);
   const levels = levelsSorted(model);
   const out: VerticalRun[] = [];
   for (const s of model.spaces.values()) {
@@ -293,8 +263,9 @@ export function verticalRun(
   const rect = runFrame(model, s, device, upper?.name);
   if (!rect) return undefined;
 
-  const up = device === "lift" ? "N" : (value as Edge);
-  if (device !== "lift" && !EDGES.has(value)) return undefined;
+  const routed=device==="stair" && value==="path" && !!s.stair?.parts.length;
+  const up = device === "lift" || routed ? "N" : (value as Edge);
+  if (!routed && device !== "lift" && !EDGES.has(value)) return undefined;
   if (device === "lift" && value !== "1") return undefined;
 
   const formRaw = String(s.attrs["form"] ?? "straight");
@@ -305,10 +276,10 @@ export function verticalRun(
   if ((s.attrs["flights"] !== undefined || s.attrs["arrival-at"] !== undefined) &&
       (device !== "stair" || form !== "return")) return undefined;
 
-  const z0 = levels[li]!.z;
+  let z0 = levels[li]!.z;
   if (!upper && device !== "lift") return undefined; // 上る先が無い — SUF04
-  const z1 = upper?.z ?? z0;
-  const rise = z1 - z0;
+  let z1 = upper?.z ?? z0;
+  let rise = z1 - z0;
 
   const turn = s.attrs["turn"] === "L" ? "L" : "R";
   const { length, width } = extent(rect, up);
@@ -318,6 +289,7 @@ export function verticalRun(
   const base = {
     ...(frame ? {frame: {name:frame.name, origin:frame.origin, basis:frame.basis},
       outline: rectToPoly(rect).map(p => framePoint(frame, p.x, p.y))} : {}),
+    ...(s.stair?.build?{build:s.stair.build}:{}),
     path: s.path,
     device,
     form,
@@ -332,6 +304,7 @@ export function verticalRun(
     length,
     width,
   };
+  if(routed) return pathStair(model,s,base);
   if (device === "lift") {
     return { ...base, entry: 0, lanes: 1, parts: [], risers: 0, riser: 0, tread: 0, slope: 0, going: 0 };
   }
@@ -350,6 +323,26 @@ export function verticalRun(
   const laneW = device === "escalator" ? Math.min(lane, width / lanes) : width;
   const laneMargin = (width - laneW * lanes) / 2;
 
+  const spans = form === "return" ? returnFlightSpans(model,s,rect,up) : undefined;
+  const arrival = form === "return" ? returnArrival(model,s,rect,up,entry) : length-entry;
+  if (arrival===undefined || arrival<0 || form==="return" && !spans) return undefined;
+  if (usesMuro2(model)) {
+    const receivers=receivingRooms(model,s,upper!.name);
+    if (hasFloorChanges(s) || receivers.some(hasFloorChanges)) {
+      const [l0,l1,r0,r1]=spans??[laneMargin,width-laneMargin,laneMargin,width-laneMargin];
+      const turnLeft=form==="return" && turn==="L";
+      const x=(t:number,v:number)=>worldPoint(base,t,v);
+      const start={left:x(entry,turnLeft?r0:l0),right:x(entry,turnLeft?r1:l1)};
+      const end=form==="return"
+        ? {left:x(arrival,turnLeft?l1:r1),right:x(arrival,turnLeft?l0:r0)}
+        : {left:x(arrival,l0),right:x(arrival,l1)};
+      z0=runFloor(model,[s],start,z0,false);
+      z1=runFloor(model,receivers,end,z1,true);
+      rise=z1-z0;
+      if (rise<=0) return undefined;
+      Object.assign(base,{z0,z1,rise});
+    }
+  }
   const parts: RunPart[] = [];
   let risersTotal = 0;
   let riser = 0;
@@ -360,9 +353,7 @@ export function verticalRun(
     const mid = returnLanding(s, device, rise, length - entry, width);
     const flightLen = length - entry - mid;
     if (flightLen <= 0) return undefined; // RUN05
-    const spans = returnFlightSpans(model, s, rect, up);
-    if (!spans) return undefined;
-    const [leftStart, leftEnd, rightStart, rightEnd] = spans;
+    const [leftStart, leftEnd, rightStart, rightEnd] = spans!;
     const [aS, aE] = turn === "R" ? [leftStart, leftEnd] : [rightStart, rightEnd];
     const [bS, bE] = turn === "R" ? [rightStart, rightEnd] : [leftStart, leftEnd];
     const tA0 = entry;
@@ -373,8 +364,7 @@ export function verticalRun(
       riser = rise / risersTotal;
       const k = Math.min(risersTotal - 1, Math.max(1, Math.round(risersTotal / 2)));
       const zMid = z0 + k * riser;
-      const arrival = returnArrival(model, s, rect, up, entry);
-      if (arrival === undefined || arrival < 0 || arrival >= tA1) return undefined;
+      if (arrival >= tA1) return undefined;
       const returnLength = flightLen + (entry - arrival);
       tread = flightLen / Math.max(1, k - 1);
       parts.push(
@@ -541,6 +531,10 @@ export function toPoint(rect: Rect, up: Edge, t: number, s: number): Pt {
 
 /** A position measured along a run, expressed in world plan coordinates. */
 export function runPoint(run: VerticalRun, t: number, s: number): Pt {
+  return worldPoint(run, t, s);
+}
+
+function worldPoint(run: Pick<VerticalRun, "rect" | "up" | "frame">, t: number, s: number): Pt {
   const p = toPoint(run.rect, run.up, t, s);
   return run.frame ? framePoint(run.frame, p.x, p.y) : p;
 }
@@ -556,10 +550,12 @@ export type RunSolid = (
   | { kind: "box"; rect: Rect; z0: number; z1: number }
   /** 傾いた版 — rect の up 側へ z0→z1 で上がる厚さ t の板 (斜路・トラス・欄干) */
   | { kind: "incline"; rect: Rect; up: Edge; z0: number; z1: number; t: number }
-) & { outline?: Pt[] };
+) & { outline?: Pt[]; bottom?:number[]; top?:number[];
+  component?:"stair"|"handrail"|"post"|"sidewall"|"curb"; part?:string; step?:number };
 
 /** 縦動線の三次元形状。段は段として、斜路は傾いた版として立ち上がる */
 export function runSolids(run: VerticalRun): RunSolid[] {
+  if(run.form==="path" || run.build) return stairSolids(run);
   const solids = localRunSolids(run);
   if (run.frame) {
     const frame = run.frame;
@@ -650,6 +646,7 @@ export interface Seg2 {
  * (docs/reference/scope.md)。この面で人が上るかどうかを `up` が言い、注記は描画側が組む
  */
 export interface RunArrow extends Seg2 {
+  trace?:Seg2[];
   /** この面でこの走りを進むと上るか */
   up: boolean;
 }
@@ -728,11 +725,17 @@ export function runDrawsForLevel(model: Model, level: string, cut = CUT_HEIGHT):
   const upRuns = runs.filter((r) => r.level === level);
 
   for (const r of upRuns) {
+    if(r.form==="path") { out.push(stairPlan(r,"up",cutZ)); continue; }
     const wins = upWindows(r, cutZ).map(w => w ? [w] : []);
     out.push(drawRun(r, wins, r.device === "lift" ? undefined : crossings(r, cutZ), "up"));
   }
   for (const r of runs.filter((x) => x.upper === level)) {
     if (r.device === "lift") continue; // かごの記号は自レベルに一つで足りる
+    if(r.form==="path") {
+      const twin=upRuns.find(u=>u.form==="path" && u.frame?.name===r.frame?.name && sameRect(u.rect,r.rect));
+      out.push(stairPlan(r,"down",cutZ,twin));
+      continue;
+    }
     const twin = upRuns.find((u) => sameFrame(u, r));
     out.push(drawRun(r, downWindows(r, twin ? upWindows(twin, cutZ) : undefined), undefined, "down"));
   }
@@ -911,7 +914,7 @@ export function runIssues(model: Model): RunIssue[] {
       continue;
     }
     const { device, value } = decls[0]!;
-    if (device === "lift" ? value !== "1" : !EDGES.has(value)) {
+    if (device === "lift" ? value !== "1" : !EDGES.has(value) && !(device==="stair" && value==="path" && s.stair?.parts.length)) {
       out.push({
         code: "RUN02",
         message:
@@ -947,7 +950,8 @@ export function runIssues(model: Model): RunIssue[] {
     if (!RUN_FORMS.includes(formRaw as RunForm)) {
       out.push({
         code: "RUN05",
-        message: `form is ${RUN_FORMS.join(" / ")}: form:${formRaw} (write a spiral as a succession of turns)`,
+        message: `form is ${RUN_FORMS.join(" / ")}: form:${formRaw}` +
+          (device === "stair" && formRaw === "spiral" ? " (for a spiral stair use stair:path with a flight in muro 2.0.0)" : ""),
         ...at,
       });
       continue;
@@ -971,7 +975,12 @@ export function runIssues(model: Model): RunIssue[] {
         ? returnLanding(s, device, next.z - levels[li]!.z, length - entry, width)
         : numAttr(s, "landing") ?? 0;
       const landingStart = length - mid;
-      if (arrival === undefined || arrival < 0 || arrival >= length || (landingStart > entry && arrival >= landingStart)) {
+      // A finish changes the riser count and thus the automatic landing.
+      // Defer that comparison to verticalRun, where the actual rise is known.
+      const variable = next && usesMuro2(model) &&
+        (hasFloorChanges(s) || receivingRooms(model, s, next.name).some(hasFloorChanges));
+      if (arrival === undefined || arrival < 0 || arrival >= length ||
+          (!variable && landingStart > entry && arrival >= landingStart)) {
         out.push({ code: "RUN05", message: "arrival-at requires muro 1.8 and a longitudinal grid station within the stair enclosure, before the intermediate landing", ...at });
         continue;
       }
@@ -986,7 +995,13 @@ export function runIssues(model: Model): RunIssue[] {
       continue;
     }
 
-    const run = verticalRun(model, s, levels);
+    let run;
+    try { run=verticalRun(model,s,levels); }
+    catch (e) {
+      if (!(e instanceof SourceError)) throw e;
+      out.push({code:"RUN05",message:e.raw,...at});
+      continue;
+    }
     if (!run) {
       out.push({
         code: "RUN05",

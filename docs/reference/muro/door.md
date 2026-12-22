@@ -27,16 +27,16 @@ Without `w` no form can be built, so parse stops there and then.
 ✖ door requires a width w:(mm) (the asset may supply it)
 ```
 
-`h` may be left out. **A door rises from the floor: to `h` if it is written, and to the lintel height of 2000mm if it is not.**
+`h` may be left out. **A door starts at the level by default. Its height is `h` if written and 2000 mm otherwise.**
 
 | Written | z range of the opening (above FL) |
 |---|---|
 | `door w:900 h:2100` | 0 … 2100 |
 | `door w:900` | 0 … 2000 |
 
-The 2000mm lintel is a constant of the derivation; no attribute moves it.
+In muro 2.0.0 a nonnegative `sill` raises an ordinary door bottom above its level. The head moves by the same amount. A [detail](detail.md) can supply the width and height together. Write `door detail:A` or `door D detail:A` with a [matching type](asset.md#local-details-on-a-type-or-placement). Omit `w`, `h` and `sill` on the placement. Its bottom must be at the floor.
 
-A wall appears as a run of intervals divided by its openings. Where a door sits there is a hole from the floor to the head, with a spandrel above it. **So long as that rule holds, there is no such operation as painting over a black wall band in the paper colour to fake a hole.**
+A wall appears as a run of intervals divided by its openings. Where a door sits there is a hole from the opening bottom to the head, with a spandrel above it. **So long as that rule holds, there is no such operation as painting over a black wall band in the paper colour to fake a hole.**
 
 ## at — where along the segment
 
@@ -115,7 +115,7 @@ one under an older version declaration is VER08.
 ## Written out
 
 ```muro
-muro 1.9
+muro 2.0.0
 name Door operations
 unit mm
 
@@ -146,7 +146,8 @@ The three doors are derived at centres (3600, 2250), (1200, 0) and (5040, 0) in 
 |---|---|
 | `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure — parse lifts these into typed fields |
 | `style` `panels` `name` | interpreted — the values are checked |
-| `sill` `spec` `fire` | carried — carried and nothing more |
+| `sill` | bottom above the host level in mm in 2.0, carried in earlier versions |
+| `spec` `fire` | carried — carried and nothing more |
 
 A key outside the ledger cannot be written unless it carries a namespace containing a dot (`acme.hardware:lever`), or it is ATT03.
 
@@ -157,6 +158,7 @@ A key outside the ledger cannot be written unless it carries a namespace contain
 | Code | Severity | What it says |
 |---|---|---|
 | OPN01 | error | `hinge` is on the wrong axis |
+| [OPN11](../diagnostics/opn.md#opn11) | error | The written or inherited door height raises the head above the storey, including when the sill is omitted |
 | OPN02 | error | two openings overlap on one segment |
 | OPN03 | warning | a door on an `open` boundary — no effect on passage (it is always passable) |
 | OPN04 | error | there is no boundary segment to place the opening on |

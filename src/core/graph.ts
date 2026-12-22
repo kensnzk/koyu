@@ -21,6 +21,7 @@ import {
   srcRef,
 } from "./model.js";
 import * as poly from "./poly.js";
+import { spanOn, spline } from "./spline.js";
 import { clipDiagonal, exposedCellEdges, mergeDiagonals, sharedCellEdges } from "./cell-edges.js";
 import { EPS, PARALLEL_EPS, PROBE, SPAN_EPS } from "./tolerance.js";
 
@@ -345,6 +346,9 @@ export function derivePieces(model: Model): void {
       ? "cut"
       : "nothing";
 
+    // A diagonal grid edge can already be the chord. Slicing it again
+    // introduces artificial vertices on the very run the path replaces.
+    if (b.route && b.drawn.effect === "nothing") continue;
     if (cut.solo) {
       // 外皮を切る線 — 持つ側だけが窓の中で自分の側へ切り落とされる。相手は面積を得ない
       const s = cut.solo;
@@ -698,6 +702,15 @@ export interface PlacedBand {
   /** 中心の座標 mm */
   cx: number;
   cy: number;
+  /** The chord supplies the initial swing side. The path supplies the actual station and centre. */
+  path?: { station: number; centre: Pt };
+}
+
+/** Ratios clamp to the jambs. Written end gaps stay fixed and must fit. */
+export function bandStation(band: Band, length: number): number {
+  const half = band.w / 2;
+  if (band.gap) return band.gap.end === "start" ? half + band.gap.mm : length - half - band.gap.mm;
+  return Math.min(Math.max(band.at * length, half), length - half);
 }
 
 /** placeBand が出しうる診断コード (ADR-0016 の台帳の部分集合 — check の emit が型で受ける) */
@@ -747,7 +760,10 @@ export function placeBand(
   return placeOnSegment(segs[0]!);
 
   function placeOnSegment(seg: Segment): PlacedBand | BandError {
-    const len = segmentLength(seg);
+    const route = !model.curveIssue && !band.atRef && b.route;
+    const curve = typeof route === "string" ? model.paths?.find(p => p.path === route) : route;
+    const span = curve ? spanOn(spline(model, curve), { x: seg.x1, y: seg.y1 }, { x: seg.x2, y: seg.y2 }) : undefined;
+    const len = span?.len ?? segmentLength(seg);
     if (band.w > len) {
       return fail("06", `The ${label} width ${band.w} exceeds the boundary segment length ${len}`);
     }
@@ -799,13 +815,11 @@ export function placeBand(
           )}mm)`,
         );
       }
-    } else if (band.gap) {
-      pos = band.gap.end === "start" ? half + band.gap.mm : len - half - band.gap.mm;
-      if (pos < half - EPS || pos > len - half + EPS) {
+    } else {
+      pos = bandStation(band, len);
+      if (band.gap && (pos < half - EPS || pos > len - half + EPS)) {
         return fail("08", `The ${label} (width ${band.w}) runs off its ${len}mm boundary segment`);
       }
-    } else {
-      pos = Math.min(Math.max(band.at * len, half), len - half);
     }
     // 線分上の位置はパラメトリックに取る — 軸平行でも斜めでも同じ一つの式
     const f = len > 0 ? pos / len : 0;
@@ -813,13 +827,16 @@ export function placeBand(
       segment: seg,
       cx: seg.x1 + f * (seg.x2 - seg.x1),
       cy: seg.y1 + f * (seg.y2 - seg.y1),
+      ...(span ? { path: { station: pos, centre: span.byDistance(pos) } } : {}),
     };
   }
 }
 
 /** 開口を境界線分上に配置する */
 export function placeOpening(model: Model, b: Boundary, o: Opening): PlacedBand | BandError {
-  return placeBand(model, b, o, o.kind);
+  const result = placeBand(model, b, o, o.kind);
+  if ("error" in result || !result.path) return result;
+  return { ...result, cx: result.path.centre.x, cy: result.path.centre.y };
 }
 
 /**

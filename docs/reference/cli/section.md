@@ -5,7 +5,7 @@ mode: reference
 
 # koyu section
 
-Writes the section cut at one grid reference as SVG. **The plane is named in the notation's own words** — [coordinates are never written directly](../muro/positions.md), so `--at` takes the declared line name, including literal numbers and prime marks.
+Writes a section cut through the building or the local views of a named detail as SVG. The `--detail` and `--for` selectors use the NFC spelling of the name. For a building section, `--at` takes a [grid reference](../muro/positions.md), including literal numbers and prime marks.
 
 When the Y family has a slope, `--at Y2+450` follows the oblique line through the offset at X1. The default view faces the north side of that line; `--look S` reverses it. An X section labels the Y axes where they actually cross the chosen X position.
 
@@ -16,16 +16,29 @@ For a [named axis](../muro/grid.md#named-lines-and-their-intersections), use `--
 ## Arguments
 
 ```text
-koyu section <entry.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [-s <scale>] [-o <out.svg>] [--style <name>]
+koyu section <entry.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
+koyu section <entry.muro> --detail <name> [--for <opening>] [--view <view>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
 ```
 
-Takes one entry path and one cutting plane. The drawing goes to a file; stdout gets one line naming where it went.
+Choose one cutting plane or one detail. The drawing goes to a file and stdout reports the path.
 
-## Flags
+## Local detail
+
+`--detail` selects a `detail` by name. Its authored views appear together at the same scale. Select a single authored view with `--view plan`, `--view section` or `--view elevation`. Selecting a missing view is a usage error. Coordinates are local to each view. The command draws the paths, circular arcs, dimensions and notes stored in the derived detail. The heading lists the dimensions bound to the building in millimetres. The drawing includes no projected geometry from the rest of the building.
+
+Add `--for` with a unique opening name or its full Form reference to draw one application. It is required when the definition reads host dimensions. The default path is `out/detail-<name>.svg` with a suffix for the selected opening when present. A [declared insertion](../muro/detail.md) applies to the building section selected with `--at`. Set `-s` or `--scale` in pixels per millimetre, or omit it to fit the views automatically. The style and output flags below apply to both commands. Cutting plane, direction and roof options apply only to the building section.
+
+In muro 2.0, a numeric placement name uses the [parsed value](../muro/lines.md).
+For `name:0123`, use `--for 123` on the command line or `for:123` in a drawing.
+The opening schedule uses the same spelling. A prefix such as `W0123` keeps the zeros.
+
+## Building section flags
 
 | Flag | Effect |
 |---|---|
+| `--opening-details <selection>` | Select [opening details](index.md#opening-details) for this cut and visible fronts beyond the cut. |
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
+| `--language` | [Drawing language](index.md#drawing-language) for generated text. |
 | `--at <reference>` | **Required.** The cutting plane, as a grid line with an optional whole-millimetre offset. The axis of the named line decides which way the plane runs: `X3` is the plane `x = X3` |
 | `--look <N\|E\|S\|W>` | The direction of view. It must **cross** the plane: `E` or `W` for an X reference, `N` or `S` for a Y one. Defaults to `W` and `N` |
 | `-s <n>` / `--scale <n>` | px per mm. Defaults to `0.05`, the same as [`plan`](plan.md), so a plan and a section of one building can be laid side by side |
@@ -72,7 +85,8 @@ npx tsx src/cli.ts section examples/house/main.muro
 ```
 
 ```text
-Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [-s <scale>] [-o <out.svg>]
+Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [-o <out.svg>]
+       koyu section <file.muro> --detail <name> [--for <opening>] [--view <view>] [-s <scale>] [--style <name>] [--language en|ja] [-o <out.svg>]
 ```
 
 ```sh
@@ -97,7 +111,7 @@ npx tsx src/cli.ts section examples/house/main.muro --at X2 --look N
 |---|---|
 | 0 | It was written |
 | 1 | It could not be drawn (the whole building stands behind the viewer), or the input could not be read |
-| 2 | `--at` was missing, named no declared grid line, or `--look` ran along the plane instead of across it |
+| 2 | The selector is missing or unknown, the chosen direction runs along the plane, or the detail flags are incompatible |
 
 **An empty SVG is never written out silently and announced as "generated".**
 
@@ -108,3 +122,6 @@ npx tsx src/cli.ts section examples/house/main.muro --at X2 --look N
 - [koyu levels](levels.md) — the storey ladder in text
 - [The section](../form/section.md) — the classified set this draws
 - [Positions and regions](../muro/positions.md) — the grid reference `--at` takes
+
+If the detail layout runs out of space for a note or a dimension, the
+command reports the item and leaves an existing output file unchanged.

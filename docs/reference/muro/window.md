@@ -14,6 +14,8 @@ A `window` is written **one level of indentation** under a [boundary](boundary.m
 
 Two things differ. **A window is not passable**, so it adds no edge to the graph `koyu doors` walks; a wall with nothing but windows is still a wall you cannot get through. And **a window counts toward daylight**.
 
+Use `window detail:A` with a [local detail](detail.md) to bind the width and vertical extent directly. The following defaults apply to openings without a detail.
+
 ## Write both w and h
 
 | Attribute | Required | Meaning |
@@ -24,7 +26,7 @@ Two things differ. **A window is not passable**, so it adds no edge to the graph
 Without `w`, parse stops. Without `h`, `check` still comes back green — but the window **drops out of the daylight count entirely**, because window area is the sum of `w × h` over the windows that have an `h`.
 
 ```muro
-muro 1.9
+muro 2.0.0
 name 窓の書き方
 unit mm
 
@@ -62,7 +64,7 @@ Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 
 **It does not say "there is not enough window"; it says "the count is not complete".** The report is that the source does not carry enough to answer the question either way.
 
-## Sill height is not written — it is what aligning the head leaves behind
+## Default sill height
 
 **The head of an opening sits at the lintel height of 2000mm.** A door rises from the floor to meet it; every other opening drops from it by its own height.
 
@@ -74,7 +76,7 @@ Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 
 The 900mm sill on the first line is written nowhere. **It is what 2000 − 1100 leaves.** And as the second line shows, take `h` above the lintel height and the bottom of the opening falls below the floor. If you want a full-height window, choose `h` knowing that the difference from the lintel height is what does the work.
 
-`sill:` is a **carried** attribute — it is in the ledger, but the core never reads it once. Write it and it travels into the canonical JSON for another tool to use. It moves no geometry. Change `sill:900` to `sill:400` in the example above and the window still runs 900 … 2000.
+In muro 2.0.0 an explicit `sill` sets the bottom above the level in mm. The top is the bottom plus the height. Omit the sill for the default head alignment. In muro 1.9 and earlier the sill is carried. A [typed detail](asset.md#local-details-on-a-type-or-placement) must match a sill written on the type. Omit the sill on the detail-bound placement.
 
 ## style — the window plan presentation
 
@@ -143,7 +145,8 @@ The judgement itself — effective window area ≥ floor area ÷ 7 — is passed
 |---|---|
 | `w` `h` `at` `edge` `hinge` `swing` | structure |
 | `style` `panels` `name` | interpreted |
-| `sill` `spec` `fire` | carried |
+| `sill` | bottom above the host level in mm on a 2.0 window |
+| `spec` `fire` | carried |
 
 A window uses the same ledger as a door. `hinge`, `swing` and `style` may all be written.
 Hinged window styles draw their arcs, but a window remains impassable regardless of what is drawn.

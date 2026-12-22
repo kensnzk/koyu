@@ -1,0 +1,68 @@
+# The sculpture hall spans two storeys in frame AB, rotated 23 degrees.
+# Intersect A1 with the main Y lines for a constant 9.6 m link.
+space /B2..B1/link corridor cell:X10,Y5-3000;A1,Y5-3000;A1,Y5+6600;X10,Y5+6600 name:Link floor:Granite
+boundary /B2..B1/east /B2..B1/link type:open
+boundary /B2..B1/link /out t:420
+space /B2/bridge lobby A1..A2 B2..B3 name:"Sculpture lobby" ceiling:0
+space /B1/bridge gallery A1..A2 B2..B3 name:Balcony floor:Oak ceiling:0
+boundary /B2..B1/link /B2..B1/bridge type:open
+boundary /B2..B1/bridge /out t:420
+
+space /B2/sculpt gallery A2..A5 B2..B3 name:"Sculpture hall" floor:Limestone
+  area A2+6000..A4+2100 B2+2700..B3-2700 name:Pit floor-z:B2-450 floor:"Black granite"
+  area A2+600..A2+6000 B2+8400..B2+12000 name:Incline floor-z:"A2+600,B2 A2+6000,B2-450"
+space /B1/overlook void A2..A5 B2..B3 void:1 name:"Above sculpture hall" ceiling:0
+boundary /B2/sculpt /B1/overlook type:void
+boundary /B2/bridge /B2/sculpt type:open
+path /balcony A2,B2 cubic 4200,-600 13500,-5400 A2,B3
+boundary /B1/bridge /B1/overlook t:220
+  line /balcony
+  top B1+1200
+boundary /B2/sculpt /out t:460
+boundary /B1/overlook /out t:460
+space /B2/wingStair stair A1..A2 B1..B2 stair:S form:return turn:L entry:4100 landing:4220 riser:150 name:"Wing stair"
+  construction waist:180 rail:900 curb:70 post:960 clearance:2100
+space /B1/wingStair stair A1..A2 B1..B2 name:"Wing stair"
+stack wingStair B2..B1 type:stair
+boundary /B2..B1/wingStair /B2..B1/bridge type:open
+boundary /B2..B1/wingStair /out t:460
+
+# Gallery 3 opens at both ends. Only the landing meets the stair lobby.
+space /B2..B1/landing lobby A2..A2+4200 B2-3000..B2 name:"Stair lobby" floor:Oak
+space /B2/endBay gallery A5-4200..A5 B2-3000..B2 name:"Gallery lobby" floor:Oak
+space /B2/annex gallery A2..A5 B1..B2-3000 + A2+4200..A5-4200 B2-3000..B2 name:"Gallery 3" floor:Oak
+  ceiling A2,B1,B2+4350 A5,B1,B2+4900 A2,B2,B2+4600
+space /B1/annex gallery A2..A5 B1..B2-3000 + A2+4200..A5 B2-3000..B2 name:Crafts floor:Oak
+boundary /B2..B1/landing /B2..B1/wingStair type:open
+boundary /B2..B1/landing /B2..B1/annex type:open
+boundary /B2/landing /B2/sculpt type:open
+boundary /B2/endBay /B2/annex type:open
+boundary /B2/endBay /B2/sculpt type:open
+boundary /B2/endBay /out t:460
+boundary /B2/annex /B2/sculpt t:300
+boundary /B2..B1/annex /B2..B1/wingStair t:260
+boundary /B1/landing /B1/overlook t:260
+boundary /B1/annex /B1/overlook t:260
+  window W3 at:0.17
+  window W3 at:0.47
+  window W3 at:0.68
+boundary /B2/annex /out t:460
+boundary /B1/annex /out edge:E t:460
+boundary /B1/annex /out edge:S t:320
+  window w:18200 h:1650 sill:1050 style:curtain-wall panels:14
+
+# The approach turns behind the wall of the dark gallery.
+space /B2..B1/ante lobby A1..A2 B3..B4-4200 name:Lobby
+space /B2..B1/turnWing lobby A1..A2 B4-4200..B4 name:Approach
+space /B2/long gallery A2..A5 B3..B4 name:"Dark gallery" floor:"Isolated floor"
+space /B1/long gallery A2..A5 B3..B4 name:Drawings floor:Oak ceiling:0
+boundary /B2..B1/ante /B2..B1/bridge type:open
+boundary /B2..B1/ante /B2..B1/turnWing type:open
+boundary /B2..B1/turnWing /B2..B1/long type:open
+boundary /B2..B1/turnWing /out t:460
+boundary /B2..B1/ante /B2..B1/long t:250
+boundary /B2/long /B2/sculpt t:300
+boundary /B1/long /B1/overlook t:280
+  window W4 name:N14
+boundary /B2..B1/ante /out t:460
+boundary /B2..B1/long /out t:460

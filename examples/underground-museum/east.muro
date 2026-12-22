@@ -1,0 +1,68 @@
+# The receiving bay faces the lower road to the northeast.
+space /B3/east hall X8..X10 Y4-700..Y7 name:"Receiving hall"
+space /B2/east hall X8..X10 Y4-700..Y7 name:"East hall"
+space /B1/east hall X8..X10 Y4-700..Y7 name:"East hall"
+  area X8+1800..X10-1800 Y5+1500..Y6-1500 name:Seat floor-z:B1+350
+boundary /B3..B1/east /B3..B1/north type:open
+boundary /B3..B1/east /B3..B1/south type:open
+boundary /B3/east /out t:600
+  top B2-640
+boundary /B2..B1/east /out edge:E t:460
+
+space /B3..B1/foyer corridor X8..X10 Y3+450..Y4-700 name:"East lobby"
+boundary /B3..B1/foyer /B3..B1/east type:open
+boundary /B3..B1/foyer /out t:460
+boundary /B1/printsE /B1/foyer type:open
+boundary /B2/foyer /B2/ramp t:250
+  top B1-420
+space /B3/lab lab X8..X10 Y1..Y3+450 name:Inspection
+space /B2/lab studio X8..X10 Y1..Y3+450 name:Media
+space /B1/lab workshop X8..X10 Y1..Y3+450 name:Workshop
+boundary /B3..B1/lab /B3..B1/foyer t:220
+  door D2
+boundary /B3/lab /B3/work t:250
+  door D2
+boundary /B2/lab /B2/film t:260
+boundary /B1/lab /B1/lounge t:250
+  door D2
+boundary /B3..B2/lab /out t:460
+boundary /B1/lab /out edge:E t:460
+boundary /B1/lab /out edge:S t:320
+  window w:9600 h:2530 sill:300 style:curtain-wall panels:8
+
+space /B3..B1/service corridor X8..X10 Y7..Y8 name:"Service corridor"
+boundary /B3..B1/service /B3..B1/east t:280
+  door D3 at:0.25
+  door D2 at:0.75
+boundary /B3..B1/service /out t:460
+space /B3..B2/liftE shaft X8..X8+4800 Y8..Y8+4000 lift:1 name:"Goods lift"
+space /B1/liftE shaft X8..X8+4800 Y8..Y8+4000 name:"Goods lift"
+stack liftE B3..B1 type:shaft
+boundary /B3..B1/liftE /B3..B1/service t:300
+  door w:2200 h:2650 style:sliding-double
+space /B3/dock receiving X8+4800..X9+1600 Y8..Y9 + X8..X8+4800 Y8+4000..Y9 name:Unpacking
+space /B2/dock studio X8+4800..X9+1600 Y8..Y9 + X8..X8+4800 Y8+4000..Y9 name:Curators
+space /B1/dock office X8+4800..X9+1600 Y8..Y9 + X8..X8+4800 Y8+4000..Y9 name:Office
+boundary /B3..B1/dock /B3..B1/service t:250
+  door D2
+# The delivery lane ends at the site line NE. The apron measures 16.8 m by 12 m.
+axis NE X10+12700,Y9+15800 X10+69000,Y9+1000
+space /site/loading approach level:B3 cell:X10,Y9+4200;NE,Y9+4200;NE,Y9+10200;X10,Y9+10200 outside:1 name:"Delivery lane"
+  area cell:X10,Y9+4200;NE,Y9+4200;NE,Y9+10200;X10,Y9+10200 name:Paving floor-z:B3 floor:Concrete
+space /site/apron court level:B3 X8..X10 Y9..Y9+12000 outside:1 name:"Loading apron"
+  area X8..X10 Y9..Y9+12000 name:Paving floor-z:B3 floor:Concrete
+boundary /site/apron /site/loading type:open
+boundary /site/loading /out type:open
+boundary /site/apron /out type:open
+boundary /B3/dock /site/apron t:420
+  door w:3500 h:3200 style:rolling-shutter edge:N name:"Loading shutter"
+boundary /B2..B1/dock /out t:460
+boundary /B3/dock /B3/vault t:300
+  door D2
+space /B3..B2/eStair stair X9+1600..X10 Y8..Y9 stair:N form:return entry:2900 landing:3020 riser:150 name:"East stair"
+space /B1/eStair stair X9+1600..X10 Y8..Y9 name:"East stair"
+stack eStair B3..B1 type:stair
+boundary /B3..B1/eStair /B3..B1/service t:240
+  door D2
+boundary /B3/eStair /site/apron t:460
+boundary /B3..B1/eStair /out t:460

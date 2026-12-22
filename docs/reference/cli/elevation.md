@@ -10,7 +10,7 @@ Writes the elevation of one face as SVG. **An elevation is a section whose plane
 ## Arguments
 
 ```text
-koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [-s <scale>] [-o <out.svg>] [--style <name>]
+koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [--opening-details <selection>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
 ```
 
 ## Flags
@@ -18,6 +18,8 @@ koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [-s <scale>] [-o <
 | Flag | Effect |
 |---|---|
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
+| `--language` | [Drawing language](index.md#drawing-language) for generated text. |
+| `--opening-details <selection>` | Show selected [opening fronts](index.md#opening-details) in visible openings. |
 | `--face <N\|E\|S\|W>` / `-f` | The side the viewer stands on. `S` is the south elevation, seen from the south. Defaults to `S` |
 | `--frame <name>` | Resolve the face in a declared rotated frame. With `--frame AB --face S` the viewer stands on the negative B side, looking along positive B |
 | `-s <n>` / `--scale <n>` | px per mm. Defaults to `0.05` |

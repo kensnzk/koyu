@@ -1,0 +1,22 @@
+detail Single
+  elevation point A 0,0
+  elevation point B 1050,2150
+  elevation line opening metal A B.x,0 B 0,B.y A
+  elevation line frame metal 42,0 42,B.y-42 B.x-42,B.y-42 B.x-42,0
+  elevation line swingLine symbol B.x-42,24 42,1050 B.x-42,B.y-42
+  elevation line lever metal B.x-78,950 B.x-194,950
+  bind opening width:B.x-A.x bottom:A.y top:B.y
+
+detail Double
+  elevation point A 0,0
+  elevation point B 1800,2350
+  elevation line opening metal A B.x,0 B 0,B.y A
+  elevation line frame metal 36,0 36,B.y-36 B.x-36,B.y-36 B.x-36,0
+  elevation line meeting metal 900,0 900,B.y-36
+  elevation line slideLeft symbol 640,970 250,970 330,1030
+  elevation line slideRight symbol 1160,970 1550,970 1470,1030
+  bind opening width:B.x-A.x bottom:A.y top:B.y
+
+asset D door w:1050 h:2150 detail:Single
+asset Pair door w:1800 h:2350 style:sliding-double detail:Double
+asset WBay window detail:ReadingBay

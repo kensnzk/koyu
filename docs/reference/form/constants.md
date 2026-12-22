@@ -21,7 +21,7 @@ Both are published as `DERIVATION_CONSTANTS` and `TOLERANCES`, and a test binds 
 | `RAIL_T` | 60 | mm | default thickness of a non-enclosing boundary (`air:1`); `t:` overrides |
 | `RAIL_T_MAX` | 80 | mm | cap on the thickness of a non-enclosing boundary; whatever `t:` says, it stops here |
 | `RAIL_H` | 1100 | mm | default top height of a non-enclosing boundary; the boundary's `h:` overrides |
-| `OPENING_HEAD` | 2000 | mm | [lintel height](bodies.md). A door rises to it; everything else drops from it |
+| `OPENING_HEAD` | 2000 | mm | [default head height](bodies.md) for an unbound opening |
 | `OPENING_H` | 1200 | mm | default height of an opening that is not a door; the opening's `h:` overrides |
 | `CEILING_T` | 30 | mm | face thickness of a ceiling |
 | `ROOF_T` | 200 | mm | default roof slab thickness, and the amount stacked above the ceiling height on a top storey |

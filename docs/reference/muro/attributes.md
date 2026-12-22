@@ -25,15 +25,15 @@ How a line is spelled (where the `:` falls, how values are typed, what a repeat 
 | **Structure** | the path, the region, the level, the other end of a relation, `type` `t` `air` `edge` `w` `at` `hinge` `swing` `d` `x` `y` | **Always read.** If it is broken the file is not read at all — it stops on the spot |
 | **Interpreted** | `outside` `void` `h` `road` `daylight` `site` `area` `style` `ceiling` `uid` `name` `stair` `riser` … | **Read.** The ledger defines the range of values, and a value outside it produces a diagnostic |
 | — | the **type** of a space (the second positional) | **Not read.** The room's purpose, written as a free word, appearing only in aggregation and in lettering |
-| **Carried** | `spec` `fire` `sound` `floor` `sill`, and any namespaced key | **Not read.** Carried, nothing more |
+| **Carried** | `spec` `fire` `sound` `floor`, and any namespaced key | **Not read.** Carried, nothing more |
 
 **Structure keys do not survive as attributes.** `type:`, `t:`, `air:`, `edge:`, `w:`, `at:`, `hinge:`, `swing:`, `d:`, `x:` and `y:` are lifted into fields of the element as the file is read, and their values are checked right there. So they never appear as `ATT01` or `ATT02` — a non-numeric `t:` stops earlier, with `The attribute t is written as a number`.
 
-**Carried values cannot be looked at.** `spec:RC`, `fire:60` and `sill:800` are carried and given no meaning. What a wall is made of is a value of the thing-name key (`spec`); it is not a reason to add a boundary type.
+**Carried values cannot be looked at.** `spec:RC` and `fire:60` are carried and given no meaning. What a wall is made of is a value of the thing-name key (`spec`); it is not a reason to add a boundary type.
 
 ## The ledger lists what may be written, not what core reads
 
-**Being in the ledger does not mean core reads the key.** `spec`, `fire`, `sound`, `floor` and `sill` are carried-tier words that are in the ledger — they are listed so that a settled meaning does not get two spellings, and their values are not interpreted.
+**Being in the ledger does not mean core reads the key.** `spec`, `fire`, `sound` and `floor` are carried-tier words that are in the ledger — they are listed so that a settled meaning does not get two spellings, and their values are not interpreted.
 
 Conversely, a key that is not in the ledger **may still be written if it carries a namespace.**
 
@@ -77,6 +77,19 @@ turn on /L1/b is one of R / L: turn:X
 
 ## The ledger, element by element
 
+Import the machine-readable dictionary from `@kensnzk/koyu/schema.json`.
+`attributes` groups keys by declaration and tier. `placements` describes
+choices validated separately from the generic attribute checks, including
+the allowed `type` values for boundaries, roofs and foundations. `rows`
+gives the domains of closed structural fields and `requiredFields` lists
+mandatory keys on those rows. A range with `integer: true` has inclusive
+`min` and `max` bounds, as in [flight risers](vertical-circulation.md#named-flights-and-landings).
+`joints` lists readable dimensions, writable
+dimensions and replacement views by target. `drawing` describes the separate
+sheet entry. `canonical.records` and `canonical.nested` list the keys in
+[canonical JSON](../json/schema.md). A listed key can have further placement
+and version constraints. The dictionary alone cannot validate a building.
+
 **The ledger is closed per element.** `uid` may be written on `space` and `zone` and nowhere else — on a `boundary` it is `ATT03`.
 
 ### space
@@ -89,17 +102,21 @@ turn on /L1/b is one of R / L: turn:X
 | `outside` | interpreted | `0` / `1` | outside the building. **May have no region.** Not counted in floor area |
 | `void` | interpreted | `0` / `1` | a void. Having no floor it is not counted in floor area, and is not passable |
 | `h` | interpreted | positive number, mm | ceiling height. Defaults to the level's `h` |
+| `ceiling-z` | interpreted | level reference | [underside elevation](paths.md) |
+| `detail` | interpreted | [detail name](detail.md) | selects the ceiling height in place of `h` |
 | `use` | interpreted | free | **Retired after muro 1.2.** A file declaring 1.3 or later that writes it is [VER07](../diagnostics/ver.md#ver07); write a namespaced key of your own instead |
 | `road` | interpreted | positive number, mm | the width of an `outside:1` — the mark of a road. Read when frontage is derived |
 | `daylight` | interpreted | `0` / `1` | declares whether the daylight question applies |
 | `ceiling` | interpreted | `0` / `1` | `0` means no ceiling is built |
 | `uid` | interpreted | an opaque token | persistent identity across renames. Not digits alone, no whitespace |
 | `name` | interpreted | free | display name |
-| `stair` `ramp` `escalator` | interpreted | `N` / `E` / `S` / `W` | a vertical circulation. The value is the direction of travel going up |
+| `stair` | interpreted | `N` / `E` / `S` / `W` / `path` | direction or [named route](vertical-circulation.md#named-flights-and-landings) |
+| `ramp` `escalator` | interpreted | `N` / `E` / `S` / `W` | a vertical circulation. The value is the direction of travel going up |
 | `lift` | interpreted | `1` | a lift. It has no direction |
 | `form` | interpreted | `straight` / `return` | whether the run turns back |
 | `turn` | interpreted | `R` / `L` | which way it turns |
 | `entry` | interpreted | positive number, mm | depth of the boarding floor |
+| `flights` | interpreted | two transverse grid ranges | [return stair flight spans](vertical-circulation.md) |
 | `arrival-at` | interpreted | longitudinal grid reference | upper end of a [returning stair flight](vertical-circulation.md#an-independent-arrival-line) |
 | `landing` | interpreted | positive number, mm | depth of the intermediate landing |
 | `riser` | interpreted | positive number, mm | the maximum riser |
@@ -139,7 +156,10 @@ turn on /L1/b is one of R / L: turn:X
 
 | Key | Tier | Value | Meaning |
 |---|---|---|---|
-| `w` | structure | positive number, mm | width. **Required** (the asset may supply it) |
+| `detail` | structure | [detail name](detail.md) | on a door or window [type or placement](asset.md#local-details-on-a-type-or-placement), supplies width, height and vertical position |
+| `scope` | structure | `opening` / `both` | apply only the opening or also check the ceiling at this [detail instance](detail.md) |
+| `insert` | structure | `left` / `right` | place the local profile on a full section crossing, positive x on this side of the segment |
+| `w` | structure | positive number, mm | width, required unless supplied by an asset or detail |
 | `h` | structure | positive number, mm | height |
 | `at` | structure | a `0..1` ratio | centre |
 | `from-start` `from-end` | structure | nonnegative mm | gap to the near edge |
@@ -149,7 +169,7 @@ turn on /L1/b is one of R / L: turn:X
 | `style` | interpreted | `hinged` / `sliding` / `auto` / `hinged-double` / `hinged-unequal` / `sliding-double` / `sliding-bypass` / `auto-single` / `auto-double` / `entrance` / `gate-hinged` / `gate-hinged-double` / `gate-sliding` / `rolling-shutter` / `overhead` / `fixed` / `projecting` / `curtain-wall` | the opening presentation shown in plan |
 | `panels` | interpreted | positive number | equal curtain-wall panel count; OPN10 requires a whole number and `style:curtain-wall` on a window |
 | `name` | interpreted | free | **unique within the boundary** — the key to an opening's identity |
-| `sill` | carried | free | sill height |
+| `sill` | interpreted | nonnegative mm on a 2.0 door or window | bottom above the host level, carried in earlier versions |
 | `spec` `fire` | carried | free | |
 
 The `style` row is the vocabulary shared by doors, windows and their assets. The door and window
@@ -171,7 +191,7 @@ OPN09, while a word outside this row is ATT02.
 
 | Element | Structure | Interpreted | Carried |
 |---|---|---|---|
-| `area` | (the region is positional) | `name` `asset` `align-x` `align-y` `offset-x` `offset-y` `rotate` | `floor` `spec` |
+| `area` | `cell` `path` | `name` `asset` `align-x` `align-y` `offset-x` `offset-y` `rotate` `floor-z` `ceiling-z` | `floor` `spec` |
 | `seg` | `w` `at` `from-start` `from-end` `edge` | `name` | `spec` `fire` `sound` |
 | `column` | `d` `x` `y` `at` `frame` | `name` | `spec` |
 
@@ -179,18 +199,36 @@ OPN09, while a word outside this row is ATT02.
 
 | Element | Structural keys |
 |---|---|
+| `level` | `h` `slab` `pitch` `underground` |
 | `grid Y` | `slope` |
 | `frame` | `at` `angle` and two station lists keyed by the frame's family letters |
-| `roof` | `level` `type` `eave-z` `high-z` `slope` `rise` `ridge-axis` `t` |
+| `roof` | `level` `type` `eave-z` `high-z` `slope` `rise` `ridge-axis` `cover` `t` |
 | `section` under an explicit column | `w` `d` |
 | `beam` | `level` `from` `to` `w` `d` `top` |
 | `foundation` | `level` `type` `at` `frame` `from` `to` `w` `d` `t` `top` |
 
 [Beam and foundation geometry](members.md) specifies the combinations each kind accepts.
 
+### Fields on closed rows
+
+Each row below has structural fields. The parser consumes them on that row.
+Extra keys, including namespaced keys, would have nowhere to be stored.
+The owner names in the first column also select the row in `attrSpec`.
+
+| Owner | Structural keys | Row and context |
+|---|---|---|
+| `boundary.line` | `z` | [Elevation of a wall station](paths.md) |
+| `bind opening` | `width` `bottom` `top` | [Bound opening](detail.md) from a difference of x coordinates and two y coordinates |
+| `bind ceiling` | `height` | [Ceiling ordinate](detail.md) |
+| `boundary.attach` | `at` `span` `scope` `room` `area` `edge` `corner` `roof` `member` | [Wall connection](detail.md#wall-connections) at a fraction along an edge |
+| `stair.attach` | `at` `on` `side` `scope` | [Connection](detail.md) at named stair locations |
+| `flight` | `width` `risers` | [Clear width or width stations and riser count](vertical-circulation.md) |
+| `landing` | `z` | [Landing level reference](vertical-circulation.md) |
+| `construction` | `waist` `rail` `post` `wall` `curb` `clearance` `side` | [Optional stair construction](vertical-circulation.md#optional-stair-construction) |
+
 ### level holds no attribute dictionary
 
-**`level` takes exactly `h`, `slab`, `pitch` and `underground`; nothing else, not even with a namespace.**
+The structural fields of `level` are closed even to namespaced keys.
 
 ```text
 level carries undergound:, which is not in the ledger (level reads h / slab / pitch / underground)
@@ -228,7 +266,7 @@ The value comes from the **deepest zone** whose path is a prefix of the space's 
 **Which key travels is chosen by whatever asks for it.** Core hands nothing down of its own accord; the resolution runs when something names a key — [`koyu stats --by`](../cli/stats.md), the MCP `model_summary`, a validation rule reading the key it cares about. A space is therefore grouped along as many divisions at once as it carries.
 
 ```muro
-muro 1.9
+muro 2.0.0
 name 継承の例
 grid X 0 4000 8000
 grid Y 0 4000

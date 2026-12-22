@@ -76,7 +76,7 @@ The line direction is left-to-right on the sheet. `u = 0` is `(x1,y1)`, positive
 
 ## The geometry is exact
 
-A body is a prism over a convex ring with lower and upper heights at each vertex. The same representation describes a sloping roof face, a horizontal beam and a foundation below its datum. An edge-on roof surface of zero thickness has two section points. When a higher part of a roof is visible behind the cut, its projection also contributes a background entity. A roof outline without surface heights supplies no section entity.
+A body is a prism over a convex ring with lower and upper heights at each vertex. The same representation describes a sloping roof face, a horizontal beam and a foundation below its datum. An edge-on roof surface of zero thickness has two section points. When a roof projects beyond its cut profile, the part on the far side of the plane also contributes a background entity. This applies to ordinary and fitted roof panels in either viewing direction. A roof outline without surface heights supplies no section entity.
 
 For a beam crossing the plane, `cut` gives the beam section. Where the portion on the far side projects past that section, `beyond` gives the exposed span with the same beam reference. Reversing the view selects the opposite length of beam.
 
@@ -96,6 +96,39 @@ svgSection(model, {
   guides: [{ points: [{ u: 0, z: 20000 }, { u: 10000, z: 32500 }], label: "limit" }],
 });
 ```
+
+## Detail replacement
+
+A [local detail](../muro/detail.md) with an explicit insertion applies only where the plane crosses the full thickness inside its opening. A partial jamb crossing, a longitudinal cut, a miss and an elevation keep the body result. On a straight vertical wall the opening cut width times the absolute normal component of the sheet axis must agree with wall thickness within the length tolerance.
+
+For a full crossing of a straight vertical wall the section removes the leaf cut and subtracts the rectangle between the two seams from cut polygons of the hosting boundary. It retains the other entities, including the background. The optional `replacements` array supplies the opening `ref`, `boundaryRef`, detail name, local section paths and clip rectangle in sheet millimetres. Each point maps to `u = centre + across * x` and `z = floor + y`. The signed factor `across` is the reciprocal of the component of the sheet's right vector along the selected wall normal. Viewing from the opposite side reverses its sign. An oblique cut scales only the horizontal radius of an arc.
+
+On a curved or inclined wall the section intersects both faces at the two
+seam heights and at each intermediate wall station. Each crossing must
+be unique and inside the opening. A missing or ambiguous crossing keeps
+the ordinary cut. The section subtracts the strip between successive
+heights from the host and opening cuts. Use `outline` for the complete
+contour, which can be concave, and `projected` for the sampled paths in
+sheet coordinates. Here `clip` is only the bounding box.
+
+An insertion requires a matching opening and a projected part with area
+inside the strip between the seams. When `fullPaths` is true, draw the
+complete mapped paths. Otherwise clip the mapped paths to the given
+outline or rectangle. Dimensions and notes stay on the local sheet.
+
+An explicit connection adds a `joins` record with the room `ref`, slab
+`kind`, horizontal interval `from` to `to` and finish elevation `z`. The
+section removes the selected slab cut in the interval and its overlap
+with the replaced wall there. The selected finish must cover the full
+interval at the given height. A projected part must enter the selected
+slab cut within that interval.
+A missed or incomplete connection fails when taking that section. The
+entire removed slab region belongs to this placement. Another placement
+claiming it reports both references and their available source locations.
+Neighbouring cuts still draw in front of a detail. The source profile
+applies uniformly across the opening width. The section does not create
+a corresponding solid or decide whether the materials between the two
+edges fit together.
 
 ## A wall arrives with its openings already in it
 
@@ -136,3 +169,69 @@ Entities come back per subject — spaces, then boundaries, openings, columns, s
 - [Matter](bodies.md) — the bodies a plane cuts, and where their openings went
 - [koyu section](../cli/section.md) / [koyu elevation](../cli/elevation.md) — turning this set into SVG
 - [How plans are generated](../../why/plan-is-not-a-section.md) — why the classification is derivation's
+
+## Projected outlines on a sheet
+
+A profiled body tangent to the elevation plane contributes a projection.
+It has no cut material. When drawing profiled surfaces, the renderer
+uses the [sheet's paint order](../cli/elevation.md) to trace the visible
+area of each projected subject. It clips selected opening fronts to this
+area. Occlusion follows the nearest depth of each panel. Intersecting
+solids do not undergo a solid intersection test.
+
+The sheet merges visible samples of a curved surface across depths.
+It keeps edges between stair steps and between separate roof planes,
+including planes with a sampled eave. A roof seen edge-on remains a
+stroke in paint order. Cut and background faces are processed separately.
+The Form retains the individual panels.
+
+As on a plan, shared edges disappear, rings that touch at one point stay
+separate and holes wind opposite the surrounding face. The renderer
+traces these contours in model units before scaling. It keeps distinct
+projected vertices when writing a reduced SVG.
+
+Room labels use contiguous intervals of the same cut space. The sheet
+tries alternative positions around projected openings before falling
+back to an in-room position. Labels avoid gaps between the sampled intervals.
+A ceiling height appears only where the plane cuts that room's ceiling and
+the height is uniform. Voids and rooms with an omitted ceiling keep their
+names without a ceiling height.
+
+## Connections at a wall station
+
+`Form.joints` gives each [attachment](../muro/detail.md#wall-connections)
+a reference, adjacent room, local frame, storey datum, resolved face
+values, parts and selection rectangles. Read `source` and `sources` on the
+live instance for placement and decision locations. Serialization omits
+those locations. A plan follows the wall trace at cut height.
+
+A section selects the wall axis at the storey datum. No crossing within
+the attachment span leaves the cut unchanged. Two crossings inside that
+span, or a coincident segment there, make the selection ambiguous.
+A crossing through a shared vertex counts once. For a fitted wall, the
+section follows the selected crossing through intermediate heights and
+then to each transverse offset. Its station can move outside the initial
+span. If it disappears, the section reports the attachment. An unrelated
+crossing elsewhere on the wall cannot take its place.
+
+A selected rectangle must hit the named cut body. For each rectangle,
+a projected part of that placement must overlap the removed material
+above the polygon area tolerance. A line or a shared edge alone fails this test. Gaps
+within the selection are allowed. Two selections cannot remove the same
+region from that body. An explicit upper wall limit can continue above
+a roof. The cut excludes material inside the roof thickness.
+
+In each plan or section, koyu checks material parts within a joint and
+compares the projected outlines of separate joints in that cut. On a
+curved or changing wall trace, each projected part must still have a
+simple outline. A part that folds over itself fails even in isolation.
+Material overlap above the polygon tolerance reports both parts even
+if a joint draws material without a replacement rectangle. Curves use
+the sampled drawing paths. Touching edges, lines and annotations are
+allowed. A reused part occupies the material of each placement.
+Joint positions outside the cut
+and opening projections that can represent different depths do not enter
+this comparison.
+
+Use `jointDetails` on a plan or section sheet to select placements by
+predicate or boolean. Hiding the drawing keeps dimensional assignments.

@@ -1,0 +1,27 @@
+muro 2.0.0
+name Underground Museum
+unit mm
+
+# GL is the upper ground datum. All dimensions are in millimetres.
+grid X -25200 -16800 -8400 0 12000 24000 36000 48000 56400 64800
+grid Y -28800 -27700 -18450 -10100 0 14400 25200 36000 48000
+frame AB at:X10+15600,Y4-700 angle:23 A:0,8400,20400,32400,40800 B:-14400,0,20400,33600
+level B3 -18000 h:4800 slab:550 underground:1
+level B2 -12000 h:4950 slab:640 underground:1
+level B1 -6000 h:4800 slab:420 underground:1
+level GL 0 slab:620
+azimuth Y 8
+zone /site site:1
+polygon /site -61200,-18600 -45500,-46400 61200,-46400 106000,-35100 141600,-6300 133800,49000 77500,63800 12000,69000 -46800,52800 -61200,23100
+space /out outside:1 name:Exterior
+space /site/road outside:1 road:8000 name:"West road"
+
+import ./openings.muro
+import ./court.muro
+import ./north.muro
+import ./south.muro
+import ./west.muro
+import ./east.muro
+import ./wing.muro
+import ./roofs.muro
+import ./structure.muro

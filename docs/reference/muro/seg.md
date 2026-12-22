@@ -25,6 +25,12 @@ That is the one line separating a `seg` from an [opening](door.md). An opening d
 | `from-start` / `from-end` | no | gap to the nearer interval edge in mm, mutually exclusive with each other and `at` |
 | `edge` | no | choose a side where the boundary has several segments |
 
+On a [fitted boundary](paths.md#fitted-storeys) in muro 2.0.0,
+width, end gaps and centre ratio use the length along the base
+path. The interval follows the boundary at the plan cut. Its
+`FormSeg` carries the two distances in `stations` and a polygon
+in `footprint`. Use a ratio or end gap.
+
 Without `w`, parse stops there and then.
 
 ```text
@@ -43,7 +49,7 @@ Whether it can be placed is decided in the same order as for an opening — take
 They replace the boundary's `spec` for that stretch alone.
 
 ```muro
-muro 1.9
+muro 2.0.0
 name 分節の書き方
 unit mm
 

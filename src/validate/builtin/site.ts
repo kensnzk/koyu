@@ -13,7 +13,7 @@ import {
   displayName,
   isOutside,
   polygonAreaM2,
-  regionOf,
+  measuredPieces,
   shapeEscapesPolygon,
   type Model,
   type SitePolygon,
@@ -138,7 +138,7 @@ export const SITE_ANALYSIS: AnalysisDefinition<SiteAnalysisValue> = freezeBuilti
       for (const space of spaces) {
         if (isOutside(space) || space.path.startsWith(`${polygon.path}/`)) continue;
         let firstNonContainedPointMm: SitePointMm | null = null;
-        for (const shape of regionOf(space)) {
+        for (const shape of measuredPieces(space)) {
           const point = shapeEscapesPolygon(shape, polygon.points as SitePolygon["points"], SITE_CONTAINMENT_TOLERANCE_MM);
           if (point) {
             firstNonContainedPointMm = { x: point.x, y: point.y };

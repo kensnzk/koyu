@@ -1,0 +1,10 @@
+{
+  "/openings/1/cx": 12600,
+  "/openings/2/cx": -1000,
+  "/openings/4/cy": 5790,
+  "/plans/1/replacements/0/clip/0/0/y": 5700,
+  "/plans/1/replacements/2/detail": "Bay",
+  "/storeys/rooms/1/floorProfile/1/z": 280,
+  "/storeys/rooms/2/ceilingProfile/1/z": 7400,
+  "/roofs/0/thickness": 200
+}

@@ -1,0 +1,55 @@
+detail Tread joint
+  let going host.tread
+  let riser host.riser
+  section part Stone stone -15,-24 going-15,-24 going-15,0 48,0 48,-5 13,-5 13,0 -15,0
+  section part Grip rubber 13,-5 48,-5 48,0 13,0
+  section part Face stone -15,-riser 0,-riser 0,-24 -15,-24
+  section part Bed mortar 0,-40 going,-40 going,-24 0,-24
+  section replace stair 0,-40 going,0
+  section dim pitch Stone.p8 Stone.p3 105
+  section dim rise Face.p1 Stone.p8 74
+  section dim strip Grip.p4 Grip.p3 47
+  section note a Stone.p2 370,50 "Stone 24"
+  section note b Bed.p2 370,-82 "Bedding 16"
+  section note c Grip.p1 -92,48 "Grip 35 x 5"
+  section note d Face.p2 148,-225 "Riser 15"
+detail Fixing joint
+  section part Post steel -15,10 15,10 15,220 -15,220
+  section part Plate steel -64,0 64,0 64,10 -64,10
+  section part PinA steel -50,-95 -38,-95 -38,0 -50,0
+  section part PinB steel 38,-95 50,-95 50,0 38,0
+  section part NutA steel -54,10 -34,10 -34,22 -54,22
+  section part NutB steel 34,10 54,10 54,22 34,22
+  section line level datum -110,0 110,0
+  section dim width Plate.p1 Plate.p2 -145
+  section dim embed PinA.p1 PinA.p4 40
+  section note p Post.p2 116,133 "SHS 30"
+  section note q Plate.p3 116,67 "Plate 10"
+  section note r PinB.p2 116,-64 "2-M12"
+detail Cap joint
+  section part Rail wood -20,-34 -20,-10 arc -17,-3 -10,0 10,0 arc 17,-3 20,-10 20,-34
+  section part Seat steel -20,-40 20,-40 20,-34 -20,-34
+  section part Stem steel -8,-105 8,-105 8,-40 -8,-40
+  section dim width Rail.p1 Rail.p6 -84
+  section dim depth Seat.p1 -20,0 38
+  section note top Rail.p4 58,22 "Rail H {host.rail}"
+  section note plate Seat.p2 58,-54 "Seat 6"
+detail Landing joint
+  section part Edge steel -20,-38 0,-38 0,-5 90,-5 90,0 -20,0
+  section line finish datum 90,0 380,0
+  section note level Edge.p6 -70,112 "Level {host.floor}"
+  section dim projection Edge.p6 Edge.p5 55
+detail Base joint
+  section part Joint rubber -42,-20 -25,-20 -25,0 -42,0
+  section part Paving stone -300,-24 -42,-24 -42,0 -300,0
+  section part Mortar mortar -300,-40 -42,-40 -42,-24 -300,-24
+  section part Angle steel -25,-40 -20,-40 -20,0 -25,0
+  section line finish datum -420,0 -42,0
+  section note level Joint.p4 -240,100 "FL {host.floor}"
+  section dim gap Joint.p4 Joint.p3 45
+detail Stringer joint
+  let h host.curb
+  section part Curb concrete 0,0 40,0 40,h 0,h
+  section part Trim steel -5,h 45,h 45,h+6 -5,h+6
+  section dim height Curb.p1 Curb.p4 42
+  section note trim Trim.p3 90,115 "Edge cap 6"

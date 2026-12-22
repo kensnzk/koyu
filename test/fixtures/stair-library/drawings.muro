@@ -1,0 +1,61 @@
+drawing 1.0.0
+source ./main.muro
+language ja
+revision A 2026-12-20 "Coordinated set"
+frame A3 420,297
+  viewport 12,12 396,245
+  line 8,8 412,8 412,289 8,289 8,8
+  line 8,262 412,262
+  line 104,262 104,289
+  line 230,262 230,289
+  line 265,262 265,289
+  line 314,262 314,289
+  line 356,262 356,289
+  label project 14,270 2.6
+  label title 110,270 2.6
+  label scale 236,270 2.6
+  label issued 271,270 2.6
+  label revision 320,270 2.6
+  label number 362,270 2.6
+  field project 14,282 5.5
+  field title 110,282 5.5
+  field scale 236,282 5
+  field issued 271,282 4
+  field revision 320,282 5
+  field number 362,282 6
+
+drawing A-101 A3 "Ground floor"
+  plan L1 1/150 tags:typed dims:both
+drawing A-102 A3 "Second floor"
+  plan L2 1/125 dims:chain
+drawing A-103 A3 "Third floor"
+  plan L3 1/125 dims:chain
+drawing A-201 A3 "Stair and office"
+  section X1+980 1/75 look:E levels:all dims:both
+drawing A-410 A3 "Stair"
+  stair /L1/stair 1/50
+drawing A-411 A3 "Plan and cross section"
+  stair /L1/stair 1/30 view:plan box:0,0,192,245 caption:01
+  stair /L1/stair 1/30 view:cross flight:F1 step:4 box:198,0,198,245 caption:02
+drawing A-412 A3 "Flight sections"
+  stair /L1/stair 1/50 view:longitudinal flight:F1 box:0,0,196,245 caption:01
+  stair /L1/stair 1/50 view:longitudinal flight:F2 side:right box:200,0,196,245 caption:02
+drawing A-413 A3 "Step and handrail"
+  detail Tread 1/5 for:"/L1/stair#finish.F1.3" view:section box:0,0,208,245 caption:01
+  detail Fixing 1/2 for:"/L1/stair#support.F1.1" view:section box:210,0,186,245 caption:02
+drawing A-414 A3 "Landings and edges"
+  detail Cap 1/2 for:"/L1/stair#rail.F1.1" view:section box:0,0,196,120 caption:01
+  detail Landing 1/5 for:"/L1/stair#landing.L1.13" view:section box:200,0,196,120 caption:02
+  detail Stringer 1/2 for:"/L1/stair#edge.F1.1" view:section box:0,125,196,120 caption:03
+  detail Base 1/5 for:"/L1/stair#start.F1.1" view:section box:200,125,196,120 caption:04
+drawing A-415 A3 "Floor and landing cuts"
+  stair /L1/stair 1/10 view:longitudinal flight:F1 crop:-380,-370,880,1460 box:0,0,130,245 caption:01
+  stair /L1/stair 1/10 view:longitudinal flight:F1 side:right crop:2790,1210,4050,3440 box:133,0,130,245 caption:02
+  stair /L1/stair 1/10 view:longitudinal flight:F2 crop:2470,3120,3730,5010 box:266,0,130,245 caption:03
+drawing A-416 A3 "Spiral stair plan"
+  stair /L1/coil 1/20 view:plan
+drawing A-417 A3 "Spiral stair sections"
+  stair /L1/coil 1/30 view:cross flight:Coil step:4 box:0,0,194,245 caption:01
+  stair /L1/coil 1/30 view:cross flight:Coil step:19 box:200,0,196,245 caption:02
+drawing A-418 A3 "Spiral stair development"
+  stair /L1/coil 1/40

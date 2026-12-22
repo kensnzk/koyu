@@ -1,0 +1,9 @@
+{
+  "/spaces/0/heightRegions/0/floor": [13200, 12810, 12810, 13200],
+  "/spaces/0/heightRegions/1/floor": 12800,
+  "/slabs/0/z0": 12630,
+  "/slabs/0/top": [13200, 12810, 12810, 13200],
+  "/plans/0/heights/0/floorArea": "ramp",
+  "/roofs/0/ref": "/east",
+  "/roofs/1/ref": "/west"
+}

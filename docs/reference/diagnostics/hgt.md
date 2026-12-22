@@ -11,6 +11,7 @@ The HGT entries say that **written values contradict each other**.
 |---|---|---|
 | HGT01 | error | Ceiling height plus the slab above exceeds the storey height — it eats into the floor above |
 | HGT02 | error | A ceiling height that pierces a storey is declared under a partial void |
+| HGT06 | error | A detail references a space without a ceiling |
 
 **This is the sectional counterpart of overlapping in plan.** `check` calls two regions overlapping on one level a contradiction ([GEO02](./geo.md)); on exactly the same footing it calls a lower ceiling punching through the floor above a contradiction. Both are about written data failing to hold together, not about whether the building is any good. That is why HGT stays on the `check` side.
 
@@ -22,7 +23,7 @@ For every space:
 effective ceiling height + the slab of the level above ≤ storey height
 ```
 
-- The **effective ceiling height** is the space's own `h:` if it has one, otherwise the `h:` of the level it sits on. A space's `h` beats its level's.
+- The **effective ceiling height** includes the board above the highest profile point or explicit underside. A ceiling detail or the space’s `h:` can also supply the height. Otherwise it comes from the level.
 - The **slab above** is the next level's `slab:` (floor-construction thickness — structural slab, plenum and finish).
 - The **storey height** is the difference between the next level's `z` and this level's `z`. Storey height is never written; it is derived from the levels' `z`.
 - The tolerance is 0.5mm, so rounding never trips this.
@@ -40,6 +41,13 @@ L2	z:2900	h:2400	slab:500
 L1	z:0	h:2400	slab:400
   ↑ storey height 2900 = ceiling 2400 + slab 500
 ```
+
+A [local floor depression](../muro/area.md) also needs clearance where it
+overlaps a lower ceiling. Koyu compares the actual slab underside with
+the top of the ceiling construction. A dropped ceiling can give up plenum
+space in the intersection. Its finish and board retain their elevations.
+A crossing reports HGT01 at the floor area with both paths and the depth
+in mm. For slopes the depth is the largest difference between the two faces at the vertices of their common footprint. A common edge alone creates no crossing.
 
 ## Who gets checked
 
@@ -170,3 +178,18 @@ The two height-adjacent judgements `koyu validate` does carry are the proportion
 - [VRT — vertical boundaries](./vrt.md) — the checks on the `type:void` boundary itself
 - [GEO — overlapping regions](./geo.md) — the same story in plan
 - [koyu check](../cli/check.md) / [koyu validate](../cli/validate.md)
+
+## HGT06 — detail without a ceiling host {#hgt06}
+
+`error`
+
+```muro-bad
+muro 2.0.0
+detail C
+  section point P 0,2350
+  section line edge board P 90,P.y
+  bind ceiling height:P.y
+space /out outside:1 detail:C
+```
+
+A [ceiling detail](../muro/detail.md) needs a space with a level and a region where the processor derives a ceiling. Remove the reference on an exterior, semi-outdoor space, void or vertical run.

@@ -12,7 +12,23 @@ form.spaces[0].outline
 // [ [ {x:0,y:0}, {x:3600,y:0}, {x:3600,y:4500}, {x:0,y:4500} ] ]
 ```
 
-Areas, wall positions, roof outlines, where columns stand, projections — [every derivation that reads shape](index.md) goes through this one door.
+## Curved boundaries
+
+After cutting, the chord identifies the shared segment. Each space that
+uses a [curved run](../muro/paths.md) takes the signed area between the
+curve and this chord at its storey datum. An adjacent room uses the
+opposite sign. Opening jambs and the plan cut height do not change this area.
+
+For a curved room, `Space.curvedRegion` carries the sampled perimeter,
+its convex pieces and the integrated area in square metres. The physical
+projection and containment checks use the sampled region. The grid
+allocation and the chord stay available for boundary selection. The
+canonical document keeps the path and omits the derived region.
+
+Form retains the integrated area of a curved room. The model query
+`areaM2`, plan captions, daylight inputs, differences and floor totals use
+the area rounded to hundredths per space. Indoor totals exclude voids,
+outdoor and semi-outdoor spaces.
 
 ## From allocation to pieces
 

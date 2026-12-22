@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/paths.md", "docs/reference/muro/grid.md", "docs/reference/muro/area.md"],
+  "why": "A curved wall on a rotated grid bounds a range on L1 and an equivalent cell on L2. Both floor profiles peak at A2, 300 mm above L1 and 150 mm above L2. The local ramp and ceiling drop use the same intersection pairs on different levels. A skew L-shaped room shares the building."
+}

@@ -17,6 +17,20 @@ import numpy as np
 import pytest
 
 
+def test_room_height_regions_keep_one_space_and_the_measured_volume(tmp_path):
+    from pathlib import Path
+    from koyu_ifc.cli import main
+
+    entry = Path(__file__).resolve().parents[3] / "test/muro-height.muro"
+    output = tmp_path / "hall.ifc"
+    assert main(["export", str(entry), "-o", str(output)]) == 0
+    doc = ifcopenshell.open(str(output))
+    hall, = doc.by_type("IfcSpace")
+    assert hall.Name == "/L1/hall"
+    # The lowered ceiling and raised floor overlap in one corner.
+    assert volume_m3(hall) == pytest.approx(54 * 3 - 36 * 0.6 - 18 * 0.45)
+
+
 def volume_m3(product) -> float:
     """The volume of a product's built shape, by the divergence theorem."""
     shape = ifcopenshell.geom.create_shape(ifcopenshell.geom.settings(), product)
@@ -216,3 +230,23 @@ def test_every_space_sits_where_koyu_put_it(small_pair):
         assert got == pytest.approx(want, abs=0.001), space.Name
         checked += 1
     assert checked > 0
+
+
+def test_exterior_deck_has_a_slab_without_an_invented_air_volume(tmp_path):
+    from koyu_ifc.cli import main
+
+    entry = tmp_path / "deck.muro"
+    entry.write_text("""muro 2.0.0
+grid X 0 3000 6000
+grid Y 0 4000
+level L1 55300 slab:150
+space /L1/deck terrace X1..X3 Y1..Y2 outside:1
+  area X1..X2 Y1..Y2 name:deck floor-z:L1+1100
+""")
+    output = tmp_path / "deck.ifc"
+    assert main(["export", str(entry), "-o", str(output)]) == 0
+    doc = ifcopenshell.open(str(output))
+    deck, = doc.by_type("IfcSpace")
+    assert deck.Representation is None
+    slab, = doc.by_type("IfcSlab")
+    assert volume_m3(slab) == pytest.approx(3 * 4 * 0.15)

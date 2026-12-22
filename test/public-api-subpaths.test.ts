@@ -127,6 +127,7 @@ const cases: SurfaceCase[] = [
       "derive",
       "DERIVATION_CONSTANTS",
       "elevationForm",
+      "formBodies",
       "runPrism",
       "sectionArea",
       "sectionForm",
@@ -136,6 +137,8 @@ const cases: SurfaceCase[] = [
     types: [
       "DeriveOptions",
       "Form",
+      "FormBody",
+      "FormSubject",
       "FormPrism",
       "FormRoof",
       "RoofVertex",

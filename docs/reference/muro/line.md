@@ -5,6 +5,8 @@ mode: reference
 
 # line — a drawn line
 
+This page specifies the two-point cut. See [paths and surface elevations](paths.md) for a named path, a curved run and lines at successive heights.
+
 ```text
 boundary /pathA /pathB …
   line <start> <end>
@@ -14,7 +16,7 @@ A `line` is written **one level of indentation** under a [boundary](boundary.md)
 
 Position in koyu is normally not written — a wall appears where two spaces touch, a [column](column.md) appears at a grid intersection. But a given diagonal is not derived from anything. A corner cut following a site boundary, the kink of an existing retaining wall, a setback under a height envelope — these are **the line the designer drew**, and nothing else produces them. That is what `line` is for.
 
-One boundary carries one line.
+Use one unqualified two-point cut per boundary. For height stations give each line a `z:` value.
 
 ## The endpoints are pairs of grid words
 
@@ -59,7 +61,7 @@ The cut merges the allocations inside the window and then redivides them across 
 **Which side to keep is not written.** Every convex piece touching the window is measured whole, and the side with the greater area is kept. For an envelope cut, the bias of the side that has a region is the side kept. For two spaces, both biases are taken, and if exactly one of them is zero, the opposite of the other is used.
 
 ```muro
-muro 1.9
+muro 2.0.0
 unit mm
 grid X 0 6000
 grid Y 0 6000
@@ -98,7 +100,7 @@ It is not recomputed later because by then the form has **already been cut**, an
 A line tracing the default adjacency line cuts nothing.
 
 ```muro-warn
-muro 1.9
+muro 2.0.0
 unit mm
 grid X 0 6000
 grid Y 0 6000
@@ -117,7 +119,7 @@ boundary /L1/a /out
 A line across the diagonal of a square leaves equal areas either side, so no side can be chosen.
 
 ```muro-bad
-muro 1.9
+muro 2.0.0
 unit mm
 grid X 0 6000
 grid Y 0 6000

@@ -55,7 +55,7 @@ The arithmetic runs like this. The rise is 3000mm and the riser ceiling defaults
 
 `riser:` overrides the riser ceiling, `entry:` the boarding floor, `landing:` the intermediate landing.
 
-In a return stair (`form:return`) each flight has its own going. The check reads **the tightest flight**, so the going reported is that flight's.
+In a return stair (`form:return`) each flight has its own going. The check reads **the tightest flight**, so the going reported is that flight's. For a [named stair route](../muro/vertical-circulation.md#named-flights-and-landings), each flight has a separate outcome such as `/L1/s#F`. The calculation pairs the going and riser of that same flight.
 
 **There are three fixes**, and each of them changes an input to the derivation.
 

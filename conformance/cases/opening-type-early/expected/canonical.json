@@ -1,0 +1,81 @@
+{
+  "format": "koyu-canonical/2.0",
+  "muro": "2.0",
+  "unit": "mm",
+  "grid": {
+    "X": [
+      0,
+      6000
+    ],
+    "Y": [
+      0,
+      3000
+    ]
+  },
+  "levels": {
+    "L1": {
+      "z": 0,
+      "h": 3000,
+      "slab": 180
+    }
+  },
+  "assets": {
+    "D": {
+      "kind": "door",
+      "attrs": {
+        "h": 2100,
+        "w": 1100
+      }
+    }
+  },
+  "spaces": {
+    "/L1/a": {
+      "type": "room",
+      "at": [
+        "X1",
+        "Y1",
+        "X2",
+        "Y2"
+      ]
+    },
+    "/out": {
+      "attrs": {
+        "outside": 1
+      }
+    }
+  },
+  "boundaries": [
+    {
+      "between": [
+        "/L1/a",
+        "/out"
+      ],
+      "a": "/L1/a",
+      "kind": "wall",
+      "openings": [
+        {
+          "kind": "door",
+          "ref": "D",
+          "w": 1100,
+          "h": 2100,
+          "at": 0.25,
+          "edge": "S",
+          "attrs": {
+            "name": "Left"
+          }
+        },
+        {
+          "kind": "door",
+          "ref": "D",
+          "w": 900,
+          "h": 2100,
+          "at": 0.75,
+          "edge": "S",
+          "attrs": {
+            "name": "Right"
+          }
+        }
+      ]
+    }
+  ]
+}

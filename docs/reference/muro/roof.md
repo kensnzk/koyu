@@ -39,6 +39,73 @@ roof /roof/wing level:L2
 
 Each `face` child gives a planar top panel, as grid-relative X, grid-relative Y and storey-relative Z. Panels may cover only part of the outline. Without an outline, their combined projection defines the extent. Panels of one roof have disjoint interiors in projection. Write separate roof paths when two surfaces lie over each other. A type may label the surveyed panels. The heights and slope are carried by the vertices.
 
+## Bicubic surfaces
+
+In muro 2.0.0 each `surface` child of a roof supplies one row of control points. The point grammar is the same as for `face`. Each point carries X and Y grid references and either a height relative to the roof level or a named level with an optional offset.
+
+```muro-part
+roof /r level:L2 t:200
+  tolerance 5
+  surface X1,Y1,R X2,Y1,R+500 X3,Y1,R+500 X4,Y1,R
+  surface X1,Y2,R+200 X2,Y2,R+1800 X3,Y2,R+1800 X4,Y2,R+200
+  surface X1,Y3,R+200 X2,Y3,R+1800 X3,Y3,R+1800 X4,Y3,R+200
+  surface X1,Y4,R X2,Y4,R+500 X3,Y4,R+500 X4,Y4,R
+  lining 100 30
+```
+
+Use a rectangular net with 4, 7, 10 or more controls in steps of three along each direction. Each four-by-four block supplies a tensor-product cubic Bézier patch in XYZ. Move three columns or rows to start the next patch. The common edge coincides. Tangency depends on the controls on either side.
+
+Each sampled triangle needs nonzero area in plan. A net with consistent projected orientation needs a simple projected rim, which may be concave. A net can turn back over itself. The two branches must have a consistent vertical order over each shared polygon. They may meet along the bend. Crossing or coincident faces fail. Horizontal area counts their union once. Surface area counts both faces. At the bend the two thicknesses share material. Walls and following linings meet the lowest underside.
+
+A surface requires positive vertical thickness `t` and supplies its own perimeter and heights. Omit independent outlines, faces, type and slope parameters. A [fitted storey](#roofs-on-fitted-storeys) can combine adjoining surfaces and planar roofs.
+
+By default koyu evaluates each patch at 24 equal intervals along each parameter and divides each cell along its low-low to high-high diagonal. The roof quantities, wall intersections, sections and 3D use these triangles. `lining gap thickness` places the top of the ceiling that far below the underside and adds its thickness downwards. Both distances are vertical.
+
+An optional `tolerance 5` child requests a maximum vertical plane residual of 5 mm for the bicubic surface. Write one positive finite number in millimetres. The processor starts with six intervals per axis and doubles the count on all patches together. It rejects a request that cannot be met within 384 intervals. The resolved roof reports `sampling.divisions`, `sampling.bound` and `sampling.tolerance`. Only the request belongs to the canonical declaration.
+
+For each parameter triangle the residual is the surface height minus the height of its triangle plane at the surface XY. Bounds on the two pure second derivatives of this residual bound the error of bilinear interpolation. The fourth corner contributes at most a quarter of its residual in the opposite half-cell. The sum bounds the plane residual. This criterion does not bound lateral movement of a curved rim, distance to a finite triangle off its footprint or joint fit between components.
+
+## Roofs on fitted storeys
+
+On a [fitted storey](paths.md#fitted-storeys), give each roof explicit
+panels or a control net, heights and positive thickness. A room, a wall or
+a column can cross their joint. Same-level panels of separate roofs may
+overlap in plan where the top of one stays at or below the underside of
+the other. Both contribute material. The lowest underside controls the
+wall head and any following lining. Intersecting thicknesses fail.
+A wall with `top /roof/name` must fit entirely under the named roof.
+An independent level top keeps its elevation. When a vertical wall
+passes through the roof, the roof owns the shared thickness. The
+wall can continue above the upper face. A sloping roof can cut only
+part of that wall. Koyu checks each opening against the roof over
+their common footprint. Contact is allowed, material overlap fails.
+An inclined wall crossing the roof needs a roof reference for its top.
+
+An upper storey can cover part of a lower room. The remaining room
+projection needs continuous roof coverage, except at a written `hole`.
+With `cover:partial` in muro 2.0.0, a room can also extend beyond all its explicit
+roofs. The uncovered portion uses the ordinary exposed roof and wall
+height rules. Roof holes remove material across all their intersected
+faces and cut any following lining. They do not cut an independent ceiling.
+
+```muro-part
+roof /low level:L1 type:flat t:180 eave-z:3600 cover:partial
+  outline X1-400,Y1-400 X2,Y1-400 X2,Y3+400 X1-400,Y3+400
+  hole X1+500,Y1+500 X1+1500,Y1+500 X1+1500,Y1+1500 X1+500,Y1+1500
+```
+
+A roof accepts one `trim S /path -400` child. Substitute N, E or W to
+cut a different eave. The side names the discarded half. Offset is a
+signed distance normal to the endpoint chord, positive toward increasing
+Y for S and N or increasing X for E and W. The normal must have a nonzero
+component along that axis. Path order is immaterial. Beyond the path ends
+the cut continues parallel to the chord. The path and the continuation
+must enclose a simple cut. Each retained face keeps its plane and pitch.
+For trimmed planar roofs, `Form.storeys.ridges` records the shared portions
+of edges on distinct planes in plan coordinates. The segments cover the
+retained joint once, even when the faces subdivide it at different points.
+Holes interrupt the joint. Coplanar subdivisions add no ridges.
+
 ## Early design
 
 ```muro-part

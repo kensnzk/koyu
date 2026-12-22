@@ -580,6 +580,28 @@ function stairVisibleBoundaryLines(run: FormRun, plan: FormPlan, entity: PlanEnt
   return out;
 }
 
+// Clip each diagonal by even/odd crossings. Pairing intersections also
+// keeps the mark out of a concavity or an island in a fitted void.
+function voidDiagonals(rings: Pt[][]): Seg2[] {
+  const r = polyBounds(rings.flat());
+  const lines: Seg2[] = [];
+  for (const [y0, y1] of [[r.y1, r.y2], [r.y2, r.y1]] as const) {
+    const y = (x: number) => y0 + (x - r.x1) * (y1 - y0) / (r.x2 - r.x1);
+    const xs: number[] = [];
+    for (const loop of rings) for (const [i, p] of loop.entries()) {
+      const q = loop[(i + 1) % loop.length]!;
+      const a = p.y - y(p.x), b = q.y - y(q.x);
+      if ((a > 0) !== (b > 0)) xs.push(p.x + (q.x - p.x) * a / (a - b));
+    }
+    xs.sort((a, b) => a - b);
+    for (let j = 1; j < xs.length; j += 2) {
+      const x1 = xs[j - 1]!, x2 = xs[j]!;
+      if (x2 > x1 + 1e-6) lines.push({ x1, y1: y(x1), x2, y2: y(x2) });
+    }
+  }
+  return lines;
+}
+
 /**
  * The marks drawn on one level's plan, from `Form`.
  *
@@ -598,6 +620,7 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
   const R = new Map(form.runs.map((r) => [r.path, r]));
 
   // ---- spaces ----
+  const hatched = new Set<string>();
   for (const e of plan.entities) {
     if (e.of !== "space" || e.class !== "cut" || !e.polygon) continue;
     const s = S.get(e.ref);
@@ -606,12 +629,15 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
     if (s?.void) {
       const r = polyBounds(e.polygon);
       marks.push({ role: "space-void", of: "space", ref: e.ref, class: "cut", polygon: e.polygon });
+      const room = form.storeys?.rooms.find(q => q.ref === e.ref);
+      if (room && hatched.has(e.ref)) continue;
+      hatched.add(e.ref);
       marks.push({
         role: "void-hatch",
         of: "space",
         ref: e.ref,
         class: "cut",
-        lines: [
+        lines: room ? voidDiagonals(room.rings ?? [room.outline]) : [
           { x1: r.x1, y1: r.y1, x2: r.x2, y2: r.y2 },
           { x1: r.x1, y1: r.y2, x2: r.x2, y2: r.y1 },
         ],
@@ -638,7 +664,7 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
   // The order matters as much. Asking "is this class dropped?" before "is this a rail?" draws no
   // handrail at all: a rail stands 1100 high and the plane cuts at 1200, so every rail interval is
   // classified `below` and a class-first branch discards the lot in silence.
-  for (const e of plan.entities) {
+  for (const [index, e] of plan.entities.entries()) {
     if (e.of !== "boundary") continue;
     const b = B.get(e.ref);
     const base = {
@@ -654,10 +680,26 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
       // Something that does not enclose is drawn as its axis, not as a body — that the space is
       // not shut is readable from the drawing. `Form` carries the axis, so it is never recovered
       // from the footprint.
-      if (e.class !== "above" && e.lines) marks.push({ ...base, role: "rail", class: e.class, lines: e.lines });
+      if (e.class !== "above" && e.lines?.length) {
+        const start = e.lines[0]!;
+        // Fitted bodies are ordered by station, then by increasing height.
+        // A return ending below the rail can split one span vertically and
+        // change its join at one end. Keep the upper visible axis only.
+        const next = plan.entities[index + 1], upper = next?.lines?.[0];
+        if (form.storeys && next?.of === "boundary" && next.ref === e.ref && next.class !== "above" && upper &&
+            (Math.hypot(upper.x1 - start.x1, upper.y1 - start.y1) < 1e-5 ||
+             Math.hypot(upper.x2 - start.x2, upper.y2 - start.y2) < 1e-5)) continue;
+        const previous = marks.at(-1), end = previous?.lines?.at(-1);
+        if (form.storeys && previous?.role === "rail" && previous.ref === e.ref &&
+            previous.class === e.class && end && Math.hypot(end.x2 - start.x1, end.y2 - start.y1) < 1e-5)
+          previous.lines!.push(...e.lines);
+        else marks.push({ ...base, role: "rail", class: e.class, lines: [...e.lines] });
+      }
       continue;
     }
-    if (e.class === "cut") marks.push({ ...base, role: "wall", class: "cut", polygon: e.polygon });
+    // Show a low wall's top edge. A sill in a taller wall stays hidden.
+    if (e.class === "cut" || (e.class === "below" && form.storeys && b?.material && b.material.z1 <= plan.cutZ))
+      marks.push({ ...base, role: "wall", class: e.class, polygon: e.polygon });
   }
 
   // ---- segments that do not count — no area, no graph, but a derived position ----
@@ -668,7 +710,7 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
       of: "seg",
       ref: g.ref,
       class: "cut",
-      polygon: band(g.segment, g.cx, g.cy, g.w, g.t),
+      polygon: g.footprint ?? band(g.segment, g.cx, g.cy, g.w, g.t),
       written: { boundary: g.boundary, index: g.index },
     });
   }
@@ -676,8 +718,13 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
   // ---- openings ----
   for (const e of plan.entities) {
     if (e.of !== "opening") continue;
-    const o = O.get(e.ref);
-    if (!o) continue;
+    const opening = O.get(e.ref);
+    if (!opening) continue;
+    const sw = opening.swing;
+    const o =
+      form.storeys && sw && e.class === "swing"
+        ? { ...opening, w: Math.hypot(sw.jamb.x - sw.hinge.x, sw.jamb.y - sw.hinge.y) }
+        : opening;
     const base = {
       of: "opening" as const,
       ref: e.ref,
@@ -745,9 +792,16 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
     }
   }
 
-  // Project member geometry as classified by the cut.
+  // A below-cut member can be completely under the floor. Keep it in Form for
+  // structural consumers. A spatial model need not have a floor at this datum.
+  const datum = form.levels.find(l => l.name === level)!.z;
+  const buried = (members: Form["beams"]) => new Set(members?.filter(m =>
+    m.level === level && m.z1 <= datum).map(m => m.ref));
+  const hidden = form.mode === "spatial" ? undefined :
+    {beam: buried(form.beams), foundation: buried(form.foundations)};
   for (const e of plan.entities) {
     if (e.of === "column" || e.of === "roof" || e.of === "beam" || e.of === "foundation") {
+      if (e.class === "below" && (e.of === "beam" || e.of === "foundation") && hidden?.[e.of].has(e.ref)) continue;
       marks.push({ role: e.of, of: e.of, ref: e.ref, class: e.class,
         ...(e.polygon ? { polygon: e.polygon } : {}), ...(e.lines ? { lines: e.lines } : {}) });
     }
@@ -757,10 +811,11 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
   for (const e of plan.entities) {
     if (e.of !== "run") continue;
     const base = { of: "run" as const, ref: e.ref };
-    if (e.role === "outline" && e.lines) marks.push({ ...base, role: "run-outline", class: e.class, lines: e.lines });
+    if (e.role === "rail" && e.lines) marks.push({ ...base, role:"rail", class:e.class, lines:e.lines });
+    else if (e.role === "outline" && e.lines) marks.push({ ...base, role: "run-outline", class: e.class, lines: e.lines });
     else if (e.role === "tread" && e.lines) {
       const run = R.get(e.ref);
-      const lines = run?.device === "stair" && e.class === "below"
+      const lines = run?.device === "stair" && run.form!=="path" && e.class === "below"
         ? e.lines.filter((tread) => stairTreadAtOrAboveCut(run, tread, plan.cut))
         : e.lines;
       if (lines.length > 0) marks.push({ ...base, role: "run-tread", class: e.class, lines });
@@ -772,8 +827,13 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
       // presentation arrow means one thing instead: increasing elevation. The run arriving from
       // below therefore starts on its lower visible part and points into this level. Reverse only
       // stair arrows here; escalators retain their actual operating direction.
-      const lines = run?.device === "stair" ? stairArrowPath(run, plan, e) : e.lines;
-      if (run?.device === "stair" && lines.length > 0) {
+      const lines = run?.form!=="path" && run?.device === "stair" ? stairArrowPath(run, plan, e) : e.lines;
+      if (run?.form==="path" && lines.length) {
+        const uphill=e.class==="below"
+          ? lines.slice().reverse().map(q=>({x1:q.x2,y1:q.y2,x2:q.x1,y2:q.y1})):lines;
+        marks.push({...base,role:"run-arrow",class:e.class,lines:uphill,
+          at:{x:uphill[0]!.x1,y:uphill[0]!.y1},note:{of:"direction",up:true}});
+      } else if (run?.device === "stair" && lines.length > 0) {
         if (e.class === "below") {
           const cut = stairCutLine(run, plan.cut);
           const existingBreaks = marks

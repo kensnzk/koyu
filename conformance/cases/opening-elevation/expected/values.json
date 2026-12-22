@@ -1,0 +1,9 @@
+{
+  "/openings/0/asset": "W",
+  "/openings/0/w": 1400,
+  "/openings/0/z0": 770,
+  "/openings/0/z1": 2320,
+  "/detailInstances/0/elevationOrigin": 40,
+  "/detailInstances/0/shapes/0/view": "elevation",
+  "/detailInstances/0/shapes/0/segments/1/end/y": 2200
+}

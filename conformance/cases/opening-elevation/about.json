@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md#opening-elevations"],
+  "why": "The two local corners determine the opening. Its width is the difference of stations. Its bottom and head use the host datum while the drawing retains the authored coordinates."
+}

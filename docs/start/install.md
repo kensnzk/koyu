@@ -5,11 +5,11 @@ mode: howto
 
 # Installing koyu
 
-There are two routes to running koyu locally — install it from npm, or clone the repository. Either way you end up with the same `koyu` command.
+Choose an npm release, a local package or a source checkout. Check `koyu --version` for the newest muro version that the installed command reads.
 
 ## What you need
 
-**Node.js 22 or newer.** That is all. koyu has no runtime dependencies, so installing it installs koyu and nothing else.
+**Node.js 22 or newer.** The package has no runtime npm dependencies. [PDF frames and printing](../reference/cli/sheet.md#print-pdf) use additional local tools.
 
 ```sh
 node --version
@@ -66,6 +66,24 @@ npm install --global @kensnzk/koyu
 ```
 
 `koyu` and `koyu-mcp` go on your PATH.
+
+## From a local package
+
+In a checkout with development dependencies installed, run `npm run build`
+and `npm pack --offline --ignore-scripts`. Copy the resulting `.tgz` to an
+empty directory and run the following commands there.
+
+```sh
+npm init -y
+npm install --offline --ignore-scripts --no-audit --no-fund ./kensnzk-koyu-*.tgz
+./node_modules/.bin/koyu --version
+./node_modules/.bin/koyu sheet node_modules/@kensnzk/koyu/examples/joined-library/drawings.muro --check
+```
+
+The [MCP server](../reference/mcp/install.md) in this directory is
+`node_modules/.bin/koyu-mcp`. Use its absolute path to select this build.
+Agent skills are separate archives. Extract each into the client's
+skills directory with its top-level folder intact.
 
 ## From source
 
@@ -129,7 +147,7 @@ Open `first.svg` in a browser and you get grid lines and one pale rectangle, wit
 
 ## About the output
 
-**Output for humans is in English.** It is kept in the same words as the machine-facing surfaces — diagnostics, findings, MCP — and there is no argument that switches locale, so that the same wording is never kept in two places. Names you write in `.muro` are your own words and may be in any language.
+CLI diagnostics and findings are in English. For generated sheet labels, select English or Japanese in the [drawing entry](../reference/drawing.md). Authored names keep their spelling.
 
 Exit codes from `check` are 0 (nothing found), 1 (errors), 2 (the input is broken). Wiring that into a pipeline is in [Running koyu in CI](../reference/cli/ci.md).
 

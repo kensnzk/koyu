@@ -1,6 +1,6 @@
 ---
 name: koyu-validate
-description: Judge a building written in muro and repair what is wrong with it — rooms nobody can reach, bedrooms with no daylight, missing exterior walls, stairs at impossible proportions, a building that escapes its site. Use this skill whenever someone asks whether a plan works, wants it reviewed or checked over, hands you koyu validate output or a `.muro` file to look at, or says something like "この間取り大丈夫？", "review this plan", "何か問題ある？", "fix the findings", "なぜ届かないの". Use it after koyu-author writes a plan and before anyone is shown it. Do NOT use it for writing a new building from a brief (that is koyu-author), for building-code compliance certification, or for structural, energy or cost analysis, none of which koyu performs.
+description: Review a muro building, explain structural diagnostics, drawing checks and assessment findings, and verify requested repairs.
 ---
 
 # Judging a building, and repairing it
@@ -14,10 +14,7 @@ being completely sealed.
 name, a level, and the line that caused it:
 
 ```sh
-# In the koyu repository:
-node dist/cli.js validate main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
-# Anywhere else:
-npx -p @kensnzk/koyu koyu validate main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+koyu validate main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ```
 
 **The profile and the date are required.** koyu never guesses which rules to
@@ -40,6 +37,53 @@ what is wrong and which muro expression caused it. Which repair to choose when
 several would clear it, and which cautions are worth acting on at all, are
 architectural decisions — `validate` does not make them and neither does this
 skill.
+
+## Structural checks and drawing cuts
+
+Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use the local executable. In a checkout, build with `npm run build`
+and substitute `node dist/cli.js` for `koyu` from that directory.
+
+Save as `pit.muro`.
+
+```muro
+muro 2.0.0
+grid X 0 3000 6000
+grid Y 0 4500
+level L1 0 h:3000 slab:200
+level L2 4000 h:3000 slab:200
+level R 8000 slab:200
+space /out outside:1
+space /L1/room room X1..X3 Y1..Y2
+space /L2/room room X1..X3 Y1..Y2
+  area X1..X2 Y1..Y2 name:pit floor-z:L2-500
+boundary /L1..L2/room /out
+  door edge:S w:1000 h:2200
+```
+
+```sh
+koyu check pit.muro --json
+koyu section pit.muro --at X1+1500 -o pit.svg
+```
+
+The upper slab underside is at 3300 mm. To reproduce HGT01 on a copy,
+change `L2-500` to `L2-850`. The underside reaches 2950 mm and crosses
+the 3000 mm lower ceiling by 50 mm. Compare the actual overlapping
+footprints, slopes and board thickness. Check the source datums. Do
+not silently raise a floor or discard its height to clear the error.
+
+Run `koyu sheet set.muro --check --json` on an associated drawing entry.
+This renders the specified cuts. A passing building can still have a
+local floor that misses a detail connection. Read the drawing number,
+host reference and offending face. Check `bind`, `match`, scope,
+replacement coordinates and the chosen cut against the same host.
+Test other instances after correcting a shared definition. The audit
+samples moving solids and checks the submitted views. It cannot prove
+clearance at every possible height or on an unspecified cut.
+
+Report parser failures, coded structural diagnostics, drawing issues
+and assessment findings separately. Spatial allocations leave the
+architectural assessment unevaluated.
 
 ## Read the finding, then repair it
 
@@ -153,7 +197,9 @@ just to make them stop.
    Which of those to take up is theirs to decide, so hand them over rather than
    deciding for them.
 
-The reference for every rule, with a failing example each, is
-[docs/reference/validate](../../docs/reference/validate/index.md) in this
-repository. Read the page for a rule when the table is not enough — `access.md`
-in particular, which explains why its access rules exist.
+## MCP
+
+For `koyu-mcp` call `check` separately on the building and drawing
+entries. `geometry` with `kind: "space"`, `ref: "/L2/room"` and
+`point: {"x":1500,"y":2000}` probes the lowered area. `validate` takes
+the building entry, profile and `asOf` date. Keep the reports distinct.

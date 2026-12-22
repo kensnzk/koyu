@@ -23,6 +23,15 @@ subdivision of an explicitly double-leaf opening. The convention is outside core
 regional difference can replace it later without changing the building. Those lines do not become
 wall, floor, graph or canonical data.
 
+## Members below floor level
+
+In building mode, plan marks omit a below-cut beam or foundation when
+its top is at or below the storey datum. The rule uses the named level,
+not the surface of a local floor recess. Members crossing the cut and
+members projecting above the datum remain visible. Spatial mode keeps
+the projections even without a floor. The classified plan, sections
+and 3D geometry retain the members in both modes.
+
 ## It carries no word and no style
 
 `Form` holds no colour, no line type and no annotation wording ([Scope](../scope.md)), and neither does a mark. Direction and stair-proportion labels are not here, because consumers may word them differently and a base that carried one would make koyu's language everyone's.
@@ -103,6 +112,11 @@ offset is capped at half the landing depth.
 **A boundary has matter when it has a `polygon`.** Not when a side lookup finds a material. Reading `lines` first turns every wall into a line and empties the drawing of black — that regression is real and has happened.
 
 **The rail branch comes before the class filter.** A rail stands 1100 high against a plane cutting at 1200, so every rail interval is classified `below`. Asking the class first draws no handrail and no fence at all, silently.
+
+When a wall ends partway up a fitted rail, the join can split the rail into
+stacked bodies. The plan uses the highest visible axis of that span. It joins
+consecutive spans of the same boundary and class where their ends meet.
+The plan draws posts at both ends of each continuous run, including on curves.
 
 ## Getting back to what was written
 

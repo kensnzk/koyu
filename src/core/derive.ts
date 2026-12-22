@@ -19,7 +19,7 @@
 // 切断高さは Form の**入力**であって中身ではない。
 
 import { roofForms, replaceRoofSlabs, type FormRoof } from "./roof.js";
-import { CEILING_T, ROOF_T, slabs, type Slab } from "./fabric.js";
+import { hasCeiling, CEILING_T, ROOF_T, slabs, type Slab } from "./fabric.js";
 import { boundarySegments, gapIndex, placeBand, segmentLength, unresolvedBoundaries, type UnresolvedBoundary, type Segment } from "./graph.js";
 import {
   hasRegion,
@@ -29,30 +29,37 @@ import {
   sectionRectangle as columnRect,
   heff,
   isCoveredAbove,
+  SourceError,
+  isSemiOutdoor,
   interiorCandidate,
   levelsSorted,
   polyBounds,
   polygonAreaM2,
   rectToPoly,
   regionOf,
-  type Boundary,
+  srcRef, type Boundary,
   type BoundaryKind,
   type Column,
   type Model,
   type Opening,
   type Pt,
   type Space,
+  compareCanonical,
   canonicalBoundaryOrder,
   canonicalOpeningOrder,
   canonicalSegOrder,
   canonicalSpaceOrder,
   isOutside,
   isVoid,
-  isNewerVersion,
+  isNewerVersion, usesMuro2,
 } from "./model.js";
+import { finishStairs } from "./stair-placements.js";
+import { applyJointPlans, jointModel, resolveJoints, type JointInstance } from "./joints.js";
+import { resolveDetail, resolveInstance, type DetailInstance, type FormDetail } from "./detail.js";
 import { memberPlanEntities } from "./member-plans.js";
-import { clipHalf } from "./poly.js";
-import { EPS, PARALLEL_EPS, POINT_EPS, SPAN_EPS } from "./tolerance.js";
+import { joinWalls } from "./wall-joins.js";
+import { thicken, overlaps } from "./poly.js";
+import { EPS, SPAN_EPS } from "./tolerance.js";
 import { structuralMembers, type FormMember, type FormFoundation } from "./members.js";
 import { placedComponents, type PlacedComponent } from "./components.js";
 import {
@@ -62,12 +69,15 @@ import {
   ENTRY_LANDING,
   LANDING_MIN,
   LANE_ESCALATOR,
-  runDrawsForLevel,
-  runSolids,
+  runDecls,
   SLAB_T,
   STEP_MARK,
   TREAD_SOLID,
   TREAD_TARGET,
+} from "./run-spec.js";
+import {
+  runDrawsForLevel,
+  runSolids,
   verticalRuns,
   type RunSolid,
   type Seg2,
@@ -91,6 +101,20 @@ export const RAIL_H = 1100;
 export const OPENING_HEAD = 2000;
 /** 扉以外の開口の高さの既定 mm (開口の `h:` で上書き) */
 export const OPENING_H = 1200;
+
+/** Use the host level as zero when comparing placements across language versions. */
+export function openingInterval(model: Model, opening: Opening, level = 0): [number, number] {
+  const binding = opening.detail ? model.details!.get(opening.detail)!.bindings.opening : undefined;
+  if (binding) return [level + binding.sill, level + binding.head];
+  const door = opening.kind === "door";
+  const height = opening.h ?? (door ? OPENING_HEAD : OPENING_H);
+  if (usesMuro2(model) && typeof opening.attrs.sill === "number") {
+    const bottom = level + opening.attrs.sill;
+    return [bottom, bottom + height];
+  }
+  const head = level + OPENING_HEAD;
+  return door ? [level, level + height] : [head - height, head];
+}
 
 /**
  * 導出の定数の台帳。**docs/reference/form/index.md の表の唯一の出所である** —
@@ -146,7 +170,10 @@ export interface FormLevel {
   pitch?: number;
 }
 
+import { voidRegions, heightRegions, envelopes, regionAtCut, type HeightRegion } from "./height-regions.js";
 export interface FormSpace {
+  heightRegions?: HeightRegion[];
+  detail?: string;
   path: string;
   /** 書かれた自由なラベル。導出はこれを読まない — 構成の事実は [[outside]] / [[void]] にある */
   type?: string;
@@ -221,6 +248,9 @@ export interface FormSwing {
 }
 
 export interface FormOpening {
+  /** Muro 2.0 type name. The placement keeps its own ref. */
+  asset?: string;
+  detail?: string;
   /** 開口の同一性 — 境界と、その中の並びの位置 (docs/reference/scope.md) */
   ref: string;
   boundary: number;
@@ -273,6 +303,9 @@ const WINDOW_SWING_STYLES = new Set([
 ]);
 
 export interface FormSeg {
+  /** Fitted specification band at the plan cut, measured along the datum. */
+  footprint?: Pt[];
+  stations?: [number,number];
   /** 分節の同一性 — 境界と、その中の並びの位置 */
   ref: string;
   boundary: number;
@@ -293,6 +326,7 @@ export interface FormColumn extends Column {
 }
 
 export interface FormRun extends VerticalRun {
+  guards?:import("./bodies.js").FormBody[];
   solids: RunSolid[];
 }
 
@@ -323,7 +357,7 @@ export type PlanClass =
 export type PlanSubject = "space" | "boundary" | "opening" | "column" | "run" | "roof" | "beam" | "foundation";
 
 /** 縦動線のエンティティが何の線か (作図の役) */
-export type PlanRole = "outline" | "tread" | "break" | "arrow";
+export type PlanRole = "rail" | "outline" | "tread" | "break" | "arrow";
 
 export interface PlanEntity {
   class: PlanClass;
@@ -338,7 +372,10 @@ export interface PlanEntity {
   anchor?: { x: number; y: number; up?: boolean };
 }
 
+import { applyPlanDetails, operation, spans, wallPanelClass, type PlanReplacement } from "./placements.js";
 export interface FormPlan {
+  replacements?:PlanReplacement[];
+  heights?: (HeightRegion & {space:string})[];
   level: string;
   /** FL からの切断高さ mm (Form の入力) */
   cut: number;
@@ -351,7 +388,14 @@ export interface FormPlan {
  * 形。**見た目を一つも持たない** (docs/reference/scope.md)。
  * 座標・厚み・z 範囲・向き・対象の同一性だけを持ち、描き方は消費者が決める
  */
+import {type ProfileGeometry} from "./profiles.js";
+import {buildStoreys,flatStairArrivals,type Storeys} from "./storeys.js";
 export interface Form {
+  storeys?:Storeys;
+  profile?:ProfileGeometry;
+  joints?: JointInstance[];
+  details?: FormDetail[];
+  detailInstances?: DetailInstance[];
   roofs?: FormRoof[];
   /** Present only in spatial mode. These faces have no physical or passage meaning. */
   mode?: "spatial";
@@ -400,12 +444,35 @@ export function levelPitch(model: Model, level: string, levels = levelsSorted(mo
 }
 
 /** 境界が立つレベル — 領域を持つ側の空間が決める (a を先に見る) */
-function boundaryRoom(model: Model, b: Boundary): Space | undefined {
+export function boundaryRoom(model: Model, b: Boundary): Space | undefined {
   const sa = model.spaces.get(b.a);
   const sb = model.spaces.get(b.b);
   if (sa && hasRegion(sa)) return sa;
   if (sb && hasRegion(sb)) return sb;
   return sa ?? sb;
+}
+
+/** Use the same room and wall as the body builder. The opening may be
+ * on either side of a boundary written in either order. */
+export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: number) {
+  const decl = model.details!.get(o.detail!)!;
+  const room = boundaryRoom(model, b)!;
+  const scope = o.scope ?? (decl.mixed ? "both" : "opening");
+  const insert = o.insert;
+  try {
+    if (scope === "both" && room.profiles?.ceiling)
+      throw new SourceError(o.line, "The detail needs a constant ceiling at this opening", b.file);
+    const ceilingTop = scope === "both" && hasCeiling(room, isSemiOutdoor(model, room)) ? heff(model, room) : undefined;
+    const ceiling = ceilingTop === undefined ? undefined : ceilingTop - CEILING_T;
+    const host = { thickness: b.t ?? WALL_T, scope, ...(ceiling !== undefined ? { ceiling } : {}) } as const;
+    const detail = resolveInstance(decl, host, pitch, insert !== undefined);
+    return { ...detail, room: room.path, host, insert } as const;
+  } catch (e) {
+    if (!(e instanceof SourceError)) throw e;
+    const file = e.file ?? decl.file;
+    const source = (file ? file + ", " : "") + "line " + e.line;
+    throw new SourceError(o.line, `Detail ${decl.path} (${source}) at ${o.attrs.name ?? o.kind} in ${room.path}: ${e.raw}`, b.file);
+  }
 }
 
 /** 関係の同一性の綴り。`#` は色の綴りと紛れるので使わない (test/derive.test.ts が縛る) */
@@ -540,19 +607,7 @@ function swingOf(
  * (docs/reference/form/index.md)。単位法線へ ±t/2 だけ振るので斜めの線分でも同じ一つの式である。
  * 頂点は 始点+n → 終点+n → 終点−n → 始点−n の順で、`0番と3番の中点`〜`1番と2番の中点`が芯線に戻る。
  */
-export function thicken(x1: number, y1: number, x2: number, y2: number, t: number): Pt[] {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.hypot(dx, dy) || 1;
-  const nx = (-dy / len) * (t / 2);
-  const ny = (dx / len) * (t / 2);
-  return [
-    { x: x1 + nx, y: y1 + ny },
-    { x: x2 + nx, y: y2 + ny },
-    { x: x2 - nx, y: y2 - ny },
-    { x: x1 - nx, y: y1 - ny },
-  ];
-}
+export { thicken };
 
 /** 帯 (開口・seg) が線分上で占める区間 — 中心から線分の向きへ幅の半分ずつ */
 export function bandLine(seg: Segment, cx: number, cy: number, w: number): Seg2 {
@@ -586,7 +641,7 @@ export function runPrism(s: RunSolid): FormPrism {
   const local = rectToPoly(s.rect);
   const poly = s.outline ?? local;
   if (s.kind === "box") {
-    return { poly, bottom: poly.map(() => s.z0), top: poly.map(() => s.z1) };
+    return { poly, bottom: s.bottom ?? poly.map(() => s.z0), top: s.top ?? poly.map(() => s.z1) };
   }
   const r = s.rect;
   const top = local.map((p) => {
@@ -603,284 +658,22 @@ export function runPrism(s: RunSolid): FormPrism {
   return { poly, bottom: top.map((z) => z - s.t), top };
 }
 
-// ---- Wall joins ----------------------------------------------------------
-//
-// A boundary segment is a centre line, so thickening it about that line leaves the corner of a
-// junction empty. Two walls meeting at a right angle each stop at the point they share, and the
-// square of t/2 by t/2 outside it belongs to neither: `examples/two-rooms.muro` had one such hole
-// at each of the four corners of the building, and `examples/complex` had 206.
-//
-// **Nothing is merged.** A wall stays one body per interval, keeping its own identity, thickness
-// and z range. What the join decides is which of the walls meeting at a point runs through and
-// where the others stop: **the winner runs through, and every wall that ends at the node is cut
-// back to the winner's face.** Two bodies that meet along that face close the corner between them
-// without becoming one body, and the cut is what keeps them from occupying the same matter twice.
-//
-// **The cut is against the winner, and against nothing else.** Two losing ends leaning to the same
-// side of the winner are each cut to that one face and not to each other, so their bodies overlap
-// between the face and the point where their centre lines part. It takes a wall that is neither
-// parallel nor perpendicular to reach that state — with axis-parallel walls a node has at most one
-// end per side — and an overlap is not a hole.
-//
-// The election is a total order, so one model always gives one shape (promise 1 of the shape):
-//
-//   1. a wall that does not end at the node beats one that does — it is already running through
-//   2. the thicker wall wins
-//   3. the centre line that comes first in ascending coordinate order wins
-//
-// Nothing in it reads declaration order, and nothing reads which boundary a segment came from.
-
-/** A half plane — the points `x` with `(x − q)·m ≥ 0`. The face a losing end is cut back to */
-interface Trim {
-  q: Pt;
-  m: Pt;
-  /** the z range of the wall that won — a cut reaches only as high as the matter that makes it */
-  z0: number;
-  z1: number;
-}
-
-/** A wall taking part in the joins of one level */
-interface JoinBody {
-  panels: FormPanel[];
-  /** half the thickness */
-  a: number;
-  /** the z range of the whole wall */
-  z0: number;
-  z1: number;
-  /** unit direction of the centre line, and the normal to its left */
-  u: Pt;
-  n: Pt;
-  /** the two ends of the centre line, in its own direction */
-  ends: [Pt, Pt];
-  /** how far the body runs past each end. Only the winner of a node extends */
-  ext: [number, number];
-  trim: [Trim | undefined, Trim | undefined];
-}
-
-/** An end of a wall at a node, or — with no `end` — a wall running through it */
-interface Incident {
-  body: JoinBody;
-  end?: 0 | 1;
-}
-
-const dot = (a: Pt, b: Pt): number => a.x * b.x + a.y * b.y;
-const cross = (a: Pt, b: Pt): number => a.x * b.y - a.y * b.x;
-const along = (p: Pt, d: Pt, k: number): Pt => ({ x: p.x + d.x * k, y: p.y + d.y * k });
-const same = (p: Pt, q: Pt): boolean => Math.abs(p.x - q.x) <= POINT_EPS && Math.abs(p.y - q.y) <= POINT_EPS;
-
-/** Where the line through `p` along `d` meets the line through `q` along `e` (parallel: none) */
-function meet(p: Pt, d: Pt, q: Pt, e: Pt): Pt | undefined {
-  const den = cross(d, e);
-  if (Math.abs(den) < PARALLEL_EPS) return undefined;
-  return along(p, d, cross({ x: q.x - p.x, y: q.y - p.y }, e) / den);
-}
-
-/** The direction out of a wall at one of its ends (an end runs against it) */
-const outward = (b: JoinBody, end: 0 | 1): Pt =>
-  end === 0 ? { x: -b.u.x, y: -b.u.y } : b.u;
-
-/** The direction into a wall from one of its ends */
-const inward = (b: JoinBody, end: 0 | 1): Pt => outward(b, end === 0 ? 1 : 0);
-
-/** The centre line in ascending coordinate order — the spelling the election breaks ties by */
-function lineKey(b: JoinBody): [number, number, number, number] {
-  const [p, q] = b.ends;
-  const first = p.x < q.x || (p.x === q.x && p.y <= q.y);
-  return first ? [p.x, p.y, q.x, q.y] : [q.x, q.y, p.x, p.y];
-}
-
-/** The election. Negative when `x` beats `y` */
-function beats(x: Incident, y: Incident): number {
-  if ((x.end === undefined) !== (y.end === undefined)) return x.end === undefined ? -1 : 1;
-  if (x.body.a !== y.body.a) return y.body.a - x.body.a;
-  const kx = lineKey(x.body);
-  const ky = lineKey(y.body);
-  for (let i = 0; i < 4; i++) if (kx[i]! !== ky[i]!) return kx[i]! - ky[i]!;
-  return 0;
-}
-
-/**
- * How far the winner has to run past the node so that its face carries the whole cut edge of a
- * losing end. The loser is cut back to the winner's face, and that cut edge reaches as far as the
- * loser's own sides do — at a right angle exactly half the loser's thickness, further where the
- * loser leans back over the winner. A loser running along the winner needs no extension: the two
- * simply butt.
- */
-function extensionFor(winner: Incident, loser: Incident, p: Pt): number {
-  if (winner.end === undefined) return 0;
-  const w = outward(winner.body, winner.end);
-  const v = inward(loser.body, loser.end!);
-  if (Math.abs(cross(winner.body.u, v)) < PARALLEL_EPS) return 0;
-  const side = dot(v, winner.body.n) >= 0 ? 1 : -1;
-  const face = along(p, winner.body.n, side * winner.body.a);
-  let e = 0;
-  for (const s of [1, -1]) {
-    const q = meet(face, winner.body.u, along(p, loser.body.n, s * loser.body.a), v);
-    if (q) e = Math.max(e, dot({ x: q.x - p.x, y: q.y - p.y }, w));
-  }
-  return e;
-}
-
-/** The face a losing end is cut back to — the winner's side, or its end cap when the two run along each other */
-function trimFor(winner: Incident, loser: Incident, p: Pt): Trim | undefined {
-  const v = inward(loser.body, loser.end!);
-  const z = { z0: winner.body.z0, z1: winner.body.z1 };
-  if (Math.abs(cross(winner.body.u, v)) < PARALLEL_EPS) {
-    if (winner.end === undefined) return undefined;
-    const w = outward(winner.body, winner.end);
-    return { q: along(p, w, winner.body.ext[winner.end]), m: w, ...z };
-  }
-  const side = dot(v, winner.body.n) >= 0 ? 1 : -1;
-  return {
-    q: along(p, winner.body.n, side * winner.body.a),
-    m: { x: winner.body.n.x * side, y: winner.body.n.y * side },
-    ...z,
-  };
-}
-
-/**
- * Whether `p` lies on the centre line of `b` without being one of its ends.
- * **Lying on the line is `EPS`**, the same tolerance the rest of the geometry uses for two edges
- * being collinear — not `POINT_EPS`, which is the wider "on the edge of a region" of a column
- */
-function runsThrough(b: JoinBody, p: Pt): boolean {
-  if (same(p, b.ends[0]) || same(p, b.ends[1])) return false;
-  const d = { x: p.x - b.ends[0].x, y: p.y - b.ends[0].y };
-  const s = dot(d, b.u);
-  const len = dot({ x: b.ends[1].x - b.ends[0].x, y: b.ends[1].y - b.ends[0].y }, b.u);
-  return s > 0 && s < len && Math.abs(cross(b.u, d)) <= EPS;
-}
-
-/** Rounded to the millimetre — coordinates are millimetres, so a node is one cell */
-const cellKey = (p: Pt): string => `${Math.round(p.x)}|${Math.round(p.y)}`;
-
-/**
- * Join the walls of one level, in place. Two passes: every winner is elected and extended before
- * any loser is cut back, because a loser is cut back to the winner's **extended** face.
- */
-function joinLevel(bodies: JoinBody[]): void {
-  const nodes = new Map<string, { p: Pt; ends: Incident[] }>();
-  for (const body of bodies) {
-    for (const end of [0, 1] as const) {
-      const p = body.ends[end];
-      const k = cellKey(p);
-      const node = nodes.get(k) ?? { p, ends: [] };
-      node.ends.push({ body, end });
-      nodes.set(k, node);
-    }
-  }
-
-  // Walls that may run through a node without ending there, looked up by the line they lie on
-  const byX = new Map<number, JoinBody[]>();
-  const byY = new Map<number, JoinBody[]>();
-  const oblique: JoinBody[] = [];
-  for (const b of bodies) {
-    const [p, q] = b.ends;
-    const index = Math.abs(p.y - q.y) <= EPS ? byY : Math.abs(p.x - q.x) <= EPS ? byX : undefined;
-    if (index === undefined) {
-      oblique.push(b);
-      continue;
-    }
-    const at = Math.round(index === byY ? p.y : p.x);
-    const g = index.get(at) ?? [];
-    g.push(b);
-    index.set(at, g);
-  }
-  const through = (p: Pt): JoinBody[] => {
-    const out: JoinBody[] = [];
-    for (const d of [-1, 0, 1]) {
-      for (const b of byY.get(Math.round(p.y) + d) ?? []) if (runsThrough(b, p)) out.push(b);
-      for (const b of byX.get(Math.round(p.x) + d) ?? []) if (runsThrough(b, p)) out.push(b);
-    }
-    for (const b of oblique) if (runsThrough(b, p)) out.push(b);
-    return out;
-  };
-
-  const elected: Array<{ p: Pt; winner: Incident; ends: Incident[] }> = [];
-  for (const node of nodes.values()) {
-    const incident: Incident[] = [...through(node.p).map((body) => ({ body })), ...node.ends];
-    if (incident.length < 2) continue;
-    const winner = incident.reduce((best, i) => (beats(i, best) < 0 ? i : best));
-    elected.push({ p: node.p, winner, ends: node.ends });
-    if (winner.end === undefined) continue;
-    let e = winner.body.ext[winner.end];
-    for (const loser of node.ends) {
-      if (loser.body === winner.body && loser.end === winner.end) continue;
-      e = Math.max(e, extensionFor(winner, loser, node.p));
-    }
-    winner.body.ext[winner.end] = e;
-  }
-
-  for (const { p, winner, ends } of elected) {
-    for (const loser of ends) {
-      if (loser.body === winner.body && loser.end === winner.end) continue;
-      loser.body.trim[loser.end!] = trimFor(winner, loser, p);
-    }
-  }
-
-  for (const body of bodies) {
-    if (body.ext[0] === 0 && body.ext[1] === 0 && !body.trim[0] && !body.trim[1]) continue;
-    for (const panel of body.panels) {
-      const at: [boolean, boolean] = [
-        same({ x: panel.x1, y: panel.y1 }, body.ends[0]),
-        same({ x: panel.x2, y: panel.y2 }, body.ends[1]),
-      ];
-      const s = at[0] ? along({ x: panel.x1, y: panel.y1 }, body.u, -body.ext[0]) : { x: panel.x1, y: panel.y1 };
-      const t = at[1] ? along({ x: panel.x2, y: panel.y2 }, body.u, body.ext[1]) : { x: panel.x2, y: panel.y2 };
-      let foot = thicken(s.x, s.y, t.x, t.y, body.a * 2);
-      for (const end of [0, 1] as const) {
-        const cut = at[end] ? body.trim[end] : undefined;
-        if (!cut) continue;
-        // **A cut reaches only as high as the wall that made it.** A rail wins a junction against
-        // a wall thinner than itself, and cutting the wall back over its whole height would take
-        // a slice out of it above the rail's own top and leave a notch there. Where the winner
-        // does not span the interval, the interval keeps its body and the two overlap instead
-        if (panel.z0 < cut.z0 - SPAN_EPS || panel.z1 > cut.z1 + SPAN_EPS) continue;
-        // The directed line whose left side is `m`. **A cut that would leave nothing does not
-        // happen** — a wall swallowed whole by the one it runs into keeps the body it had
-        const kept = clipHalf(foot, cut.q, { x: cut.q.x + cut.m.y, y: cut.q.y - cut.m.x }, true);
-        if (kept.length >= 3) foot = kept;
-      }
-      panel.footprint = foot;
-    }
-  }
-}
-
-/** Close the junctions of every wall of the model. Levels are joined independently */
-function joinWalls(boundaries: FormBoundary[]): void {
-  const byLevel = new Map<string, JoinBody[]>();
-  for (const b of boundaries) {
-    if (!b.material || b.material.panels.length === 0) continue;
-    const seg = b.segment;
-    const len = segmentLength(seg);
-    if (len <= EPS) continue;
-    const u = { x: (seg.x2 - seg.x1) / len, y: (seg.y2 - seg.y1) / len };
-    const k = b.level ?? "";
-    const g = byLevel.get(k) ?? [];
-    g.push({
-      panels: b.material.panels,
-      a: b.material.t / 2,
-      z0: b.material.z0,
-      z1: b.material.z1,
-      u,
-      n: { x: -u.y, y: u.x },
-      ends: [{ x: seg.x1, y: seg.y1 }, { x: seg.x2, y: seg.y2 }],
-      ext: [0, 0],
-      trim: [undefined, undefined],
-    });
-    byLevel.set(k, g);
-  }
-  for (const bodies of byLevel.values()) joinLevel(bodies);
-}
-
-const spans = (z0: number, z1: number, z: number): boolean => z >= z0 - SPAN_EPS && z <= z1 + SPAN_EPS;
-
 /**
  * 形を導く。**これが形の唯一の入口である。**
  *
  * 引数は原本と、形を決める引数だけ (切断高さ)。返る `Form` は見た目を持たない。
  */
 export function derive(model: Model, opts: DeriveOptions = {}): Form {
+  const form = deriveBase(model, opts);
+  applyPlanDetails(form);
+  applyJointPlans(form);
+  return form;
+}
+
+/** Keep the ordinary plan cuts available until a sheet selects its local insertions. */
+export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
+  if (model.curveIssue) throw model.curveIssue;
+  model=jointModel(model);
   const cut = opts.cut ?? CUT_HEIGHT;
   const levels = levelsSorted(model);
 
@@ -906,6 +699,28 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   const index = gapIndex(model);
   const orderedSpaces = canonicalSpaceOrder(model);
   const orderedBoundaries = canonicalBoundaryOrder(model);
+  // An ordinary room profile does not require fitting the building envelope.
+  // Preserve run cutouts and hosts without a ceiling on their existing path.
+  const runHosts = new Set(orderedBoundaries.flatMap((b) =>
+    b.kind === "stair" || b.kind === "shaft" ? [b.a, b.b] : []));
+  const stacked = usesMuro2(model) && roofs.length > 1 &&
+    roofs.every(r => r.thickness > 0 && !r.assumptions.length && r.faces.length &&
+      Math.abs(r.modeledProjectionM2 - r.projectedAreaM2) <= 1e-6) &&
+    roofs.some((r,i)=>roofs.slice(0,i).some(q=>r.level===q.level && overlaps(q.outline,r.outline)));
+  const shaped = stacked || orderedBoundaries.some((b) => b.route || b.stations || b.limits) ||
+    model.roofs?.some((r) => r.trim || r.lining || r.surface || r.partial) === true ||
+    orderedSpaces.some((s) => s.profiles && (runHosts.has(s.path) || !hasCeiling(s, index.semiOutdoor.has(s.path))));
+  const voids = orderedBoundaries.filter(b => b.kind === "void");
+  const upper = new Map<string,Space[]>();
+  if (!shaped && usesMuro2(model)) for (const b of voids) {
+    const a = model.spaces.get(b.a), c = model.spaces.get(b.b);
+    if (!a?.level || !c?.level || !hasRegion(a) || !hasRegion(c)) continue;
+    const [low,high] = zOf.get(a.level)! < zOf.get(c.level)! ? [a,c] : [c,a];
+    if (!isVoid(high) || isVoid(low)) continue;
+    const list = upper.get(low.path) ?? [];
+    list.push(high);
+    upper.set(low.path,list);
+  }
   const floors = new Map<string, Space[]>();
   const spaces: FormSpace[] = [];
   for (const s of orderedSpaces) {
@@ -921,13 +736,32 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
       row.push(s);
       floors.set(s.level, row);
     }
+    const varying = (!shaped && !!s.profiles) || !!s.jointFloor || s.attrs["ceiling-z"] != null ||
+      s.areas.some((a) => a.attrs["floor-z"] != null || a.attrs["ceiling-z"] != null);
+    const floorOnly = isOutside(s) || semiOutdoor;
+    const runFloor = varying && runDecls(s).some(r=>r.device!=="lift") &&
+      !s.profiles?.ceiling && s.attrs["ceiling-z"] == null && !s.areas.some(a=>a.attrs["ceiling-z"] != null);
+    if (varying && (z == null || isVoid(s) || (!floorOnly && (h == null || !runFloor && !hasCeiling(s, semiOutdoor)))))
+      throw new SourceError(s.line, "Missing base room elevations at " + s.path, s.file);
+    if (isOutside(s) && s.profiles?.floor)
+      throw new SourceError(s.line, "Use a named floor area on an outdoor space", s.file);
+    if (floorOnly && (s.attrs["ceiling-z"] != null || s.profiles?.ceiling))
+      throw new SourceError(s.line, "An outdoor space cannot set a ceiling elevation", s.file);
+    let regions = varying ? heightRegions(model, s, z!, floorOnly ? undefined : z! + h! - (runFloor ? 0 : CEILING_T), shaped) : undefined;
+    const openings = upper.get(s.path);
+    if (openings && !floorOnly && z != null && h != null && hasCeiling(s,semiOutdoor) && model.levels[s.level!]!.slab) {
+      const nextZ = zOf.get(openings[0]!.level!)!;
+      if (z + h <= nextZ) regions = voidRegions(s, regions, z, z+h-CEILING_T, nextZ, openings);
+    }
     spaces.push({
+      ...(regions ? { heightRegions: regions } : {}),
       path: s.path,
+      ...(typeof s.attrs.detail === "string" ? { detail: s.attrs.detail } : {}),
       ...(s.type !== undefined ? { type: s.type } : {}),
       ...(s.level !== undefined ? { level: s.level } : {}),
       outline: regionOf(s),
       ...(area !== undefined ? { areaM2: area } : {}),
-      ...(z !== undefined && h !== undefined ? { z0: z, z1: z + h } : {}),
+      ...(!regions && z !== undefined && h !== undefined ? { z0: z, z1: z + h } : {}),
       indoor: interior && !semiOutdoor,
       semiOutdoor,
       outside: isOutside(s),
@@ -939,6 +773,7 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   // ---- 境界と開口 ----
   const boundaries: FormBoundary[] = [];
   const openings: FormOpening[] = [];
+  const instances: DetailInstance[] = [];
   const segs: FormSeg[] = [];
   // **関係の同一性の綴りは正準順で振る** — 宣言順で振ると、正準JSONが同じでも
   // `a|b@0` と `a|b@1` に割れる (ADR-0041)
@@ -978,32 +813,30 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
       const holes: Array<{ lo: number; hi: number; z0: number; z1: number }> = [];
       for (const p of mine) {
         const d = Math.hypot(p.cx - seg.x1, p.cy - seg.y1);
-        // 開口の z: 扉は床から立ち上がり、それ以外はまぐさ高から高さのぶん下がる。
-        // **窓台 (sill) は運搬層なので core は見ない** — 頭を揃えることで下端が決まる
-        const oz0 =
-          z0 === undefined
-            ? 0
-            : p.o.kind === "door"
-              ? z0
-              : z0 + OPENING_HEAD - (p.o.h ?? OPENING_H);
-        const oz1 =
-          z0 === undefined
-            ? 0
-            : p.o.kind === "door"
-              ? z0 + (p.o.h ?? OPENING_HEAD)
-              : z0 + OPENING_HEAD;
+        const [oz0, oz1] = z0 === undefined ? [0, 0] : openingInterval(model, p.o, z0);
         holes.push({ lo: d - p.o.w / 2, hi: d + p.o.w / 2, z0: oz0, z1: oz1 });
         const style = p.o.attrs["style"];
         const panels = p.o.attrs["panels"];
         const sliding = typeof style === "string" && NON_SWING_OPENING_STYLES.has(style);
-        const name = p.o.attrs["name"];
+        const rawName = p.o.attrs["name"];
+        const name = typeof rawName === "number" && usesMuro2(model) ? String(rawName) : rawName;
+        const openingRef = `${ref}/${p.index}`;
+        if (p.o.detail && pitch !== undefined && b.kind === "wall" && !b.air) {
+          // A file move may change diagnostics, never the geometry or its serialization.
+          instances.push(Object.defineProperty({
+            ...openingDetail(model, b, p.o, pitch), ref: openingRef, boundaryRef: ref,
+            ...(typeof name === "string" ? { label: name } : {}),
+          }, "source", {value:srcRef(p.o.line,b.file)}));
+        }
         openings.push({
-          ref: `${ref}/${p.index}`,
+          ref: openingRef,
           boundary: bi,
           index: p.index,
           a: b.a,
           b: b.b,
           kind: p.o.kind,
+          ...(usesMuro2(model) && p.o.ref ? { asset: p.o.ref } : {}),
+          ...(p.o.detail ? { detail: p.o.detail } : {}),
           ...(typeof name === "string" ? { name } : {}),
           ...(level !== undefined ? { level } : {}),
           segment: seg,
@@ -1061,7 +894,7 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
 
   // The bodies of the walls are settled here, once every wall of every level is known — a
   // junction is a fact about two walls, so no single boundary can answer it on its own
-  joinWalls(boundaries);
+  joinWalls(boundaries, !shaped && usesMuro2(model));
 
   // ---- 柱 ----
   const columns: FormColumn[] = [];
@@ -1088,21 +921,25 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
   const { beams, foundations } = structuralMembers(model);
 
   // ---- 平面 ----
-  const voids = orderedBoundaries.filter(b => b.kind === "void");
   const plans = levels.map((l) =>
     planOf(model, l.name, l.z + cut, cut, voids, { spaces, boundaries, openings, columns, roofs, beams, foundations }),
   );
 
-  return {
+  const derived:Form = {
     ...(model.mode === "spatial" ? { mode: model.mode, unresolved: unresolvedBoundaries(model, index, orderedSpaces) } : {}),
     input: { cut, ...(roofs.length ? { roofSketches } : {}) },
     levels: formLevels,
     spaces,
     boundaries,
     openings,
+    ...(model.details?.size ? {
+      details: [...model.details.values()].filter(d => !d.needsHost)
+        .sort((a, b) => compareCanonical(a.path, b.path)).map(d => resolveDetail(d)),
+      ...(instances.length ? { detailInstances: instances } : {}),
+    } : {}),
     ...(components.length > 0 ? { components } : {}),
     segs,
-    slabs: replaceRoofSlabs(slabs(model, orderedSpaces, index.semiOutdoor), roofs),
+    slabs: replaceRoofSlabs(envelopes(model, slabs(model, orderedSpaces, index.semiOutdoor), spaces), roofs),
     ...(roofs.length ? { roofs } : {}),
     columns,
     ...(beams.length ? { beams } : {}),
@@ -1111,6 +948,11 @@ export function derive(model: Model, opts: DeriveOptions = {}): Form {
     site,
     plans,
   };
+  if (shaped) buildStoreys(model, derived, orderedBoundaries);
+  else if(usesMuro2(model)) flatStairArrivals(model,derived,orderedBoundaries);
+  resolveJoints(model,derived,orderedBoundaries);
+  finishStairs(model,derived);
+  return derived;
 }
 
 function planOf(
@@ -1126,7 +968,8 @@ function planOf(
   // 空間の領域 — 切断面が気積を切った姿
   for (const s of form.spaces) {
     if (s.level !== level) continue;
-    for (const poly of s.outline) {
+    const slices = s.heightRegions?.map((r) => regionAtCut(r, cutZ)).filter((p) => p.length) ?? s.outline;
+    for (const poly of slices) {
       entities.push({ class: "cut", of: "space", ref: s.path, polygon: poly });
     }
   }
@@ -1148,9 +991,10 @@ function planOf(
     // that does not enclose) is a judgement about appearance, so the consumer chooses.
     // The junction takes the axis of the body off the centre line, so the centre line cannot be
     // recovered from the outline
-    for (const p of b.material.panels) {
+    const byHeight = usesMuro2(model);
+    for (const [i, p] of b.material.panels.entries()) {
       entities.push({
-        class: spans(p.z0, p.z1, cutZ) ? "cut" : p.z1 < cutZ ? "below" : "above",
+        class: wallPanelClass(b, i, cutZ, byHeight),
         of: "boundary",
         ref: b.ref,
         polygon: p.footprint,
@@ -1170,26 +1014,8 @@ function planOf(
       polygon: thicken(g.x1, g.y1, g.x2, g.y2, o.t),
       lines: [g],
     });
-    if (!o.swing) continue;
-    const sw = o.swing;
-    entities.push({
-      class: "swing",
-      of: "opening",
-      ref: o.ref,
-      lines: [{ x1: sw.hinge.x, y1: sw.hinge.y, x2: sw.leaf.x, y2: sw.leaf.y }],
-      ...(o.sliding
-        ? {}
-        : {
-            arc: {
-              cx: sw.hinge.x,
-              cy: sw.hinge.y,
-              r: o.w,
-              from: sw.leaf,
-              to: sw.jamb,
-              ccw: sw.ccw,
-            },
-          }),
-    });
+    if (o.swing && (!usesMuro2(model) || o.kind !== "door" || spans(o.z0, o.z1, cutZ)))
+      entities.push(operation(o));
   }
 
   // 柱
@@ -1215,7 +1041,7 @@ function planOf(
         of: "run",
         ref: d.path,
         role: "arrow",
-        lines: [{ x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2 }],
+        lines: a.trace ?? [{ x1: a.x1, y1: a.y1, x2: a.x2, y2: a.y2 }],
         anchor: { x: a.x1, y: a.y1, up: a.up },
       });
     }
@@ -1224,6 +1050,7 @@ function planOf(
 
   // 上部吹抜けの投影 — 切断面より上のものが下階の平面に落ちる。
   // **落とすのは導出された形である** — 割付で落とすと、切られた吹抜けが切られる前の姿で出る
+  const projected = new Set<string>();
   for (const b of voids) {
     const sa = model.spaces.get(b.a);
     const sb = model.spaces.get(b.b);
@@ -1233,12 +1060,14 @@ function planOf(
     if (za === undefined || zb === undefined) continue;
     const lower = za < zb ? sa : sb;
     const upper = za < zb ? sb : sa;
-    if (lower.level !== level) continue;
+    if (lower.level !== level || projected.has(upper.path)) continue;
+    projected.add(upper.path);
     for (const poly of regionOf(upper)) {
       entities.push({ class: "above", of: "space", ref: upper.path, polygon: poly });
     }
   }
 
   for (const member of memberPlanEntities(form, level, cutZ)) entities.push(member);
-  return { level, cut, cutZ, entities };
+  const heights = form.spaces.filter(s=>s.level===level).flatMap(s=>(s.heightRegions??[]).map(r=>({...r,space:s.path})));
+  return {level,cut,cutZ,entities,...(heights.length?{heights}:{})};
 }

@@ -1,0 +1,14 @@
+{
+  "/spaces/0/areaM2": 26.4,
+  "/spaces/1/areaM2": 26.4,
+  "/openings/0/cx": 3000,
+  "/openings/0/cy": -600,
+  "/openings/0/z0": 650,
+  "/openings/0/z1": 2050,
+  "/openings/1/w": 1800,
+  "/openings/1/z0": 4050,
+  "/openings/1/z1": 5500,
+  "/detailInstances/0/shapes/2/segments/1/kind": "arc",
+  "/detailInstances/0/shapes/2/segments/2/kind": "cubic",
+  "/detailInstances/0/ceiling": 2570
+}

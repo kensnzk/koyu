@@ -5,11 +5,16 @@ mode: reference
 
 # What koyu does not hold
 
-**The resolution of this data is that of a schematic design.** Not for lack of ambition — that is where it is placed. What follows is the list of things deliberately left out.
+Muro records the building and [local details](muro/detail.md). Koyu
+generates individual drawings from these declarations and the
+[drawing options](api/index.md#multiple-sheets-from-one-model).
+Sheet selections are outside the canonical building document.
 
 ## Geometry derived from written dimensions
 
-**The plan, the areas, the circulation are not written. They are [derived](form/index.md).** What a space holds is a reference to grid lines, not coordinates. A wall's position emerges from the relation between two spaces, and a stair's step division follows its region and storey pitch.
+Koyu [derives](form/index.md) the general plan, areas and circulation.
+A space refers to grid lines. A wall follows the boundary between spaces.
+A stair's step division follows its region and storey pitch.
 
 Surveyed site vertices belong in a [site polygon](muro/polygon.md). [Boundary lines](muro/line.md), [roof perimeters and surveyed panels](muro/roof.md), and [structural members](muro/members.md) accept grid-relative positions. A reader can derive their geometry again after a grid edit.
 
@@ -31,13 +36,12 @@ Judgement lives on [another face](validate/index.md). That face does not freeze,
 
 What a green `check` means is defined by [Scope](scope.md), and architectural validity is not in it.
 
-## Chasing production-level resolution
+## Limits of local geometry
 
-**Coverage is not a value.**
-
-The more that is added, the further it drifts out of the machine's field of view, and the goal breaks. Cases where a ceiling does not follow the outline of the room — a coffer, a bulkhead, a continuous ceiling spanning several rooms, a pelmet in front of a curtain wall — are outside the resolution of a schematic design. The only escape hatch is `ceiling:0` (an exposed soffit); there is no word for handing over a drafted ceiling.
-
-For the same reason, **there are no curves.** A spiral stair is written as a succession of turns.
+[Paths and height profiles](muro/paths.md) support curved boundaries,
+sloping ceilings and local changes of level. A detail can replace a
+portion of a plan or section cut. Koyu does not infer a complete solid
+for each drawn part or a front elevation from its other projections.
 
 ## Round-tripping
 

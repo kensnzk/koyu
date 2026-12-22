@@ -5,7 +5,7 @@ mode: reference
 
 # koyu runs
 
-Lists the vertical circulation. **The number of risers, the tread, the landing and the slope are nowhere in the source.** They are derived from the region and the storey height. This command is how you see what was derived.
+Lists vertical runs and the dimensions derived from each direction or [named route](../muro/vertical-circulation.md#named-flights-and-landings).
 
 ## Arguments
 
@@ -45,8 +45,8 @@ Columns are tab-separated and their number depends on the device.
 | 2 | The device — `stair` / `ramp` / `escalator` / `lift` |
 | 3 | Display name |
 | 4 | `rise <n>mm` — the height climbed |
-| 5 | `return` (it turns back) or `straight` |
-| 6 | For a stair, `<n> risers of <riser>mm, tread <tread>mm`; for a ramp or escalator, `slope 1/<n>` |
+| 5 | `return`, `straight` or `path` |
+| 6 | For a stair, `<n> risers of <riser>mm, tread <tread>mm`, repeated with each flight name for `path`. For a ramp or escalator, `slope 1/<n>` |
 | 7 | `going <n>mm` — the run length |
 | 8 | The space path |
 
@@ -84,7 +84,7 @@ There is no vertical circulation (write stair:N / ramp:N / escalator:N / lift:1 
 
 ## What follows from it being derived
 
-Change the storey height and the same stair enclosure gets a different step division. There is nothing to write differently — **the number of risers changing when the storey height changes is what derivation means.** In `examples/basement` above, B2→B1 and B1→L1 are both `rise 3700mm`, so both come out as 21 risers; in a building with unequal storeys the same enclosure gets different divisions floor by floor.
+A named route keeps its specified counts when the storey height changes. For a directional stair the enclosure and riser limit determine the division. There is nothing to write differently — **the number of risers changing when the storey height changes is what derivation means.** In `examples/basement` above, B2→B1 and B1→L1 are both `rise 3700mm`, so both come out as 21 risers; in a building with unequal storeys the same enclosure gets different divisions floor by floor.
 
 **Whether the derived dimensions are comfortable to climb is not said here.** Whether the form is uniquely determined is [`koyu check`](check.md)'s job, and whether the steps are cramped or the slope is outside normal use is what [`koyu validate`](validate.md) says with `koyu.schematic.stair.proportion` and `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`.
 

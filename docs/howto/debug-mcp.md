@@ -82,7 +82,7 @@ printf '%s\n' \
 
 `node` is in the pipe **so that nothing extra has to be installed.** With `jq` available, `jq -r '.result.content[0].text'` does the same.
 
-`plan_svg` is the one tool that returns a string, so peeling it gives the SVG source directly. Every other tool returns its value object as JSON written with **one space of indentation**.
+`sheet` and the standalone SVG tools return SVG strings. Every other tool returns its value object as JSON written with **one space of indentation**.
 
 ## List the tools and their input schemas
 
@@ -90,20 +90,10 @@ printf '%s\n' \
 printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx tsx src/mcp.ts
 ```
 
-Twelve entries come back with `name`, `description` and `inputSchema`. To check only the count, peel and count.
-
-```sh
-printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' \
-  | npx tsx src/mcp.ts \
-  | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const t=JSON.parse(s).result.tools;console.log(t.length);console.log(t.map(x=>x.name).join(" "))})'
-```
-
-```text
-12
-model_summary check layers write_layer new_uids doors spaces light validate site plan_svg canonical_json
-```
-
-**Anything other than 12 means an older build, or a different program entirely.**
+Inspect `name`, `description` and `inputSchema` against the
+[tool index](../reference/mcp/index.md#tools). For a local build verify
+the language version in `initialize` and check that `drawings` and
+`geometry` are present.
 
 ## See which layer an error arrives at
 
@@ -160,19 +150,9 @@ Cannot write outside the entry's directory
 Only .muro files can be written
 ```
 
-By contrast, **content that parses but fails `check` is written.** That is by design, not an accident: it is the room an edit spanning several layers needs to proceed in steps.
-
-```text
-{
- "written": "<dir>/rooms.muro",
- "ok": false,
- "spaces": 2,
- "errors": [
-  "<dir>/rooms.muro:line 3: References an undefined space: /L1/c"
- ],
- "warnings": []
-}
-```
+For a building with staged edits enabled, the server may return
+a path in `written` with `ok: false`. See [write options](../reference/mcp/tools-write.md#write_layer).
+Drawing preflight failures always return `written: false`.
 
 `content` **cannot be an empty string.** To empty a layer, write a single comment line.
 

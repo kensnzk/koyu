@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md#reusing-parts-and-lengths", "docs/reference/muro/detail.md#shared-fields-and-projections"],
+  "why": "A 20 mm wall trim supplies the thickness of a stair finish. It extends in positive x on the wall and negative y on the stair. The wall connection stays local and only the stair connection enters the section."
+}

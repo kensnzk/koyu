@@ -1,0 +1,40 @@
+muro 2.0.0
+name Studio
+unit mm
+azimuth Y 0
+grid X 0 4000
+grid Y 0 6000
+frame AB at:X1,Y1 angle:90 A:0,6000 B:-4000,0
+level L1 0 h:3200 slab:200
+polygon /L1 -1000,-1000 5000,-1000 5000,7000 -1000,7000
+zone /L1 site:1 name:First
+space /L1/r room X1..X2 Y1..Y2 name:Hall floor:Stone finish.wall:Paint finish.ceiling:Board
+  area X1..X2 Y2-1000..Y2 name:Step floor-z:L1+100 floor:Wood
+space /out outside:1
+detail Bay
+  plan point L 0,0
+  plan point R 1500,0
+  section point S 0,500
+  section point H 0,2100
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  part Glass glass
+    plan L R 1500,8 0,8
+    section S H 8,2100 8,500
+    elevation L.x,S.y R.x,S.y R.x,H.y L.x,H.y
+  plan dim width L R -100
+  section dim height S H -100
+  elevation dim clear Glass.p1 Glass.p2 -100
+  plan part Left stone -100,-100 0,-100 0,100 -100,100
+  plan part Right stone 1500,-100 1600,-100 1600,100 1500,100
+  plan replace wall Left.p1 Left.p4 Right.p2 Right.p3
+  section part Lower stone -100,400 100,400 100,500 -100,500
+  section part Upper stone -100,2100 100,2100 100,2200 -100,2200
+  section replace wall Lower.p1 Lower.p2 Upper.p4 Upper.p3
+asset W window detail:Bay style:fixed spec:Double shop.glass:Clear
+boundary /L1/r /out edge:S t:200 spec:Brick
+  window W name:Pane at:0.5 insert:left scope:opening
+boundary /L1/r /out edge:N
+boundary /L1/r /out edge:E t:150
+  door w:900 h:2200 style:hinged at:0.5 name:Entry
+boundary /L1/r /out edge:W
+roof /r level:L1 type:flat eave-z:3580 t:180

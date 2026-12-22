@@ -1,5 +1,3 @@
-# コミットのたびに構成の整合と法則を自動で確かめる。
-# 「整合性や法規のチェックは、コミットのたびに自動で回るCIになります」(docs/writing-architecture.md)
 name: ci
 on: [push, pull_request]
 jobs:
@@ -11,9 +9,25 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - name: Check composition, canonical bytes, identity, diffs and derived geometry
+        run: npm run gate:core
+      - name: Verify schema dictionary, references and editor grammar
+        run: npm run gate:schema
       - run: npm run typecheck
-      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare PDF printing and Japanese fonts
+        run: |
+          python3 -m pip install --only-binary=:all: PyMuPDF==2.3
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk zip unzip
+          chrome=$(command -v google-chrome)
+          "$chrome" --version
+          echo "KOYU_CHROME=$chrome" >> "$GITHUB_ENV"
+      - name: Run all tests with the acceptance and PDF checks
+        run: npm run gate:quality
+      - name: Check the installed CLI, Node API, MCP, skills and printed pages
+        run: node --test scripts/packed-sheets.mjs
       - run: npm run check:examples
-      # 重い門番 (twin の到達可能性BFS等で数分) はここで回す — push/PR の裏で走り、
-      # 人が待つ publish には載せない。緑でない main からリリースを切らないこと
       - run: npm run gate:examples

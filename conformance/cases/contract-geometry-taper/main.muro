@@ -1,0 +1,12 @@
+muro 2.0.0
+grid X 0 6000
+grid Y 0 4000
+level L1 0 h:2200 slab:200
+level L2 2600 h:2200 slab:200
+path /walk X1+1000,Y1+2000 X1+4600,Y1+2000
+space /L1/s stair X1..X2 Y1..Y2 stair:path
+  flight F /walk width:1=1000,13=1600 risers:13
+space /L2/s stair X1..X2 Y1..Y2
+stack s L1..L2 type:stair
+space /out outside:1
+boundary /L1..L2/s /out

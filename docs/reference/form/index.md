@@ -20,6 +20,39 @@ const low  = derive(model, { cut: 900 });
 
 Each call shares boundary and space lookups across levels. These lookups are local to the call and do not appear in the returned Form.
 
+When a source declares [local details](../muro/detail.md), `Form.details` lists definitions that can be drawn without a host in name order. `Form.detailInstances` lists the details at placed openings in opening order, including their opening and boundary references, room, scope, wall thickness, optional insertion direction and resolved geometry. Both lists carry local points, paths, arc parameters, annotations and shared dimensions. A bound `FormOpening` or `FormSpace` carries its `detail` name. Only the selected dimensions affect the body list. An [opening elevation](../muro/detail.md#opening-elevations) adds local shapes with `view: "elevation"` and stores the left opening station in `elevationOrigin`.
+
+For [shaped storeys](../muro/paths.md#supported-combinations), `Form.storeys` carries the resolved rooms, directed wall traces and bodies. A trace records stations, normals, opening intervals and the plan translation per unit height. For independent wall sections, `rows` supplies a line and face normals at each elevation. Interpolate corresponding stations between rows. Use `drift` for a translated run without rows. Read these bodies for the actual wall and slab geometry. A chord or an allocation box alone does not carry the finished shape.
+
+## Reading solid geometry
+
+Use `formBodies(form)` from `@kensnzk/koyu/form` for ordinary rooms,
+profiled floors and fitted storeys. Each `FormBody` has a subject `of`,
+a source reference `ref` and corresponding vertices in millimetres.
+Several pieces can have the same reference. Read the arrays as immutable.
+
+```ts
+import { formBodies } from "@kensnzk/koyu/form";
+
+const pieces = formBodies(form).map(({ of, ref, poly, cap, bottom, top }) => ({
+  of, ref,
+  lower: poly.map((p, i) => ({ ...p, z: bottom[i] })),
+  upper: (cap ?? poly).map((p, i) => ({ ...p, z: top[i] })),
+}));
+```
+
+A prism with no `cap` can still slope. Keep every vertex height.
+The [scene](scene.md) calls the lower ring `ring`. A [section](section.md)
+reads the same solids. Use `Form.plans` for plan classification and
+`areaSchedule` for areas. Summing bodies would count the same room
+and its enclosing materials together.
+
+`Form.joints` resolves local attachments with their host references,
+station, tangent, inward direction, scope, resolved values and sources.
+Only bindings affect the host geometry. A replaced stroke or part
+belongs to the applicable plan or cut. It adds no independent solid.
+For an opening see `Form.detailInstances` and its placement reference.
+
 ## Four promises
 
 ### 1. Shape is a function of the canonical form
@@ -47,7 +80,7 @@ Two rules follow. **A drawn line has no direction** ([Regions](regions.md)). **C
 
 ### 2. There is one way in to the shape
 
-The shape of a space is `pieces` (the derived convex pieces), not `rects` (the written allocation). An allocation is a spelling of cells; it is not a shape. **Areas, shared edges, outlines, coverage, where columns stand, projections — every derivation that reads shape goes through this one door.**
+The written allocation determines the initial convex pieces. Chords select the neighbours and the portions of the boundary that carry a curve. The [resolved region](regions.md) supplies the perimeter and area at the storey datum.
 
 `FormSpace.outline` is always the derived pieces. The written allocation never appears in `Form`.
 
@@ -123,6 +156,11 @@ levels: [ { name: "L1", z: 0, h: 2400, slab: 150, pitch: 2600 } ]
 
 Every element of `Form` carries its subject's identity. Boundaries, openings, `seg`s and columns carry a `ref`: a boundary is `<a>|<b>@<i>`, an opening is `<boundary ref>/<index>`, a `seg` is `<boundary ref>~<index>`, a column is `<level>/<X grid>/<Y grid>`. **A run carries no `ref`** — it carries the path of the space that declared it, in `path`. (A [plan](plan.md) entity with `of:"run"` does put that path in its `ref`.)
 
+In muro 2.0.0 `FormOpening.asset` is the referenced door or window type,
+when present. Group placements by this field. Use `ref` to join a placement
+to its detail instance and drawing replacements. An opening written
+without a type has no `asset` field.
+
 ```text
 "/L1/a|/L1/b@0"        a boundary
 "/L1/b|/out@2/0"       opening 0 of that boundary
@@ -153,7 +191,7 @@ The body of a wall is not one of these constructors' results, because [a junctio
 
 `areaSchedule(form)` from `@kensnzk/koyu/form` reads an already derived Form. The CLI exposes it as `koyu stats building.muro --geometry`. Each level reports the sum of Core's per-space areas in square metres, separated into indoor, semi-outdoor and outdoor allocations. Voids contribute no floor area. In a spatial model these are allocations from the source and its stated boundaries.
 
-Explicit roofs report their horizontal area, the area covered by modeled faces in projection, and surface area when available, alongside the assumptions used for the faces. Remaining implicit flat roof slabs are listed by space and level. Structural members report their own footprint and gross geometric volume in cubic metres. Intersections between members can occupy the same physical volume. These quantities do not change the allocated floor areas. Use a jurisdiction's counting rules separately for regulatory areas.
+Explicit roofs report their horizontal area, the area covered by modeled faces in projection, and surface area when available, alongside the assumptions used for the faces. Remaining implicit flat roof slabs are listed by space and level. For shaped storeys the projected top faces of their slab strips are summed per room. Structural members report their own footprint and gross geometric volume in cubic metres. For a column fitted to a roof, the volume integrates the height between the base and the roof underside over each piece of its footprint. All pieces with the same column reference contribute to one row. Intersections between members can occupy the same physical volume. These quantities do not change the allocated floor areas. Use a jurisdiction's counting rules separately for regulatory areas.
 
 ## Neighbouring pages
 
@@ -169,3 +207,10 @@ Explicit roofs report their horizontal area, the area covered by modeled faces i
 - [The scene](scene.md) — the same in three dimensions, as data
 - [Scope](../scope.md) — what a green `check` means
 - [Stability](../stability.md) — `Form` freezes; the SVG does not
+
+## Projected area checks
+
+Translation of the grid preserves the projected area of a surface and its
+section heights at the corresponding cut. Room height regions and the cells
+of an unfolded roof surface must have a finite total area within 1 mm² of
+their parent projection. Folded surfaces can overlap in projection.

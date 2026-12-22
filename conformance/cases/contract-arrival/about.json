@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/form/vertical-runs.md"],
+  "why": "The final ten risers cover 3750 minus 1670. The first attachment sits at 1670 plus 208. Its selected 20 by 90 stone section uses no wall dimension. Other is never placed on the stair."
+}

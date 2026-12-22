@@ -5,13 +5,14 @@ import {
   framePoint,
   compareCanonical,
   pointInPolygon,
-  regionOf,
+  containsFootprint,
   type Area,
   type Asset,
   type Model,
   type Pt,
   type Space,
 } from "./model.js";
+import { subtract } from "./poly.js";
 import { EPS } from "./tolerance.js";
 
 export type ComponentAlignment = "min" | "center" | "max";
@@ -105,9 +106,7 @@ export function placedComponents(model: Model): ComponentPlacementResult {
       const component = place(model, space, area, asset, name, dimensions, settings);
       components.push(component);
       const insideHost = inside(model, area, component.footprint);
-      const insideSpace = regionOf(space).some((piece) =>
-        component.footprint.every((point) => pointInPolygon(point, piece, EPS))
-      );
+      const insideSpace = containsFootprint(space, component.footprint, EPS);
       if (!insideHost) {
         const alternate = place(model, space, area, asset, name, dimensions, {
           ...settings,
@@ -176,12 +175,12 @@ function place(
   const sin = Math.sin(rad);
   const halfX = Math.abs(cos) * dimensions.w / 2 + Math.abs(sin) * dimensions.d / 2;
   const frame = area.frame && model.frames?.get(area.frame);
-  const slope = frame ? 0 : model.grid.Y.slope ?? 0;
+  const slope = frame || area.outline ? 0 : model.grid.Y.slope ?? 0;
   // The physical component stays rectangular. Align its extremities in the host grid coordinates.
   const halfY = Math.abs(sin - slope * cos) * dimensions.w / 2 + Math.abs(cos + slope * sin) * dimensions.d / 2;
   const anchorX = aligned(area.rect.x1, area.rect.x2, halfX, settings.alignX);
   const localY = aligned(area.rect.y1, area.rect.y2, halfY, settings.alignY);
-  const centre = frame ? framePoint(frame, anchorX, localY) : {x: anchorX, y: yGridAt(model, localY, anchorX)};
+  const centre = frame ? framePoint(frame, anchorX, localY) : {x: anchorX, y: area.outline ? localY : yGridAt(model, localY, anchorX)};
   const cx = centre.x + settings.offsetX, cy = centre.y + settings.offsetY;
   const rotation = ((frame ? frame.angle : 0) + settings.rotation + 360) % 360;
   const worldCos = Math.cos(rotation * Math.PI / 180), worldSin = Math.sin(rotation * Math.PI / 180);
@@ -215,6 +214,7 @@ function aligned(lo: number, hi: number, half: number, alignment: ComponentAlign
 }
 
 function inside(model: Model, area: Area, footprint: readonly Pt[]): boolean {
+  if (area.pieces) return !subtract([...footprint], area.pieces).length;
   const host = gridRangeOutline(model, area.rect, area.frame);
   return footprint.every(p => pointInPolygon(p, host, EPS));
 }
@@ -229,5 +229,5 @@ function location(space: Space, area: Area): { line: number; file?: string; path
 
 function areaKey(area: Area): string {
   const name = area.attrs["name"];
-  return `${typeof name === "string" ? name : ""}\u0000${JSON.stringify([area.grid, area.attrs])}`;
+  return `${typeof name === "string" ? name : ""}\u0000${JSON.stringify([area.grid ?? area.cell ?? area.path, area.attrs])}`;
 }

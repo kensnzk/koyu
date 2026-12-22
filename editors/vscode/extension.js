@@ -4,12 +4,14 @@
 // 依存ゼロ・ビルド無しの素の CommonJS。
 
 const vscode = require("vscode");
+const {isDrawing,messages}=require("./drawing.js");
 const cp = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 
 /** entry ごとに、前回どの URI へ診断を置いたか (次の実行で消すため) */
 const owned = new Map();
+const pending = new Map();
 let collection;
 let output;
 let warnedMissingCli = false;
@@ -36,6 +38,7 @@ function activate(context) {
 
 function deactivate() {
   owned.clear();
+  pending.clear();
 }
 
 /** 開いている層から、合成の起点 (entry) を決める */
@@ -66,7 +69,7 @@ function resolveCli(fromDir) {
     const bin = path.join(dir, "node_modules", ".bin", "koyu");
     if (fs.existsSync(bin)) return { command: bin, args: [] };
     const built = path.join(dir, "dist", "cli.js");
-    if (fs.existsSync(built) && fs.existsSync(path.join(dir, "src", "parse.ts"))) {
+    if (fs.existsSync(built) && fs.existsSync(path.join(dir, "src", "core", "parse.ts"))) {
       return { command: process.execPath, args: [built] };
     }
     const up = path.dirname(dir);
@@ -80,15 +83,26 @@ function runCheck(doc, force = false) {
   if (doc.languageId !== "koyu" || doc.uri.scheme !== "file") return;
   if (!force && !vscode.workspace.getConfiguration("koyu").get("check.enabled", true)) return;
 
-  const entry = resolveEntry(doc.uri.fsPath);
+  const text=doc.getText();
+  const drawing=isDrawing(text);
+  const configured=vscode.workspace.getConfiguration("koyu").get("drawingEntry","").trim();
+  const hasSource=/^source[ \t]+\S/m.test(text);
+  const entry=drawing ? (!configured || hasSource ? doc.uri.fsPath :
+    path.resolve(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath??path.dirname(doc.uri.fsPath),configured))
+    : resolveEntry(doc.uri.fsPath);
+  if(drawing && !configured && !hasSource && !force && !/^drawing[ \t]+\S+[ \t]+\S+[ \t]+\S/m.test(text)) return;
   const cwd = path.dirname(entry);
   const { command, args } = resolveCli(cwd);
+  const current = Symbol();
+  pending.set(entry, current);
 
   cp.execFile(
     command,
-    [...args, "check", entry, "--json"],
+    drawing ? [...args,"sheet",entry,"--check","--json"] : [...args, "check", entry, "--json"],
     { cwd, timeout: 60_000, maxBuffer: 32 * 1024 * 1024 },
     (err, stdout, stderr) => {
+      if (pending.get(entry) !== current) return;
+      pending.delete(entry);
       if (err && err.code === "ENOENT") return reportMissingCli(command);
       let diags;
       try {
@@ -100,7 +114,8 @@ function runCheck(doc, force = false) {
         vscode.window.setStatusBarMessage("koyu: check が走りませんでした (出力パネル: koyu)", 5000);
         return;
       }
-      apply(entry, diags);
+      const entryText=drawing && entry!==doc.uri.fsPath && fs.existsSync(entry) ? fs.readFileSync(entry,"utf8") : text;
+      apply(entry, drawing ? messages(diags,entryText) : diags);
     },
   );
 }

@@ -1,0 +1,10 @@
+drawing 1.0.0
+source ./main.muro
+frame S 420,297
+  viewport 10,10 400,270
+drawing A1 S Plan
+  plan L1 1/50
+drawing A2 S Section
+  section X1+2000 1/50
+drawing A3 S Schedule
+  schedule all 1/50

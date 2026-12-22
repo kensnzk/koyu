@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/paths.md", "docs/reference/muro/detail.md"],
+  "why": "Both levels share the south wall. At half the span its axis is 600 mm south of Y1. Integrating the cubic adds 2.4 square metres on each floor. The north window takes its width and heights only from the local drawing."
+}

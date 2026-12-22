@@ -1,0 +1,5 @@
+{
+  "pins": ["docs/reference/muro/asset.md", "docs/reference/muro/composition.md"],
+  "why": "Moving the same stronger layer after both doors preserves the inherited width and the explicit exception.",
+  "sameBuildingAs": "opening-type-early"
+}

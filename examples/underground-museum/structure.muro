@@ -1,0 +1,149 @@
+# North galleries. Keep the inside faces on X4 and 150 mm west of X8.
+column 1000 B3..B1 at:X4-500,Y7
+column 1200 B3..B1 at:X6,Y7
+column 1000 B3..B1 at:X8+350,Y7
+column 1000 B3..B1 at:X4-500,Y9-300
+column 1200 B3..B1 at:X6,Y9-300
+column 1000 B3..B1 at:X8+350,Y9-300
+
+# Intermediate supports below the galleries end at their floor.
+column 800 B3 x:X4,X5,X6,X7 y:Y8
+column 800 B3 at:X8-450,Y8
+column 800 B3..B1 at:X5-2900,Y7
+  section B2..B1 w:650 d:650
+column 800 B3..B1 at:X7-1800,Y7
+  section B2..B1 w:650 d:650
+beam /north/baseAxis level:B2 from:X6,Y7 to:X6,Y9 w:900 d:1620 top:-80
+beam /north/baseWest level:B2 from:X4,Y7 to:X4,Y9 w:800 d:1420 top:-80
+beam /north/baseEast level:B2 from:X8,Y7 to:X8,Y9 w:800 d:1420 top:-80
+beam /north/baseCross level:B2 from:X4,Y8 to:X8,Y8 w:800 d:1420 top:-80
+beam /north/baseFront level:B2 from:X4,Y7 to:X8,Y7 w:800 d:1420 top:-80
+
+# Long roof girders run between the gallery entrances and the north wall.
+beam /north/west level:GL from:X4-500,Y7 to:X4-500,Y9-300 w:1000 d:2900
+beam /north/spine level:GL from:X6,Y7 to:X6,Y9-300 w:1350 d:3500
+beam /north/east level:GL from:X8+350,Y7 to:X8+350,Y9-300 w:900 d:2950
+beam /north/bandS level:GL from:X4-500,Y8-4700 to:X6,Y8-4700 w:850 d:2700
+beam /north/bandN level:GL from:X4-500,Y8-1050 to:X6,Y8-1050 w:850 d:2700
+beam /north/boxS level:GL from:X6,Y8-2300 to:X8+350,Y8-2300 w:850 d:2700
+beam /north/boxN level:GL from:X6,Y9-2800 to:X8+350,Y9-2800 w:850 d:2700
+
+# Upper walk. The centre of each intermediate pier clears the high windows.
+beam /walk/lower level:B1 from:X4-500,Y7 to:X8+350,Y7 w:800 d:1370 top:-80
+beam /walk/upper level:GL from:X4-500,Y7 to:X8+350,Y7 w:850 d:1250
+
+# East and west halls. The stairs and shafts occupy their own bays.
+column 650 B3..B1 x:X9 y:Y5,Y6
+column 650 B3..B1 at:X2,Y5
+column 650 B3..B1 at:X2,Y6+400
+column 700 B3..B1 at:X3-450,Y5
+column 700 B3..B1 at:X3-450,Y6+400
+column 700 B3..B1 at:X3+550,Y7
+column 700 B3..B1 at:X2,Y7
+column 700 B3..B1 at:X2,Y8
+column 700 B3..B1 at:X3+550,Y8
+column 700 B3..B1 at:X9,Y7
+beam /west/lower level:B2 from:X2,Y4-700 to:X2,Y9 w:650 d:1200 top:-80
+beam /west/middle level:B1 from:X2,Y4-700 to:X2,Y9 w:650 d:1200 top:-80
+beam /west/upper level:GL from:X2,Y4-700 to:X2,Y9 w:650 d:1250
+beam /west/stackLower level:B2 from:X3+550,Y7 to:X3+550,Y9 w:650 d:1200 top:-80
+beam /west/stackMiddle level:B1 from:X3+550,Y7 to:X3+550,Y9 w:650 d:1200 top:-80
+beam /west/stackUpper level:GL from:X3+550,Y7 to:X3+550,Y9 w:650 d:1250
+beam /east/lower level:B2 from:X9,Y4-700 to:X9,Y7 w:650 d:1200 top:-80
+beam /east/middle level:B1 from:X9,Y4-700 to:X9,Y7 w:650 d:1200 top:-80
+beam /east/upper level:GL from:X9,Y4-700 to:X9,Y7 w:650 d:1250
+
+# Cross beams stop on either side of the stair and court.
+column 700 B3..B1 at:X4+400,Y5
+column 700 B3..B1 at:X4+400,Y6+400
+column 700 B3..B1 at:X8,Y5
+column 700 B3..B1 at:X8,Y6
+beam /west/southLower level:B2 from:X1,Y5 to:X4+400,Y5 w:650 d:1200 top:-80
+beam /west/southMiddle level:B1 from:X1,Y5 to:X4+400,Y5 w:650 d:1200 top:-80
+beam /west/southUpper level:GL from:X1,Y5 to:X4+400,Y5 w:650 d:1250
+beam /west/northLower level:B2 from:X1,Y6+400 to:X4+400,Y6+400 w:650 d:1200 top:-80
+beam /west/northMiddle level:B1 from:X1,Y6+400 to:X4+400,Y6+400 w:650 d:1200 top:-80
+beam /west/northUpper level:GL from:X1,Y6+400 to:X4+400,Y6+400 w:650 d:1250
+beam /east/southLower level:B2 from:X8,Y5 to:X10,Y5 w:650 d:1200 top:-80
+beam /east/southMiddle level:B1 from:X8,Y5 to:X10,Y5 w:650 d:1200 top:-80
+beam /east/southUpper level:GL from:X8,Y5 to:X10,Y5 w:650 d:1250
+beam /east/northLower level:B2 from:X8,Y6 to:X10,Y6 w:650 d:1200 top:-80
+beam /east/northMiddle level:B1 from:X8,Y6 to:X10,Y6 w:650 d:1200 top:-80
+beam /east/northUpper level:GL from:X8,Y6 to:X10,Y6 w:650 d:1250
+
+# South range. The three lines stand behind the glazing and outside both ramp runs.
+column 700 B3..B1 x:X2,X3,X4,X5,X6,X7,X8,X9 y:Y2
+column 700 B3..B1 x:X2,X3,X4,X5,X6,X7,X8 y:Y3
+column 700 B3..B1 at:X9+1800,Y3
+column 700 B3..B1 x:X2,X3,X4,X5,X6,X7,X8,X9 y:Y4
+beam /south/windowLower level:B2 from:X1,Y2 to:X10,Y2 w:800 d:1370 top:-80
+beam /south/windowMiddle level:B1 from:X1,Y2 to:X10,Y2 w:800 d:1370 top:-80
+beam /south/windowUpper level:GL from:X1,Y2 to:X10,Y2 w:800 d:1050
+beam /south/rampLower level:B2 from:X1,Y3 to:X10,Y3 w:800 d:1370 top:-80
+beam /south/rampMiddle level:B1 from:X1,Y3 to:X10,Y3 w:800 d:1370 top:-80
+beam /south/rampUpper level:GL from:X1,Y3 to:X10,Y3 w:800 d:1050
+beam /south/walkLower level:B2 from:X1,Y4 to:X10,Y4 w:800 d:1370 top:-80
+beam /south/walkMiddle level:B1 from:X1,Y4 to:X10,Y4 w:800 d:1370 top:-80
+beam /south/walkUpper level:GL from:X1,Y4 to:X10,Y4 w:800 d:1050
+
+# The edge beam receives the Y5 cross beam over the link entrance.
+beam /east/edgeLower level:B2 from:X10-150,Y5-3000 to:X10-150,Y5+6600 w:700 d:1420 top:-80
+beam /east/edgeMiddle level:B1 from:X10-150,Y5-3000 to:X10-150,Y5+6600 w:700 d:1420 top:-80
+beam /east/edgeUpper level:GL from:X10-150,Y5-3000 to:X10-150,Y5+6600 w:700 d:1480
+
+# The two ends of each link beam use different grid intersections.
+column 750 B3..B1 at:X10-150,Y5-3000
+column 750 B3..B1 at:X10-150,Y5+6600
+column 750 B2..B1 at:A1+120,Y5-3000 frame:AB
+column 750 B2..B1 at:A1+120,Y5+6600 frame:AB
+beam /link/baseSouth level:B2 from:X10-150,Y5-3000 to:A1-700,Y5-3000 w:650 d:1750 top:-80
+beam /link/baseNorth level:B2 from:X10-150,Y5+6600 to:A1-700,Y5+6600 w:650 d:1750 top:-80
+beam /link/south level:B1 from:X10-150,Y5-3000 to:A1+120,Y5-3000 w:650 d:1750 top:-80
+beam /link/north level:B1 from:X10-150,Y5+6600 to:A1+120,Y5+6600 w:650 d:1750 top:-80
+beam /link/topSouth level:GL from:X10-150,Y5-3000 to:A1+120,Y5-3000 w:650 d:1800
+beam /link/topNorth level:GL from:X10-150,Y5+6600 to:A1+120,Y5+6600 w:650 d:1800
+
+# Sculpture hall. Side columns align with the two long walls.
+column 800 B2..B1 at:A2+400,B2
+column 800 B2..B1 at:A2+4700,B2
+column 800 B2..B1 at:A3+1500,B2
+column 800 B2..B1 at:A5-5500,B2
+column 800 B2..B1 at:A2,B3
+column 800 B2..B1 at:A3-1100,B3
+column 800 B2..B1 at:A4+1100,B3
+column 800 B2..B1 at:A5-300,B3
+column 800 B2..B1 at:A5-300,B2
+column 700 B2..B1 at:A2+4700,B1+1050
+column 700 B2..B1 at:A3+1500,B1+1050
+column 700 B2..B1 at:A5-5500,B1+1050
+beam /wing/lowerSouth level:B1 from:A2,B2 to:A5,B2 w:820 d:1480 top:-80
+beam /wing/lowerNorth level:B1 from:A2,B3 to:A5,B3 w:820 d:1480 top:-80
+beam /wing/upperSouth level:GL from:A2,B2 to:A5,B2 w:820 d:1620
+beam /wing/upperNorth level:GL from:A2,B3 to:A5,B3 w:820 d:1620
+beam /wing/headWest level:GL from:A2+4000,B2 to:A2+4000,B3 w:800 d:2400
+beam /wing/headEast level:GL from:A5-1300,B2 to:A5-1300,B3 w:800 d:2400
+beam /wing/front level:B1 from:A2,B1+1050 to:A5,B1+1050 w:700 d:920 top:-80
+beam /wing/eave level:GL from:A2,B1+1050 to:A5,B1+1050 w:700 d:1000
+
+# Two mats meet along the sides of the gravel bed. The inset follows its lower slab.
+foundation /main/west level:B3 type:mat top:-550 t:1100
+  outline X1-800,Y1-800 X10+800,Y1-800 X10+800,Y5+5700 X6-8400,Y5+5700 X6-8400,Y6-5700 X1-800,Y6-5700
+foundation /main/east level:B3 type:mat top:-550 t:1100
+  outline X6+8400,Y5+5700 X10+800,Y5+5700 X10+800,Y9+800 X1-800,Y9+800 X1-800,Y6-5700 X6+8400,Y6-5700
+foundation /main/gravel level:B3 type:mat top:-630 t:1020
+  outline X6-8400,Y5+5700 X6+8400,Y5+5700 X6+8400,Y6-5700 X6-8400,Y6-5700
+
+# The wing starts one storey above the main foundation.
+# The pit slab drops 450 mm. The wing foundation has a common underside.
+foundation /wing/south level:B2 type:mat top:-640 t:1250
+  outline A1-700,B1-700 A5+700,B1-700 A5+700,B2+2700 A2+6000,B2+2700 A2+6000,B3-2700 A1-700,B3-2700
+foundation /wing/north level:B2 type:mat top:-640 t:1250
+  outline A4+2100,B2+2700 A5+700,B2+2700 A5+700,B4+700 A1-700,B4+700 A1-700,B3-2700 A4+2100,B3-2700
+foundation /wing/pit level:B2 type:mat top:-1090 t:800
+  outline A2+6000,B2+2700 A4+2100,B2+2700 A4+2100,B3-2700 A2+6000,B3-2700
+
+# The four piers in the covered corners terminate under the B2 walk.
+column 1000 B3 at:X5-2400,Y5-600
+column 1000 B3 at:X5-2400,Y6+600
+column 1000 B3 at:X7+2400,Y5-600
+column 1000 B3 at:X7+2400,Y6+600

@@ -1,0 +1,16 @@
+muro 2.0
+grid X 0 4000
+grid Y 0 8000
+level L1 0 h:2900 slab:200
+level L2 3400 h:2900 slab:200
+level L3 6800 h:2900 slab:200
+space /L1/s X1..X2 Y1..Y2 stair:N form:return entry:1600 landing:2200 arrival-at:Y1+1200
+  area X1..X1+2000 Y1..Y1+1600 name:Start floor-z:L1+100
+space /L2/s X1..X2 Y1..Y2 stair:N form:return entry:1600 landing:2200
+  area X1+2000..X2 Y1..Y1+1200 name:Return floor-z:L2+300
+  area X1..X1+2000 Y1..Y1+1600 name:Next floor-z:L2+200
+space /L3/s X1..X2 Y1..Y2
+  area X1..X1+2000 Y1..Y1+1600 name:Rim floor-z:L3+80
+stack s L1..L3 type:stair
+space /out outside:1
+boundary /L1..L3/s /out

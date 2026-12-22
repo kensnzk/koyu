@@ -5,9 +5,20 @@ mode: explanation
 
 # The bundled buildings
 
-Eight buildings ship with the repository, from a two-room minimum to a twin-tower redevelopment of 141,449 m² gross. **Every one of them passes `koyu check`.** In a notation where being able to read the drawing means you were able to write it, the examples are not an appendix — they are the entrance.
+The examples range, from a two-room minimum to a twin-tower redevelopment of 141,449 m² gross. **Every one of them passes `koyu check`.** In a notation where being able to read the drawing means you were able to write it, the examples are not an appendix — they are the entrance.
 
 They are roughly in order of difficulty and mostly build on one another. Each page is organised as "what this example shows **first**", a representative excerpt, and the questions worth putting to it with the answers that actually came back.
+
+## Grids, details and sheets
+
+Use the [joined library](joined-library.md) to follow a wall from its
+allocation through the section, the opening register and a revision.
+
+The [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum)
+connects three basement levels around a rectangular court with an elliptical roof opening. Its README
+pairs selected drawings with source excerpts, from the two grids to the
+section through a window sill. The installed package includes the same
+files under `examples/underground-museum/`.
 
 ## Scale
 
@@ -19,6 +30,7 @@ They are roughly in order of difficulty and mostly build on one another. Each pa
 | [basement](basement.md) | 86 lines / 1 file | 4 | 15 | 49 | 1,242.08 m² | — |
 | [mansion](mansion.md) | 192 lines / 1 file | 11 | 122 | 332 | 2,366.40 m² | 162.16 m² |
 | [tower](tower.md) | 453 lines / 9 files | 12 | 178 | 543 | 4,785.92 m² | 941.16 m² |
+| [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum) | 842 lines / 11 building files | 4 | 119 | 324 | 21,036.26 m² | 1,310.40 m² |
 | [complex](complex.md) | 646 lines / 10 files | 22 | 425 | 1,364 | 31,606.24 m² | — |
 | [twin](twin.md) | 1,220 lines / 11 files | 39 | 1,808 | 5,973 | 141,448.56 m² | 6,534.08 m² |
 
@@ -45,7 +57,7 @@ Whether a building fits in an LLM's context is settled there too. Measured with 
 
 ## Running them
 
-All eight are checked at once.
+This command checks the bundled buildings together.
 
 ```sh
 npm run check:examples
@@ -60,7 +72,7 @@ npx tsx src/cli.ts doors  examples/office.muro /L2/office /out
 npx tsx src/cli.ts plan   examples/office.muro -l L2 -o out/office-L2.svg
 ```
 
-**A green `check` does not mean the building works.** All `check` says is that what was written is not self-contradictory as data. Architectural verdicts come separately from [`koyu validate`](../reference/cli/validate.md) — all eight bundled buildings pass that too.
+`check` tests the consistency of the building data. Use [`koyu validate`](../reference/cli/validate.md) to assess the architectural rules that apply to the model.
 
 ## Where to start
 

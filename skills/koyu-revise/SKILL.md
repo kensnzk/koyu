@@ -1,6 +1,6 @@
 ---
 name: koyu-revise
-description: Change a building that already exists in muro without breaking what was already right — add a room, subdivide a dwelling, widen a corridor, add a storey, record what the site actually built, rename a space without orphaning references. Use this skill whenever someone hands you an existing `.muro` file and asks for a change — "この間取りに書斎を足して", "add a room to this plan", "部屋を分けたい", "make the corridor wider", "as-built を反映して", "rename this space" — and whenever a revision must keep the rest of the description intact. Do NOT use it for writing a building from scratch (that is koyu-author) or for judging whether a plan works (that is koyu-validate).
+description: Change existing muro buildings and compare their meaning and affected drawings. Use for layer edits, opening types, geometry revisions and 1.9 migration.
 ---
 
 # Changing a description that already exists
@@ -13,16 +13,90 @@ read in the language of composition rather than as text.
 So the loop is not write-then-check. It is **write, then prove**:
 
 ```sh
-# In the koyu repository:
-node dist/cli.js check revised.muro && node dist/cli.js diff original.muro revised.muro
-# Anywhere else:
-npx -p @kensnzk/koyu koyu check revised.muro && npx -p @kensnzk/koyu koyu diff original.muro revised.muro
+koyu check revised.muro && koyu diff original.muro revised.muro
 ```
 
 `diff` exits 0 when there is no difference, 1 when there is one, 2 when the
 input is broken. Read its output as the summary you will give the person: if a
 line appears there that you did not intend, the revision is wrong even though
 `check` is green.
+
+For an area edit, compare the removed and added area records under the
+space. For a window, check the opening name and changed fields such as
+`sill`. Confirm the affected pages with `sheet --diff`. A carried attribute
+can change without affecting any printed page. Survey changes appear
+under `origin` and `azimuth`.
+
+## Revising a shared detail
+
+Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use the local executable. In a checkout, build with `npm run build`
+and substitute `node dist/cli.js` for `koyu` from that directory.
+
+Save as `main.muro`. Copy to `next.muro` and change the point `H`
+from `1000,2200` to `1100,2200` there. Keep the asset reference.
+
+```muro
+muro 2.0.0
+name ReadingRoom
+grid X 0 3000 6000
+grid Y 0 4500
+level L1 0 h:3000 slab:200
+level R 4000 slab:200
+detail Leaf
+  elevation point L 0,0
+  elevation point H 1000,2200
+  bind opening width:H.x-L.x bottom:L.y top:H.y
+  elevation part frame metal L H.x,0 H 0,H.y
+  elevation line swing symbol 965,36 35,1100 965,2164
+asset D door detail:Leaf
+space /out outside:1
+space /L1/room room X1..X3 Y1..Y2
+boundary /L1/room /out
+  door D edge:S
+```
+
+```sh
+koyu check next.muro --json
+koyu diff main.muro next.muro --json
+koyu plan next.muro -l L1 -o next.svg
+```
+
+Check every use of `Leaf` and `D`. In a set, keep the before and
+after entries pointing at their respective sources. Run
+`koyu sheet before.muro --diff after.muro --json`, then
+`koyu sheet after.muro --check --json`. A sheet can keep its pixels
+when its cut misses the changed geometry. Review added and removed
+pages as well as changed pages. For a path edit check both neighbours,
+any `seg` intervals, attachment stations, roof edges and openings.
+For a curve, compare both grid endpoints, the local frame of each
+control point and the distance to every opening along the path.
+For a level edit, check the floor below, ceiling board, clearance,
+wall stations, roof underside and every hosted detail. Compare the
+cut that crosses the edit with a cut through an unchanged neighbour.
+Review literal notes separately from dimensions measured between points.
+An OPN11 requires checking the final bottom and head against the wall.
+
+## Adopting muro 2.0.0
+
+Start with the existing 1.9 entries. Compare the two readings before
+choosing which dimensions to preserve.
+
+```sh
+koyu migrate old.muro other.muro --json
+koyu migrate old.muro --drawings set.muro --json
+koyu migrate old.muro --drawings set.muro --keep-positions --json
+koyu migrate old.muro --keep-positions --patch > candidate.patch
+git apply --check candidate.patch
+```
+
+The first reading activates explicit sills and the winning type layer.
+The second moves old sills to `legacy.sill` across imported layers.
+If the winning type moves a placement or changes its dimensions, the
+preservation request fails. Recover the old placement value from the
+report, pin it locally if intended, and repeat. Review the patch on
+a copy before applying it. Recheck shared entries and the entire set.
+The command itself keeps the source files unchanged.
 
 ## Preserve station identity
 
@@ -168,6 +242,10 @@ before reaching for an edit.
   room, reached by an 800 door" — and name anything the change forced you to
   touch that the person did not ask about.
 
-The procedures behind each section, with worked runs, are in
-[docs/howto](../../docs/howto/index.md): `subdivide-a-unit`, `add-a-storey`,
-`connect-storeys`, `survive-a-rename`, `uncounted-divisions`, `write-as-built`.
+## MCP
+
+With `koyu-mcp` read `layers` before `write_layer`. Work on a
+recoverable copy. Pass the set as `file` to check affected cuts before
+saving a building layer. Inspect `written` and `ok` separately. Compare
+the earlier and revised entries using `diff` with `file` and `after`.
+For a drawing pair review `model` and `affected` together.

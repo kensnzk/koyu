@@ -1,0 +1,185 @@
+# ID  owner  keys. A dash represents a view without options.
+K01 muro version
+K21 muro namespace
+K02 muro.declarations asset axis azimuth band beam column drop foundation frame grid import level mode name origin over polygon space stack unit zone
+K01 muro.declarations koyu muro
+D01 muro.declarations detail
+G09 muro.declarations boundary
+G03 muro.declarations path
+G31 muro.declarations roof
+G02 muro.children area
+D19 muro.children attach
+D06 muro.children bind
+G10 muro.children bottom line top
+G16 muro.children ceiling floor
+G44 muro.children construction
+G43 muro.children flight landing
+D09 muro.children door window
+D05 muro.children elevation part plan section
+D08 muro.children match
+G31 muro.children face
+D14 muro.children group
+G31 muro.children surface outline
+G32 muro.children tolerance
+G33 muro.children lining
+G34 muro.children trim
+G35 muro.children hole
+D02 muro.children let
+D16 muro.children replace
+G12 muro.children seg
+K02 muro.children space
+D29 muro.children use
+K02 muro.edits + - =
+G04 muro.pathOperators arc
+G03 muro.pathOperators cubic
+D04 muro.marks dim note
+D03 muro.marks line
+D05 muro.marks part
+D02 muro.marks point
+G01 attributes.grid slope
+G25 attributes.frame at angle
+G17 attributes.space ceiling-z
+D07 attributes.space detail
+G01 attributes.space cell
+K02 attributes.space level w h use road daylight uid name floor spec
+G22 attributes.space outside
+G26 attributes.space void
+G17 attributes.space ceiling
+G40 attributes.space stair lift form turn entry flights landing riser tread
+G53 attributes.space ramp escalator lane slope
+G41 attributes.space arrival-at
+K02 attributes.zone name use site area uid
+G09 attributes.boundary type t edge name spec fire sound
+G23 attributes.boundary air h
+D09 attributes.opening detail w h name spec fire
+D13 attributes.opening style panels
+D14 attributes.opening scope
+D15 attributes.opening insert
+G08 attributes.opening at from-start from-end edge
+D11 attributes.opening swing
+D12 attributes.opening hinge
+D10 attributes.opening sill
+G02 attributes.area cell path
+G18 attributes.area ceiling-z floor-z
+K02 attributes.area floor name spec asset align-x align-y offset-x offset-y rotate
+K21 attributes.component w d plan-svg name category spec
+G12 attributes.seg w at from-start from-end edge name spec fire sound
+G31 attributes.roof level type eave-z high-z slope rise ridge-axis t
+G36 attributes.roof cover
+G29 attributes.beam level from to w d top
+G29 attributes.foundation type level from to at frame w d t top
+G29 attributes.section w d
+G29 attributes.column at frame d x y name spec
+G20 attributes.level h slab pitch underground
+K02 attributes.origin epsg easting northing elevation vertical
+D14 placements.opening scope
+D15 placements.opening insert
+K21 placements.boundary type
+K21 placements.roof type
+G36 placements.roof cover
+K21 placements.foundation type
+G40 placements.space stair
+K05 rows.boundary.line z
+D06 rows.bind_opening width bottom top
+D07 rows.bind_ceiling height
+D19 rows.boundary.attach at span scope room area edge corner roof member
+D27 rows.stair.attach at scope on side
+K07 rows.flight width risers
+K07 rows.landing z
+K07 rows.construction waist rail post wall curb clearance side
+D06 requiredFields.bind_opening width bottom top
+D07 requiredFields.bind_ceiling height
+D27 requiredFields.stair.attach at
+K07 requiredFields.flight width risers
+D20 joints.wall read bind replace
+D21 joints.floor read bind replace
+D22 joints.ceiling read bind replace
+D23 joints.roof read bind replace
+D24 joints.return read bind replace
+D25 joints.member read bind replace
+D26 joints.stair read bind replace
+S01 drawing version legacyVersion
+S04 drawing.languages ja en
+S01 drawing.commands drawing drawings import source
+S02 drawing.commands frame line viewport
+S03 drawing.commands field info revision
+S04 drawing.commands label language note text
+S05 drawing.commands background
+S06 drawing.sharedOptions box caption align
+S10 drawing.views.plan cut-width hatch grid-line dims details tags refs crop
+S11 drawing.views.section cut-width hatch grid-line dims details look crop refs levels
+S12 drawing.views.elevation frame details crop levels grid-line dims
+S13 drawing.views.index rows
+S14 drawing.views.finishes rows
+S15 drawing.views.parts rows
+S16 drawing.views.ceiling -
+S17 drawing.views.roof -
+S18 drawing.views.areas -
+S19 drawing.views.site -
+S20 drawing.views.interior face details
+S21 drawing.views.stair view flight step side details crop
+S22 drawing.views.detail for view
+S23 drawing.views.schedule details columns rows fields widths refs
+S07 drawing.cropAliases local wall-section
+S07 drawing.cropRules require exclude
+S05 drawing backgroundPage
+S22 drawing.choices.detailView plan section elevation
+S21 drawing.choices.stairView plan longitudinal cross
+S21 drawing.choices.stairSide left right
+S23 drawing.choices.schedule all typed untyped door window
+S10 drawing.choices.tags typed all none
+S20 drawing.choices.face N S E W
+S08 drawing.choices.grid-line centre solid dash
+S08 drawing.choices.hatch none solid diagonal
+S06 drawing.choices.align left centre right
+S08 drawing.choices.dims none overall chain both
+S08 drawing.choices.levels none storeys all
+S03 drawing.titles project office client author checked date status
+S03 drawing.revisionKeys revision issued change
+S03 drawing.frameFields number title scale page project office client author checked date status revision issued change
+S24 drawing.scheduleFields code front type name kind qty width height sill head style panels hinge swing spec fire detail wall levels rooms placements
+K01 canonical format
+K01 canonical.records.root format muro mode unit
+K02 canonical.records.root name origin azimuth grid frames axes levels roofs details assets paths polygons columns beams foundations zones spaces boundaries
+K02 canonical.records.levels h slab underground z
+K10 canonical.records.columns at attrs d frame levels sections size x y
+K02 canonical.records.spaces areas at attrs cell holes level type
+K04 canonical.records.spaces profiles
+K07 canonical.records.spaces stair
+K02 canonical.records.boundaries a air attrs between edge kind openings segs t
+D19 canonical.records.boundaries attachments
+K05 canonical.records.boundaries bottom line route stations top
+D09 canonical.records.openings at attrs detail edge h kind ref w
+D11 canonical.records.openings swing
+D12 canonical.records.openings hinge
+D15 canonical.records.openings insert
+D14 canonical.records.openings scope
+G12 canonical.records.segs at attrs edge w
+G25 canonical.nested.frames angle at names{axis} {axis}
+K02 canonical.nested.origin easting elevation epsg northing vertical
+G01 canonical.nested.grid X Y namesX namesY slopeY
+K02 canonical.nested.zones attrs
+D09 canonical.nested.assets attrs kind
+G29 canonical.nested.columns.sections d levels w
+G29 canonical.nested.beams d from level to top w
+G29 canonical.nested.foundations at d frame from level outline t to top type w
+G31 canonical.nested.roofs attrs eaveZ faces highZ level outline ridgeAxis rise slope surface thickness type
+G32 canonical.nested.roofs tolerance
+G33 canonical.nested.roofs lining
+G34 canonical.nested.roofs trim
+G35 canonical.nested.roofs holes
+G36 canonical.nested.roofs partial
+G34 canonical.nested.roofs.trim curve dy side
+K06 canonical.nested.roofs.lining gap t
+K03 canonical.nested.paths start steps
+K03 canonical.nested.paths.steps c1 c2 end kind via
+D01 canonical.nested.details joint rows
+G02 canonical.nested.spaces.areas at attrs cell path
+K04 canonical.nested.spaces.profiles floor ceiling
+D19 canonical.nested.boundaries.attachments area at corner detail edge label member roof room scope span
+K07 canonical.nested.spaces.stair attachments build parts
+K07 canonical.nested.stair.build clearance curb post rail side waist wall
+D27 canonical.nested.stair.attachments at detail label on scope side
+K07 canonical.nested.flight kind name path risers width
+K07 canonical.nested.flight.width mm riser
+K07 canonical.nested.landing kind name path z

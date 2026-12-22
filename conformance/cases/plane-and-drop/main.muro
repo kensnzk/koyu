@@ -1,0 +1,11 @@
+muro 2.0.0
+grid X 0 3000
+grid Y 0 4000
+level L1 0 h:3100 slab:150
+level R 4000 slab:180
+space /L1/a room X1..X2 Y1..Y2
+  floor X1,Y1,L1 X2,Y1,L1+300 X1,Y2,L1+80
+  ceiling X1,Y1,L1+2650 X2,Y1,L1+2850 X1,Y2,L1+2550
+  area X1..X2 Y1..Y2 name:drop ceiling-z:"Y1,L1+2450 Y2,L1+2300"
+space /out outside:1
+boundary /L1/a /out

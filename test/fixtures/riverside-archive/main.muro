@@ -1,0 +1,450 @@
+muro 2.0.0
+name RiversideArchive
+unit mm
+grid X 0 4200 9600 15600 19200 28800 32400 38400 43800 48000
+grid Y 0 12000 16500 24900
+
+level L1 0 h:2940 slab:450
+level L2 3600 h:3060 slab:280
+level L3 7500 h:3820 slab:360
+level L4 12300 h:3250 slab:360
+level L5 16400 h:3340 slab:300
+level R 20900 slab:320
+
+import ../../../assets/plan/library.muro
+zone /site site:1 name:RiversideArchive
+polygon /site -7800,-12100 56700,-8200 56700,28800 52600,32900 -7800,32900
+space /out outside:1 name:Outside
+
+# Only the chord ends use grid references. Local x is along the chord and y is to its left.
+path /river X1,Y1 cubic 2800,-4200 6800,-2400 X3,Y1 cubic 2800,2400 6800,-3000 X5,Y1 cubic 2800,3000 6800,3000 X6,Y1 cubic 2800,-3000 6800,2200 X8,Y1 cubic 2800,-2200 7200,-4800 X10,Y1
+path /mezzanine X5,Y2 cubic 2100,0 2300,-2600 4700,-2600 cubic 7100,-2600 7450,0 X6,Y2
+path /upper X5,Y2 cubic 1900,0 2800,-4000 5400,-4000 cubic 8000,-4000 7500,0 X6,Y2
+path /west X1,Y2 cubic 2400,0 2200,-1800 4800,-1800 cubic 7400,-1800 7200,0 X3,Y2
+path /east X6,Y2 cubic 1600,0 2900,-3150 5500,-3150 cubic 8100,-3150 8100,0 X8,Y2
+path /archive X3,Y2 cubic 2200,0 2800,-2100 4800,-2100 cubic 6800,-2100 7400,0 X5,Y2
+
+path /westArc X1,Y1 arc X1-1150,Y1+6000 X1,Y2
+path /eastBay X10,Y1 cubic 3100,-2750 8150,-1550 X10,Y2
+
+detail ReadingBay
+  let span 2200
+  let base 680
+  let joint base-220
+  let aFace -8
+  let aThick 5
+  let bFace 9
+  let bThick 6
+  let half host.half
+  let outside half+36
+  let inside half+19
+  plan point L 0,0
+  plan point R span,0
+  section point S 0,base
+  section point H 0,2380
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+
+  section point A -half,joint
+  section point B half,A.y
+  section point C -half,H.y+275
+  section point D half,C.y
+  section part edge substrate A B half,base-44 29,base-44 29,base-57 -half,base-57
+  section part lining finish half,joint inside,joint inside,base-30 half,base-30
+  section part cavity insulation -outside,joint -half,joint -half,base-57 -outside,base-57
+  section part carrier substrate -outside-36,joint -outside-18,joint -outside-18,base-80 -outside-36,base-80
+  section line layer membrane -outside-36,joint -outside-36,base-77 -outside-9,base-77 -outside+2,base-54 -2,base-54 -2,base-42
+  section part packing support -41,base-50 23,base-50 23,base-33 -41,base-33
+  section part return metal -outside-61,base-81 -outside-61,base-54 -64,base-41 -64,base-18 -61,base-18 -61,base-44 -outside-57,base-57 -outside-57,base-81
+  section part lip metal -60,base-32 -56,base-32 -56,base-6 -18,base-6 -18,base+18 -22,base+18 -22,base-2 -60,base-2
+  section part rail metal -56,base-32 46,base-32 46,base-1 24,base-1 24,base+19 20,base+19 20,base-6 42,base-6 42,base-28 -56,base-28
+  section part seat support -17,base-6 18,base-6 18,base S -17,base
+  part glassA glass
+    plan 0,aFace span,aFace span,aFace+aThick 0,aFace+aThick
+    section aFace,base aFace+aThick,base aFace+aThick,H.y aFace,H.y
+  part glassB glass
+    plan 0,bFace span,bFace span,bFace+bThick 0,bFace+bThick
+    section bFace,base bFace+bThick,base bFace+bThick,H.y bFace,H.y
+    elevation L.x,S.y R.x,S.y R.x,H.y L.x,H.y
+  elevation line frontReveal metal 28,base+15 span-28,base+15 span-28,H.y-15 28,H.y-15 28,base+15
+  elevation line seatEdge metal -19,base-20 span+19,base-20 span+19,H.y+32 -19,H.y+32 -19,base-20
+  elevation line topEdge metal -19,H.y span+19,H.y
+  elevation line bottomEdge metal -19,base span+19,base
+  elevation dim clearWidth glassB.p1 glassB.p2 -170
+  elevation dim clearHeight glassB.p1 glassB.p4 170
+  section part gasket rubber -18,base -18,base+15 arc -13,base+20 aFace,base+15 aFace,base
+  section part strip rubber 15,base 15,base+13 arc 17.5,base+15.5 20,base+13 20,base
+  section part board finish 50,base-29 inside+20,base-29 arc inside+25,base-24 inside+20,base-19 50,base-19
+  section line backing membrane 45,base-36 101,base-36 101,base-65 109,base-65
+  section part cap metal -45,H.y+32 -45,H.y-15 -41,H.y-15 -41,H.y+28 42,H.y+28 42,H.y-15 46,H.y-15 46,H.y+32
+  section part head substrate -half,H.y+44 half,H.y+44 D C
+  section part topInsulation insulation -outside,H.y+44 -half,H.y+44 -half,H.y+275 -outside,H.y+275
+  section part topPanel substrate -outside-36,H.y+61 -outside-18,H.y+61 -outside-18,H.y+275 -outside-36,H.y+275
+  section line headSeal membrane -outside-7,H.y+275 -outside-7,H.y+38 -38,H.y+38 -38,H.y+29
+  section part hood metal -outside-56,H.y+26 -outside-56,H.y+42 -47,H.y+42 -47,H.y+21 -50,H.y+21 -50,H.y+39 -outside-53,H.y+39 -outside-53,H.y+26
+  section part headSupport support -33,H.y+32 36,H.y+32 36,H.y+44 -33,H.y+44
+  section part headLining finish 46,H.y+31 inside,H.y+31 inside,H.y+44 46,H.y+44
+  section part cover finish half,H.y+44 inside,H.y+44 inside,H.y+275 half,H.y+275
+  section part topseal rubber -41,H.y-9 -8,H.y-9 -8,H.y+6 -41,H.y+6
+  section part spacer support 15,H.y-9 42,H.y-9 42,H.y+6 15,H.y+6
+  section line stop glass aFace,H.y H bFace+bThick,H.y
+  section replace wall edge.p1 edge.p2 head.p4 head.p3
+  section dim opening_height S H -outside-670
+  section dim substrate_width edge.p1 edge.p2 -48
+  section dim cover_width carrier.p1 edge.p1 -48
+  section dim return_depth return.p2 -64,base-54 130
+  section note label_a carrier.p3 -outside-105,base-170 "CladdingSupport"
+  section note label_b rail.p3 214,base+52 "Sill"
+  section note label_c glassB.p3 200,H.y-188 "InsulatedGlass"
+  section note label_d headLining.p3 214,H.y+96 "Head"
+  section note label_e gasket.p2 -131,base+353 "Gasket"
+
+  plan point FaceA -260,-half
+  plan point FaceB -260,half
+  match wall.faces FaceA FaceB
+  plan point FaceC span+260,-half
+  plan point FaceD span+260,half
+  plan part left substrate FaceA -34,-half -34,half FaceB
+  plan part right substrate span+34,-half FaceC FaceD span+34,half
+  plan part liningL insulation -260,-outside -34,-outside -34,-half -260,-half
+  plan part liningR insulation span+34,-outside span+260,-outside span+260,-half span+34,-half
+  plan line wrapL membrane -260,-outside-7 -25,-outside-7 -25,-60 -17,-60 -17,28
+  plan line wrapR membrane span+260,-outside-7 span+25,-outside-7 span+25,-60 span+17,-60 span+17,28
+  plan part jambL metal -19,-53 28,-53 28,-49 -15,-49 -15,39 28,39 28,43 -19,43
+  plan part jambR metal span+19,-53 span-28,-53 span-28,-49 span+15,-49 span+15,39 span-28,39 span-28,43 span+19,43
+  plan replace wall left.p1 left.p4 right.p2 right.p3
+  plan part spacerL rubber L 0,9 -7,9 arc -11.5,4.5 -7,0
+  plan part spacerR rubber R span,9 span+7,9 arc span+11.5,4.5 span+7,0
+  plan dim span_dim glassB.p1 glassB.p2 -254
+  plan dim wall_dim left.p1 left.p4 56
+  plan dim left_depth left.p3 0,half 61
+  plan note key_a jambL.p4 69,-137 "Jamb"
+  plan note key_b jambR.p5 span-142,91 "Depth"
+
+  group ceiling
+  section point datum host.half,host.ceiling
+  section part wallAbove substrate C D half,datum.y+260 -half,datum.y+260
+  section replace wall head.p4 head.p3 wallAbove.p4 wallAbove.p3
+  section part insulationAbove insulation -outside,H.y+275 -half,H.y+275 -half,datum.y+260 -outside,datum.y+260
+  section part facingAbove substrate -outside-36,H.y+275 -outside-18,H.y+275 -outside-18,datum.y+260 -outside-36,datum.y+260
+  section line sealAbove membrane -outside-7,H.y+275 -outside-7,datum.y+260
+  section part reveal finish half,H.y+275 inside,H.y+275 inside,datum.y datum
+  section part shade metal inside,datum.y-10 inside,datum.y+108 inside+194,datum.y+108 inside+194,datum.y-10 inside+190,datum.y-10 inside+190,datum.y+104 inside+4,datum.y+104 inside+4,datum.y-10
+  section part roll metal inside+69,datum.y+54 arc inside+109,datum.y+94 inside+149,datum.y+54 arc inside+109,datum.y+14 inside+69,datum.y+54
+  section line screen finish inside+69,datum.y+54 inside+69,datum.y-112
+  section part boardEdge finish inside+194,datum.y inside+684,datum.y inside+684,datum.y+15 inside+194,datum.y+15
+  section replace ceiling reveal.p4 boardEdge.p2
+  section part furring metal inside+214,datum.y+15 inside+214,datum.y+55 inside+264,datum.y+55 inside+264,datum.y+50 inside+219,datum.y+50 inside+219,datum.y+20 inside+264,datum.y+20 inside+264,datum.y+15
+  section part hanger support inside+230,datum.y+55 inside+238,datum.y+55 inside+238,datum.y+246 inside+230,datum.y+246
+  section line datumLine finish datum inside,datum.y
+  section dim recess shade.p2 shade.p3 88
+  section note shadeNote shade.p3 inside+379,datum.y+165 "ScreenBox"
+  section dim gap inside+194,H.y inside+194,datum.y -272
+
+detail Entry
+  let span 1800
+  let face host.half
+  plan point L 0,0
+  plan point R span,0
+  section point S 0,0
+  section point H 0,2350
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line axis metal L R
+  part leaf glass
+    plan 0,-9 span,-9 span,9 0,9
+    section -9,18 9,18 9,H.y-38 -9,H.y-38
+    elevation L.x,18 R.x,18 R.x,H.y-38 L.x,H.y-38
+  elevation line perimeter metal 0,0 span,0 span,H.y 0,H.y 0,0
+  elevation line meeting metal 895,18 895,H.y-38 905,H.y-38 905,18
+  elevation line pullLeft metal 795,900 795,1200
+  elevation line pullRight metal 1005,900 1005,1200
+  elevation line slideLeft symbol 650,460 250,460 335,515
+  elevation line slideRight symbol 1150,460 1550,460 1465,515
+  elevation dim leafWidth leaf.p1 leaf.p2 -160
+  elevation dim leafHeight leaf.p1 leaf.p4 160
+  elevation dim openingHeight perimeter.p1 perimeter.p4 340
+  plan dim openingWidth L R -180
+  section dim openingHeightCut S H 260
+  section part rail metal -face,0 face,0 face,5 20,5 20,12 -20,12 -20,5 -face,5
+  section line sill metal S 0,12
+  section part track metal -24,H.y-38 24,H.y-38 24,H.y -24,H.y
+  section part over base -face,H.y face,H.y face,H.y+200 -face,H.y+200
+  section line top metal H 0,H.y+12
+  section replace wall rail.p1 rail.p2 over.p4 over.p3
+  section part strip metal S face,0 face,-25 0,-25
+  section part topping finish face,0 640,0 640,-25 face,-25
+  section part base substrate 0,-25 640,-25 640,-360 0,-360
+  section replace floor strip.p1 topping.p2
+  section dim buildUp topping.p2 topping.p3 65
+  section note surface topping.p1 370,116 "FloorFinish"
+
+detail Quiet
+  section point datum 0,3120
+  section part lining finish datum 530,datum.y 530,datum.y+15 0,datum.y+15
+  section part back board 0,datum.y+15 530,datum.y+15 530,datum.y+27 0,datum.y+27
+  section part support metal 195,datum.y+27 195,datum.y+70 245,datum.y+70 245,datum.y+66 199,datum.y+66 199,datum.y+31 245,datum.y+31 245,datum.y+27
+  section part hanger metal 211,datum.y+70 219,datum.y+70 219,datum.y+260 211,datum.y+260
+  section dim depth lining.p1 back.p4 55
+  section note lower lining.p1 245,datum.y-50 "CeilingFinish"
+  bind ceiling height:datum.y
+
+import ./openings.muro
+
+# Riverfront rooms from west to east
+space /L1/a hall X1..X3 Y1..Y2 name:Bindery
+space /L1/b studio X3..X5 Y1..Y2 name:PrintWorkshop
+space /L1/c hall X5..X6 Y1..Y2 name:ExhibitionHall
+space /L1/d library X6..X8 Y1..Y2 name:ChildrensBooks
+  area X6+800..X8-800 Y1+2600..Y1+5900 name:Storytelling floor-z:L1+300
+  area X6+500..X8-500 Y1+1950..Y1+6250 name:AcousticCeiling ceiling-z:L1+2480
+space /L1/e studio X8..X10 Y1..Y2 name:ChildrensWorkshop
+space /L2/a void X1..X3 Y1..Y2 void:1 name:BinderyVoid
+space /L2/b library X3..X5 Y1..Y2 name:PaperArchive
+  floor X3,L2 X4,L2+250 X5,L2
+  area X3+3600..X3+6000 Y2-1500..Y2 name:Entrance2 floor-z:L2
+  ceiling X3,L2+2700 X4,L2+3400 X5,L2+2600
+space /L2/c void X5..X6 Y1..Y2 void:1 name:CentralVoid
+space /L2/d study X6..X8 Y1..Y2 name:Editing
+space /L2/e seminar X8..X10 Y1..Y2 name:LocalHistory
+space /L3/a library X1..X3 Y1..Y2 name:OpenStacks
+  area X1+1000..X1+2000 Y1+2800..Y1+3900 name:Shelf01 asset:SHELF rotate:90
+  area X1+1000..X1+2000 Y1+3900..Y1+5000 name:Shelf02 asset:SHELF rotate:90
+  area X1+3000..X1+4000 Y1+2800..Y1+3900 name:Shelf03 asset:SHELF rotate:90
+  area X1+3000..X1+4000 Y1+3900..Y1+5000 name:Shelf04 asset:SHELF rotate:90
+space /L3/b library X3..X5 Y1..Y2 name:Reading
+  area X3+1350..X3+3150 Y1+3800..Y1+4700 name:Desk01 asset:TABLE-RECT
+  area X3+1800..X3+2700 Y1+3200..Y1+3800 name:Seat01 asset:CHAIR
+  area X3+1800..X3+2700 Y1+4700..Y1+5300 name:Seat02 asset:CHAIR rotate:180
+space /L3/c void X5..X6 Y1..Y2 void:1 name:CentralVoid
+space /L3/d hall X6..X8 Y1..Y2 name:MediaHall
+  area X6+650..X8-650 Y1+5700..Y1+6900 name:Step1 floor-z:L3+150
+  area X6+650..X8-650 Y1+6900..Y1+8100 name:Step2 floor-z:L3+300
+  area X6+650..X8-650 Y1+8100..Y1+9300 name:Step3 floor-z:L3+450
+space /L3/e library X8..X10 Y1..Y2 name:FilmArchive
+  floor X8,L3 X9,L3+440 X10,L3+440
+  area X8+3600..X8+6000 Y2-1500..Y2 name:Entrance3 floor-z:L3
+  ceiling X8,L3+2900 X9,L3+4120 X10,L3+3500
+space /L4/a study X1..X3 Y1..Y2 name:Research
+space /L4/b hall X3..X5 Y1..Y2 name:MapGallery
+  floor Y1,L4+160 Y2-1500,L4 Y2,L4
+  ceiling Y1,L4+3260 Y1+6400,L4+3550 Y2,L4+3080
+space /L4/c gallery X5..X6 Y1..Y2 name:UpperGallery
+space /L4/d void X6..X8 Y1..Y2 void:1 name:MediaVoid
+space /L4/e study X8..X10 Y1..Y2 name:Recording
+space /L5/a library X1..X3 Y1..Y2 name:MapReading
+  floor X1,L5 X2,L5+320 X3,L5
+  area X1+3600..X1+6000 Y2-1500..Y2 name:Entrance5 floor-z:L5
+  ceiling X1,L5+3100 X2,L5+3820 X3,L5+3150
+space /L5/b void X3..X5 Y1..Y2 void:1 name:GalleryVoid
+space /L5/c library X5..X6 Y1..Y2 name:RiverRecords
+space /L5/d gallery X6..X8 Y1..Y2 name:Exhibitions
+space /L5/e library X8..X10 Y1..Y2 name:ReadingTerrace
+
+space /L1/spine hall X1..X10 Y2..Y3 name:Passage
+space /L2/spine gallery X1..X10 Y2..Y3 name:MezzanineGallery
+space /L3/spine gallery X1..X10 Y2..Y3 name:ReadingGallery
+space /L4/spine gallery X1..X10 Y2..Y3 name:MediaGallery
+space /L5/spine gallery X1..X10 Y2..Y3 name:Gallery
+
+space /L1..L4/sw stair X1..X2 Y3..Y4 stair:N form:return turn:R name:WestStair
+space /L1..L4/se stair X9..X10 Y3..Y4 stair:N form:return turn:L name:EastStair
+space /L5/sw stair X1..X2 Y3..Y4 name:WestStair
+space /L5/se stair X9..X10 Y3..Y4 name:EastStair
+space /L1..L5/wc toilet X2..X3 Y3..Y4 name:WCWest
+space /L1..L5/ec toilet X8..X9 Y3..Y4 name:WCEast
+space /L1..L4/v shaft X4..X5 Y3..Y3+3800 lift:1 name:WestEV
+space /L1..L4/w shaft X6..X7 Y3..Y3+3800 lift:1 name:EastEV
+space /L5/v shaft X4..X5 Y3..Y3+3800 name:WestEV
+space /L5/w shaft X6..X7 Y3..Y3+3800 name:EastEV
+space /L1..L5/va storage X4..X5 Y3+3800..Y4 name:Lobby
+space /L1..L5/wa storage X6..X7 Y3+3800..Y4 name:Preparation
+space /L1/west storage X3..X4 Y3..Y4 name:Supplies
+space /L1/mid lobby X5..X6 Y3..Y4 name:Reception
+space /L1/east office X7..X8 Y3..Y4 name:Office
+space /L2/west studio X3..X4 Y3..Y4 name:Prepress
+space /L2/mid seminar X5..X6 Y3..Y4 name:EditingClass
+space /L2/east office X7..X8 Y3..Y4 name:PrintRoom
+space /L3/west storage X3..X4 Y3..Y4 name:ClosedStacks
+space /L3/mid study X5..X6 Y3..Y4 name:QuietReading detail:Quiet
+space /L3/east office X7..X8 Y3..Y4 name:Librarians
+space /L4/west storage X3..X4 Y3..Y4 name:Collections
+space /L4/mid study X5..X6 Y3..Y4 name:Survey
+space /L4/east studio X7..X8 Y3..Y4 name:RecordingControl
+space /L5/west storage X3..X4 Y3..Y4 name:ExhibitStorage
+space /L5/mid seminar X5..X6 Y3..Y4 name:Seminar
+space /L5/east studio X7..X8 Y3..Y4 name:Restoration
+
+stack sw L1..L5 type:stair
+stack se L1..L5 type:stair
+stack v L1..L5 type:stair
+stack w L1..L5 type:stair
+boundary /L1/a /L2/a type:void
+boundary /L1/c /L2/c type:void
+boundary /L2/c /L3/c type:void
+boundary /L3/d /L4/d type:void
+boundary /L4/b /L5/b type:void
+
+boundary /L3/wc /L3/west t:180
+  line X3,Y3 cubic 2600,-1700 5600,1100 X3+1400,Y4
+  window WBay scope:opening insert:left name:Diagonal
+
+boundary /L1..L5/sw /L1..L5/spine type:open
+boundary /L1..L5/se /L1..L5/spine type:open
+boundary /L1..L5/v /L1..L5/spine t:220
+  door w:1250 h:2200 style:sliding at:0.55
+boundary /L1..L5/w /L1..L5/spine t:220
+  door w:1250 h:2200 style:sliding at:0.55
+boundary /L1..L5/wc /L1..L5/spine t:150
+  door D
+boundary /L1..L5/ec /L1..L5/spine t:150
+  door D
+boundary /L1..L5/west /L1..L5/spine t:180
+  door Pair
+boundary /L1..L5/east /L1..L5/spine t:180
+  door Pair
+boundary /L1..L5/west /L1..L5/va t:150
+  door D
+boundary /L1..L5/east /L1..L5/wa t:150
+  door D
+boundary /L1/mid /L1/spine type:open
+boundary /L2..L5/mid /L2..L5/spine t:190
+  door Pair at:0.27
+  door Pair at:0.73
+boundary /L1/a /L1/spine t:180
+  door Pair
+boundary /L2/a /L2/spine t:120 h:1200 air:1
+  line /west
+boundary /L3..L5/a /L3..L5/spine t:180
+  door Pair
+boundary /L1..L4/b /L1..L4/spine t:180
+  door Pair
+boundary /L5/b /L5/spine t:120 h:1200 air:1
+  line /archive
+boundary /L1/c /L1/spine type:open
+boundary /L2/c /L2/spine t:120 h:1200 air:1
+  line /mezzanine
+boundary /L3/c /L3/spine t:120 h:1200 air:1
+  line /upper
+boundary /L4..L5/c /L4..L5/spine t:180
+  door Pair
+boundary /L1..L3/d /L1..L3/spine t:180
+  door Pair at:0.22
+boundary /L4/d /L4/spine t:120 h:1200 air:1
+  line /east
+boundary /L5/d /L5/spine t:180
+  door Pair
+boundary /L1/e /L1/spine t:180
+  door Pair
+boundary /L2/e /L2/spine t:180
+  top L3-360
+  door Pair
+boundary /L3/e /L3/spine t:180
+  door Pair detail:Entry insert:right name:E3
+boundary /L4..L5/e /L4..L5/spine t:180
+  door Pair
+boundary /L2/a /L2/b t:120 h:1200 air:1
+boundary /L2..L3/b /L2..L3/c t:120 h:1200 air:1
+boundary /L2..L3/c /L2..L3/d t:220
+  window w:5500 h:1900 sill:750 style:curtain-wall panels:5
+boundary /L4/c /L4/d t:120 h:1200 air:1
+boundary /L4/d /L4/e t:200
+  window w:4500 h:2100 sill:850 style:curtain-wall panels:4
+boundary /L5/a /L5/b t:120 h:1200 air:1
+boundary /L5/b /L5/c t:120 h:1200 air:1
+boundary /L1/a /L1/b t:150
+  door Pair
+boundary /L1/d /L1/e t:150
+  door Pair
+boundary /L1/b /L1/c t:180
+  door Pair
+boundary /L1/c /L1/d t:180
+  door Pair
+
+# South wall shared by the occupied rooms and the atria
+boundary /L1..L5/a /out edge:S t:300
+  line /river
+  window w:8180 h:2400 sill:370 style:curtain-wall panels:7
+boundary /L1..L5/b /out edge:S t:300
+  line /river
+  window w:7700 h:2180 sill:600 style:curtain-wall panels:7
+boundary /L1/c /out edge:S t:300
+  line /river
+  door w:3000 h:2860 style:auto-double
+  window w:2450 h:2660 sill:200 at:0.182 panels:2 style:curtain-wall
+  window w:2450 h:2660 sill:200 at:0.818 panels:2 style:curtain-wall
+boundary /L2..L3/c /out edge:S t:300
+  line /river
+  window w:8400 h:3420 sill:160 style:curtain-wall panels:8
+boundary /L4..L5/c /out edge:S t:300
+  line /river
+  window w:8350 h:2570 sill:420 style:curtain-wall panels:8
+boundary /L1..L5/d /out edge:S t:300
+  line /river
+  window w:7600 h:2070 sill:690 style:curtain-wall panels:6
+boundary /L1..L5/e /out edge:S t:300
+  line /river
+  window w:8100 h:2370 sill:480 style:curtain-wall panels:7
+
+boundary /L1..L5/a /out edge:W t:280
+  line /westArc
+  window WBay scope:opening insert:right name:Arc
+  window w:2640 h:1900 sill:700 at:0.18
+  window w:2640 h:1900 sill:700 at:0.82
+boundary /L1..L5/e /out edge:E t:280
+  line /eastBay
+  window WBay scope:opening insert:left name:Curve
+  window w:2640 h:1900 sill:760 at:0.18
+  window w:2640 h:1900 sill:760 at:0.82
+boundary /L1..L5/spine /out edge:W t:280
+  window w:3400 h:2180 sill:480 style:curtain-wall panels:3
+boundary /L1..L5/spine /out edge:E t:280
+  window w:3400 h:2180 sill:480 style:curtain-wall panels:3
+boundary /L1..L5/sw /out edge:W t:280
+  window w:1850 h:1780 sill:850
+boundary /L1..L5/se /out edge:E t:280
+  window w:1850 h:1780 sill:850
+boundary /L1..L5/sw /out edge:N t:260
+  window w:2350 h:2350 sill:390 style:curtain-wall panels:2
+boundary /L1..L5/se /out edge:N t:260
+  window w:2350 h:2350 sill:390 style:curtain-wall panels:2
+boundary /L1..L5/west /out edge:N t:260
+  window w:3600 h:1100 sill:1550 style:curtain-wall panels:3
+boundary /L1..L5/east /out edge:N t:260
+  window w:4200 h:1800 sill:800 style:curtain-wall panels:4
+boundary /L1/mid /site/street edge:N t:280
+  door w:3200 h:2850 style:auto-double
+  window w:2250 h:2640 sill:210 at:0.172 style:curtain-wall panels:2
+  window w:2250 h:2640 sill:210 at:0.828 style:curtain-wall panels:2
+boundary /L2/mid /out edge:N t:260
+  window WBay insert:right name:N2
+  window w:1940 h:1700 sill:680 at:0.167
+  window w:1940 h:1700 sill:680 at:0.833
+boundary /L3/mid /out edge:N t:340
+  window WBay insert:right name:N3
+  window w:1940 h:1700 sill:680 at:0.167
+  window w:1940 h:1700 sill:680 at:0.833
+boundary /L4/mid /out edge:N t:300
+  window WBay insert:right name:N4
+  window w:1940 h:1700 sill:680 at:0.167
+  window w:1940 h:1700 sill:680 at:0.833
+boundary /L5/mid /out edge:N t:300
+  line X5,Y4 cubic 2800,480 6800,480 X6,Y4 z:L5
+  line X5,Y4-850 X6,Y4-850 z:R
+  top /roof/main
+  window WBay scope:opening insert:right name:Inclined
+  window w:1940 h:1700 sill:680 at:0.167
+  window w:1940 h:1700 sill:680 at:0.833
+
+roof /roof/main level:L5 t:320
+  tolerance 5
+  surface X1-2500,Y1-3900,R+150 X4-1000,Y1-3900,R+7800 X7+1000,Y1-3900,R-1800 X10+3000,Y1-3900,R+1750
+  surface X1-2500,Y2-5600,R+5200 X4-1000,Y2-5600,R+9400 X7+1000,Y2-5600,R+2700 X10+3000,Y2-5600,R+250
+  surface X1-2500,Y3+300,R-1100 X4-1000,Y3+300,R+1100 X7+1000,Y3+300,R+7300 X10+3000,Y3+300,R+5900
+  surface X1-2500,Y4+1600,R+950 X4-1000,Y4+1600,R+5700 X7+1000,Y4+1600,R+1800 X10+3000,Y4+1600,R+350
+  lining 220 45
+column 440 L1..L5 x:X3,X5,X6,X8 y:Y1,Y2,Y3
+column 400 L1..L5 x:X2,X4,X7,X9 y:Y3
+boundary /L1..L5/wc /out edge:N t:260
+boundary /L1..L5/ec /out edge:N t:260
+boundary /L1..L5/va /out edge:N t:260
+boundary /L1..L5/wa /out edge:N t:260
+space /site/street outside:1 name:NorthRoad

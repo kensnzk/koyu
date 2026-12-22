@@ -33,7 +33,7 @@ const ENTRIES: ReadonlyArray<readonly [subpath: string, source: string]> = [
 ];
 
 /** Data entries: not JavaScript, so they carry no module contract. */
-const DATA_ENTRIES = ["./examples/*", "./assets/*", "./syntax", "./package.json"];
+const DATA_ENTRIES = ["./examples/*", "./assets/*", "./schema.json", "./syntax", "./package.json"];
 
 test("package: exports declares exactly the module entry points plus the data entries", () => {
   assert.deepEqual(
@@ -51,6 +51,12 @@ test("package: every declared entry resolves to the source it claims", () => {
     assert.equal(entry.types, `${expected}.d.ts`, subpath);
     assert.ok(statSync(join(root, source)).isFile(), `${subpath} has no source at ${source}`);
   }
+});
+
+test("package: the notation dictionary resolves as data without loading the processor", () => {
+  assert.equal(pkg.exports["./schema.json"], "./src/schema.json");
+  assert.deepEqual(JSON.parse(readFileSync(new URL(import.meta.resolve("@kensnzk/koyu/schema.json")), "utf8")),
+    JSON.parse(readFileSync(join(root, "src/schema.json"), "utf8")));
 });
 
 test("package: each entry point is importable and exports at least one name", async () => {

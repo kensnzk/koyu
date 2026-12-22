@@ -25,6 +25,8 @@ import { Extent } from "./sheet.js";
 
 /** World mm, x east+ / y north+ / z up+. Plain numbers only. */
 export interface ScenePrism {
+  /** Upper XY ring by vertex when supplied. Otherwise the top uses ring. */
+  cap?: Pt[];
   /** counter-clockwise plan ring — the winding every Form outline has */
   ring: Pt[];
   /** underside z per vertex. `bottom.length === ring.length` */
@@ -32,7 +34,7 @@ export interface ScenePrism {
   /** upper z per vertex. `top.length === ring.length` */
   top: number[];
   /**
-   * True when every `bottom` is one number and every `top` is one number — a right prism.
+   * True when both faces are horizontal and corresponding vertices share XY.
    * **A fact about the numbers, not a hint about materials.** It is what lets a consumer take the
    * cheap extrude path and know when it must stitch a per-vertex buffer instead (a ramp, a flight).
    */
@@ -67,7 +69,7 @@ export type SceneSubject = FormSubject | "site" | "level";
 export type SceneRole =
   /** the air a space encloses, floor to ceiling */
   | "volume"
-  /** a space or the site read as a horizontal face (`bottom === top`) */
+  /** a zero-thickness floor or site face */
   | "plate"
   /** matter — a wall body, a column, a slab, a tread, a ramp, a leaf */
   | "body"
@@ -177,12 +179,15 @@ export function sceneOf(form: Form): Scene {
   const boundaries = new Map(form.boundaries.map((b) => [b.ref, b]));
   const openings = new Map(form.openings.map((o) => [o.ref, o]));
   const columns = new Map(form.columns.map((c) => [c.ref, c]));
-  const runs = new Map(form.runs.map((r) => [r.path, r]));
   const levelZ = new Map(form.levels.map((l) => [l.name, l.z]));
 
   // ---- the bodies, straight out of the one enumeration, in its order ----
   for (const body of formBodies(form)) {
     const solid = prism(body.poly, body.bottom, body.top);
+    if (body.cap) {
+      solid.cap = body.cap;
+      solid.level &&= body.cap.every((p, i) => p.x === body.poly[i]!.x && p.y === body.poly[i]!.y);
+    }
     switch (body.of) {
       case "space": {
         const s = spaces.get(body.ref);
@@ -264,13 +269,12 @@ export function sceneOf(form: Form): Scene {
         break;
       }
       case "run": {
-        const r = runs.get(body.ref);
         nodes.push({
           of: "run",
           role: "body",
           ref: body.ref,
           ...(body.kind !== undefined ? { kind: body.kind } : {}),
-          ...(r?.level !== undefined ? { level: r.level } : {}),
+          ...(body.level !== undefined ? { level: body.level } : {}),
           solid,
           facts: {},
         });
@@ -281,20 +285,29 @@ export function sceneOf(form: Form): Scene {
 
   // ---- the layers that are not bodies ----
 
+  // A profiled floor can vary inside a space. Reuse each resolved lower
+  // ring and its classification, including for a multi-room storey.
+  const shaped = form.storeys ?? form.profile;
+  if (shaped) for (const node of nodes.filter((n) => n.role === "volume" && !n.facts.outside)) {
+    const { ring, bottom } = node.solid!;
+    nodes.push({ ...node, role: "plate", solid: prism(ring, bottom, bottom) });
+  }
+
   // A space read as a face at its own floor, for a viewer that shows storeys as plates rather than
   // as air. `Form` derives no thickness for it, so it is a face and the consumer extrudes.
   for (const s of form.spaces) {
-    if (s.level === undefined) continue;
+    if ((shaped && !s.outside && !s.heightRegions) || s.level === undefined) continue;
     const z = levelZ.get(s.level);
     if (z === undefined) continue;
-    for (const piece of s.outline) {
+    const surfaces = s.heightRegions?.map(r=>({piece:r.poly, floor:r.floor})) ?? s.outline.map(piece=>({piece,floor:z}));
+    for (const {piece,floor} of surfaces) {
       nodes.push({
         of: "space",
         role: "plate",
         ref: s.path,
         ...(s.type !== undefined ? { kind: s.type } : {}),
         level: s.level,
-        solid: flat(piece, z, z),
+        solid: typeof floor === "number" ? flat(piece, floor, floor) : prism(piece, floor, floor),
         facts: facts({
           hollow: s.void,
           semiOutdoor: s.semiOutdoor,
@@ -319,7 +332,7 @@ export function sceneOf(form: Form): Scene {
       written: { boundary: b.boundary },
       pair: { a: b.a, b: b.b },
       line: {
-        points: [
+        points: form.storeys?.traces[form.boundaries.indexOf(b)]?.line ?? [
           { x: b.segment.x1, y: b.segment.y1 },
           { x: b.segment.x2, y: b.segment.y2 },
         ],

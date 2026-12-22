@@ -1,0 +1,208 @@
+suite	title
+client-outcomes	K11 K12 A migration reports the type, host, line, both endpoints and counts in both modes
+client-outcomes	K11 K12 The migration patch has both headers, every unchanged line, the window edge and the two exact edits
+client-outcomes	K15 K30 The requested ceiling owns exactly its definition, space and level
+client-outcomes	K16 K43 The sheet index retains language, ordered imports, scale and the view options
+client-outcomes	K17 A refused layer identifies the offending path class without creating a sibling or replacing a folder
+client-outcomes	K17 K42 A drawing edit reports its target and refuses each incompatible layer before writing
+client-outcomes	K17 Staging structural errors is opt in for 2.0 and remains the legacy default
+client-outcomes	K30 G31 The roof summary distinguishes a control surface from a flat cover and a point query requires a room
+client-outcomes	K30 K43 MCP reports the actual query point and a specific reason for each invalid selector
+client-outcomes	K30 K43 The MCP drawing tools return the specified cut, face and local replacement on the wire
+client-outcomes	K30 The room, opening, wall and roof records retain their own quantities and references
+client-outcomes	K41 Preflight locates wrong heights by room, subject, cut and slab kind
+client-outcomes	K41 Two parallel sloping solids meet without overlap and report a single height inside a penetration
+client-outcomes	K43 CLI identifies the incompatible selector and writes only the requested SVG
+client-outcomes	K43 D16 The CLI places the one selected window detail and writes the requested local language
+client-outcomes	S01 S03 S08 K16 The sheet reader preserves paper positions and identifies the invalid setting and row
+drawing-outcomes	D03 S11 S22 an oblique opening projects its true thickness and a repeated detail requires its host
+drawing-outcomes	G26 K65 K66 a stepped wall at a rail join leaves one continuous axis and two end posts
+drawing-outcomes	K27 S41 schedule placement errors identify either the missing declaration or the duplicate occurrence
+drawing-outcomes	K72 K73 S41 joint masks keep each slab and roof interval separate even on a reversed cut
+drawing-outcomes	S02 S03 S04 S24 S25 invalid view selections and leader conflicts identify the affected sheet and field
+drawing-outcomes	S02 S03 S04 shared sheets enforce individual view limits and all four frame line contacts
+drawing-outcomes	S02 S03 S11 S12 S24 plan cropping and section direction preserve sheet language, referenced fields and project
+drawing-outcomes	S02 S03 S23 S24 imported frame text reserves the same paper bounds on each page and the index reserves its numbers
+drawing-outcomes	S02 S04 title leaders from the tip to the final underline reject intersecting text in both declaration orders
+drawing-outcomes	S03 S07 S09 S25 S31 the entry reports exact source locations and the cut follows the requested side
+drawing-outcomes	S03 S23 S24 K34 a paginated schedule reserves its first and last numbers even when only the plan is selected
+drawing-outcomes	S05 S35 frame import rejects the precise off-paper endpoint, rotated block and DXF page selection
+drawing-outcomes	S05 S35 translated DXF circles and wrapped arcs keep exact endpoints and invalid entities identify the failed group
+drawing-outcomes	S05 S38 rotating the PDF page transforms the boxes of both filled and stroked glyphs in paper millimetres
+drawing-outcomes	S08 chain and overall witnesses use both axis origins and every level requires its value, sign and ordinate
+drawing-outcomes	S10 S22 S32 per-level detail filtering retains placed inserts and excludes unattached detail drawings
+drawing-outcomes	S10 S32 all tag anchors follow the edge normal and the crop contains the leader, origin and complete label
+drawing-outcomes	S10 S32 an east door swing excludes labels over its 900 by 900 swept box
+drawing-outcomes	S10 S32 anchor and leader clearances accept a tangent label and reject half a unit of intrusion
+drawing-outcomes	S11 S28 a crossing edge clips at its intersection and a stroke separates two faces with the same reference
+drawing-outcomes	S11 S28 section inserts at the midpoints of the cubic and circular walls project both limits of the clip and part
+drawing-outcomes	S14 S20 S24 a four-panel south window reverses in the interior and the segment finish retains the correct table cell
+drawing-outcomes	S18 the printed sampled value plus the signed correction equals the analytic cubic integral
+drawing-outcomes	S20 all four interior walls face the centre room and preserve the opposing floor and ceiling slopes
+drawing-outcomes	S21 G19 K41 every eastbound tread rises 2600/15 and covers 4400/14 in the profile, with a body on L1
+drawing-outcomes	S21 G40 lower slab and upper arrival determine the outer limits of the stair sheet
+drawing-outcomes	S21 S30 G42 G43 reversed stair widths, the first tread insert and the uphill spiral arrow use their own stations
+drawing-outcomes	S22 S37 collision of detail leaders is measured on the diagonal and on the horizontal extension
+drawing-outcomes	S22 S37 dimension witnesses, ticks and labels share the displaced baseline and never cross the measured segment
+drawing-outcomes	S22 S37 overlapping detail notes use both sides of the full shift range and keep the original leader tips
+drawing-outcomes	S22 the same 600 by 100 part on three projections keeps its local coordinates, material keys and sheet margins
+drawing-outcomes	S22 the two sweeps include only their own extrema and oblique reflection changes exactly one radius and the sweep
+drawing-outcomes	S23 S24 schedule pagination counts placements, preserves a four-panel front and rejects undersized cells
+drawing-outcomes	S23 S25 plan callouts follow the crop, signed cut and actual host centre and reserve their complete labels
+drawing-outcomes	S39 a detail panel preserves a common origin, both radii, arc flags, line endpoints and the closure of each part
+drawing-outcomes	S41 S11 the ceiling audit follows every height station of the moving wall on both sides of the detail
+drawing-outcomes	S41 S21 S22 preflight checks the stair rise and the label and witness span of the printed detail dimension
+drawing-outcomes	S41 opposite openings exclude separate floor intervals and arbitrary subdivisions conserve the remaining area
+drawing-outcomes	S41 the area allowance outside an opening replacement is one square millimetre per slab
+geometry-outcomes	D05 D06 The front diagonal uses the 1200 width, 1400 rise and floor elevation in either view
+geometry-outcomes	D11 D12 G11 Hinges and leaves follow the displaced wall at the chosen cut on perpendicular sides
+geometry-outcomes	D16 D17 Both faces of a straight aperture must intersect an oblique cut on a fitted storey
+geometry-outcomes	D17 A line through a jamb without both host faces at the sill preserves all four ordinary opening cuts
+geometry-outcomes	D17 A sloping floor 50 above the threshold identifies the misplaced connection in section
+geometry-outcomes	D17 A two millimetre extension outside the section clip remains along the sill and lintel
+geometry-outcomes	D17 D18 All four projected profiles and the clip follow the opening depth and the intermediate wall bend
+geometry-outcomes	D17 D18 Replacement conflicts identify the owner, exact source and wall or slab at the same cut
+geometry-outcomes	D18 The slab connections must span the complete 500 threshold and 580 lining
+geometry-outcomes	G01 G16 Sloping Y stations share one projection from the first X grid line
+geometry-outcomes	G03 G05 The subspan of a mixed chain keeps its arc length, signed segment area and endpoints
+geometry-outcomes	G03 G40 G43 K21 G57 Partial path, stair and attachment rows identify the missing input
+geometry-outcomes	G04 G06 G08 G12 G16 A named arc supplies one radius and station system to the room, segment, opening and profile
+geometry-outcomes	G06 G07 A component must lie wholly behind the inward arc at the room edge
+geometry-outcomes	G07 K46 Inconsistent curved area blocks the room, form and site measurements
+geometry-outcomes	G09 G11 G12 Faces stay normal to a displaced trace and meet both legs of its miter
+geometry-outcomes	G11 G17 Section depths and finish marks resolve separately on a crossing and on a coincident edge
+geometry-outcomes	G11 G37 Roof fitting preserves the two planes, facet numbers and source of every invalid joint
+geometry-outcomes	G12 G13 At each curved T the partition keeps two tangent faces until the return clears
+geometry-outcomes	G13 G37 A changing wall tilt cannot duplicate its projected material across a ridge
+geometry-outcomes	G13 G37 A return meeting a slope is divided where the underside reaches its neighbour's head
+geometry-outcomes	G14 G21 Only the foot of an inclined frame meets a raised floor and only its head meets the board
+geometry-outcomes	G19 G21 Height errors identify the rejected surface and the source line
+geometry-outcomes	G19 G23 A 150 mm cut clips the ramp but preserves the outdoor floor and guard endpoints
+geometry-outcomes	G19 Two inclined rings intersect the horizontal cut between the bottom and top vertices
+geometry-outcomes	G20 G21 A lowered upper floor leaves exactly one board on each side of its step
+geometry-outcomes	G21 The diagonal where a falling slab meets the ceiling board partitions both slopes
+geometry-outcomes	G27 G28 Two separate voids cut the board only over their own combined footprint
+geometry-outcomes	G27 K30 Two pieces touching at both ends keep separate contours at every orientation
+geometry-outcomes	G29 G37 A fitted column and two returns terminate independently under a rising roof
+geometry-outcomes	G31 G38 G39 The surface definition identifies missing controls, missing thickness and crossing branches
+geometry-outcomes	G34 K41 The ridge remains continuous across unequal trim fragments and stops at the eave or hole
+geometry-outcomes	G37 A wall widening in X and narrowing in Y meets the roof halfway up its authored rise
+geometry-outcomes	G38 G39 The overlapping skins of a folded roof keep matched cap vertices on every clipped cell
+geometry-outcomes	G40 G44 G54 Two named flights turn at 1670 with independent rise counts, rail stations and plan arrows
+geometry-outcomes	G46 G48 A repeated landing and a stair wider than its arc diameter fail on the responsible row
+geometry-outcomes	K30 S16 Interior stations combine only matching upper and lower rings and levels
+geometry-outcomes	K41 G11 A translating wall intersects the fixed block between the two contact elevations
+geometry-outcomes	K41 G11 G14 The opening audit checks the host, wall station, fitted trace and both vertical limits
+geometry-outcomes	K41 G11 The audit distinguishes a missing, duplicated, shifted and nonfinite room cut
+geometry-outcomes	K41 G16 G17 The last ceiling vertex and an extra platform on a flush area remain subject to the audit
+geometry-outcomes	K41 G17 G26 The audit rejects a shifted room floor, absent or inverted ceiling and slab in a void
+geometry-outcomes	K41 G17 Narrow, flush and raised local floors select their own finish at the centre of the cell
+geometry-outcomes	K41 G37 The scene inventory, room cap, roof face and roof solid are independently observable
+geometry-outcomes	K45 The site counts its yard and the union of floors while gross area counts each floor
+record-outcomes	D21 G19 a bound floor identifies its room and deciding attachment on the plan
+record-outcomes	D26 D27 G44 stair attachment faults distinguish the selected rail, side, joint and flight
+record-outcomes	D26 D27 G50 stair joint records locate a full width start, post centres, rail and curb on their own source lines
+record-outcomes	G01 G02 G16 parallel axes, a sloping plane and a rotated frame retain their projection coordinates
+record-outcomes	G04 G08 G12 a window wider than its chord fits by measured arc length
+record-outcomes	G17 G26 a void clips both faces of a sloping ceiling and leaves the far bay intact
+record-outcomes	G20 G21 G22 the plenum is limited only by a higher floor with an overlapping footprint
+record-outcomes	G40 G42 return stair arrows occupy the departing and arriving lanes at their own levels
+record-outcomes	G43 G44 G48 D26 construction and width constraints identify the stair and the authored row
+record-outcomes	G43 G44 a north flight turns east at 1670 and retains the two distinct slopes
+record-outcomes	G43 G48 G54 a variable flight and fixed landing retain the authored stations and their height
+record-outcomes	G43 G48 ascent stops at the fifth riser while descent follows each reversed flight
+record-outcomes	G43 G54 G57 a landing needs a closed perimeter and the full end of each adjoining flight
+record-outcomes	G43 G57 a return flight overlapping only the top left corner of the previous flight is refused
+record-outcomes	G44 D27 S33 the two rail offsets and four landing posts follow the exposed landing edges
+record-outcomes	G47 G48 a straight walk joins a circular flight between riser and half-going stations
+record-outcomes	G50 G61 spiral clearance and an obstructed exit identify the flight and the distinct causes
+record-outcomes	K03 K09 G12 named routes and unequal segment widths retain their canonical owners across permutations
+refusal-outcomes	D06 D14 D16 A misplaced or incompatible opening value identifies its declaration or placement
+refusal-outcomes	G01 G16 G29 The column section and incompatible ceiling axes retain their own line numbers
+refusal-outcomes	G11 K21 Wall station and attachment errors identify the responsible row and host
+refusal-outcomes	G19 G21 G23 Area syntax, profile extent and unsupported levels identify the owning declaration
+refusal-outcomes	K21 G03 G31 A path point, trim, tolerance or lining error belongs to the offending row
+sheet-outcomes	K61 G37 The fitted axonometric contains the top, soffit and four vertical edges of the shed
+sheet-outcomes	S08 S10 The plan reserves a centred name and area, with separate chains for the two grid directions
+sheet-outcomes	S11 S12 The window shows 8 mm glass in section, the whole pane in elevation and a separate room label
+sheet-outcomes	S16 The ceiling plan preserves both clear heights, the room name and both 4 m edges
+sheet-outcomes	S17 The shed rises 600 over 6400 and the fall arrow points south from its centre
+sheet-outcomes	S18 S19 Site edge midpoints, the room centroid and the totals stay in their own coordinate systems
+source-outcomes	D03 D05 D06 D14 D16 D17 malformed projections and cyclic bindings identify the responsible row
+source-outcomes	D03 D05 D34 D40 a host-dependent bulge determines the shared transverse extent at placement
+source-outcomes	D03 D05 both extrema and the projected chords of a cubic agree with its polynomial
+source-outcomes	D03 D05 major and minor arcs distinguish internal minima from the chord
+source-outcomes	D05 D19 D32 a folded projection and a negligible material area identify different owners
+source-outcomes	D05 a material collision names the two parts in the affected view only
+source-outcomes	D06 D07 D34 the reported coordinates, layer and placement identify each conflicting host
+source-outcomes	D06 D14 D16 D17 D18 opening anchors, seam edges and slab connections report the offending row
+source-outcomes	D06 D14 D17 D34 failed host reads identify both the window and the offending statement
+source-outcomes	D11 a south door swings around the east jamb in both directions
+source-outcomes	D14 D15 D16 D17 opening scope selects seams and the projected parts close the plan cut
+source-outcomes	D16 D17 D19 D28 a conflicting cut identifies the target and both replacement owners
+source-outcomes	D16 D39 paired windows leave a 20 mm strip until their seams meet or overlap
+source-outcomes	D16 D40 opening anchors and displaced leaf cuts retain the owner and original geometry
+source-outcomes	D19 D20 D21 D22 D23 D24 D25 jointly placed details distinguish hosts, datums and decision sources
+source-outcomes	D19 D20 D28 a local placement cannot replace a wall and invalid joint rows identify their instruction
+source-outcomes	D19 D20 D28 separate plan and section replacements preserve the intervening wall
+source-outcomes	D19 D20 a joint clips only the selected wall and mirrors its insert at fixed absolute heights
+source-outcomes	D19 D20 a missed wall and an empty replacement report distinct causes in each projection
+source-outcomes	D19 D24 D25 D30 attachment errors identify the label, source and missing selection
+source-outcomes	D19 D25 D30 joint expressions and material conflicts identify their dimension and placement
+source-outcomes	D19 D26 G43 attachment rows retain their own line and identify missing stair options
+source-outcomes	D19 D28 D32 replacement errors identify each part, placement, material target and view
+source-outcomes	D20 D21 D22 a leaning wall reads the actual floor underside and cannot supply an absent host
+source-outcomes	D20 D21 D28 floor decisions retain the placement and imported binding in both conflict orders
+source-outcomes	D20 D22 an off-centre attachment reads the ceiling on both faces of the board
+source-outcomes	D20 D22 the ceiling top reaches a wall bend without using the slope above it
+source-outcomes	D21 D22 D28 a joint conflicts with the existing floor profile, patch or ceiling at the competing source
+source-outcomes	D29 D31 D34 shared parts supply plan and floor seams in their declared views
+source-outcomes	D32 D38 a double crossing and an absent offset identify the selected curved station
+source-outcomes	G02 G18 K04 authored profile lines and the area arc retain the specified coordinates
+source-outcomes	G07 G08 the door reports both penetrations at its own line in floor then ceiling order
+source-outcomes	G10 G11 only one panel owns a cut through their shared horizontal seam
+source-outcomes	G11 D19 D20 a fifth of the rise shifts each section vertex along the leaning wall
+source-outcomes	G20 G21 D21 a lowered floor reports the named area, reference rooms and excess at the floor line
+source-outcomes	K02 K74 imports retain the first occurrence of a layer and report only the survey edit
+source-outcomes	K02 column order changes rank in both directions and selects the first column at X2
+source-outcomes	K03 G11 a named upper station retains its source and both offset faces follow its tangent
+source-outcomes	K03 K05 G10 named paths and inline routes preserve both limits and every station
+source-outcomes	K06 G31 G32 roof tolerance edits preserve all seven control columns and all four rows
+source-outcomes	K11 K38 D09 opening edits retain positive dimensions and reject bad settings at their own line
+source-outcomes	K21 D09 invalid boundary and opening type values identify the supplied and required values
+source-outcomes	K21 K28 a fresh import exposes all readable and writable joint fields and each closed row domain
+stair-print-outcomes	G40 G44 S21 the absolute positions of both floors, datum strokes and every nosing survive frame rotation
+stair-print-outcomes	G40 S21 the return stair shows separate 2200 and 2500 entries, its landing, both rises and the upper datum
+stair-print-outcomes	G43 S21 two developed flights with unequal rises join at the 1670 level across an 800 landing break
+stair-print-outcomes	S20 interior stations project the front and both ends of the opening onto the south wall
+stair-print-outcomes	S21 S26 G42 the spiral transfers at the eleventh riser and develops the entire 450 degree centre line
+stair-print-outcomes	S21 S30 S33 the two longitudinal cuts preserve opposing run origins, waist and rail positions
+storey-outcomes	G03 G05 G12 G16 G17 G29 The cubic wall retains its controls, profile, segment width and local ceiling area
+storey-outcomes	G07 G11 G37 A failed perimeter stays diagnosable and a named wall head resolves to the selected path
+storey-outcomes	G10 G11 G16 A halfway station on a triangular wall carries half the end displacement
+storey-outcomes	G10 G11 G17 The drop boundary divides the room at x = 3000 and follows the inclined wall
+storey-outcomes	G10 G13 G28 Two ceiling returns around a double height corner share the 18 by 18 intersection once
+storey-outcomes	G10 G14 G15 A 62 wide slot has two 30 jambs and a two millimetre pane following the inclined wall
+storey-outcomes	G10 G17 A drop loses plenum only where the floor of the upper storey is lowered
+storey-outcomes	G10 G26 A full rectangular void above an outward bow exposes the underside only over the bow
+storey-outcomes	G10 G37 The wall below a window remains intact when its head crosses a pitched roof
+storey-outcomes	G11 G16 G33 The displaced wall meets the lining plane and keeps the independent floor datum
+storey-outcomes	G11 G37 A point just inside the projected chord keeps its interior barycentric coordinates
+storey-outcomes	G11 K41 Two moving material edges overlap only between the quadratic roots at heights 6000 and 9000
+storey-outcomes	G13 G28 G42 G56 The open stair side closes the ceiling gap and guards only the first flight
+storey-outcomes	G13 K56 A one millimetre difference in thickness decides both corners independent of declaration order
+storey-outcomes	G13 K56 Equal widths use the earlier centre line even when the end coordinates differ by one
+storey-outcomes	G13 K56 Joined panels retain the endpoint tolerance and the full height of each cut
+storey-outcomes	G21 G36 K41 The geometry audit identifies missing roofs and reports each bad slab kind or colliding pair once
+storey-outcomes	G26 G28 A full opening retains one void symbol on each plan up to the sloping wall head
+storey-outcomes	G31 G32 G35 A quadratic roof meets the requested sampling tolerance and excludes a square opening
+storey-outcomes	G31 G33 Complete overhead coverage projects the outer rim once and preserves the following ceiling gap
+storey-outcomes	G33 G34 A trimmed gable keeps the western and eastern pitches and their respective projected areas
+storey-outcomes	G34 Trimming 100 from the west eave leaves a continuous rectangular rim
+storey-outcomes	G36 G37 A half roof cuts only the western returns and leaves the exposed half at the upper datum
+storey-outcomes	G38 The folded roof projects to a square from minus 1000 to 8000 on both axes
+storey-outcomes	G48 G49 G59 G61 The spiral rim has a continuous 70 wide guard from step 11 with no rail across the exit
+storey-outcomes	G49 G54 K41 The stair audit distinguishes a clear spiral opening and a tread raised by one
+storey-outcomes	K56 A continuous wall cuts the leg at its face and a wall ending before the leg leaves it untouched
+storey-outcomes	K56 The final Y coordinate resolves a tie between a horizontal wall and a diagonal wall
+storey-outcomes	K56 The fitted return stops at the end of its 1100 high neighbour

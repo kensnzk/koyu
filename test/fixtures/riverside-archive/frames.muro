@@ -1,0 +1,39 @@
+drawing 1.0.0
+frame A3 420,297
+  viewport 14,14 392,244
+  line 9,9 411,9 411,288 9,288 9,9
+  line 9,263 411,263
+  line 130,263 130,288
+  line 290,263 290,288
+  line 333,263 333,288
+  line 362,263 362,288
+  label project 14,270 2.6
+  label title 135,270 2.6
+  label scale 295,270 2.6
+  label page 338,270 2.6
+  label number 367,270 2.6
+  field project 14,281 5.2
+  field title 135,281 5.2
+  field scale 295,281 5
+  field page 338,281 5
+  field number 367,281 6
+
+frame A2 594,420
+  viewport 14,14 566,350
+  line 9,9 585,9 585,411 9,411 9,9
+  line 9,386 585,386
+  line 198,386 198,411
+  line 351,386 351,411
+  line 447,386 447,411
+  line 506,386 506,411
+  line 535,386 535,411
+  label project 203,393 2.6
+  label title 356,393 2.6
+  label scale 452,393 2.6
+  label page 511,393 2.6
+  label number 540,393 2.6
+  field project 203,405 5.2
+  field title 356,405 5.2
+  field scale 452,405 5
+  field page 511,405 5
+  field number 540,405 6

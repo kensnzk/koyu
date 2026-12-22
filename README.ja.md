@@ -15,7 +15,7 @@
 - **[docs/start/](docs/start/index.md)** — チュートリアル。一室から二階建てまで30〜45分。**koyu を初めて書くならここから**
 - **[docs/why/](docs/why/index.md)** — 解説。なぜ空間が一次要素か、なぜ壁は関係か、なぜ形は一意でなければならないか
 - **[docs/howto/](docs/howto/index.md)** — 手順。目的から引くものと、症状から引くもの
-- **[docs/reference/](docs/reference/index.md)** — 規範。[.muro の全構文](docs/reference/muro/index.md)・[診断65コード](docs/reference/diagnostics/index.md)・[判定15規則](docs/reference/validate/index.md)・[CLI](docs/reference/cli/index.md)・[MCP](docs/reference/mcp/index.md)・[API](docs/reference/api/index.md)・[導出される形](docs/reference/form/index.md)・[正準JSON](docs/reference/json/index.md)
+- **[docs/reference/](docs/reference/index.md)** — 規範。[.muro の全構文](docs/reference/muro/index.md)・[診断コード](docs/reference/diagnostics/index.md)・[判定規則](docs/reference/validate/index.md)・[CLI](docs/reference/cli/index.md)・[MCP](docs/reference/mcp/index.md)・[API](docs/reference/api/index.md)・[導出される形](docs/reference/form/index.md)・[正準JSON](docs/reference/json/index.md)
 - **[docs/decisions/](docs/decisions/)** — ADR。なぜそう決めたか、何を棄却したか
 - **[AGENTS.md](AGENTS.md)** — このリポジトリで作業するLLMエージェントの入口
 

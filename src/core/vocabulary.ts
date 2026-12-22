@@ -1,3 +1,4 @@
+import { ROW_FIELDS } from "./row-fields.js";
 // koyu core — 属性の台帳 (docs/reference/muro/attributes.md の写しであり、実装の唯一の出所)
 //
 // # 属性の三層 (docs/reference/scope.md)
@@ -170,9 +171,16 @@ export function isNamespaced(key: string): boolean {
  * 「その要素にそのキーを書いてよい」という事実そのものが契約だからである。
  */
 export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
+  ...Object.fromEntries(Object.entries(ROW_FIELDS).map(([owner, fields]) => [
+    owner, Object.fromEntries(Object.entries(fields).map(([key, rule]) => [
+      key, Array.isArray(rule) ? { ...structure(), of: [...rule] } : structure(),
+    ])),
+  ])),
   grid: { slope: structure() },
   frame: { at: structure(), angle: structure() },
   space: {
+    "ceiling-z": free(),
+    detail: free(),
     // 構造 — parse が持ち上げる
     cell: structure(), // Room perimeter at grid intersections.
     level: structure(), // 所属レベルの明示 (メゾネット)
@@ -257,6 +265,9 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
   },
 
   opening: {
+    detail: structure(),
+    scope: structure(),
+    insert: structure(),
     // 構造 — parse が持ち上げる
     w: structure(),
     h: structure(),
@@ -272,13 +283,17 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
     panels: num(), // explicit equal panel count for a curtain wall
     name: free(), // unique within the boundary: the opening's identity key
 
+    sill: free(), // Opening bottom in 2.0, carried in earlier versions.
     // Carried.
-    sill: carry(), // window sill height
     spec: carry(),
     fire: carry(),
   },
 
   area: {
+    cell: structure(),
+    path: structure(),
+    "ceiling-z": free(),
+    "floor-z": free(),
     floor: carry(),
     name: free(),
     spec: carry(),
@@ -317,7 +332,7 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
 
   roof: {
     level: structure(), type: structure(), "eave-z": structure(), "high-z": structure(),
-    slope: structure(), rise: structure(), "ridge-axis": structure(), t: structure(),
+    slope: structure(), rise: structure(), "ridge-axis": structure(), cover: structure(), t: structure(),
   },
   beam: { level: structure(), from: structure(), to: structure(), w: structure(), d: structure(), top: structure() },
   foundation: { type: structure(), level: structure(), from: structure(), to: structure(), at: structure(), frame: structure(), w: structure(), d: structure(), t: structure(), top: structure() },
@@ -357,12 +372,13 @@ export const ATTR_LEDGER: Record<string, Record<string, AttrSpec>> = {
 
 /** その要素で、名前空間なしに書いてよいキーか */
 export function known(elem: string, key: string): boolean {
-  return ATTR_LEDGER[elem]?.[key] !== undefined;
+  return attrSpec(elem, key) !== undefined;
 }
 
 /** その要素・そのキーの契約 (無ければ undefined) */
 export function attrSpec(elem: string, key: string): AttrSpec | undefined {
-  return ATTR_LEDGER[elem]?.[key];
+  const fields = Object.hasOwn(ATTR_LEDGER, elem) ? ATTR_LEDGER[elem] : undefined;
+  return fields && Object.hasOwn(fields, key) ? fields[key] : undefined;
 }
 
 /** Door and window assets use the opening ledger unchanged. */

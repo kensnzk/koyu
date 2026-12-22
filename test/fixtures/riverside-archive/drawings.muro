@@ -1,0 +1,43 @@
+drawing 1.0.0
+source ./main.muro
+import ./templates/frames.muro
+import ./frames.muro
+
+drawing A-101 Bottom "Level 3   /   Floor plan"
+  plan L3 1/150 details:WBay,Pair tags:typed
+
+drawing A-201 A3 "Section   /   X5 + 4800"
+  section X5+4800 1/150 look:W details:WBay
+
+drawing A-301 A3 "South elevation"
+  elevation S 1/160
+
+drawing A-501 Bottom "Opening schedule   /   Assigned types"
+  schedule typed 1/30 columns:4
+
+drawing A-502 A3 "Opening schedule   /   Unassigned"
+  schedule untyped 1/125 columns:4 rows:2
+
+drawing A-601 A3 "N3   /   Jamb, head and front"
+  detail ReadingBay 1/25 for:N3
+
+drawing A-602 A3 "E3   /   Entry"
+  detail Entry 1/20 for:E3
+
+drawing A-203 A3 "Section   /   Y2 - 2400"
+  section Y2-2400 1/160 look:N details:Pair,D,WBay
+
+drawing A-302 A3 "North elevation"
+  elevation N 1/160 details:WBay
+
+drawing A-603 A3 "Opening elevations"
+  detail Entry 1/15 for:E3 view:elevation box:0,0,182,244 caption:E3
+  detail ReadingBay 1/20 for:N3 view:elevation box:190,0,202,244 caption:N3
+
+drawing A-503 A3 "Opening schedule   /   Dimensions"
+  schedule typed 1/75 rows:4 fields:code,front,type,detail,width,height,sill,head,wall,qty,levels widths:29,46,29,35,23,23,23,23,56,20,85
+
+drawing A-504 A2 "Opening plan and schedule"
+  plan L3 1/200 tags:typed box:0,0,312,350 caption:L3
+  schedule typed 1/50 columns:2 rows:2 box:322,0,244,350 caption:Schedule
+  text "Opening codes refer to the complete building schedule." 14,376 3.5

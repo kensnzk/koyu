@@ -1,0 +1,13 @@
+{
+  "/runs/0/z0": 0,
+  "/runs/0/z1": 3750,
+  "/runs/0/rise": 3750,
+  "/runs/0/parts/2/z0": 1670,
+  "/runs/0/parts/2/z1": 3750,
+  "/joints/0/ref": "/L1/s#edge.G.1",
+  "/joints/0/values/riser": 208,
+  "/joints/0/datum": 1878,
+  "/joints/0/shapes/0/id": "Facing",
+  "/joints/0/shapes/0/material": "stone",
+  "/joints/0/shapes/0/segments/1/end": {"x": 20, "y": 90}
+}

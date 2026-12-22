@@ -19,9 +19,10 @@ An exploration of text-native architectural description with **space as the prim
 - **[docs/reference/](docs/reference/index.md)** — the normative reference: [every `.muro` word](docs/reference/muro/index.md), [the diagnostics](docs/reference/diagnostics/index.md), [the verdicts](docs/reference/validate/index.md), [the CLI](docs/reference/cli/index.md), [the MCP server](docs/reference/mcp/index.md), [the API](docs/reference/api/index.md), [the derived form](docs/reference/form/index.md), [canonical JSON](docs/reference/json/index.md).
 - **[AGENTS.md](AGENTS.md)** — the entry point for LLM agents working in this repository.
 
-One room is written like this. Four lines, and it is a complete file.
+This is a complete building entry.
 
 ```muro
+muro 2.0.0
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -30,13 +31,14 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-`koyu plan` produces the floor plan. Not one wall is drawn — there is a space, but not one boundary.
+`koyu plan` draws the walls along the relation between the room and the exterior.
 
 ![Plan of a single room](docs/img/start-01-one-room.svg)
 
-Add one more `space` line. Change nothing else.
+Extend the grid and add the adjacent room with its exterior relation.
 
 ```muro
+muro 2.0.0
 grid X 0 3600 5400
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -55,7 +57,7 @@ A two-story office — corridor, core, offset walls off the grid lines, stairs/e
 
 ![Office level 1 plan](docs/img/office-L1.svg)
 
-A 10-story double-loaded apartment building — 43 units, elevator + exterior stair, roof, unit type A with its interior layout — is **187 lines** ([examples/mansion.muro](examples/mansion.muro)). The typical floor is written once and the span `/L2..L9/A` expands it across eight floors (ADR-0004). An L-shaped living room is a union of rectangles; units are `zone`s (counted aggregation), so subdividing a unit into rooms never loses the language of net area (ADR-0005). A double-height void is a vertical boundary of `type:void` — even the absence of a floor is written as a boundary (ADR-0006). `doors` answers "how many doors from the 9th-floor living room to the street"; `light` gives a first-pass check of the 1/7 daylighting ratio for habitable rooms.
+A 10-story double-loaded apartment building — 43 units, elevator + exterior stair, roof, unit type A with its interior layout — is written in [examples/mansion.muro](examples/mansion.muro). The typical floor is written once and the span `/L2..L9/A` expands it across eight floors (ADR-0004). An L-shaped living room is a union of rectangles; units are `zone`s (counted aggregation), so subdividing a unit into rooms never loses the language of net area (ADR-0005). A double-height void is a vertical boundary of `type:void` — even the absence of a floor is written as a boundary (ADR-0006). `doors` answers "how many doors from the 9th-floor living room to the street"; `light` gives a first-pass check of the 1/7 daylighting ratio for habitable rooms.
 
 ![Apartment typical floor plan](docs/img/mansion-L5.svg)
 
@@ -65,16 +67,34 @@ A building can also be written as a set of files and composed — additive layer
 
 ## Getting started
 
-1. **Install.** Clone this repository and run `npm install`.
-2. **Write the four lines above** into `first.muro`, then run `npx tsx src/cli.ts check first.muro` and `npx tsx src/cli.ts plan first.muro -o out/first.svg`.
-3. **Read a bundled example.** `npx tsx src/cli.ts check examples/two-rooms.muro` prints `✔ Consistent — 3 spaces / 3 boundaries`; `stats`, `graph`, and `doors` answer about the same file.
+Use Node.js 22 or later. Build this checkout for muro 2.0.0 and
+[drawing 1.0.0](docs/reference/drawing.md). Verify the local reader
+before changing any 1.9 entry with [migrate](docs/reference/cli/migrate.md).
 
-`grid` and `level` must be declared before anything that refers to them, and the type (`room`, the second positional word) is required; everything else — the `koyu` version line, `unit`, `name`, heights — is optional. From here, [docs/start/](docs/start/index.md) is a managed path from this one room to a two-storey house with per-floor plans, a circulation check, and a daylight check.
+```sh
+npm ci
+npm run build
+node dist/cli.js --version
+node dist/cli.js check examples/joined-library/main.muro
+node dist/cli.js sheet examples/joined-library/drawings.muro --check --json
+node dist/cli.js sheet examples/joined-library/drawings.muro -o out/library
+```
+
+The [joined library exercise](docs/examples/joined-library.md) connects
+rotated and main grids across three levels. It combines curved walls,
+an atrium, sloping surfaces, separate roofs, local joints and a typed
+door register. The drawing file chooses views, detail inserts, frames,
+language and scale. The building supplies their geometry and dimensions.
+[PDF output](docs/reference/cli/sheet.md) needs Python with PyMuPDF and
+Chrome or Chromium. For a single room start with the [tutorial](docs/start/index.md).
+
+The [underground museum](examples/underground-museum/README.md) pairs
+plans, sections and details with the source for the curved galleries,
+the rotated sculpture wing and the court windows.
 
 ## Usage
 
 ```sh
-npm install
 npm test
 
 npm run koyu -- check examples/two-rooms.muro        # consistency check
@@ -97,21 +117,18 @@ npm run koyu -- site   examples/tower/main.muro      # showcase: polygon site, t
 
 ## LLM connection
 
-`koyu-mcp` is a zero-dependency MCP server over stdio (ADR-0012): an LLM agent reads the building (`layers`), edits it (`write_layer`), and `check` acts as the build gate — errors come back with layer:line provenance. `doors` / `light` / `site` / `stats` are the same description read different ways. The whole 4,786m² showcase is 8,099 tokens as source (measured; IFC4 is 14x, IFCX 25x — see [examples/comparison/](examples/comparison/README.md)), so a whole building fits in one context with room to work.
-
-Registering it is one line (`claude mcp add koyu -- npx -p @kensnzk/koyu koyu-mcp`). Setup for Claude Code, Claude Desktop, and other clients, plus the standard loop, is in [docs/howto/install-mcp.md](docs/howto/install-mcp.md).
-
-The MCP server and the CLI are the half that *judges*; the knowledge for working in muro ships separately as agent skills, loaded locally by the client so they cost nothing per call — [koyu-author](skills/koyu-author/SKILL.md) writes muro, [koyu-validate](skills/koyu-validate/SKILL.md) judges a building and explains what the findings name, [koyu-revise](skills/koyu-revise/SKILL.md) changes one without breaking the rest. One skill per question the processor answers; what building to write is not one of them. Installation (Claude Code, Claude.ai, Claude Desktop) is in [skills/README.md](skills/README.md).
+Start the local stdio server with `node dist/mcp.js`. See the
+[client setup](docs/howto/install-mcp.md) and [tool contracts](docs/reference/mcp/index.md).
+The [agent skills](skills/README.md) cover authoring, drawing, revision
+and validation. Install each folder separately from the processor.
 
 ## Layout
 
-The documentation lives in [docs/](docs/index.md) — tutorial, explanations, how-to, and the normative reference (the notation, diagnostics, verdicts, CLI, MCP, API, the derived form, canonical JSON). **That tree is authoritative**; ADRs in [docs/decisions/](docs/decisions/) record why each decision was made and are never amended, so they are history rather than current truth. The implementation is ~7,500 lines in src/ (parser, graph, checks, plan generation, CLI, MCP server), tests in test/. The same two rooms written three ways (this notation, IFC4, IFCX) is in [examples/comparison/](examples/comparison/README.md).
-
-## Technical stance
-
-TypeScript, zero runtime dependencies. When BIM/IFC tooling is needed, ThatOpen's OSS (web-ifc, @thatopen/components) is used. IFC_samples/ is a sample corpus for one-way IFC import (M5) and is kept out of git (third-party files; not redistributed).
-
-This is an exploration. It is not aimed at commercialization; it builds no authoring tool, abandons round-trip compatibility, and restricts itself to orthogonal grids.
+`src/core` interprets the model, `src/draw` prepares the graphics and
+`src/validate` runs optional assessments. The [Form reader](docs/reference/form/index.md#reading-solid-geometry)
+exposes the bodies used in sections and 3D. The [Node API](docs/reference/api/index.md#drawing-sets)
+can check drawing sets and compare revisions in memory. The TypeScript
+processor has zero runtime dependencies.
 
 ## The name
 

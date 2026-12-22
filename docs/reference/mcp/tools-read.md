@@ -37,9 +37,27 @@ not confirmed enclosed floor area.
 | `file` | yes | The entry `.muro` path |
 | `by` | no | Attribute keys to group indoor floor area by. **There is no default key**: omit it and nothing is grouped |
 
+`design` summarises the declared version, frames, path steps, shaped
+boundaries, profiled spaces, roof sources, detail names, attachment
+count and opening counts by kind and type. Use [geometry](#geometry)
+for the actual elevations and lengths.
+
 ```text
 {
  "name": "二室",
+ "design": {
+  "version": "2.0.0",
+  "frames": [],
+  "paths": [],
+  "shapedBoundaries": 0,
+  "profiledSpaces": [],
+  "roofs": [],
+  "details": [],
+  "attachments": 0,
+  "doors": 2,
+  "windows": 2,
+  "placementsByType": {}
+ },
  "unit": "mm",
  "layers": [
   "<abs>/examples/two-rooms.muro"
@@ -166,6 +184,11 @@ Run it against an example that has a `polygon` and the polygon's area comes stra
 ---
 
 ## layers
+
+For a drawing entry, the response starts with drawing files in import
+completion order, then building layers in strength order. Each row
+also carries `kind`, either `drawing` or `building`. The rest of this
+section describes a building entry.
 
 > Returns every layer (.muro file) taking part in the composition, in strength order (later layers are stronger), with its source — this is how you read the original
 
@@ -357,6 +380,52 @@ Narrowing by `level` puts site and building spaces side by side.
 **Only what was written goes in.** Derived default walls do not. For the two-room example with no doors written, [`check`](tools-verify.md#check) answers `"boundaries": 1` while `canonical_json`'s `boundaries` is empty. **This is where you count what was actually written.**
 
 **The indent is one space, so it is not byte-identical to the file [`koyu json`](../cli/json.md) writes** — every MCP tool response is written with a one-space indent. Key order and values are the same, so parsing both and comparing agrees. When you need a byte-stable form, use the CLI.
+
+## geometry
+
+Use a building `file` and `kind` of `space`, `wall`, `opening` or
+`roof`. Narrow by `level` or an exact Form `ref`. Without a reference
+the result lists the available identifiers. `includeBodies: true`
+requires a reference and adds the [per-vertex geometry](../form/index.md#reading-solid-geometry).
+`pieces` counts those bodies. `z` gives their world height range.
+Wall results include the reference segment. For curves use the
+fitted length and bodies. Inferred roofs carry their space reference.
+
+```json
+{"name":"geometry","arguments":{"file":"examples/joined-library/main.muro","kind":"space","ref":"/L2/east","point":{"x":20000,"y":9000}}}
+```
+
+Without `point`, `floor` and `ceiling` give minima and maxima in world
+millimetres. With a point on one selected space they list distinct
+surface heights there. At a step, both sides can meet the query.
+An empty list means that no face covers the point. A void has no floor
+value. Ceiling elevations come from ceiling slab undersides. A space
+volume limit alone supplies no ceiling, including below a full void. In this example
+the platform is at 4350 mm. At (18100,4300) the floor is at 4000 mm.
+
+## details
+
+Give the building `file`. Optional `name` selects a definition and `ref`
+selects a placement. The response groups `definitions`, `openings`,
+`ceilings` and `joints`. Definition rows retain tokens and line numbers.
+Use the placed values to check host-dependent dimensions. The
+replacement windows and seams are local to their view. A joint carries
+its host references, station, origin, projection directions and scope.
+For [stair placements](../muro/detail.md#stair-connections) use the full `ref`,
+including label, part and step, such as `/L1/stair#finish.F1.3`.
+
+```json
+{"name":"details","arguments":{"file":"examples/joined-library/main.muro","name":"Joint"}}
+```
+
+## diff
+
+Give `file` and `after` in that order. Two buildings yield the
+[semantic model difference](../cli/diff.md). Two drawing sets return
+the [drawing comparison](../cli/sheet.md#inspect-without-writing)
+plus the same semantic difference under `model`. Compare the sets
+before changing title block metadata if only geometry effects matter.
+A mixed pair fails.
 
 ## See also
 

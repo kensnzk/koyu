@@ -11,7 +11,8 @@ import {
   areaM2,
   isIndoor,
   polygonAreaM2,
-  regionOf,
+  measuredPieces,
+  roundAreaM2,
   allocatedPieces,
   unionAreaM2,
   type Model,
@@ -54,6 +55,7 @@ export interface SiteReport {
 }
 
 export function siteReport(model: Model): SiteReport {
+  if (model.curveIssue) throw model.curveIssue;
   const siteZone = [...model.zones.values()].find((z) => z.attrs["site"] === 1);
   const declared = siteZone?.attrs["area"];
 
@@ -65,13 +67,15 @@ export function siteReport(model: Model): SiteReport {
 
   const polygon = siteZone ? model.polygons.get(siteZone.path) : undefined;
   const allocated = [...siteChildren, ...indoor];
+  const projection = (rooms: Space[]) => roundAreaM2(unionArea(rooms.flatMap(measuredPieces)) / 1e6);
+  const footprint = projection(indoor);
   const derivedArea = polygon
-    ? Math.round(polygonAreaM2(polygon.points) * 100) / 100
-    : allocated.some(hasPolygonAllocation)
-      ? Math.round((unionArea(allocated.flatMap(allocatedPieces)) / 1e6) * 100) / 100
-      : unionAreaM2(allocated.flatMap(s => s.rects));
-  // 建築面積も導出された形から。割付から数えると、隅切りで落とした分まで数えてしまう
-  const footprint = Math.round((unionArea(indoor.flatMap((s) => regionOf(s))) / 1e6) * 100) / 100;
+    ? roundAreaM2(polygonAreaM2(polygon.points))
+    : allocated.some(s => s.curvedRegion)
+      ? siteChildren.length ? projection(allocated) : footprint
+      : allocated.some(hasPolygonAllocation)
+        ? roundAreaM2(unionArea(allocated.flatMap(allocatedPieces)) / 1e6)
+        : unionAreaM2(allocated.flatMap(s => s.rects));
   const totalFloor =
     Math.round(indoor.reduce((sum, s) => sum + (areaM2(s) ?? 0), 0) * 100) / 100;
 

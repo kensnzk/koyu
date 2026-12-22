@@ -1,23 +1,12 @@
-// 正準性のproperty test (ADR-0013 / ADR-0014 / ADR-0029 / ADR-0036)。
-//
-// 正準形が答えるのは二つの問いで、両方を機械で守る。
-//   1. **同じ構成なら同じバイト** — 宣言の並べ替えでバイトが変わらない
-//   2. **違う構成なら違うバイト** (単射性) — 意味のある一箇所の変更で必ずバイトが変わる
-//
-// 母集団は**記法の全構文**である。柱・描かれた線・area・seg・アセット・polygon・帯・`+` の合併・
-// レベル範囲・メゾネット・地下・縦動線 (階段・斜路・シャフトと stack)・境界の型・名前空間つき属性を、
-// 生成器が毎回書く (COVERAGE が空でないことを縛る) — 狭い母集団の緑は、触っていない構文について
-// 何も言わない。乱数は種つきLCG (再現可能)。
-//
-// **「全構文」は主張であって、放っておけば偽になる。**実際に二度偽だった — `+` の合併が一つも
-// 入っておらず、縦動線 (`vertical.ts`、core 最大の部分系) が丸ごと母集団の外にあった。
-// COVERAGE の行と、下の `runs` の件数の検査が、その主張の値段である。
+// Generated permutations and edits exercise the shared grammar. Current
+// record-specific edits and the dictionary check live in core-meaning.test.ts.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { derive } from "../src/core/derive.js";
 import { checkDiagnostics } from "../src/core/diagnose.js";
-import { compareCanonical, toCanonical } from "../src/core/model.js";
+import { renderDiff, semanticDiff } from "../src/core/diff.js";
+import { compareCanonical, NEWEST_LANGUAGE_VERSION, toCanonical } from "../src/core/model.js";
 import { parse, parseFiles } from "../src/core/parse.js";
 
 function lcg(seed: number): () => number {
@@ -561,7 +550,7 @@ function reverse(body: Block[]): Block[] {
   return flipped.map((b) => (b.ordered ? fixed[fi++]! : b));
 }
 
-test("property: the population covers the whole notation and every model is consistent", () => {
+test("property: the generated population covers the specified constructs and passes structural checks", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const model = parse(render([...header, ...body]));
@@ -596,7 +585,21 @@ test("property: the population covers the whole notation and every model is cons
   }
 });
 
-test("property: reordering declarations does not change the bytes (30 seeds, whole notation)", () => {
+const readings = ["koyu 1.1", "muro " + NEWEST_LANGUAGE_VERSION];
+
+// The legacy generator places the three exterior bands by centre coordinates.
+// Current muro writes gaps from the start of this wall in millimetres
+// and carries the retired use labels as namespaced metadata.
+function reading(text: string, version: string) {
+  if (version === "koyu 1.1") return parse(text);
+  return parse(text.replace("koyu 1.1", version).replaceAll(" use:", " qa.use:")
+    .replace("at:X1+900", "from-start:450")
+    .replace("at:X1+800", "from-start:350")
+    .replace("at:X1+2000", "from-start:1400")
+    .replace("at:X1+600", "from-start:150"));
+}
+
+test("property: reordering declarations does not change the bytes (30 seeds, shared grammar)", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const original = render([...header, ...body]);
@@ -604,9 +607,19 @@ test("property: reordering declarations does not change the bytes (30 seeds, who
     const reversed = render([...header, ...reverse(body)]);
     assert.notEqual(shuffled, original, `seed=${seed}: the shuffle changed nothing (the test is idle)`);
     assert.notEqual(reversed, original, `seed=${seed}: the reverse changed nothing (the test is idle)`);
-    const j0 = toCanonical(parse(original));
-    assert.equal(toCanonical(parse(shuffled)), j0, `seed=${seed} shuffle`);
-    assert.equal(toCanonical(parse(reversed)), j0, `seed=${seed} reverse`);
+    for (const version of readings) {
+      const model = reading(original, version);
+      const context = version + " seed=" + seed;
+      assert.deepEqual(checkDiagnostics(model).filter(d => d.severity === "error"), [], context);
+      const bytes = toCanonical(model), shape = derive(model);
+      for (const text of [shuffled, reversed]) {
+        const other = reading(text, version);
+        assert.equal(toCanonical(other), bytes, context);
+        assert.deepEqual(derive(other), shape, context);
+        assert.deepEqual(renderDiff(semanticDiff(model, other)), [], context);
+        assert.deepEqual(renderDiff(semanticDiff(other, model)), [], context);
+      }
+    }
   }
 });
 
@@ -626,7 +639,7 @@ test("property: reordering declarations does not change the bytes (30 seeds, who
  */
 const form = (src: string): string => JSON.stringify(derive(parse(src)));
 
-test("property: what the canonical form calls one building has one shape (30 seeds, whole notation)", () => {
+test("property: what the canonical form calls one building has one shape (30 seeds, shared grammar)", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const original = render([...header, ...body]);
@@ -642,7 +655,7 @@ test("property: what the canonical form calls one building has one shape (30 see
   }
 });
 
-test("property: reversing the endpoints of a drawn line gives the same building (30 seeds, whole notation)", () => {
+test("property: reversing the endpoints of a drawn line gives the same building (30 seeds, shared grammar)", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const original = render([...header, ...body]);
@@ -680,7 +693,7 @@ test("property: permuting the header within its families gives the same building
   }
 });
 
-test("property: swapping a boundary's a and b moves no geometry (30 seeds, whole notation)", () => {
+test("property: swapping a boundary's a and b moves no geometry (30 seeds, shared grammar)", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const original = render([...header, ...body]);
@@ -702,7 +715,7 @@ test("property: swapping a boundary's a and b moves no geometry (30 seeds, whole
   }
 });
 
-test("property: swapping the operands of a + union gives the same building (30 seeds, whole notation)", () => {
+test("property: swapping the operands of a + union gives the same building (30 seeds, shared grammar)", () => {
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
     const original = render([...header, ...body]);
@@ -721,7 +734,7 @@ test("property: swapping the operands of a + union gives the same building (30 s
   }
 });
 
-test("property: a band and the positions it derives are one building (30 seeds, whole notation)", () => {
+test("property: a band and the positions it derives are one building (30 seeds, shared grammar)", () => {
   let checked = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
@@ -743,7 +756,7 @@ test("property: a band and the positions it derives are one building (30 seeds, 
   assert.equal(checked, 30, "全ての種で帯が生成されていなければ、母集団が帯を含んでいない");
 });
 
-test("property: lifting attributes into over gives the same building (30 seeds, whole notation)", () => {
+test("property: lifting attributes into over gives the same building (30 seeds, shared grammar)", () => {
   let lifted = 0;
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
@@ -874,13 +887,17 @@ test("property: the stronger layer wins, the layer sequence is the depth-first i
  * 正準形が答える問いの半分は、こちら側にある。
  */
 const MUTATIONS: Array<[string, (src: string) => string | undefined]> = [
+  ["bearing", s => edit(s, /^azimuth /, () => "azimuth Y 0")],
+  ["survey coordinates", s => edit(s, /^origin /, l => l.replace("-34000.456", "-34001.456"))],
+  ["boundary metadata", s => edit(s, /^boundary .*t:200/, l => l + " qa.tag:2")],
+  ["area metadata", s => edit(s, /^ {2}area .*name:/, l => l.replace("name:", "name:X"))],
   ["grid coordinate", (s) => edit(s, /^grid X 0 3000/, (l) => l.replace("3000", "3100"))],
-  ["level height", (s) => edit(s, /^level L1 /, (l) => l.replace(/h:\d+/, "h:9999"))],
+  ["level height", (s) => edit(s, /^level L1 /, (l) => l.replace(/h:\d+/, "h:2600"))],
   ["underground", (s) => edit(s, /^level B1 /, (l) => l.replace(" underground:1", ""))],
   ["level pitch (a range declaration)", (s) => edit(s, /^level L2\.\./, (l) => l.replace("pitch:3000", "pitch:3200"))],
   ["asset default", (s) => edit(s, /^asset SD1 /, (l) => l.replace(/w:\d+/, "w:850"))],
   ["space type", (s) => edit(s, /^space \/L1\/r11 /, (l) => l.replace(/ \S+ X1/, " store X1"))],
-  ["space region", (s) => edit(s, /^space \/L1\/r11 /, (l) => l.replace("Y1..Y2", "Y1..Y2+300"))],
+  ["space region", (s) => edit(s, /^space \/B1\/park /, (l) => l.replace("Y1..Y2", "Y1..Y2-300"))],
   ["space name", (s) => edit(s, /^space \/L1\/r11 /, (l) => `${l}-改`)],
   ["carrier attribute", (s) => edit(s, /^space \/B1\/park /, (l) => l.replace("acme.sensor:21", "acme.sensor:99"))],
   ["explicit level (maisonette)", (s) => edit(s, /^space \/L1\/loft /, (l) => l.replace("level:L2", "level:L3"))],
@@ -894,7 +911,7 @@ const MUTATIONS: Array<[string, (src: string) => string | undefined]> = [
     "boundary direction (the a key)",
     (s) => edit(s, /^boundary \/L1\/r11 \/out /, (l) => l.replace("/L1/r11 /out", "/out /L1/r11")),
   ],
-  ["opening position", (s) => edit(s, /^ {2}door w:900 at:X1\+900/, (l) => l.replace("X1+900", "X1+1000"))],
+  ["opening position", (s) => edit(s, /^ {2}door w:900 at:X1\+900/, (l) => l.replace("X1+900", "X1+800"))],
   ["opening width", (s) => edit(s, /^ {2}window w:1200 h:1400/, (l) => l.replace("w:1200", "w:1250"))],
   ["opening swing", (s) => edit(s, /^ {2}door w:900 at:X1\+900/, (l) => `${l} swing:b`)],
   ["seg", (s) => edit(s, /^ {2}seg /, (l) => l.replace("w:900", "w:950"))],
@@ -960,26 +977,29 @@ function swapLines(src: string, re: RegExp): string | undefined {
   return lines.join("\n");
 }
 
-test("property: one meaningful change always changes the bytes (injectivity, 30 seeds)", () => {
-  const applied = new Map<string, number>();
+test("property: single edits change canonical bytes and appear in forward and reverse diffs", () => {
+  const idle = new Set(readings.flatMap(version => MUTATIONS.map(([label]) => version + " " + label)));
   for (let seed = 1; seed <= 30; seed++) {
     const { header, body } = generate(lcg(seed));
-    const original = render([...header, ...body]);
-    const j0 = toCanonical(parse(original));
-    for (const [label, mutate] of MUTATIONS) {
-      const mutated = mutate(original);
-      if (mutated === undefined) continue;
-      applied.set(label, (applied.get(label) ?? 0) + 1);
-      assert.notEqual(
-        toCanonical(parse(mutated)),
-        j0,
-        `seed=${seed}: changing the ${label} left the canonical bytes identical`,
-      );
+    for (const version of readings) {
+      const original = render([...header, ...body]);
+      const model = reading(original, version);
+      const bytes = toCanonical(model);
+      for (const [label, mutate] of MUTATIONS) {
+        const mutated = mutate(original);
+        if (mutated === undefined) continue;
+        idle.delete(version + " " + label);
+        const context = version + " seed=" + seed + " " + label;
+        const other = reading(mutated, version);
+        assert.deepEqual(checkDiagnostics(other).filter(d=>d.severity==="error"), [], context);
+        assert.notEqual(toCanonical(other), bytes, context);
+        assert.ok(renderDiff(semanticDiff(model, other)).length, "No forward diff for " + context);
+        assert.ok(renderDiff(semanticDiff(other, model)).length, "No reverse diff for " + context);
+      }
     }
   }
   // 一度も適用できなかった変更は、縛っているつもりで何も縛っていない
-  const idle = MUTATIONS.map(([label]) => label).filter((label) => !applied.has(label));
-  assert.deepEqual(idle, [], `mutations that never applied: ${idle.join(", ")}`);
+  assert.deepEqual([...idle], [], "Every mutation must run under both versions");
 });
 
 /**

@@ -1,0 +1,15 @@
+{
+  "/joints/0/ref": "/L1/s#edge.G.1",
+  "/joints/0/scope": "local",
+  "/joints/0/datum": 1843,
+  "/joints/0/values/width": 1200,
+  "/joints/0/values/riser": 173,
+  "/joints/0/values/step": 1,
+  "/joints/0/values/rise": 3400,
+  "/joints/0/values/floor": 1843,
+  "/joints/0/values/slab": 200,
+  "/joints/0/values/waist": 200,
+  "/joints/0/values/rail": 900,
+  "/joints/0/values/curb": 60,
+  "/joints/0/shapes/1/segments/1/end/y": 60
+}

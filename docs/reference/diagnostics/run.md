@@ -27,7 +27,7 @@ The declaration is one attribute. **The key names the device; the value gives th
 space /L1/s stair X1..X2 Y1..Y2 stair:N
 ```
 
-The four keys are `stair:`, `ramp:`, `escalator:` and `lift:`. The value is a compass direction (N=+Y, S=-Y, E=+X, W=-X); only `lift:`, which has no direction, takes `1`.
+The four keys are `stair:`, `ramp:`, `escalator:` and `lift:`. The value is a compass direction (N=+Y, S=-Y, E=+X, W=-X); only `lift:`, which has no direction, takes `1`. A stair with [named flights](../muro/vertical-circulation.md#named-flights-and-landings) takes `path` and follows their centre lines.
 
 RUN asks only whether **a unique shape follows from the declaration**. Whether the resulting shape is comfortable to climb is an architectural judgement, and `koyu validate` says that separately.
 
@@ -142,12 +142,15 @@ boundary /L2/s /out
 ```
 
 ```text
-form is straight / return: form:spiral (write a spiral as a succession of turns)
+form is straight / return: form:spiral (for a spiral stair use stair:path with a flight in muro 2.0.0)
 ```
 
-**Cause** — `form` takes exactly two values, `straight` and `return`. koyu has introduced no curves, so a spiral stair or ramp is approximated as a succession of turns.
+**Cause** — `form` takes exactly two values, `straight` and `return`. A [spiral stair](../muro/vertical-circulation.md#variable-width-and-spiral-stairs) uses `stair:path` and a named flight. Omit `form` on that space. Ramp directions remain straight or returning.
 
 RUN05 also covers a device that cannot turn back, incompatible run dimensions, or an invalid station for a returning stair flight.
+For a directional run in muro 2.0.0 the receiving finish must be higher
+than the departure finish. A step or slope across the width of either
+end prevents the run from meeting a single elevation.
 
 ```text
 form:return may not be written on lift (only a stair and a ramp turn back)

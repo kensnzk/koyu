@@ -178,6 +178,54 @@ change by; anything else means something was changed that was not meant to be.
 
 ---
 
+## Checking model changes
+
+Run `npm run gate:core` first. Extend `test/core-meaning.test.ts` when
+the schema gains a record, a variable root field or an attribute owner.
+Each new field within a record also needs an edit that exercises it.
+The edit inventory checks record names, root keys and attribute owners.
+The schema suite separately checks that each canonical field occurs in
+a valid example. Presence alone does not check the result of an edit.
+
+- Compare two accepted sources differing in one fact. Check the expected
+  value in both canonical documents and the changed record, field and
+  values in both diff directions. Include a simultaneous sibling edit for
+  nested collections.
+- Preserve declaration order where it carries meaning. For independent
+  declarations, reorder equal footprints and vary attribute order. Check
+  bytes, identity, form and the absence of differences.
+- For a geometry edit, check actual positions and affected views. For
+  carried metadata, require a visible edit even if solids stay fixed.
+- Keep an explicit test for each case where different canonical bytes
+  describe the same effective model. Check CLI exit codes and the MCP
+  response when the comparison or serialization surface changes.
+- Reproduce a failure before fixing it. Inspect any byte change against
+  the published order before accepting a new expectation.
+
+## Changing the schema dictionary
+
+Run `npm run schema:update` after changing a declaration, closed row,
+attribute, host permission, view, sheet field or canonical record. Inspect
+`src/schema.json` and the editor diff. Keep syntax with the same meaning
+under the same spelling. Document retained aliases and preserve their
+accepted inputs. Extend the extraction and its tests for new dispatch or
+serialization patterns. The generator reads TypeScript and never edits
+the reference tables.
+
+Update the relevant tables under `docs/reference/` and any examples,
+skills and conformance cases affected. Use `npm run gate:schema` for the
+same read-only comparison as CI. It checks owner and tier, editor words,
+joint permissions and the published canonical key tables. Domain rules
+such as conflicting geometry still need positive and negative cases.
+
+Assign each new owner and key in [the acceptance field list](../test/acceptance/fields.txt).
+Add an expected observation and its named test to the
+[acceptance checklist](../test/acceptance/README.md). Confirm an independently
+calculated value or a specific diagnostic for the new input. Run
+`npm run gate:quality` to check all observations together. Assign every test
+file to one responsibility. Each named observation must pass exactly once
+in its assigned suite. Missing, skipped, pending or failed tests block a pass.
+
 ## Changing the attribute ledger
 
 ### Held by machine
@@ -186,13 +234,12 @@ change by; anything else means something was changed that was not meant to be.
 |---|---|
 | Every attribute key written in a muro block anywhere in `docs/` or `skills/` is in `ATTR_LEDGER` | `test/restatements.test.ts` |
 | The editor grammar matches the implementation and the ledger | `test/grammar.test.ts` |
+| The complete owner, key and tier tables match the processor | `test/schema-dictionary.test.ts` |
 
-### Not held
+### Manual review
 
-- **`docs/reference/muro/attributes.md` is a copy of the ledger** and is checked for the keys that
-  appear in examples, not for being complete.
-- **A removed key** disappears from the ledger silently as far as prose is concerned. Retire the
-  spelling explicitly (see above).
+Check the meaning, defaults and version limits in prose. Retire an existing
+key explicitly when the newer language disallows it.
 
 ### Retiring a key
 

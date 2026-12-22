@@ -1,0 +1,23 @@
+drawing 1.0.0
+frame A2 594,420
+  viewport 14,14 566,362
+  line 9,9 585,9 585,411 9,411 9,9
+  line 9,382 585,382
+  line 137,382 137,411
+  line 365,382 365,411
+  line 428,382 428,411
+  line 496,382 496,411
+  line 552,382 552,411
+  label project 16,391 2.7
+  label title 144,391 2.7
+  label scale 372,391 2.7
+  label issued 435,391 2.7
+  label number 503,391 2.7
+  label page 559,391 2.7
+  field project 16,403 5.8
+  field title 144,399 5.8
+  text "This sample building demonstrates what muro can represent. (Generated with Codex)" 144,407 3.2
+  field scale 372,403 4.2
+  field issued 435,403 4.2
+  field number 503,403 6.8
+  field page 559,403 4

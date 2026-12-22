@@ -29,6 +29,11 @@ const ring = (points) => points.map((p) => [p.x, p.y]);
 
 const model = parseFile(entry);
 const form = derive(model);
+if (form.storeys || form.slabs.some((s) => s.top || s.bottom)) {
+  // The bridge only extrudes constant-height space and slab cells.
+  process.stderr.write("IFC export does not support shaped storeys or profiled floor and ceiling cells.\n");
+  process.exit(1);
+}
 
 // One entry per FormBoundary, in the Form's own order — the index within a `ref` is what makes a
 // wall's identity, so this order is contractual and never sorted.
@@ -119,7 +124,10 @@ process.stdout.write(
     entry,
     canonical: JSON.parse(toCanonical(model)),
     levels: form.levels,
-    spaces: form.spaces.map((s) => ({ ...s, outline: s.outline.map(ring) })),
+    spaces: form.spaces.map((s) => ({
+      ...s, outline: s.outline.map(ring),
+      heightRegions: s.heightRegions?.map(r => ({ ...r, poly: ring(r.poly) })),
+    })),
     walls,
     openings,
     segs,

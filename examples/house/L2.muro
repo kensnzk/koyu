@@ -5,7 +5,7 @@ space /home/void          X2..X3 Y1..Y2 level:L2 name:リビング上部 void:1
 space /home/hall2 hall    X2..X3 Y2..Y3 level:L2 name:2階ホール
 
 boundary /home/bed1 /out/road edge:S t:150 spec:EW
-  window W1 sill:800   # アセットの sill:0 をインスタンスが上書き
+  window W1 h:2100 sill:800   # アセットの sill:0 をインスタンスが上書き
 boundary /home/bed1 /out/w edge:W t:150 spec:EW
 boundary /home/bed1 /out/n edge:N t:150 spec:EW
 boundary /home/bed1 /home/void t:120 spec:LGS

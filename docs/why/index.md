@@ -15,7 +15,9 @@ Change the subject and a building's data shrinks by an order of magnitude. An el
 
 **Space is primary, and a wall is not a thing but a relation between two spaces.** Enumerate the rooms and the walls come with them.
 
-**The source carries meaning, not form.** Plans, areas and circulation are not written; they are derived.
+**Drawings share one design.** Koyu derives general plans, areas and
+circulation from the building. The author can also supply [local drawings
+and shared dimensions](source-and-derived.md).
 
 **Smallness is not the goal but a consequence of the role.** Hold only what must be written — meaning, relation, identity — and a whole building fits in one LLM context.
 

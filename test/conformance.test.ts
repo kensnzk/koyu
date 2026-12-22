@@ -20,6 +20,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkDiagnostics } from "../src/core/diagnose.js";
 import { derive } from "../src/core/derive.js";
+import { renderDiff, semanticDiff } from "../src/core/diff.js";
 import { SourceError, toCanonical } from "../src/core/model.js";
 import { parseFile } from "../src/parse-file.js";
 
@@ -298,6 +299,10 @@ test("conformance: a case naming a partner describes the same building", () => {
     // And the pairing is only worth writing if the two are spelled differently
     const spell = (x: Case) => readFileSync(join(x.dir, "main.muro"), "utf8");
     assert.notEqual(spell(c), spell(partner), `${c.name} and ${partnerName} are the same text — the pair proves nothing`);
+    const left = parseFile(join(c.dir, "main.muro"));
+    const right = parseFile(join(partner.dir, "main.muro"));
+    assert.deepEqual(renderDiff(semanticDiff(left, right)), [], c.name);
+    assert.deepEqual(renderDiff(semanticDiff(right, left)), [], partner.name);
     checked++;
   }
   assert.ok(checked >= 3, `too few equivalence pairs: ${checked}`);

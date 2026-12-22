@@ -1,0 +1,19 @@
+muro 2.0.0
+grid X 0 4800
+grid Y 0 3600
+level L1 100 h:3000 slab:200
+detail Base joint
+  bind t 180
+  bind floor -120
+  match slab 200
+  section part Pan stone host.half,host.floor 480,host.floor 480,host.floorBase host.half,host.floorBase
+  section replace floor Pan.p1 Pan.p3
+  section note Level Pan.p1 650,80 "FL {host.floor}"
+space /L1/r room X1..X2 Y1..Y2
+  area X1..X2 Y1..Y1+800 name:strip
+space /out outside:1
+boundary /L1/r /out edge:S
+  attach base Base at:0.5 span:600 area:strip
+boundary /L1/r /out edge:N
+boundary /L1/r /out edge:W
+boundary /L1/r /out edge:E

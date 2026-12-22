@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/paths.md", "docs/reference/muro/area.md"],
+  "why": "The fourth corner of the floor sums the two rises of 300 and 80. The ceiling there is at 2650 plus 200 minus 100, capped by a 30 mm board, while the local finish follows the Y profile."
+}

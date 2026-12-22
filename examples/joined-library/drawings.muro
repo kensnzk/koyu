@@ -1,0 +1,68 @@
+drawing 1.0.0
+source ./main.muro
+language ja
+revision A 2026-12-20 "Coordinated set"
+frame A3 420,297
+  viewport 12,12 396,245
+  line 8,8 412,8 412,289 8,289 8,8
+  line 8,262 412,262
+  line 104,262 104,289
+  line 230,262 230,289
+  line 265,262 265,289
+  line 314,262 314,289
+  line 356,262 356,289
+  label project 14,270 2.6
+  label title 110,270 2.6
+  label scale 236,270 2.6
+  label issued 271,270 2.6
+  label revision 320,270 2.6
+  label number 362,270 2.6
+  field project 14,282 5.5
+  field title 110,282 5.5
+  field scale 236,282 5
+  field issued 271,282 4
+  field revision 320,282 5
+  field number 362,282 6
+
+drawing A-000 A3 "Drawing index"
+  index all 1/1
+drawing A-001 A3 "Site"
+  site all 1/125
+drawing A-101 A3 "Level 1"
+  plan L1 1/150 tags:typed refs:A-201,A-401,A-501 dims:both
+drawing A-102 A3 "Level 2"
+  plan L2 1/100 tags:all refs:A-202,A-501
+drawing A-103 A3 "Level 3"
+  plan L3 1/125 dims:chain hatch:diagonal
+drawing A-111 A3 "Level 1 ceilings"
+  ceiling L1 1/100
+drawing A-112 A3 "Level 2 ceilings"
+  ceiling L2 1/100
+drawing A-120 A3 "Roofs"
+  roof all 1/100
+drawing A-201 A3 "Stair and office"
+  section X1+2000 1/75 refs:A-401 levels:all dims:both
+drawing A-202 A3 "Library and forum"
+  section B1+3000 1/100 levels:all
+drawing A-301 A3 "South"
+  elevation S 1/100
+drawing A-310 A3 "Office walls"
+  interior /L1/office 1/50
+drawing A-311 A3 "Hall walls"
+  interior /L2/hall 1/125
+drawing A-401 A3 "Office base"
+  detail Joint 1/5 for:"/L1/office|/out@18#base"
+drawing A-402 A3 "Local plan"
+  plan L1 1/10 crop:100,10800,3900,13000 hatch:diagonal refs:A-401
+drawing A-403 A3 "North wall"
+  section X1+2000 1/60 crop:5800,-550,15500,13900 hatch:diagonal cut-width:0.25
+drawing A-410 A3 "Stair"
+  stair /L1/stair 1/50
+drawing A-501 A3 "Opening register"
+  schedule all 1/100 fields:code,kind,front,width,height,sill,qty,levels widths:28,36,79,40,40,35,28,110 rows:5
+drawing A-502 A3 "Materials"
+  finishes all 1/1
+drawing A-503 A3 "Detail parts"
+  parts all 1/1
+drawing A-601 A3 "Level 2 areas"
+  areas L2 1/100
