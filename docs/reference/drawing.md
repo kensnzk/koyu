@@ -222,7 +222,10 @@ does not infer hidden layers or quantities from a material name.
 view horizontally in its box. On plans, sections and elevations use
 `crop:x1,y1,x2,y2` for increasing model bounds in millimetres. A vertical
 drawing uses its projected horizontal axis and absolute z. The crop clips
-the paper marks too. It preserves scale.
+the paper marks too. It preserves scale. Cropped plans, sections and
+elevations shorten dashed grid lines before printing while preserving
+the alignment of the dashes with the full view. A plan omits the site
+outline when its perimeter lies entirely outside the crop.
 
 - `dims:chain`, `overall`, `both` or `none` (default) select rows of
   dimensions at the grid intersections on the sheet axes. A vertical

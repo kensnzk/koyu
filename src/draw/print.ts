@@ -85,7 +85,8 @@ function views(model: Model, form: Form, render: Renderer,
     if(textWidth(notes,3)>width) throw Error("Schedule references exceed paper");
     return pages.map(p=>p+`<text y="${height-2}" font-size="3" data-references="${ids.join(" ")}">${esc(notes)}</text>`);
   }
-  const style:DraftOptions & {measure?:Measurements}={
+  const style:DraftOptions & {measure?:Measurements; gridCrop?:string}={
+    gridCrop:opts.get("crop"),
     dims:opts.get("dims") as DraftOptions["dims"], levels:opts.get("levels") as DraftOptions["levels"],
     cutWidth:opts.has("cut-width") ? Number(opts.get("cut-width")) : undefined,
     hatch:opts.get("hatch") as DraftOptions["hatch"], gridLine:opts.get("grid-line") as DraftOptions["gridLine"],

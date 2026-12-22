@@ -83,3 +83,29 @@ ${outline}`);
     assert.ok(svg.includes('data-ref="/sketch"'));
   }
 });
+
+test("building plans omit buried members while retaining exposed, cut and overhead beams", () => {
+  const source = `muro 2.0.0
+grid X 0 4000
+grid Y 0 6000
+level B1 -6000 h:4800 slab:400 underground:1
+space /B1/hall hall X1..X2 Y1..Y2
+beam /buried level:B1 from:X1,Y1+500 to:X2,Y1+500 w:300 d:500 top:-80
+beam /flush level:B1 from:X1,Y1+1500 to:X2,Y1+1500 w:300 d:500
+beam /raised level:B1 from:X1,Y1+2500 to:X2,Y1+2500 w:300 d:500 top:200
+beam /cut level:B1 from:X1,Y1+3500 to:X2,Y1+3500 w:300 d:500 top:1500
+beam /high level:B1 from:X1,Y1+4500 to:X2,Y1+4500 w:300 d:500 top:3500
+foundation /buried level:B1 type:pad at:X1+2000,Y1+5500 w:600 d:600 t:500 top:-400`;
+  const building = parse(source);
+  const form = derive(building);
+  const members = form.plans[0]!.entities.filter(e => e.of === "beam" || e.of === "foundation");
+  assert.equal(members.length, 6);
+  assert.equal(members.filter(e => e.class === "below").length, 4);
+  const projected = planMarks(form, "B1").filter(m => m.of === "beam" || m.of === "foundation");
+  assert.deepEqual(projected.map(m => [m.ref,m.class]).sort(),
+    [["/cut","cut"],["/high","above"],["/raised","below"]]);
+  assert.doesNotMatch(svgPlan(building), /data-ref="\/(buried|flush)"/);
+  assert.match(svgPlan(building,{cut:-150}), /data-of="beam" data-ref="\/buried" data-class="cut"/);
+  assert.match(svgSection(building,{axis:"X", at:2000}), /data-of="foundation" data-ref="\/buried"/);
+  assert.equal(sceneOf(form).nodes.filter(n => n.role === "body" && n.ref === "/buried").length,2);
+});

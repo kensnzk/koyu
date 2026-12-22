@@ -1,4 +1,4 @@
-import { cutInk, dimensionRows, gridDash, rowMargin, levelMarks, surfaceLevels, type Measurements } from "./drafting.js";
+import { cutInk, dimensionRows, cropBox, gridStroke, rowMargin, levelMarks, surfaceLevels, type Measurements } from "./drafting.js";
 import { wording } from "./language.js";
 // koyu — the section and the elevation (ADR-0064)
 //
@@ -170,7 +170,7 @@ function sheet(
   model: Model,
   views: ReturnType<typeof verticalViews>,
   section: FormSection | LineFormSection,
-  opts: DraftOptions & OpeningDetailOptions & { scale?: number; measure?:Measurements },
+  opts: DraftOptions & OpeningDetailOptions & { scale?: number; measure?:Measurements; gridCrop?:string },
   heading: string,
   guides: SectionGuide[] = [],
   parallelGridLine?: string,
@@ -215,6 +215,7 @@ function sheet(
   const y = (z: number) => (maxZ - z) * s + MT;
   const sx = (u: number) => r2(x(u));
   const sy = (z: number) => r2(y(z));
+  const gridStrokeAt = gridStroke(opts, palette, cropBox(opts.gridCrop, x, y));
   const measure=opts.measure;
   if(measure)measure.origin={x:x(0),y:y(0)};
   function record(e:SectionEntity,loops?:Pt[][]){
@@ -297,7 +298,7 @@ function sheet(
   if(opts.levels!=="none") for (const l of form.levels) {
     if (l.z < minZ - 1 || l.z > maxZ + 1) continue;
     parts.push(
-      `<line x1="${ML - 26}" y1="${sy(l.z)}" x2="${W - MR + 26}" y2="${sy(l.z)}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
+      gridStrokeAt(ML - 26, sy(l.z), W - MR + 26, sy(l.z)),
       `<text x="${ML - 34}" y="${sy(l.z) - 4}" text-anchor="end" font-size="10" fill="${palette.grid}">${esc(l.name)}</text>`,
       `<text x="${ML - 34}" y="${sy(l.z) + 9}" text-anchor="end" font-size="8.5" fill="${palette.faint}">${l.z >= 0 ? "+" : ""}${l.z}</text>`,
     );
@@ -354,7 +355,7 @@ function sheet(
   for (const { name, u } of gridMarks) {
     if (u < minU - 1 || u > maxU + 1) continue;
     parts.push(
-      `<line x1="${sx(u)}" y1="${MT - 26}" x2="${sx(u)}" y2="${H - MB + 26}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
+      gridStrokeAt(sx(u), MT - 26, sx(u), H - MB + 26),
       `<circle cx="${sx(u)}" cy="${MT - 40}" r="11" fill="none" stroke="${palette.grid}" stroke-width="1"/>`,
       `<text x="${sx(u)}" y="${MT - 36}" text-anchor="middle" font-size="10" fill="${palette.grid}">${esc(name)}</text>`,
     );

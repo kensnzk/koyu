@@ -1,5 +1,5 @@
 import { r2, type DraftOptions,type SheetPalette } from "./sheet.js";
-import { textWidth } from "./paper.js";
+import { textWidth, type Box } from "./paper.js";
 import type { SectionEntity } from "../core/section.js";
 import type { Pt } from "../core/model.js";
 
@@ -13,8 +13,69 @@ export interface Measurements {
   heights?:Map<string,number[]>;
 }
 
-export function gridDash(opts:DraftOptions) {
-  return opts.gridLine==="solid" ? "none" : opts.gridLine==="dash" ? "4 3" : "7 3 1.5 3";
+export function cropBox(crop: string | undefined, x: (v:number)=>number, y: (v:number)=>number): Box | undefined {
+  if (!crop) return;
+  const [l,b,r,t] = crop.split(",").map(Number) as [number,number,number,number];
+  return {x:x(l), y:y(t), width:x(r)-x(l), height:y(b)-y(t)};
+}
+
+function interval(a: Pt, b: Pt, box: Box, start: number, end: number) {
+  for (const [origin, delta, lo, hi] of [
+    [a.x, b.x - a.x, box.x, box.x + box.width],
+    [a.y, b.y - a.y, box.y, box.y + box.height],
+  ] as const) {
+    if (delta === 0) {
+      if (origin < lo || origin > hi) return;
+      continue;
+    }
+    const first = (lo - origin) / delta;
+    const last = (hi - origin) / delta;
+    start = Math.max(start, Math.min(first, last));
+    end = Math.min(end, Math.max(first, last));
+  }
+  if (start < end) return [start, end] as const;
+}
+
+/** Clip an infinite axis to the sheet, independently of the distance between its defining points. */
+export function axisOnSheet(a: Pt, b: Pt, width: number, height: number, inset: number): [Pt, Pt] | undefined {
+  const range = interval(a, b, {x:inset, y:inset, width:width-2*inset, height:height-2*inset}, -Infinity, Infinity);
+  if (!range) return;
+  const point = (t: number): Pt => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
+  return [point(range[0]), point(range[1])];
+}
+
+function expanded(clip: Box, margin: number): Box {
+  return {x:clip.x-margin, y:clip.y-margin, width:clip.width+2*margin, height:clip.height+2*margin};
+}
+
+/** Only the perimeter of an unfilled site path can be visible inside a crop. */
+export function outlineTouchesCrop(points: Pt[], clip: Box, width: number) {
+  const box = expanded(clip, 4*width); // allow for miter joins
+  return points.some((p,i) => interval(p, points[(i+1)%points.length]!, box, 0, 1));
+}
+
+/** PDF printers can expand each dash into a polygon before applying the SVG viewport. */
+export function gridStroke(opts: DraftOptions, palette: SheetPalette, clip?: Box) {
+  const pattern = opts.gridLine === "solid" ? [] : opts.gridLine === "dash" ? [4,3] : [7,3,1.5,3];
+  const period = pattern.reduce((a,b) => a+b, 0);
+  return (x1:number, y1:number, x2:number, y2:number, width=0.8) => {
+    if (clip && period) {
+      // Keep a stroke-width margin at the edges and whole periods at the start for dash phase.
+      const range = interval({x:x1,y:y1}, {x:x2,y:y2}, expanded(clip, width), 0, 1);
+      if (!range) return "";
+      const dx = x2-x1, dy = y2-y1;
+      const length = Math.hypot(dx,dy);
+      if (!length) return "";
+      const start = Math.floor(range[0]*length/period)*period/length;
+      if (range[1] < 1) {
+        x2 = x1 + dx*range[1];
+        y2 = y1 + dy*range[1];
+      }
+      x1 += dx*start;
+      y1 += dy*start;
+    }
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${palette.grid}" stroke-width="${width}" stroke-dasharray="${pattern.join(" ") || "none"}"/>`;
+  };
 }
 
 export function cutInk(opts:DraftOptions,p:SheetPalette,parts:string[]) {

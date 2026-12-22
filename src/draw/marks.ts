@@ -792,9 +792,16 @@ export function planMarks(form: Form, level: string, opts?: MarkOptions): Mark[]
     }
   }
 
-  // Project member geometry as classified by the cut.
+  // A below-cut member can be completely under the floor. Keep it in Form for
+  // structural consumers. A spatial model need not have a floor at this datum.
+  const datum = form.levels.find(l => l.name === level)!.z;
+  const buried = (members: Form["beams"]) => new Set(members?.filter(m =>
+    m.level === level && m.z1 <= datum).map(m => m.ref));
+  const hidden = form.mode === "spatial" ? undefined :
+    {beam: buried(form.beams), foundation: buried(form.foundations)};
   for (const e of plan.entities) {
     if (e.of === "column" || e.of === "roof" || e.of === "beam" || e.of === "foundation") {
+      if (e.class === "below" && (e.of === "beam" || e.of === "foundation") && hidden?.[e.of].has(e.ref)) continue;
       marks.push({ role: e.of, of: e.of, ref: e.ref, class: e.class,
         ...(e.polygon ? { polygon: e.polygon } : {}), ...(e.lines ? { lines: e.lines } : {}) });
     }

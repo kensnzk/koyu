@@ -30,6 +30,8 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 
 Use `-o` for output. The plan cut height is fixed on the CLI.
 
+The plan follows the [floor-level rule for beams and foundations](../form/marks.md#members-below-floor-level).
+
 The plan joins adjacent projected faces of the same overhead roof into
 one dashed outline with rings around openings. Separate roof references
 keep their own outlines. Roof cuts and edges below the cut keep their

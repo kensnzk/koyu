@@ -1,4 +1,4 @@
-import { cutInk, dimensionRows, gridDash, rowMargin, type Measurements } from "./drafting.js";
+import { cutInk, dimensionRows, cropBox, gridStroke, outlineTouchesCrop, axisOnSheet, rowMargin, type Measurements } from "./drafting.js";
 import { applyJointPlans } from "../core/joints.js";
 import { wording } from "./language.js";
 // koyu — plan SVG generation
@@ -35,25 +35,6 @@ export interface PlanOptions extends DeriveOptions, DraftOptions, OpeningDetailO
   scale?: number;
   /** Plan SVG bytes keyed by component asset name, for models made with the pure `parse` entry. */
   componentSvgs?: Readonly<Record<string, string>>;
-}
-
-/** Clip an infinite axis to the sheet, independently of the distance between its defining points. */
-function axisOnSheet(a: Pt, b: Pt, width: number, height: number, inset: number): [Pt, Pt] | undefined {
-  let start = -Infinity;
-  let end = Infinity;
-  for (const [origin, delta, limit] of [[a.x, b.x - a.x, width], [a.y, b.y - a.y, height]] as const) {
-    if (delta === 0) {
-      if (origin < inset || origin > limit - inset) return undefined;
-      continue;
-    }
-    const first = (inset - origin) / delta;
-    const last = (limit - inset - origin) / delta;
-    start = Math.max(start, Math.min(first, last));
-    end = Math.min(end, Math.max(first, last));
-  }
-  if (!(start < end)) return undefined;
-  const point = (t: number): Pt => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) });
-  return [point(start), point(end)];
 }
 
 export function svgPlan(model: Model, opts: PlanOptions = {}): string {
@@ -120,7 +101,9 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
   const cutStyle=cutInk(opts,palette,parts);
 
   // Site boundary: a drafting dash pattern applied to the supplied geometry.
+  const clip = cropBox(crop, sx, sy);
   for (const poly of sitePolys) {
+    if (clip && !outlineTouchesCrop(poly.points.map(p => ({x:sx(p.x), y:sy(p.y)})), clip, 1.1)) continue;
     parts.push(
       `<path d="${path2d(poly.points)}" fill="none" stroke="${palette.label}" stroke-width="1.1" stroke-dasharray="14 3 2.5 3 2.5 3"/>`,
     );
@@ -193,10 +176,11 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
   }
 
   // Written grid axes.
+  const grid = gridStroke(opts, palette, clip);
   for (const [i, x] of model.grid.X.coords.entries()) {
     if (x < minX - 1 || x > maxX + 1) continue;
     parts.push(
-      `<line x1="${sx(x)}" y1="${M - 26}" x2="${sx(x)}" y2="${H - M + 26}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
+      grid(sx(x), M - 26, sx(x), H - M + 26),
       `<circle cx="${sx(x)}" cy="${M - 40}" r="11" fill="none" stroke="${palette.grid}" stroke-width="1"/>`,
       `<text x="${sx(x)}" y="${M - 36}" text-anchor="middle" font-size="10" fill="${palette.grid}">${model.grid.X.names[i]!}</text>`,
     );
@@ -212,7 +196,7 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
       if (!ends) continue;
       const [a, b] = ends;
       parts.push(
-        `<g data-axis="${esc(name)}"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
+        `<g data-axis="${esc(name)}">${grid(a.x, a.y, b.x, b.y)}`,
         `<circle cx="${a.x}" cy="${a.y}" r="11" fill="${palette.paper}" stroke="${palette.grid}" stroke-width="1"/>`,
         `<text x="${a.x}" y="${a.y + 3.5}" text-anchor="middle" font-size="10" fill="${palette.grid}">${esc(name)}</text></g>`,
       );
@@ -220,7 +204,7 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
     }
     if (y < minY - 1 || y > maxY + 1) continue;
     parts.push(
-      `<line x1="${M - 26}" y1="${sy(y)}" x2="${W - M + 26}" y2="${sy(y)}" stroke="${palette.grid}" stroke-width="0.8" stroke-dasharray="${gridDash(opts)}"/>`,
+      grid(M - 26, sy(y), W - M + 26, sy(y)),
       `<circle cx="${M - 40}" cy="${sy(y)}" r="11" fill="none" stroke="${palette.grid}" stroke-width="1"/>`,
       `<text x="${M - 40}" y="${sy(y) + 3.5}" text-anchor="middle" font-size="10" fill="${palette.grid}">${model.grid.Y.names[i]!}</text>`,
     );
@@ -237,7 +221,7 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
     const score = (p: Pt) => Math.min(W - p.x, H - p.y);
     const label = score(a) < score(b) ? a : b;
     parts.push(
-      `<g data-axis="${esc(axis.name)}"><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${palette.grid}" stroke-width="0.9" stroke-dasharray="${gridDash(opts)}"/>`,
+      `<g data-axis="${esc(axis.name)}">${grid(a.x, a.y, b.x, b.y, 0.9)}`,
       `<circle cx="${label.x}" cy="${label.y}" r="11" fill="${palette.paper}" stroke="${palette.grid}" stroke-width="1"/>`,
       `<text x="${label.x}" y="${label.y + 3.5}" text-anchor="middle" font-size="10" fill="${palette.ink}">${esc(axis.name)}</text></g>`,
     );
@@ -602,11 +586,6 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
   }
 
   if (anchors.length) {
-    let clip:Box|undefined;
-    if(crop) {
-      const [l,b,r,t]=crop.split(",").map(Number) as [number,number,number,number];
-      clip={x:sx(l),y:sy(t),width:sx(r)-sx(l),height:sy(b)-sy(t)};
-    }
     parts.push(...planTags(anchors,base,level,sx,sy,W,H,labels,palette,clip));
   }
 

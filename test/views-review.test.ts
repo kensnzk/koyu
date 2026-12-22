@@ -13,7 +13,7 @@ import { svgSection, svgElevation } from "../src/draw/section.js";
 import { loadDrawingSet, renderDrawings, checkDrawings } from "../src/parse-file.js";
 import { tagInCrop } from "../src/draw/opening-tags.js";
 import { planSheet } from "../src/draw/plan.js";
-import { cutInk, dimensionRows, gridDash, levelMarks, surfaceLevels } from "../src/draw/drafting.js";
+import { cutInk, dimensionRows, gridStroke, outlineTouchesCrop, levelMarks, surfaceLevels } from "../src/draw/drafting.js";
 import { sheetPalette } from "../src/draw/sheet.js";
 import { crosses, textWidth } from "../src/draw/paper.js";
 import { table } from "../src/draw/tables.js";
@@ -217,7 +217,7 @@ test("V09 paper widths, leader intersections and cut style preserve drawing unit
   assert.ok(!crosses({x:10,y:9},{x:16,y:9},label));
   assert.ok(!crosses({x:15,y:15},{x:15,y:5},label));
   assert.ok(crosses({x:10,y:10},{x:10,y:10},label));
-  assert.equal(gridDash({gridLine:"solid"}),"none");
+  assert.match(gridStroke({gridLine:"solid"},palette)(0,0,100,0), /stroke-dasharray="none"/);
   const patterns:string[]=[];
   cutInk({hatch:"diagonal"},palette,patterns);
   assert.match(patterns.join(""),/<pattern [^>]*width="6" height="6"[^>]*>.*M0 6L6 0/);
@@ -548,4 +548,24 @@ test("cropped views share the general projection and preserve the alias in sourc
     assert.throws(() => set(alias + opts + " dims:overall"), /Invalid/);
     assert.doesNotThrow(() => set(view + opts + " dims:overall"));
   }
+});
+
+test("cropped grid strokes preserve dash phase and bound diagonal and reversed lines", () => {
+  const clip = {x:100, y:100, width:20, height:20};
+  const points = [{x:0,y:0},{x:200,y:0},{x:200,y:200},{x:0,y:200}];
+  assert.equal(outlineTouchesCrop(points,clip,1.1),false);
+  assert.equal(outlineTouchesCrop(points,{...clip,x:-10},1.1),true);
+  assert.equal(outlineTouchesCrop(points,{...clip,y:200.2},1.1),true);
+  const centre = gridStroke({},palette,clip);
+  assert.equal(centre(0,95,100000,95),"");
+  assert.equal(centre(10,110,90,110),"");
+  assert.match(centre(0,110,100000,110), /x1="87" y1="110" x2="120.8/);
+  const dash = gridStroke({gridLine:"dash"},palette,clip);
+  assert.match(dash(110,200,110,0), /x1="110" y1="123" x2="110" y2="99.2/);
+  const line = centre(0,0,300000,300000);
+  const [x,y,u,v] = Array.from(line.matchAll(/[xy][12]="([^"]+)"/g), m => Number(m[1])) as [number,number,number,number];
+  assert.ok(Math.abs(Math.hypot(x,y) - 9*14.5) < 1e-8);
+  assert.ok(x === y && u === v && Math.abs(u-120.8) < 1e-8);
+  assert.match(centre(0,99.7,200,99.7), /<line /);
+  assert.equal(centre(105,105,110,110),gridStroke({},palette)(105,105,110,110));
 });
