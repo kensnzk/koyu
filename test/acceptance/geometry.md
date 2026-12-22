@@ -39,7 +39,7 @@ Lengths and elevations use millimetres. A test title contains the IDs of the obs
 | G26 | The cubic boundary gives the east room 71.68 m² and leaves the 24.32 m² opening on both plans within 0.005 m² of the integral. The void contributes zero floor area and receives no floor. | reference/muro/paths.md | geometry-contract, joined-storeys, shaped-combinations |
 | G27 | The 3000 by 2000 upper void removes only 6 m² of the curved room ceiling. The rest follows the arc to within 0.5 mm of projected area error per millimetre of arc. | reference/muro/paths.md | geometry-contract, joined-storeys, geometry-review |
 | G28 | Without an upper room height or higher datum, a void at 3300 carries only a 6 m² inferred roof slab from 3300 to 3500. | reference/muro/slab.md | geometry-contract, geometry-review |
-| G29 | Fitting the curved wall preserves the 6000 by 400 beam with underside at 800 and rotates the pad centre by 30° from (1000,1000) while preserving its 0.384 m³ volume. The A2/B2 column shares one axis through 400 by 500 and 300 by 350 sections. | reference/muro/members.md | geometry-contract, structural-members, shaped-combinations |
+| G29 | Fitting the curved wall preserves the 6000 by 400 beam with underside at 800 and rotates the pad centre by 30° from (1000,1000) while preserving its 0.384 m³ volume. The A2/B2 column shares one axis through 400 by 500 and 300 by 350 sections. A 400 by 600 column with a mean fitted height of 3250 has a volume of 0.78 m³. | reference/muro/members.md | geometry-contract, structural-members, shaped-combinations |
 | G30 | All floor solids in the scene retain individual upper vertex heights, constant underside −150 and total projection 12 m². The transverse section agrees at both tested slopes. | reference/form/bodies.md | geometry-contract, geometry-integrity, shaped-combinations |
 
 ## Roofs
@@ -52,7 +52,7 @@ Lengths and elevations use millimetres. A test title contains the IDs of the obs
 | G34 | Trimming the west eave 100 towards +X yields a 2900 by 3000 projection before subtracting a 1 m² hole. Reversing the trim path preserves the 7.7 m² net area. | reference/muro/roof.md | geometry-contract, joined-storeys |
 | G35 | The 1 m² hole cuts the shell and following ceiling. The lining covers 5.76 m² and no inferred slab fills the aperture. | reference/muro/roof.md | geometry-contract, joined-storeys |
 | G36 | A 1500 by 3000 partial roof leaves a 1300 by 2600 exposed strip of room under an inferred slab. | reference/muro/roof.md | geometry-contract, joined-storeys |
-| G37 | Two touching 200 thick roofs count 18 m² in total. Either declaration order sets the wall heads to 3200 and lining underside to 3070. A 1 mm material overlap fails with GEO03. | reference/muro/roof.md | geometry-contract, geometry-review, joined-storeys |
+| G37 | Two touching 200 thick roofs count 18 m² in total. Either declaration order sets the wall heads to 3200 and lining underside to 3070. A 1 mm material overlap fails with GEO03. The fitted shed roof cut at 3250 to 3450 shows the background up to 3900 looking uphill and down to 2800 looking downhill. | reference/muro/roof.md | geometry-contract, geometry-review, joined-storeys |
 | G38 | A returning 45° branch over a 9 m square retains 81 m² of projection and 81 + 27√2 m² of surface. | reference/muro/roof.md | geometry-contract, surfaces |
 | G39 | For thickness t of 120 or 200, the two branches cut 9000 × 2t mm² two metres from the fold. At distance t/2 their union cuts 9000 × 1.5t mm². | reference/muro/roof.md | geometry-contract, surfaces |
 

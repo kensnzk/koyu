@@ -369,12 +369,30 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
   const { u, behind } = frame;
 
   const out: SectionEntity[] = [];
+  function addBackground(body: FormBody, polygon: SectionPt[]) {
+    if (body.of !== "roof" && body.of !== "beam") return;
+    // Fitted roof panels, like ordinary roofs and beams, have vertical sides.
+    const background = shadowBehind(body, frame);
+    if (!background || sectionArea(background) <= sectionArea(polygon) + AREA_EPS) return;
+    if (body.of === "roof") {
+      const entity: SectionEntity = { class:"beyond", of:"roof", ref:body.ref, polygon:background, depth:0 };
+      if (body.facet != null) facets.set(entity, body.facet);
+      out.push(entity);
+    } else {
+      const sheet = (p: SectionPt): Pt => ({ x: p.u, y: p.z });
+      for (const span of subtract(background.map(sheet), [polygon.map(sheet)])) {
+        out.push({ class: "beyond", of: "beam", ref: body.ref,
+          polygon: span.map(p => ({ u: p.x, z: p.y })), depth: 0 });
+      }
+    }
+  }
   for (const body of bodies) {
     if(body.cap) {
       const hit=profiledEntity(body,frame,elevation,levels);
       if (hit) {
         out.push(hit);
         if (body.facet != null) facets.set(hit,body.facet);
+        if (hit.class === "cut") addBackground(body, hit.polygon);
       }
       continue;
     }
@@ -399,21 +417,7 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
         : cut;
       if (polygon) {
         out.push({ class: "cut", of: body.of, ref: body.ref, ...(body.kind ? { kind: body.kind } : {}), polygon, depth: 0 });
-        if (body.of === "roof" || body.of === "beam") {
-          const background = shadowBehind(body, frame);
-          // The cut is contained in the shadow. A larger shadow exposes matter behind the cut.
-          if (background && sectionArea(background) > sectionArea(polygon) + AREA_EPS) {
-            if (body.of === "roof") {
-              out.push({ class: "beyond", of: body.of, ref: body.ref, polygon: background, depth: 0 });
-            } else {
-              const sheet = (p: SectionPt): Pt => ({ x: p.u, y: p.z });
-              for (const span of subtract(background.map(sheet), [polygon.map(sheet)])) {
-                out.push({ class: "beyond", of: "beam", ref: body.ref,
-                  polygon: span.map(p => ({ u: p.x, z: p.y })), depth: 0 });
-              }
-            }
-          }
-        }
+        addBackground(body, polygon);
       }
       continue;
     }

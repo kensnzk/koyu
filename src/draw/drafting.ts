@@ -13,6 +13,11 @@ export interface Measurements {
   heights?:Map<string,number[]>;
 }
 
+/** The bearing runs from north to +Y. The sheet arrow runs from +Y to north. */
+export function northRotation(bearing: number) {
+  return -bearing;
+}
+
 export function cropBox(crop: string | undefined, x: (v:number)=>number, y: (v:number)=>number): Box | undefined {
   if (!crop) return;
   const [l,b,r,t] = crop.split(",").map(Number) as [number,number,number,number];

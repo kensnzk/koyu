@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { bodyRingAt, formBodies, type FormBody } from "../src/core/bodies.js";
+import { areaSchedule } from "../src/core/area-schedule.js";
 import { ContourEdges } from "../src/core/contours.js";
 import { deriveBase } from "../src/core/derive.js";
 import { placeOpening } from "../src/core/graph.js";
@@ -123,6 +124,18 @@ roof /lid level:L1 type:shed eave-z:3000 high-z:3900 rise:+X t:200
     near(column.bottom[i]!, 0);
     near(column.top[i]!, under(p.x));
   }
+  near(areaSchedule(f).columns[0]!.volumeM3, 0.4 * 0.6 * 3.25);
+  for (const [look, low, high] of [["E",3250,3900],["W",2800,3450]] as const) {
+    const roofs = sectionForm(f, {axis:"X", at:3000, look}).entities.filter(e => e.of === "roof");
+    assert.deepEqual(roofs.map(e => e.class), ["cut","beyond"]);
+    for (const e of roofs) {
+      const z = e.polygon.map(p => p.z);
+      near(Math.min(...z), e.class === "cut" ? 3250 : low);
+      near(Math.max(...z), e.class === "cut" ? 3450 : high);
+    }
+  }
+  const along = sectionForm(f,{axis:"Y",at:2000,look:"N"});
+  assert.deepEqual(along.entities.filter(e=>e.of==="roof").map(e=>e.class), ["cut"]);
   // At the east end the south wall stops before the roof. The side wall
   // fills the last 100 mm only above the end of the southern return.
   for (const side of ["E","W"]) {

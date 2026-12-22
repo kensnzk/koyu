@@ -8,6 +8,7 @@ import { plane } from "../core/plenum.js";
 import type { SectionEntity } from "../core/section.js";
 import { visibleFaces } from "./visible.js";
 import { esc,r2 } from "./sheet.js";
+import { northRotation } from "./drafting.js";
 import { contours } from "./contours.js";
 import { plot,largestCentre } from "./plot.js";
 import { wording,type Language } from "./language.js";
@@ -68,7 +69,7 @@ export function horizontal(model:Model,form:Form,kind:string,target:string,scale
         g.label({x:(a.x+b.x)/2,y:(a.y+b.y)/2},[String(r2(Math.hypot(b.x-a.x,b.y-a.y)))]);
       }
     }
-    if(model.azimuth) g.out.push(`<g transform="translate(38 74) rotate(${model.azimuth.deg})"><path d="M0 -20L5 10L0 4L-5 10Z" fill="#142934"/><text y="-24" text-anchor="middle" font-size="11">N</text></g>`);
+    if(model.azimuth) g.out.push(`<g transform="translate(38 74) rotate(${northRotation(model.azimuth.deg)})"><path d="M0 -20L5 10L0 4L-5 10Z" fill="#142934"/><text y="-24" text-anchor="middle" font-size="11">N</text></g>`);
   }
   for(const s of rooms){
     const rings=outline(s.outline),centre=middle(rings);

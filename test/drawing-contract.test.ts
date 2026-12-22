@@ -219,6 +219,18 @@ test("S19 the site has four measured sides, 48 square metres, a north marker and
   assert.deepEqual(ink(page("B"), "site", "/L1"), [[60,80]]);
   assert.deepEqual(ink(page("B"), "site", "/r"), [[40,60]]);
   assert.deepEqual(words(page("B")).slice(0,6), ["SITE /L1 48 m²","N","6000","8000","6000","8000"]);
+  for (const [bearing, dx, dy] of [[0,0,-1],[90,-1,0],[180,0,1],[270,1,0],[30,-0.5,-Math.sqrt(3)/2]] as const) {
+    const set = loadDrawingSet(entry, file => file.endsWith("main.muro")
+      ? readFileSync(file,"utf8").replace("azimuth Y 0", "azimuth Y " + bearing) : undefined);
+    const site = renderDrawings(set,"B").get("B")!;
+    const plan = renderDrawings(set,"P").get("P")!;
+    const rotation = Number(/translate\(38 74\) rotate\(([^)]+)\)/.exec(site)![1]);
+    assert.equal((rotation + 360) % 360, (360 - bearing) % 360);
+    const arrow = /class="north-arrow">\s*<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/.exec(plan)!;
+    const x = Number(arrow[3]) - Number(arrow[1]), y = Number(arrow[4]) - Number(arrow[2]);
+    const length = Math.hypot(x,y);
+    assert.ok(Math.abs(x / length - dx) < 0.001 && Math.abs(y / length - dy) < 0.001, String(bearing));
+  }
 });
 
 test("S20 each interior follows its own wall, with a window on the south and door on the east", () => {

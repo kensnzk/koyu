@@ -76,7 +76,7 @@ The line direction is left-to-right on the sheet. `u = 0` is `(x1,y1)`, positive
 
 ## The geometry is exact
 
-A body is a prism over a convex ring with lower and upper heights at each vertex. The same representation describes a sloping roof face, a horizontal beam and a foundation below its datum. An edge-on roof surface of zero thickness has two section points. When a higher part of a roof is visible behind the cut, its projection also contributes a background entity. A roof outline without surface heights supplies no section entity.
+A body is a prism over a convex ring with lower and upper heights at each vertex. The same representation describes a sloping roof face, a horizontal beam and a foundation below its datum. An edge-on roof surface of zero thickness has two section points. When a roof projects beyond its cut profile, the part on the far side of the plane also contributes a background entity. This applies to ordinary and fitted roof panels in either viewing direction. A roof outline without surface heights supplies no section entity.
 
 For a beam crossing the plane, `cut` gives the beam section. Where the portion on the far side projects past that section, `beyond` gives the exposed span with the same beam reference. Reversing the view selects the opposite length of beam.
 

@@ -1,4 +1,4 @@
-import { cutInk, dimensionRows, cropBox, gridStroke, outlineTouchesCrop, axisOnSheet, rowMargin, type Measurements } from "./drafting.js";
+import { cutInk, dimensionRows, cropBox, gridStroke, northRotation, outlineTouchesCrop, axisOnSheet, rowMargin, type Measurements } from "./drafting.js";
 import { applyJointPlans } from "../core/joints.js";
 import { wording } from "./language.js";
 // koyu — plan SVG generation
@@ -558,9 +558,9 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
   // shape, so it is placed directly in sheet coordinates instead of entering Form. The picture
   // exposes a reversed bearing, a complementary angle or copied magnetic north.
   //
-  // On screen model +Y is up and +X is right; true azimuth remains clockwise from +Y.
+  // On screen model +Y is up and +X is right.
   if (model.azimuth) {
-    const rad = (model.azimuth.deg * Math.PI) / 180;
+    const rad = (northRotation(model.azimuth.deg) * Math.PI) / 180;
     const nx = Math.sin(rad);
     const ny = -Math.cos(rad);
     const cx = W - M / 2 + rowMargin(opts); // centre of the right margin, separated from the grid bubbles

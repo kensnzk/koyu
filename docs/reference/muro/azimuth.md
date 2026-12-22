@@ -21,6 +21,8 @@ It is optional, and it is the half of the frame that is available first. A north
 
 A bearing is read the way every bearing is read: clockwise, **from north to the thing**. `azimuth Y 347.5` says the +Y axis bears 347.5° — that is, 12.5° west of true north.
 
+Site and floor plans display +Y upward. The north arrow therefore turns counterclockwise by the written bearing. At `azimuth Y 90` true north points left on both drawings.
+
 The alternative spelling, "the angle from +Y round to north", is a bearing measured backwards, and its natural reading is the negative of its definition. There is no sign here to get the wrong way round, and the bearing of every face falls out without one:
 
 | Word | Face | True bearing |
