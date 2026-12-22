@@ -88,6 +88,10 @@ language and scale. The building supplies their geometry and dimensions.
 [PDF output](docs/reference/cli/sheet.md) needs Python with PyMuPDF and
 Chrome or Chromium. For a single room start with the [tutorial](docs/start/index.md).
 
+The [underground museum](examples/underground-museum/README.md) pairs
+plans, sections and details with the source for the curved galleries,
+the rotated sculpture wing and the court windows.
+
 ## Usage
 
 ```sh

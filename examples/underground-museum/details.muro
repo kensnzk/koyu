@@ -1,0 +1,91 @@
+# N21 to N23. Positive section coordinates face the gallery. Plan positions follow the wall.
+detail CourtWindow
+  let width 3000
+  let base 780
+  let half host.half
+  let outer -half-45
+  let inside half+18
+  plan point L 0,0
+  plan point R width,0
+  section point S 0,base
+  section point H 0,base+1450
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  part paneA glass
+    plan 0,-16 width,-16 width,-8 0,-8
+    section -16,base -8,base -8,H.y -16,H.y
+  part paneB glass
+    plan 0,8 width,8 width,16 0,16
+    section 8,base 16,base 16,H.y 8,H.y
+    elevation 0,base width,base width,H.y 0,H.y
+
+  plan point A -280,-half
+  plan point B -280,half
+  match wall.faces A B
+  plan part left substrate A -58,-half -58,half B
+  plan part right substrate width+58,-half width+280,-half width+280,half width+58,half
+  plan replace wall left.p1 left.p4 right.p2 right.p3
+  plan part frameL metal -40,-58 21,-58 21,-53 -35,-53 -35,53 21,53 21,58 -40,58
+  plan part frameR metal width+40,-58 width-21,-58 width-21,-53 width+35,-53 width+35,53 width-21,53 width-21,58 width+40,58
+  plan part shimL support -58,-48 -40,-48 -40,48 -58,48
+  plan part shimR support width+40,-48 width+58,-48 width+58,48 width+40,48
+  plan part jointL rubber -35,-16 0,-16 L 0,16 -35,16
+  plan part jointR rubber width,-16 width+35,-16 width+35,16 width,16 R
+  plan part insL insulation -280,half -58,half -58,inside -280,inside
+  plan part insR insulation width+58,half width+280,half width+280,inside width+58,inside
+  plan line sealL membrane -280,-half-4 -54,-half-4 -54,-58 -40,-58
+  plan line sealR membrane width+280,-half-4 width+54,-half-4 width+54,-58 width+40,-58
+  plan dim glazing paneB.p1 paneB.p2 -272
+  plan dim wall A B 70
+  plan note jamb frameL.p3 118,-112 "Jamb"
+  plan note jambSeal sealR.p2 width-318,-183 "Membrane return"
+
+  section part lower substrate -half,base-260 half,base-260 half,base-56 -half,base-56
+  section part upper substrate -half,H.y+56 half,H.y+56 half,H.y+260 -half,H.y+260
+  section replace wall lower.p1 lower.p2 upper.p4 upper.p3
+  section part pack support -47,base-56 46,base-56 46,base-35 -47,base-35
+  section part shoe metal -58,base-35 58,base-35 58,base-6 29,base-6 29,base+19 25,base+19 25,base-10 54,base-10 54,base-31 -54,base-31 -54,base-10 -25,base-10 -25,base+19 -29,base+19 -29,base-6 -58,base-6
+  section part setting rubber -25,base-10 25,base-10 25,base S -25,base
+  section part stripA rubber -25,base -16,base -16,base+12 arc -20.5,base+16.5 -25,base+12
+  section part stripB rubber 16,base 25,base 25,base+12 arc 20.5,base+16.5 16,base+12
+  section part drip metal outer,base-66 outer,base-35 -62,base-22 -62,base-4 -59,base-4 -59,base-25 outer+3,base-38 outer+3,base-66
+  section line damp membrane -half-4,base-260 -half-4,base-52 -53,base-52 -53,base-36 -47,base-36
+  section part return finish 59,base-34 inside+20,base-34 arc inside+23,base-31 inside+20,base-28 59,base-28
+  section part liner insulation half,base-260 inside,base-260 inside,base-34 half,base-34
+  section part supportH support -48,H.y+35 48,H.y+35 48,H.y+56 -48,H.y+56
+  section part head metal -58,H.y+35 -58,H.y-16 -54,H.y-16 -54,H.y+31 54,H.y+31 54,H.y-16 58,H.y-16 58,H.y+35
+  section line stop glass -8,H.y H 8,H.y
+  section part beadA rubber -54,H.y-10 -16,H.y-10 -16,H.y+9 -54,H.y+9
+  section part beadB rubber 16,H.y-10 54,H.y-10 54,H.y+9 16,H.y+9
+  section part cover metal outer,H.y+19 outer,H.y+52 -58,H.y+52 -58,H.y+49 outer+3,H.y+49 outer+3,H.y+19
+  section part linerH insulation half,H.y+35 inside,H.y+35 inside,H.y+260 half,H.y+260
+  section line sealH membrane -half-4,H.y+260 -half-4,H.y+53 -54,H.y+53 -54,H.y+35
+  section dim height S H -715
+  section dim thickness lower.p1 lower.p2 -75
+  section dim overhang drip.p2 -half,base-35 -108
+  section note glass paneB.p3 227,H.y-225 "IGU 8 + 16 + 8"
+  section note headSeal cover.p1 -288,H.y-85 "Head flashing"
+  section note rubber stripA.p3 -285,base+238 "Gasket"
+  section note sill drip.p1 -310,base+48 "Sill flashing"
+  section note insulation liner.p2 290,base-124 "Insulation"
+  section note reveal return.p3 228,base+102 "Sill trim"
+  elevation line outline metal -58,base-35 width+58,base-35 width+58,H.y+35 -58,H.y+35 -58,base-35
+  elevation line seal metal 21,base+19 width-21,base+19 width-21,H.y-16 21,H.y-16 21,base+19
+  elevation dim widthDim paneB.p1 paneB.p2 -210
+  elevation dim heightDim paneB.p1 paneB.p4 210
+
+# Read the going and rise from each stair step.
+detail Tread joint
+  let g host.tread
+  let h host.riser
+  section part tread stone -12,-30 g-12,-30 g-12,0 52,0 52,-4 18,-4 18,0 -12,0
+  section part nosing rubber 18,-4 52,-4 52,0 18,0
+  section part face stone -12,-h 0,-h 0,-30 -12,-30
+  section part bed mortar 0,-48 g,-48 g,-30 0,-30
+  section replace stair 0,-48 g,0
+  section dim pitch tread.p8 tread.p3 91
+  section dim rise face.p1 tread.p8 90
+  section dim widthDim nosing.p4 nosing.p3 42
+  section note a tread.p2 g+45,42 "Granite 30"
+  section note b bed.p2 g+45,-97 "Mortar 18"
+  section note c nosing.p1 -80,44 "Grip 34 x 4"
+  section note d face.p2 88,-173 "Riser 12"

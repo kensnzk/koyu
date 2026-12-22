@@ -1,0 +1,69 @@
+# The gap between the two wall ends is a passage on B2 and a void on B1.
+path /partition X6,Y7 arc X6+850,Y7+2550 X6,Y7+5100 X6,Y9-5100 cubic 1650,0 3550,1960 X6,Y9
+space /B2/arc gallery X4+4800..X6-1800 Y7..Y9 + X4..X4+4800 Y7+4800..Y9 + X6-1800..X6 Y7..Y7+5100 + X6-1800..X6 Y9-5100..Y9 name:"Gallery 1" floor:"White stone" finish.wall:Plaster
+space /B2/spline gallery X6+1800..X8-4950 Y7..Y9 + X8-4950..X8 Y7+2400..Y9 + X6..X6+1800 Y7..Y7+5100 + X6..X6+1800 Y9-5100..Y9 name:"Gallery 2" floor:Oak finish.wall:Plaster
+  area X7-4600..X7+4600 Y8..Y9-1800 name:Plinth floor-z:B2+300 floor:Stone
+space /B1/arc void X4..X6-1800 Y7..Y9 + X6-1800..X6 Y7..Y7+5100 + X6-1800..X6 Y9-5100..Y9 void:1 name:"Above gallery 1" ceiling:0
+space /B1/spline void X6+1800..X8 Y7..Y9 + X6..X6+1800 Y7..Y7+5100 + X6..X6+1800 Y9-5100..Y9 void:1 name:"Above gallery 2" ceiling:0
+space /B2/cross gallery X6-1800..X6+1800 Y7+5100..Y9-5100 name:Crossing floor:"White stone"
+space /B1/cross void X6-1800..X6+1800 Y7+5100..Y9-5100 void:1 name:"Above crossing" ceiling:0
+boundary /B2/cross /B1/cross type:void
+boundary /B2..B1/arc /B2..B1/cross type:open
+boundary /B2..B1/spline /B2..B1/cross type:open
+
+# Allow half the 300 mm service wall thickness to keep both entrances 4800 mm clear.
+space /B2/entry1 gallery X4..X4+4800 Y7..Y7+4800 name:"Entry 1" floor:"White stone"
+space /B2/entry2 gallery X8-4950..X8 Y7..Y7+2400 name:"Entry 2" floor:"White stone"
+boundary /B2/entry1 /B1/arc type:void
+boundary /B2/entry2 /B1/spline type:void
+boundary /B2/north /B2/entry1 type:open
+boundary /B2/north /B2/entry2 type:open
+boundary /B2/entry1 /B2/arc type:open
+boundary /B2/entry2 /B2/spline type:open
+boundary /B2/entry1 /B2/book type:open
+boundary /B2/entry2 /B2/service t:300
+boundary /B2/arc /B1/arc type:void
+boundary /B2/spline /B1/spline type:void
+boundary /B2/north /B2/arc t:280
+boundary /B2/north /B2/spline t:280
+boundary /B2/arc /B2/spline t:300
+  line /partition
+boundary /B1/north /B1/arc t:280
+  window W4 at:0.5 name:A11
+boundary /B1/north /B1/spline t:280
+  window W4 at:0.58 name:A12
+boundary /B1/arc /B1/spline t:300
+  line /partition
+boundary /B2..B1/arc /out t:460 spec:"Retaining wall"
+boundary /B2..B1/spline /out t:460 spec:"Retaining wall"
+
+# The stores and preparation room share the gallery grid.
+space /B3/store storage X4..X5 Y7..Y9 name:"Store 1"
+space /B3/prep studio X5..X7 Y7..Y9 name:Preparation
+space /B3/vault storage X7..X8 Y7..Y9 name:"Store 2"
+boundary /B3/store /B3/north t:300
+  top B2-640
+  door D2
+boundary /B3/prep /B3/north t:300
+  top B2-640
+  door D3 at:0.28
+boundary /B3/vault /B3/north t:300
+  top B2-640
+  door D2
+boundary /B3/store /B3/prep t:300
+  top B2-640
+  door D3 at:0.68
+boundary /B3/prep /B3/vault t:300
+  top B2-640
+  door D3 at:0.68
+boundary /B3/store /out t:600
+boundary /B3/prep /out t:600
+boundary /B3/vault /out t:600
+
+# The storage walls align with the full-height partitions above.
+boundary /B1/book /B1/arc t:300
+boundary /B2..B1/dock /B2..B1/spline t:300
+boundary /B2..B1/liftE /B2..B1/spline t:300
+boundary /B2..B1/service /B2..B1/spline t:300
+boundary /B3/liftE /B3/vault t:300
+boundary /B3/service /B3/vault t:300

@@ -109,7 +109,7 @@
     "gate:schema": "node --import tsx --test test/schema-dictionary.test.ts test/grammar.test.ts test/restatements.test.ts test/package-surface.test.ts",
     "gate:quality": "KOYU_REQUIRE_PDF=1 node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./test/helpers/quality.ts --test-reporter-destination=stdout --test-reporter=./scripts/acceptance-report.ts --test-reporter-destination=stdout test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "check:examples": "for f in examples/joined-library/main.muro examples/spatial/main.muro examples/two-rooms.muro examples/office.muro examples/mansion.muro examples/house.muro examples/house/main.muro examples/tower/main.muro examples/basement/main.muro examples/complex/main.muro examples/twin/main.muro examples/steps/*.muro skills/koyu-author/examples/flat-1ldk.muro skills/koyu-author/examples/office/main.muro; do tsx src/cli.ts check $f || exit 1; done",
+    "check:examples": "for f in examples/joined-library/main.muro examples/underground-museum/main.muro examples/spatial/main.muro examples/two-rooms.muro examples/office.muro examples/mansion.muro examples/house.muro examples/house/main.muro examples/tower/main.muro examples/basement/main.muro examples/complex/main.muro examples/twin/main.muro examples/steps/*.muro skills/koyu-author/examples/flat-1ldk.muro skills/koyu-author/examples/office/main.muro; do tsx src/cli.ts check $f || exit 1; done",
     "gate:examples": "node --import tsx scripts/gate.mjs",
     "gate:sheets": "npm run build && KOYU_REQUIRE_PDF=1 node --import tsx --test test/frame-file.test.ts scripts/packed-sheets.mjs",
     "plan:examples": "tsx src/cli.ts plan examples/two-rooms.muro -o out/two-rooms.svg",

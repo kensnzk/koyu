@@ -23,6 +23,25 @@ test("offline installation", async t => {
     assert.deepEqual(JSON.parse(data.toString()), JSON.parse(readFileSync("src/schema.json", "utf8")));
   });
   const koyu = (...args) => execFileSync("node_modules/.bin/koyu", args, { cwd });
+  await t.test("the installed museum reproduces its illustrated source excerpts and sheet set", () => {
+    const dir = "node_modules/@kensnzk/koyu/examples/underground-museum";
+    const read = file => readFileSync(join(cwd, dir, file), "utf8");
+    const guide = read("README.md");
+    const excerpts = [...guide.matchAll(/\]\(([\w-]+\.muro)#L(\d+)(?:-L(\d+))?\)\n\n```muro\n([\s\S]*?)\n```/g)];
+    assert.ok(excerpts.length > 0);
+    assert.equal(excerpts.length, guide.split("```muro\n").length - 1);
+    for (const [, file, start, end, code] of excerpts)
+      assert.equal(code, read(file).split("\n").slice(Number(start) - 1, Number(end ?? start)).join("\n"), file);
+    for (const [, image] of guide.matchAll(/!\[[^\]]*\]\((figures\/[^)]+)\)/g))
+      assert.ok(existsSync(join(cwd, dir, image)), image);
+    koyu("check", dir + "/main.muro", "--strict");
+    const report = JSON.parse(koyu("sheet", dir + "/drawings.muro", "--check", "--json"));
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.warnings, []);
+    assert.equal(report.pages.length, 25);
+    assert.deepEqual(report.pages.slice(16, 18), ["A-207", "A-208"]);
+    assert.deepEqual(report.pages.slice(-2), ["A-501-1", "A-501-2"]);
+  });
   await t.test("the installed CLI prints the archive using only the packed inputs", () => printArchive(cwd, koyu));
   await t.test("installed commands and extracted skills agree on a revision", () => exerciseSkills(cwd, koyu));
 });

@@ -1,0 +1,60 @@
+drawing 1.0.0
+source ./main.muro
+language en
+revision B 2026-12-22 "Gallery openings and access routes"
+import ./frames.muro
+
+drawing A-000 A2 "Sheet index"
+  index all 1/1
+drawing A-001 A2 "Site plan"
+  site all 1/300
+drawing A-101 A2 "B1 plan - Approach and upper walk"
+  plan B1 1/300 dims:both details:none
+drawing A-102 A2 "B2 plan - Galleries and sculpture hall"
+  plan B2 1/250 dims:both details:none refs:A-201,A-202
+drawing A-103 A2 "B3 plan - Court, stores and delivery lane"
+  plan B3 1/200 crop:-20600,-22000,91300,45300 details:none
+drawing A-104 A2 "Roof plan - Court and skylights"
+  roof all 1/200
+drawing A-105 A2 "B2 ceiling plan"
+  ceiling B2 1/200
+drawing A-106 A2 "B2 area plan"
+  areas B2 1/200
+drawing A-111 A2 "B2 plan - Galleries 1 and 2 and the court"
+  plan B2 1/100 crop:-6750,-3750,40700,31600 refs:A-401 tags:typed
+drawing A-112 A2 "B1 plan - Upper walk and voids"
+  plan B1 1/100 crop:-6750,-3750,40700,31600
+drawing A-201 A2 "North-south section - Gallery 1 and ramp"
+  section X5+950 1/100 hatch:diagonal levels:storeys dims:both details:none
+drawing A-202 A2 "North-south section - Gallery 2 and cinema"
+  section X7-950 1/100 hatch:diagonal levels:storeys dims:both details:none
+drawing A-203 A2 "East-west section - Approach to sculpture wing"
+  section Y5+4500 1/300 hatch:diagonal levels:storeys dims:both details:none
+drawing A-204 A2 "Sculpture hall - Balcony, pit and curved roof"
+  section B2+6900 1/75 hatch:diagonal crop:-10800,-11100,30100,1800 levels:storeys
+drawing A-205 A2 "Court and gallery walk - Detailed section"
+  section X6 1/50 crop:-4300,-14800,14500,1700 hatch:diagonal refs:A-401
+drawing A-206 A2 "B3 to B2 ramp - Longitudinal sections"
+  section Y3+4275 1/75 crop:-4800,-13500,36600,-3750 hatch:diagonal box:0,0,566,177 caption:"North run, rising east"
+  section Y3+1725 1/75 crop:-4800,-13500,36600,-3750 hatch:diagonal box:0,184,566,178 caption:"South run, rising west"
+drawing A-207 A2 "North galleries - Centre girder and foundation"
+  section X6 1/50 crop:6800,-14900,31700,1100 hatch:diagonal levels:storeys dims:both details:none
+drawing A-208 A2 "Sculpture wing - Frame and recessed foundation"
+  section A3+1500 1/75 look:right crop:-2100,-11400,35700,1800 hatch:diagonal levels:storeys dims:both details:none
+drawing A-301 A2 "Main stair - B2 to B1"
+  stair /B2/mainStair 1/30 view:plan box:0,0,227,362 caption:Plan
+  stair /B2/mainStair 1/50 view:longitudinal flight:F1 box:233,0,333,175 caption:"Lower flight"
+  stair /B2/mainStair 1/50 view:longitudinal flight:F2 side:right box:233,184,333,178 caption:"Upper flight"
+drawing A-302 A2 "Main stair - Treads and nosing"
+  stair /B2/mainStair 1/5 view:longitudinal flight:F1 crop:200,-8280,1300,-7260 box:0,0,265,362 caption:Treads
+  detail Tread 1/2 for:"/B2/mainStair#finish.F1.3" view:section box:274,0,292,362 caption:Nosing
+drawing A-400 A2 "W1 court window - Plan and elevation"
+  detail CourtWindow 1/10 for:N22 view:plan box:0,0,566,114 caption:"Jamb plan"
+  detail CourtWindow 1/10 for:N22 view:elevation box:0,118,566,244 caption:Elevation
+drawing A-401 A2 "W1 court window - Section"
+  detail CourtWindow 1/10 for:N22 view:section
+drawing A-402 A2 "Gallery walk - Window in the curved wall"
+  plan B2 1/10 crop:14400,10200,19200,11500 box:0,0,566,157 caption:"Jamb plan"
+  section X6 1/5 crop:9875,-8130,12025,-7290 box:0,164,566,198 hatch:diagonal caption:"Sill section"
+drawing A-501 A2 "Opening schedule by type"
+  schedule typed 1/50 fields:code,kind,front,width,height,sill,qty,levels widths:43,50,138,52,52,54,41,134 rows:5

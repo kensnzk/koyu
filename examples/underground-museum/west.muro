@@ -1,0 +1,96 @@
+# The west approach is 6 m wide between wall centrelines.
+space /site/cut approach level:B1 X1-24000..X1 Y5+1500..Y6-1500 name:Approach floor:"Exposed aggregate"
+boundary /site/cut /site/road edge:W type:open
+boundary /site/cut /out edge:N t:420
+  top GL
+boundary /site/cut /out edge:S t:420
+  top GL
+space /B1/entry lobby X1..X3 Y5..Y6 name:Reception floor:Granite
+  area X1+1000..X1+3900 Y5+1500..Y6-1500 name:"Entry soffit" ceiling-z:B1+2650
+space /B2/entry lobby X1..X3 Y5..Y6 name:"Gallery lobby" floor:"White stone" ceiling:0
+space /B3/entry lobby X1..X3 Y5..Y6 name:"Lower hall" floor:Granite ceiling:0
+boundary /B1/entry /out edge:W t:460
+boundary /B1/entry /site/cut t:360
+  door AD
+boundary /B3..B2/entry /out t:460
+space /B3..B2/mainStair stair X3..X4 Y5..Y6 stair:N form:return entry:2350 landing:2450 riser:150 flights:X3+200..X3+2640,X4-2640..X4-200 name:"Main stair"
+  construction waist:200 rail:900 curb:80 post:900 clearance:2100
+  attach finish Tread at:step
+space /B1/mainStair stair X3..X4 Y5..Y6 name:"Main stair" ceiling:0
+stack mainStair B3..B1 type:stair
+boundary /B3..B1/entry /B3..B1/mainStair type:open
+space /B3..B1/westN corridor X1..X4 Y6..Y7 name:"West hall"
+space /B3..B2/westS corridor X1..X4 Y4-700..Y5 name:"West lobby" ceiling:0
+space /B1/westS corridor X1..X4 Y4-700..Y5 name:"West lobby"
+boundary /B3..B1/westN /B3..B1/entry type:open
+boundary /B3..B1/westS /B3..B1/entry type:open
+boundary /B3..B1/westS /B3..B1/mainStair type:open
+boundary /B3..B1/westN /B3..B1/north type:open
+boundary /B3..B1/westS /B3..B1/south type:open
+boundary /B3..B1/westS /out t:460
+boundary /B3..B1/westN /out t:460
+
+space /B3..B1/locker cloak X1..X2 Y3+450..Y4-700 name:Lockers
+space /B3..B1/wcW wc X2..X2+3000 Y3+450..Y4-700 name:WC
+space /B3..B1/wcA wc X2+3000..X3 Y3+450..Y4-700 name:"Access WC"
+space /B3..B2/turn lobby X3..X4 Y3+450..Y4-700 name:"Ramp lobby"
+space /B1/turn lobby X3..X4 Y3+450..Y4-700 name:"Gallery lobby"
+boundary /B3..B1/locker /B3..B1/westS t:180
+  door D2
+boundary /B3..B1/wcW /B3..B1/westS t:180
+  door D4 at:0.64 hinge:W
+boundary /B3..B1/wcA /B3..B1/westS t:180
+  door D4 at:0.64 hinge:W
+boundary /B3..B1/turn /B3..B1/westS type:open
+boundary /B3..B1/locker /out t:460
+boundary /B3..B2/turn /B3..B2/ramp type:open
+boundary /B1/turn /B1/prints type:open
+space /B1/shop retail X1..X4 Y1..Y3+450 name:Shop
+space /B2/shop gallery X1..X4-2400 Y1..Y3+450 + X4-2400..X4 Y1..Y3-3750 name:"Project room"
+space /B2/photoEntry gallery X4-2400..X4 Y3-3750..Y3+450 name:"Photo lobby"
+space /B3/shop storage X1..X4 Y1..Y3+450 name:Equipment
+boundary /B3/shop /B3/turn t:240
+  top B2-640
+  door D2
+boundary /B1/shop /B1/turn t:240
+  door D2
+boundary /B2/shop /B2/turn type:open
+boundary /B2/photoEntry /B2/turn t:240
+boundary /B2/photoEntry /B2/shop type:open
+boundary /B2/photoEntry /B2/photo type:open
+boundary /B3/shop /B3/services t:260
+  top B2-640
+  door D2
+boundary /B2/shop /B2/photo t:260
+boundary /B1/shop /B1/cafe t:260
+  door D2
+boundary /B3..B2/shop /out t:460
+boundary /B1/shop /out edge:W t:460
+boundary /B1/shop /out edge:S t:320
+  window W2 at:0.25
+  window W2 at:0.75
+
+# West lift, reading area and archive.
+space /B3..B2/liftW shaft X1..X1+3600 Y7..Y7+3600 lift:1 name:EV1
+space /B1/liftW shaft X1..X1+3600 Y7..Y7+3600 name:EV1
+stack liftW B3..B1 type:shaft
+boundary /B3..B1/liftW /B3..B1/westN t:260
+  door EV
+boundary /B3..B1/liftW /out t:460
+space /B3/book storage X1+3600..X4 Y7..Y9 + X1..X1+3600 Y7+3600..Y9 name:Archive
+space /B2/book gallery X1..X4 Y7+3600..Y9 + X1+8400..X4 Y7..Y7+3600 name:Exhibition ceiling:0
+space /B2/bookEntry lobby X1+3600..X1+8400 Y7..Y7+3600 name:Entry ceiling:0
+boundary /B2/bookEntry /B2/westN type:open
+boundary /B2/bookEntry /B2/book type:open
+space /B1/book library X1+3600..X4 Y7..Y9 + X1..X1+3600 Y7+3600..Y9 name:Library
+  area X2..X3 Y8..Y9-2400 name:Reading floor-z:B1+150 floor:Oak
+boundary /B3/book /B3/store t:300
+  top B2-640
+boundary /B3/book /B3/westN t:240
+  top B2-640
+  door D3
+boundary /B2/book /B2/westN t:240
+boundary /B1/book /B1/westN t:240
+  door D3
+boundary /B3..B1/book /out t:460
+boundary /B2/book /B2/arc t:300

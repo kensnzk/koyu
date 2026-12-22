@@ -14,6 +14,12 @@ They are roughly in order of difficulty and mostly build on one another. Each pa
 Use the [joined library](joined-library.md) to follow a wall from its
 allocation through the section, the opening register and a revision.
 
+The [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum)
+connects three basement levels around an elliptical court. Its README
+pairs selected drawings with source excerpts, from the two grids to the
+section through a window sill. The installed package includes the same
+files under `examples/underground-museum/`.
+
 ## Scale
 
 | Example | Source | Levels | Spaces | Boundaries | Interior floor area | Semi-outdoor |
@@ -24,6 +30,7 @@ allocation through the section, the opening register and a revision.
 | [basement](basement.md) | 86 lines / 1 file | 4 | 15 | 49 | 1,242.08 m² | — |
 | [mansion](mansion.md) | 192 lines / 1 file | 11 | 122 | 332 | 2,366.40 m² | 162.16 m² |
 | [tower](tower.md) | 453 lines / 9 files | 12 | 178 | 543 | 4,785.92 m² | 941.16 m² |
+| [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum) | 747 lines / 11 building files | 4 | 119 | 322 | 9,436.00 m² | 406.71 m² |
 | [complex](complex.md) | 646 lines / 10 files | 22 | 425 | 1,364 | 31,606.24 m² | — |
 | [twin](twin.md) | 1,220 lines / 11 files | 39 | 1,808 | 5,973 | 141,448.56 m² | 6,534.08 m² |
 
@@ -50,7 +57,7 @@ Whether a building fits in an LLM's context is settled there too. Measured with 
 
 ## Running them
 
-All eight are checked at once.
+This command checks the bundled buildings together.
 
 ```sh
 npm run check:examples
@@ -65,7 +72,7 @@ npx tsx src/cli.ts doors  examples/office.muro /L2/office /out
 npx tsx src/cli.ts plan   examples/office.muro -l L2 -o out/office-L2.svg
 ```
 
-**A green `check` does not mean the building works.** All `check` says is that what was written is not self-contradictory as data. Architectural verdicts come separately from [`koyu validate`](../reference/cli/validate.md) — all eight bundled buildings pass that too.
+`check` tests the consistency of the building data. Use [`koyu validate`](../reference/cli/validate.md) to assess the architectural rules that apply to the model.
 
 ## Where to start
 

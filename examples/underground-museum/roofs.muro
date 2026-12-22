@@ -1,0 +1,43 @@
+# The court opening scales both axes of the wall centreline by 0.95 about the same centre.
+path /rimN X4+7395,Y6-225 cubic 5194.238,2361.017 13615.762,2361.017 X8-7395,Y6-225
+path /rimS X4+7395,Y5+225 cubic 5194.238,-2361.017 13615.762,-2361.017 X8-7395,Y5+225
+path /rimW X4+7395,Y5+225 cubic 2361.017,5194.238 6188.983,5194.238 X4+7395,Y6-225
+path /rimE X8-7395,Y5+225 cubic 2361.017,-5194.238 6188.983,-5194.238 X8-7395,Y6-225
+roof /roof/north level:B1 type:flat eave-z:GL t:620
+  outline X4-500,Y6-500 X8+500,Y6-500 X8+500,Y9+300 X4-500,Y9+300
+  trim S /rimN 0
+  hole X4+1500,Y8-2600 X6-1500,Y8-2600 X6-1500,Y8-1100 X4+1500,Y8-1100
+  hole X6+2900,Y8-1800 X8-2900,Y8-1800 X8-2900,Y9-2500 X6+2900,Y9-2500
+roof /glass/band level:B1 type:flat eave-z:GL-80 t:45
+  outline X4+1500,Y8-2600 X6-1500,Y8-2600 X6-1500,Y8-1100 X4+1500,Y8-1100
+roof /glass/box level:B1 type:flat eave-z:GL-80 t:45
+  outline X6+2900,Y8-1800 X8-2900,Y8-1800 X8-2900,Y9-2500 X6+2900,Y9-2500
+roof /roof/south level:B1 type:flat eave-z:GL t:620
+  outline X4-500,Y1-500 X8+500,Y1-500 X8+500,Y5+500 X4-500,Y5+500
+  trim N /rimS 0
+roof /roof/west level:B1 cover:partial type:flat eave-z:GL t:620
+  outline X1-280,Y1-500 X4-500,Y1-500 X4-500,Y5+225 X4+7500,Y5+225 X4+7500,Y6-225 X4-500,Y6-225 X4-500,Y9+300 X1-280,Y9+300
+  trim E /rimW 0
+  hole X3+1300,Y5+1400 X4-1300,Y5+1400 X4-1300,Y6-1400 X3+1300,Y6-1400
+roof /glass/stair level:B1 type:flat eave-z:GL-80 t:45
+  outline X3+1300,Y5+1400 X4-1300,Y5+1400 X4-1300,Y6-1400 X3+1300,Y6-1400
+roof /roof/east level:B1 type:flat eave-z:GL t:620
+  outline X8+500,Y1-500 X10+300,Y1-500 X10+300,Y9+300 X8+500,Y9+300 X8+500,Y6-225 X8-7500,Y6-225 X8-7500,Y5+225 X8+500,Y5+225
+  trim W /rimE 0
+
+# The link roof meets the edges of the main and rotated roofs.
+roof /roof/link level:B1 type:flat eave-z:GL t:620
+  outline X10+300,Y5-1900 A1-320,Y5-1900 A1-320,Y5+4900 X10+300,Y5+4900
+roof /roof/wing level:B1 type:flat eave-z:GL t:620
+  outline A1-320,B1-400 A5+400,B1-400 A5+400,B4+400 A1-320,B4+400
+  hole A2+4500,B2+1800 A5-1800,B2+1800 A5-1800,B3-1800 A2+4500,B3-1800
+  hole A2+1400,B4-1800 A5-1400,B4-1800 A5-1400,B4-900 A2+1400,B4-900
+roof /glass/line level:B1 type:flat eave-z:GL-80 t:45
+  outline A2+1400,B4-1800 A5-1400,B4-1800 A5-1400,B4-900 A2+1400,B4-900
+# The curved skylight has a common edge level of GL-80.
+roof /glass/vault level:B1 t:65
+  tolerance 12
+  surface A2+4500,B2+1800,GL-80 A2+10000,B2+1800,GL-80 A4-1300,B2+1800,GL-80 A5-1800,B2+1800,GL-80
+  surface A2+4500,B2+5200,GL-80 A2+10000,B2+5200,GL+1800 A4-1300,B2+5200,GL+860 A5-1800,B2+5200,GL-80
+  surface A2+4500,B3-5200,GL-80 A2+10000,B3-5200,GL+750 A4-1300,B3-5200,GL+1650 A5-1800,B3-5200,GL-80
+  surface A2+4500,B3-1800,GL-80 A2+10000,B3-1800,GL-80 A4-1300,B3-1800,GL-80 A5-1800,B3-1800,GL-80

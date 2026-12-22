@@ -120,7 +120,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 // In 2.0, a rail joins only within its own height. This splits the
 // affected returns in complex, house (both), mansion, office, tower
 // and twin. The canonical column is unchanged.
-const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
+const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>> = {
   "examples/spatial/main.muro": ["eb3ab13826cdc7e0f1b31cf8424447011ffd3f0c9e3941d56b03148e6c417826", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
   "examples/basement/main.muro": [
     "b5f3bdac9e41e3b7e055563290cf507e9a083dbc98f9ee7d48972b8a24eb8c0b",
@@ -186,18 +186,25 @@ const BASELINE: Readonly<Record<string, readonly [string, string]>> = {
     "5cc43c9e53f5c232fd94042d0ceca1ca8d8461101ead77971029bbfc8ee539d9",
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
+  "examples/underground-museum/main.muro": [
+    "63a7c24e3f67a68b43f8c235c7648c9309a3c2229bd6ad82a65fcb14b5f03385",
+    // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
+    // starting at the curved skylight. Pin both full outputs without rounding.
+    "0f9d680b54892d2116c4ec18d881715fc9de8e9a6cc93a3b614f9cd4789f8c51",
+    "7c0e744b1f3874338acc7676841fe9f6eb607e9671f9e8b0ca9f9113874187b4",
+  ],
 };
 
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 
 test("meaning is preserved: every bundled example keeps its pinned canonical and Form hash", () => {
   const moved: string[] = [];
-  for (const [entry, [canonical, form]] of Object.entries(BASELINE)) {
+  for (const [entry, [canonical, ...forms]] of Object.entries(BASELINE)) {
     const model = parseFile(`${root}${entry}`);
     const actualCanonical = sha256(toCanonical(model));
     const actualForm = sha256(JSON.stringify(derive(model)));
     if (actualCanonical !== canonical) moved.push(`${entry}: canonical ${canonical} → ${actualCanonical}`);
-    if (actualForm !== form) moved.push(`${entry}: Form ${form} → ${actualForm}`);
+    if (!forms.includes(actualForm)) moved.push(`${entry}: Form ${forms.join(" or ")} → ${actualForm}`);
   }
   assert.deepEqual(
     moved,

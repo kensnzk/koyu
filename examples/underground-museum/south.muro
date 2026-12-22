@@ -1,0 +1,64 @@
+# Each 29.4 m run rises 2.1 m.
+space /B3/ramp ramp X4..X8 Y3+450..Y4-700 ramp:E form:return entry:1800 landing:2400 slope:14 name:"Return ramp"
+space /B2/ramp ramp X4..X8 Y3+450..Y4-700 name:"Upper ramp"
+boundary /B3/ramp /B2/ramp type:stair
+boundary /B3/ramp /B3/south t:240
+  window w:7000 h:700 sill:1300 at:0.18
+  window w:7000 h:700 sill:1840 at:0.50
+  window w:7000 h:700 sill:2350 at:0.82
+boundary /B2/ramp /B2/south t:240
+  top B1-420
+  window w:21800 h:500 sill:560 style:curtain-wall panels:12
+# The print rooms meet the south walk at a shared hall.
+space /B1/prints gallery X4..X6-2400 Y3+450..Y4-700 name:"Prints 1" floor:Oak
+  ceiling X4,B1+2850 X6-2400,B1+3350
+space /B1/printsE gallery X6+2400..X8 Y3+450..Y4-700 name:"Prints 2" floor:Oak
+  ceiling X6+2400,B1+3350 X8,B1+2850
+space /B1/printHall hall X6-2400..X6+2400 Y3+450..Y4-700 name:"Break area" floor:Oak ceiling-z:B1+3350
+boundary /B1/prints /B1/south t:240
+boundary /B1/printsE /B1/south t:240
+boundary /B1/prints /B1/printHall type:open
+boundary /B1/printsE /B1/printHall type:open
+boundary /B1/south /B1/printHall type:open
+boundary /B1/cafe /B1/printHall type:open
+boundary /B1/lounge /B1/printHall type:open
+
+# The south wall moves 480 mm inward at GL.
+space /B1/cafe cafe X4..X6 Y1..Y3+450 name:Cafe floor:Oak
+space /B1/lounge lounge X6..X8 Y1..Y3+450 name:Lounge floor:Oak
+boundary /B1/prints /B1/cafe t:240
+boundary /B1/printsE /B1/lounge t:240
+boundary /B1/cafe /B1/lounge type:open
+boundary /B1/cafe /out edge:S t:320
+  line X4,Y1 X6,Y1 z:B1
+  line X4,Y1+480 X6,Y1+480 z:GL
+  top /roof/south
+  window w:14300 h:2600 sill:180 style:curtain-wall panels:10
+boundary /B1/lounge /out edge:S t:320
+  line X6,Y1 X8,Y1 z:B1
+  line X6,Y1+480 X8,Y1+480 z:GL
+  top /roof/south
+  window w:14300 h:2600 sill:180 style:curtain-wall panels:10
+
+space /B2/photo gallery X4..X6-3000 Y1..Y3+450 + X6-3000..X6 Y1+4200..Y3+450 name:Photography floor:Oak
+space /B2/filmEntry lobby X6-3000..X6 Y1..Y1+4200 name:"Film lobby" floor:"Isolated floor" ceiling-z:B2+2700
+boundary /B2/filmEntry /B2/photo type:open
+boundary /B2/filmEntry /B2/film type:open
+boundary /B2/filmEntry /out t:460
+space /B2/film gallery X6..X8 Y1..Y3+450 name:Cinema floor:"Isolated floor"
+  area X6+3000..X8-3000 Y1+900..Y3-450 name:Seating floor-z:"X6+3000,B2 X7,B2+270 X8-3000,B2+540"
+  ceiling X6,B2+2900 X8,B2+3450
+boundary /B2/photo /B2/ramp t:240
+  top B1-420
+boundary /B2/film /B2/ramp t:240
+  top B1-420
+boundary /B2/photo /B2/film t:300
+  top B1-420
+boundary /B2/photo /out t:460
+boundary /B2/film /out t:460
+space /B3/services plant X4..X6 Y1..Y3+450 name:Plant
+space /B3/work studio X6..X8 Y1..Y3+450 name:Conservation
+boundary /B3/services /B3/work t:240
+  top B2-640
+boundary /B3/services /out t:600
+boundary /B3/work /out t:600

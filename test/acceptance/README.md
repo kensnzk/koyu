@@ -53,7 +53,7 @@ The criteria above check the individual observations in those suites.
 | D07 | Opening types, overrides, swing and slide direction, panels and clearance follow their host. | `opening-assets` `opening-operations` `opening-styles` |
 | D08 | Component placement and asset references respect the hosting area and its constraints. | `component-assets` |
 | D09 | Plan tags, fronts, dimensions, placement names and counts agree across schedules. Page IDs stay unique. | `drawing-file` |
-| D12 | Developed walls, site, areas, soffits, covers, stair plans and cuts including split turns, cropped cuts and lists match the same building and its declared materials. | `drawing-views` `views-review` `stair-sheets` |
+| D12 | Developed walls, site, areas, soffits, covers, stair plans and cuts including split turns, cropped cuts and lists match the same building and its declared materials. | `drawing-views` `views-review` `stair-sheets` `underground-museum` |
 | D11 | Source links, actual cuts, scene solids, printed counts, dimensions, revisions and changed pages agree across a set. | `preflight` `audit-review` `extra-audit` `drawing-integrity` |
 | D10 | Frame import and PDF output preserve scale, paper dimensions, vector paths, printed contour positions and searchable Japanese text. | `frame-file` |
 | A01 | Grid, surface, joint, stair and body dimensions match the measured examples in the [acceptance criteria](geometry.md). | `geometry-contract` `geometry-outcomes` `storey-outcomes` `arrival-contract` `flight-arrivals` `wall-contact` |
