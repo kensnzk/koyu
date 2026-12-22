@@ -8,10 +8,12 @@ import { checkDiagnostics } from "../src/core/diagnose.js";
 import { semanticDiff } from "../src/core/diff.js";
 import { areaM2, toCanonical, type Pt } from "../src/core/model.js";
 import { parse } from "../src/core/parse.js";
+import { signedArea } from "../src/core/poly.js";
 import { sectionForm } from "../src/core/section.js";
 import { runDrawsForLevel } from "../src/core/vertical.js";
 import { stairDetail } from "../src/draw/developed.js";
 import { planMarks, sceneOf } from "../src/draw/index.js";
+import { svgPlan } from "../src/draw/plan.js";
 import { referenceCut } from "../src/draw/section.js";
 
 function fixture(name: string) {
@@ -375,8 +377,17 @@ test("G34 G35 The eave trim preserves the aperture through both the roof and lin
   for (const path of ["X1,Y1 X1,Y4", "X1,Y4 X1,Y1"]) {
     const src = hall + "path /rim " + path + "\n" + roof +
       "  trim W /rim 100\n  hole X2,Y2 X3,Y2 X3,Y3 X2,Y3\n";
-    const f = derive(checked(src));
+    const model = checked(src);
+    const f = derive(model);
     near(f.roofs![0]!.projectedAreaM2, 2.9 * 3 - 1);
+    const svg = svgPlan(model, {level: "L1", scale: 0.1});
+    const paths = [...svg.matchAll(/<g data-of="roof" data-ref="\/low" data-class="above">\s*<path d="([^"]+)"/g)];
+    assert.equal(paths.length, 1);
+    const rings = paths[0]![1]!.split("M ").slice(1).map(ring =>
+      signedArea([...ring.matchAll(/([\d.]+) ([\d.]+)/g)].map(m => ({x: Number(m[1]), y: Number(m[2])}))));
+    assert.equal(rings.length, 2);
+    assert.deepEqual(rings.map(Math.abs).sort((a, b) => b - a), [290 * 300, 100 * 100]);
+    assert.ok(rings[0]! * rings[1]! < 0, "The aperture winds against the roof perimeter");
     near(footprint(surface(f, "/low", "roof")), 2900 * 3000 - 1e6);
     near(footprint(surface(f, "/L1/hall", "ceiling")), 2600 ** 2 - 1e6);
     assert.ok(!formBodies(f).some(b => b.kind === "roof" && b.of === "slab"));

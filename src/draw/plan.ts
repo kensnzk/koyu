@@ -283,9 +283,13 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
     if (b.level !== level || !b.material || b.material.panels.length < 2) return;
     for (const p of b.material.panels) segments.set(p.footprint, i);
   });
-  const painted = faces(marks, (a, b) =>
-    a.role === "wall" && b.role === "wall" && a.class === b.class &&
-    (form.storeys ? a.ref === b.ref : segments.has(a.polygon!) && segments.get(a.polygon!) === segments.get(b.polygon!)), k => k.polygon!);
+  const painted = faces(marks, (a, b) => {
+    if (a.role !== b.role || a.class !== b.class) return false;
+    if (a.role === "roof" && a.class === "above")
+      return a.ref === b.ref && !!a.polygon && !!b.polygon && !a.lines && !b.lines;
+    return a.role === "wall" && (form.storeys ? a.ref === b.ref :
+      segments.has(a.polygon!) && segments.get(a.polygon!) === segments.get(b.polygon!));
+  }, k => k.polygon!);
   for (const [k, loops] of painted) {
     switch (k.role) {
       // Space faces and subdivision bands are rendered from their full outlines elsewhere. Upper
@@ -351,7 +355,8 @@ export function renderPlan(model: Model, base: Form, opts: Omit<PlanOptions, key
         parts.push(`<g ${subjectAttrs(k.of, k.ref)} data-class="${k.class}">`);
         if (k.polygon) {
           const opacity = k.class === "cut" ? 0.55 : k.class === "footprint" ? 0 : 0.08;
-          parts.push(`<path d="${path2d(k.polygon)}" fill="${ink}" fill-opacity="${opacity}" stroke="${ink}" stroke-width="1.1"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+          const path = (loops ?? [k.polygon]).map(path2d).join(" ");
+          parts.push(`<path d="${path}" fill="${ink}" fill-opacity="${opacity}" stroke="${ink}" stroke-width="1.1"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
         }
         for (const g of k.lines ?? []) parts.push(line(g, ink, 1.4));
         parts.push("</g>");

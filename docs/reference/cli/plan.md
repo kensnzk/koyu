@@ -30,6 +30,11 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 
 Use `-o` for output. The plan cut height is fixed on the CLI.
 
+The plan joins adjacent projected faces of the same overhead roof into
+one dashed outline with rings around openings. Separate roof references
+keep their own outlines. Roof cuts and edges below the cut keep their
+original linework.
+
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
 ## Output
