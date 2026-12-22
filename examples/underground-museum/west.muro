@@ -1,19 +1,19 @@
-# The west approach is 6 m wide between wall centrelines.
-space /site/cut approach level:B1 X1-24000..X1 Y5+1500..Y6-1500 name:Approach floor:"Exposed aggregate"
+# The west approach is 11.4 m wide between wall centrelines.
+space /site/cut approach level:B1 X1-36000..X1 Y5+1500..Y6-1500 name:Approach floor:"Exposed aggregate"
 boundary /site/cut /site/road edge:W type:open
 boundary /site/cut /out edge:N t:420
   top GL
 boundary /site/cut /out edge:S t:420
   top GL
 space /B1/entry lobby X1..X3 Y5..Y6 name:Reception floor:Granite
-  area X1+1000..X1+3900 Y5+1500..Y6-1500 name:"Entry soffit" ceiling-z:B1+2650
+  area X1+1000..X1+3900 Y5+1500..Y6-1500 name:"Entry soffit" ceiling-z:B1+4050
 space /B2/entry lobby X1..X3 Y5..Y6 name:"Gallery lobby" floor:"White stone" ceiling:0
 space /B3/entry lobby X1..X3 Y5..Y6 name:"Lower hall" floor:Granite ceiling:0
 boundary /B1/entry /out edge:W t:460
 boundary /B1/entry /site/cut t:360
   door AD
 boundary /B3..B2/entry /out t:460
-space /B3..B2/mainStair stair X3..X4 Y5..Y6 stair:N form:return entry:2350 landing:2450 riser:150 flights:X3+200..X3+2640,X4-2640..X4-200 name:"Main stair"
+space /B3..B2/mainStair stair X3..X4 Y5..Y6 stair:N form:return entry:4150 landing:4170 riser:150 flights:X3+200..X3+3840,X4-3840..X4-200 name:"Main stair"
   construction waist:200 rail:900 curb:80 post:900 clearance:2100
   attach finish Tread at:step
 space /B1/mainStair stair X3..X4 Y5..Y6 name:"Main stair" ceiling:0

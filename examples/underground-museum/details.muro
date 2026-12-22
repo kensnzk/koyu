@@ -1,15 +1,17 @@
-# N21 to N23. Positive section coordinates face the gallery. Plan positions follow the wall.
+# N31 and N32. Positive depth faces the gallery. All dimensions are in mm.
 detail CourtWindow
-  let width 3000
-  let base 780
+  let width 4200
+  let base 450
   let half host.half
   let outer -half-45
-  let inside half+18
+  let inside half+40
   plan point L 0,0
   plan point R width,0
   section point S 0,base
-  section point H 0,base+1450
+  section point H 0,base+3350
   bind opening width:R.x-L.x bottom:S.y top:H.y
+
+  # Sealed unit. The glass edges define the nominal opening in all three views.
   part paneA glass
     plan 0,-16 width,-16 width,-8 0,-8
     section -16,base -8,base -8,H.y -16,H.y
@@ -17,59 +19,144 @@ detail CourtWindow
     plan 0,8 width,8 width,16 0,16
     section 8,base 16,base 16,H.y 8,H.y
     elevation 0,base width,base width,H.y 0,H.y
+  plan part edgeL sealant L 0,-8 5,-8 5,8 0,8
+  plan part edgeR sealant R width,8 width-5,8 width-5,-8 width,-8
+  plan part spacerL spacer 5,-8 12,-8 12,8 5,8
+  plan part spacerR spacer width-5,-8 width-12,-8 width-12,8 width-5,8
+  section part edgeS sealant -8,base S 8,base 8,base+5 -8,base+5
+  section part edgeH sealant -8,H.y H 8,H.y 8,H.y-5 -8,H.y-5
+  section part spacerS spacer -8,base+5 8,base+5 8,base+12 -8,base+12
+  section part spacerH spacer -8,H.y-5 8,H.y-5 8,H.y-12 -8,H.y-12
 
+  # The wall cut ends on concrete. The two jambs face each other.
   plan point A -280,-half
   plan point B -280,half
   match wall.faces A B
-  plan part left substrate A -58,-half -58,half B
-  plan part right substrate width+58,-half width+280,-half width+280,half width+58,half
-  plan replace wall left.p1 left.p4 right.p2 right.p3
-  plan part frameL metal -40,-58 21,-58 21,-53 -35,-53 -35,53 21,53 21,58 -40,58
-  plan part frameR metal width+40,-58 width-21,-58 width-21,-53 width+35,-53 width+35,53 width-21,53 width-21,58 width+40,58
-  plan part shimL support -58,-48 -40,-48 -40,48 -58,48
-  plan part shimR support width+40,-48 width+58,-48 width+58,48 width+40,48
-  plan part jointL rubber -35,-16 0,-16 L 0,16 -35,16
-  plan part jointR rubber width,-16 width+35,-16 width+35,16 width,16 R
-  plan part insL insulation -280,half -58,half -58,inside -280,inside
-  plan part insR insulation width+58,half width+280,half width+280,inside width+58,inside
-  plan line sealL membrane -280,-half-4 -54,-half-4 -54,-58 -40,-58
-  plan line sealR membrane width+280,-half-4 width+54,-half-4 width+54,-58 width+40,-58
-  plan dim glazing paneB.p1 paneB.p2 -272
-  plan dim wall A B 70
-  plan note jamb frameL.p3 118,-112 "Jamb"
-  plan note jambSeal sealR.p2 width-318,-183 "Membrane return"
+  plan part left substrate A -90,-half -90,29 -160,29 -160,37 -90,37 -90,half B
+  plan part right substrate width+90,-half width+280,-half width+280,half width+90,half width+90,37 width+160,37 width+160,29 width+90,29
+  plan replace wall left.p1 left.p8 right.p2 right.p3
+  plan part frameL metal -60,-60 20,-60 20,-24 -60,-24 -60,-27 17,-27 17,-57 -60,-57
+  plan part frameR metal width+60,-60 width-20,-60 width-20,-24 width+60,-24 width+60,-27 width-17,-27 width-17,-57 width+60,-57
+  plan part capL metal -60,-57 -57,-57 -57,-27 -60,-27
+  plan part capR metal width+60,-57 width+57,-57 width+57,-27 width+60,-27
+  plan part railL metal -60,24 -8,24 -8,35 -11,35 -11,27 -57,27 -57,57 -11,57 -11,43 -8,43 -8,60 -60,60
+  plan part railR metal width+60,24 width+8,24 width+8,35 width+11,35 width+11,27 width+57,27 width+57,57 width+11,57 width+11,43 width+8,43 width+8,60 width+60,60
+  plan part stopL metal -8,24 20,24 20,60 -8,60 -8,57 17,57 17,27 -5,27 -5,40 -15,40 -15,37 -8,37
+  plan part stopR metal width+8,24 width-20,24 width-20,60 width+8,60 width+8,57 width-17,57 width-17,27 width+5,27 width+5,40 width+15,40 width+15,37 width+8,37
+  plan part keyL polyamide -52,-24 -47,-24 -47,24 -52,24
+  plan part keyR polyamide width+52,-24 width+47,-24 width+47,24 width+52,24
+  plan part bridgeL polyamide -22,-24 -17,-24 -17,24 -22,24
+  plan part bridgeR polyamide width+22,-24 width+17,-24 width+17,24 width+22,24
+  plan part gasketL rubber 3,-24 18,-24 arc 22,-20 18,-16 3,-16
+  plan part gasketR rubber width-3,-24 width-18,-24 arc width-22,-20 width-18,-16 width-3,-16
+  plan part wedgeL rubber 3,16 18,16 arc 22,20 18,24 3,24
+  plan part wedgeR rubber width-3,16 width-18,16 arc width-22,20 width-18,24 width-3,24
 
-  section part lower substrate -half,base-260 half,base-260 half,base-56 -half,base-56
-  section part upper substrate -half,H.y+56 half,H.y+56 half,H.y+260 -half,H.y+260
-  section replace wall lower.p1 lower.p2 upper.p4 upper.p3
-  section part pack support -47,base-56 46,base-56 46,base-35 -47,base-35
-  section part shoe metal -58,base-35 58,base-35 58,base-6 29,base-6 29,base+19 25,base+19 25,base-10 54,base-10 54,base-31 -54,base-31 -54,base-10 -25,base-10 -25,base+19 -29,base+19 -29,base-6 -58,base-6
-  section part setting rubber -25,base-10 25,base-10 25,base S -25,base
-  section part stripA rubber -25,base -16,base -16,base+12 arc -20.5,base+16.5 -25,base+12
-  section part stripB rubber 16,base 25,base 25,base+12 arc 20.5,base+16.5 16,base+12
-  section part drip metal outer,base-66 outer,base-35 -62,base-22 -62,base-4 -59,base-4 -59,base-25 outer+3,base-38 outer+3,base-66
-  section line damp membrane -half-4,base-260 -half-4,base-52 -53,base-52 -53,base-36 -47,base-36
-  section part return finish 59,base-34 inside+20,base-34 arc inside+23,base-31 inside+20,base-28 59,base-28
-  section part liner insulation half,base-260 inside,base-260 inside,base-34 half,base-34
-  section part supportH support -48,H.y+35 48,H.y+35 48,H.y+56 -48,H.y+56
-  section part head metal -58,H.y+35 -58,H.y-16 -54,H.y-16 -54,H.y+31 54,H.y+31 54,H.y-16 58,H.y-16 58,H.y+35
-  section line stop glass -8,H.y H 8,H.y
-  section part beadA rubber -54,H.y-10 -16,H.y-10 -16,H.y+9 -54,H.y+9
-  section part beadB rubber 16,H.y-10 54,H.y-10 54,H.y+9 16,H.y+9
-  section part cover metal outer,H.y+19 outer,H.y+52 -58,H.y+52 -58,H.y+49 outer+3,H.y+49 outer+3,H.y+19
-  section part linerH insulation half,H.y+35 inside,H.y+35 inside,H.y+260 half,H.y+260
-  section line sealH membrane -half-4,H.y+260 -half-4,H.y+53 -54,H.y+53 -54,H.y+35
-  section dim height S H -715
-  section dim thickness lower.p1 lower.p2 -75
-  section dim overhang drip.p2 -half,base-35 -108
-  section note glass paneB.p3 227,H.y-225 "IGU 8 + 16 + 8"
-  section note headSeal cover.p1 -288,H.y-85 "Head flashing"
-  section note rubber stripA.p3 -285,base+238 "Gasket"
-  section note sill drip.p1 -310,base+48 "Sill flashing"
-  section note insulation liner.p2 290,base-124 "Insulation"
-  section note reveal return.p3 228,base+102 "Sill trim"
-  elevation line outline metal -58,base-35 width+58,base-35 width+58,H.y+35 -58,H.y+35 -58,base-35
-  elevation line seal metal 21,base+19 width-21,base+19 width-21,H.y-16 21,H.y-16 21,base+19
+  # Fixing plates and anchors at the jamb cut. The weather seal backs onto a round rod.
+  plan part tabL steel -90,20 -84,20 -84,29 -90,29
+  plan part plateL steel -90,37 -84,37 -84,46 -60,46 -60,52 -90,52
+  plan part tabR steel width+90,20 width+84,20 width+84,29 width+90,29
+  plan part plateR steel width+90,37 width+84,37 width+84,46 width+60,46 width+60,52 width+90,52
+  plan part pinL steel -160,29 -84,29 -84,25 -77,25 -77,41 -84,41 -84,37 -160,37
+  plan part pinR steel width+160,29 width+84,29 width+84,25 width+77,25 width+77,41 width+84,41 width+84,37 width+160,37
+  plan part rodL foam -90,-44 arc -75,-59 -60,-44 arc -75,-29 -90,-43
+  plan part rodR foam width+90,-44 arc width+75,-59 width+60,-44 arc width+75,-29 width+90,-43
+  plan part sealL sealant -90,-71 arc -75,-68 -60,-71 -60,-44 arc -75,-59 -90,-44
+  plan part sealR sealant width+90,-71 arc width+75,-68 width+60,-71 width+60,-44 arc width+75,-59 width+90,-44
+  plan line wrapL membrane -280,-half-3 -87,-half-3 -87,-71
+  plan line wrapR membrane width+280,-half-3 width+87,-half-3 width+87,-71
+  plan line tapeL membrane -90,68 -77,68 -65,61 -60,60
+  plan line tapeR membrane width+90,68 width+77,68 width+65,61 width+60,60
+  plan part insL insulation -280,half -90,half -90,inside-10 -280,inside-10
+  plan part insR insulation width+280,half width+90,half width+90,inside-10 width+280,inside-10
+  plan part fillL insulation -90,70 -56,70 -56,inside-10 -90,inside-10
+  plan part fillR insulation width+90,70 width+56,70 width+56,inside-10 width+90,inside-10
+  plan part plasterL finish -280,inside-10 -76,inside-10 -76,inside -280,inside
+  plan part plasterR finish width+280,inside-10 width+76,inside-10 width+76,inside width+280,inside
+  plan part plyL plywood -56,63 -44,63 -44,inside-2 -56,inside-2
+  plan part plyR plywood width+56,63 width+44,63 width+44,inside-2 width+56,inside-2
+  plan part revealL metal -56,61 -42,61 -42,inside -66,inside -66,inside-9 -64,inside-9 -64,inside-2 -44,inside-2 -44,63 -56,63
+  plan part revealR metal width+56,61 width+42,61 width+42,inside width+66,inside width+66,inside-9 width+64,inside-9 width+64,inside-2 width+44,inside-2 width+44,63 width+56,63
+  plan dim glazing paneB.p1 paneB.p2 -285
+  plan dim wall A B 70
+  plan dim gap plasterL.p3 revealL.p4 84
+  plan note fixing pinL.p4 162,156 "Anchor to concrete"
+  plan note jambSeal sealR.p1 width-285,-183 "Seal and backing rod"
+  plan note lining revealR.p3 width-284,267 "Folded steel reveal"
+
+  section part lower substrate -half,base-260 half,base-260 half,base-90 -half,base-90
+  section part upper substrate -half,H.y+90 29,H.y+90 29,H.y+160 37,H.y+160 37,H.y+90 half,H.y+90 half,H.y+260 -half,H.y+260
+  section replace wall lower.p1 lower.p2 upper.p8 upper.p7
+
+  # Sill. The slot between the two outer profile sections drains onto the flashing.
+  section part shoe metal -60,base-60 -24,base-60 -24,base-17 -27,base-17 -27,base-57 -57,base-57 -57,base-21 -60,base-21
+  section part channel metal -60,base-21 -27,base-17 -27,base-14 -60,base-18
+  section part nose metal -60,base-10 -24,base-6 -24,base+20 -60,base+20 -60,base+17 -27,base+17 -27,base-3 -57,base-6 -60,base-6
+  section part faceS metal -60,base-6 -57,base-6 -57,base+17 -60,base+17
+  section part railS metal 24,base-60 24,base-8 35,base-8 35,base-11 27,base-11 27,base-57 57,base-57 57,base-11 43,base-11 43,base-8 60,base-8 60,base-60
+  section part stopS metal 24,base-8 24,base+20 60,base+20 60,base-8 57,base-8 57,base+17 27,base+17 27,base-5 40,base-5 40,base-15 37,base-15 37,base-8
+  section part keyS polyamide -24,base-52 24,base-52 24,base-47 -24,base-47
+  section part bridgeS polyamide -24,base-22 24,base-22 24,base-17 -24,base-17
+  section part setting rubber -19,base-17 19,base-17 19,base -19,base
+  section part stripA rubber -24,base+3 -16,base+3 -16,base+18 arc -20,base+22 -24,base+18
+  section part stripB rubber 16,base+3 24,base+3 24,base+18 arc 20,base+22 16,base+18
+  section part bed grout -54,base-90 54,base-90 54,base-70 -54,base-70
+  section part shimA support -54,base-70 -26,base-70 -26,base-60 -54,base-60
+  section part shimB support 26,base-70 54,base-70 54,base-60 26,base-60
+  section part cleat steel -half+5.2,base-87 -half+10.2,base-87 -half+10.2,base-52 -half-16.4,base-55 -half-16.4,base-60 -half+5.2,base-57
+  section part drip metal -62,base-29 -62,base-41 outer,base-56 outer,base-91 outer+12,base-91 outer+12,base-89 outer+2,base-89 outer+2,base-58 -60,base-43 -60,base-29
+  section line damp membrane -half-3,base-260 -half-3,base-87 -58,base-87 -58,base-61
+  section line tapeS membrane 57,base-90 57,base-60 60,base-55 60,base-45
+  section part liner insulation half,base-260 inside-10,base-260 inside-10,base-90 half,base-90
+  section part finishS finish inside-10,base-260 inside,base-260 inside,base-81 inside-10,base-81
+  section part block insulation 62,base-90 inside-10,base-90 inside-10,base-70 62,base-70
+  section part plyS plywood 62,base-70 inside,base-70 inside,base-55 62,base-55
+  section part ledge stone 65,base-55 inside+20,base-55 arc inside+22,base-53 inside+20,base-51 inside+20,base-35 65,base-35
+  section part trimS sealant 60,base-45 65,base-45 65,base-35 60,base-35
+
+  # Head. The folded lining stops short of the north walk plaster.
+  section part head metal -60,H.y+60 -60,H.y-20 -24,H.y-20 -24,H.y+60 -27,H.y+60 -27,H.y-17 -57,H.y-17 -57,H.y+60
+  section part capH metal -57,H.y+60 -27,H.y+60 -27,H.y+57 -57,H.y+57
+  section part railH metal 24,H.y+60 24,H.y+8 35,H.y+8 35,H.y+11 27,H.y+11 27,H.y+57 57,H.y+57 57,H.y+11 43,H.y+11 43,H.y+8 60,H.y+8 60,H.y+60
+  section part stopH metal 24,H.y+8 24,H.y-20 60,H.y-20 60,H.y+8 57,H.y+8 57,H.y-17 27,H.y-17 27,H.y+5 40,H.y+5 40,H.y+15 37,H.y+15 37,H.y+8
+  section part keyH polyamide -24,H.y+52 24,H.y+52 24,H.y+47 -24,H.y+47
+  section part bridgeH polyamide -24,H.y+22 24,H.y+22 24,H.y+17 -24,H.y+17
+  section part beadA rubber -24,H.y-3 -16,H.y-3 -16,H.y-18 arc -20,H.y-22 -24,H.y-18
+  section part beadB rubber 16,H.y-3 24,H.y-3 24,H.y-18 arc 20,H.y-22 16,H.y-18
+  section part tabH steel 20,H.y+90 20,H.y+84 29,H.y+84 29,H.y+90
+  section part clipH steel 37,H.y+90 37,H.y+84 46,H.y+84 46,H.y+60 52,H.y+60 52,H.y+90
+  section part pinH steel 29,H.y+160 29,H.y+84 25,H.y+84 25,H.y+77 41,H.y+77 41,H.y+84 37,H.y+84 37,H.y+160
+  section part backing foam -44,H.y+90 arc -59,H.y+75 -44,H.y+60 arc -29,H.y+75 -43,H.y+90
+  section part sealH sealant -71,H.y+90 arc -68,H.y+75 -71,H.y+60 -44,H.y+60 arc -59,H.y+75 -44,H.y+90
+  section part cover metal -half-25,H.y+48 -half-25,H.y+87 -71,H.y+87 -71,H.y+85 -half-23,H.y+85 -half-23,H.y+48
+  section line seal membrane -half-3,H.y+260 -half-3,H.y+88 -71,H.y+88
+  section line tapeH membrane 90,H.y+90 68,H.y+90 61,H.y+65 60,H.y+60
+  section part linerH insulation half,H.y+90 inside-10,H.y+90 inside-10,H.y+260 half,H.y+260
+  section part fillH insulation 70,H.y+56 inside-10,H.y+56 inside-10,H.y+90 70,H.y+90
+  section part finishH finish inside-10,H.y+76 inside,H.y+76 inside,H.y+260 inside-10,H.y+260
+  section part plyH plywood 63,H.y+44 inside-2,H.y+44 inside-2,H.y+56 63,H.y+56
+  section part revealH metal 61,H.y+56 61,H.y+42 inside,H.y+42 inside,H.y+66 inside-9,H.y+66 inside-9,H.y+64 inside-2,H.y+64 inside-2,H.y+44 63,H.y+44 63,H.y+56
+
+  section dim height S H -925
+  section dim thickness lower.p1 lower.p2 -68
+  section dim overhang drip.p3 -half,base-56 -100
+  section dim recess finishH.p2 revealH.p4 115
+  section note glass paneB.p3 298,H.y-355 "IGU 8 + 16 + 8"
+  section note anchor pinH.p1 315,H.y+210 "Fixing to concrete"
+  section note reveal revealH.p3 315,H.y-62 "Steel on plywood"
+  section note thermal keyH.p1 -295,H.y-280 "Thermal break"
+  section note headSeal sealH.p2 -290,H.y-102 "Seal on backing rod"
+  section note flashing cover.p1 -290,H.y+141 "Head flashing"
+  section note gasket stripA.p3 -290,base+352 "Glazing gasket"
+  section note weep channel.p4 -290,base+177 "Drain slot"
+  section note sill drip.p3 -290,base+22 "Folded flashing"
+  section note blockSeat setting.p2 284,base+275 "Setting block"
+  section note stool ledge.p4 284,base+92 "Stone sill"
+  section note insulation liner.p2 284,base-177 "Insulated lining"
+  elevation line outline metal -60,base-60 width+60,base-60 width+60,H.y+60 -60,H.y+60 -60,base-60
+  elevation line sight metal 20,base+20 width-20,base+20 width-20,H.y-20 20,H.y-20 20,base+20
+  elevation line sealFace rubber 22,base+22 width-22,base+22 width-22,H.y-22 22,H.y-22 22,base+22
+  elevation line sillEdge stone -42,base-35 width+42,base-35 width+42,base-55 -42,base-55 -42,base-35
   elevation dim widthDim paneB.p1 paneB.p2 -210
   elevation dim heightDim paneB.p1 paneB.p4 210
 

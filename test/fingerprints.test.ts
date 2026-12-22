@@ -187,11 +187,11 @@ const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>>
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
   "examples/underground-museum/main.muro": [
-    "63a7c24e3f67a68b43f8c235c7648c9309a3c2229bd6ad82a65fcb14b5f03385",
+    "c61c975419776aa574cfb6a599c34e2bdb7ac13010081d1f6fb29f2cf1bbdb2c",
     // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
     // starting at the curved skylight. Pin both full outputs without rounding.
-    "0f9d680b54892d2116c4ec18d881715fc9de8e9a6cc93a3b614f9cd4789f8c51",
-    "7c0e744b1f3874338acc7676841fe9f6eb607e9671f9e8b0ca9f9113874187b4",
+    "a8712e27519a4dfd065cde6ea3bc8851082ed657f7b7da09bc100173c99a904e",
+    "367c843cb9712f94db2e1ffb7fb7df311831867891277e04484e1a40a23b805f",
   ],
 };
 

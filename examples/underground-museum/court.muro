@@ -1,67 +1,68 @@
-# Four cubic spans approximate an ellipse about X6,Y5+4500.
-# The junctions lie at odd multiples of 45 degrees in the unit circle.
-path /north X4+6900,Y6 cubic 5467.619,2485.281 14332.381,2485.281 X8-6900,Y6
-path /south X4+6900,Y5 cubic 5467.619,-2485.281 14332.381,-2485.281 X8-6900,Y5
-path /west X4+6900,Y5 cubic 2485.281,5467.619 6514.719,5467.619 X4+6900,Y6
-path /east X8-6900,Y5 cubic 2485.281,-5467.619 6514.719,-5467.619 X8-6900,Y6
+# Four cubic spans approximate an ellipse about X6,Y5+7200.
+path /north X6-12600,Y6 cubic 6958.788,3976.45 18241.212,3976.45 X6+12600,Y6
+path /south X6-12600,Y5 cubic 6958.788,-3976.45 18241.212,-3976.45 X6+12600,Y5
+path /west X6-12600,Y5 cubic 3976.45,6958.788 10423.55,6958.788 X6-12600,Y6
+path /east X6+12600,Y5 cubic 3976.45,-6958.788 10423.55,-6958.788 X6+12600,Y6
 
 # The granite floor surrounds a lowered gravel bed.
-space /B3/court court X4+6900..X8-6900 Y5..Y5+3600 + X4+6900..X8-6900 Y6-3600..Y6 + X4+6900..X6-4800 Y5+3600..Y6-3600 + X6+4800..X8-6900 Y5+3600..Y6-3600 name:Court floor:Granite
-space /B3/gravel garden X6-4800..X6+4800 Y5+3600..Y6-3600 name:"Gravel bed" outside:1
-  area X6-4800..X6+4800 Y5+3600..Y6-3600 floor-z:B3-80 name:"Gravel base" floor:Gravel
+space /B3/court court X4+4200..X8-4200 Y5-4800..Y5+5700 + X4+4200..X8-4200 Y6-5700..Y6+4800 + X4+4200..X6-8400 Y5+5700..Y6-5700 + X6+8400..X8-4200 Y5+5700..Y6-5700 name:Court floor:Granite
+space /B3/gravel garden X6-8400..X6+8400 Y5+5700..Y6-5700 name:"Gravel bed" outside:1
+  area X6-8400..X6+8400 Y5+5700..Y6-5700 floor-z:B3-80 name:"Gravel base" floor:Gravel
 boundary /B3/court /B3/gravel type:open
 space /B2..B1/court outside:1 name:"Open court"
 
-space /B3/north corridor X4..X8 Y6..Y7 name:"North walk" floor:Granite
+space /B3/north corridor X4..X8 Y6+4800..Y7 name:"North walk" floor:Granite
 space /B2/north corridor X4..X8 Y6..Y7 name:"Gallery walk" floor:"White stone"
 space /B1/north corridor X4..X8 Y6..Y7 name:"Upper walk" floor:"White stone"
 boundary /B3/north /B3/court t:300
-  line /north
   door AD
-  window W2 at:0.18
-  window W2 at:0.82
+  window W1 insert:left at:0.25 name:N31
+  window W1 insert:left at:0.75 name:N32
 boundary /B2/north /B2/court t:300 edge:S
   line /north
-  window W1 insert:left at:0.19 name:N21
-  window W1 insert:left at:0.50 name:N22
-  window W1 insert:left at:0.81 name:N23
+  window W5 name:N21
 boundary /B1/north /B1/court t:300 edge:S
   line /north
   window W3 at:0.25
   window W3 at:0.75
 
-space /B3/south corridor X4..X8 Y4-700..Y5 name:"South walk" floor:"Exposed aggregate"
+space /B3/south corridor X4..X8 Y4-700..Y5-4800 name:"South walk" floor:"Exposed aggregate"
 space /B2/south corridor X4..X8 Y4-700..Y5 name:"South walk" floor:Granite
 space /B1/south corridor X4..X8 Y4-700..Y5 name:"South walk" floor:"White stone"
 boundary /B3/south /B3/court t:300
-  line /south
   door AD
 boundary /B2/south /B2/court t:300 edge:N
   line /south
-  window w:15300 h:500 sill:1000 style:curtain-wall panels:9
+  window W5 name:S21
 boundary /B1/south /B1/court t:300 edge:N
   line /south
-  window W2 at:0.24
-  window W2 at:0.76
+  window W3 at:0.24
+  window W3 at:0.76
 
-space /B3..B1/westArc corridor X4..X4+6900 Y5..Y6 name:"West walk" floor:"White stone"
+space /B3/westArc corridor X4..X4+4200 Y5-4800..Y6+4800 name:"West walk" floor:"White stone"
+space /B2..B1/westArc corridor X4..X6-12600 Y5..Y6 name:"West walk" floor:"White stone"
 boundary /B3..B1/westArc /B3..B1/north type:open
 boundary /B3..B1/westArc /B3..B1/south type:open
 boundary /B3..B1/westArc /B3..B1/mainStair type:open
 boundary /B3/westArc /B3/court t:300
-  line /west
   window W2
-boundary /B2..B1/westArc /B2..B1/court t:300 edge:E
+boundary /B2/westArc /B2/court t:300 edge:E
+  line /west
+  window W5
+boundary /B1/westArc /B1/court t:300 edge:E
   line /west
   window W3
 
-space /B3..B1/eastArc corridor X8-6900..X8 Y5..Y6 name:"East walk" floor:"White stone"
+space /B3/eastArc corridor X8-4200..X8 Y5-4800..Y6+4800 name:"East walk" floor:"White stone"
+space /B2..B1/eastArc corridor X6+12600..X8 Y5..Y6 name:"East walk" floor:"White stone"
 boundary /B3..B1/eastArc /B3..B1/north type:open
 boundary /B3..B1/eastArc /B3..B1/south type:open
 boundary /B3..B1/eastArc /B3..B1/east type:open
 boundary /B3/eastArc /B3/court t:300
-  line /east
   door AD
-boundary /B2..B1/eastArc /B2..B1/court t:300 edge:W
+boundary /B2/eastArc /B2/court t:300 edge:W
   line /east
-  window W2
+  window W5
+boundary /B1/eastArc /B1/court t:300 edge:W
+  line /east
+  window W3

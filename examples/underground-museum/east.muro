@@ -45,8 +45,8 @@ space /B2/dock studio X8+4800..X9+1600 Y8..Y9 + X8..X8+4800 Y8+4000..Y9 name:Cur
 space /B1/dock office X8+4800..X9+1600 Y8..Y9 + X8..X8+4800 Y8+4000..Y9 name:Office
 boundary /B3..B1/dock /B3..B1/service t:250
   door D2
-# The delivery lane ends at the site line NE. The apron measures 12 m by 12 m.
-axis NE X10+12700,Y9+15800 X10+43400,Y9+3500
+# The delivery lane ends at the site line NE. The apron measures 16.8 m by 12 m.
+axis NE X10+12700,Y9+15800 X10+69000,Y9+1000
 space /site/loading approach level:B3 cell:X10,Y9+4200;NE,Y9+4200;NE,Y9+10200;X10,Y9+10200 outside:1 name:"Delivery lane"
   area cell:X10,Y9+4200;NE,Y9+4200;NE,Y9+10200;X10,Y9+10200 name:Paving floor-z:B3 floor:Concrete
 space /site/apron court level:B3 X8..X10 Y9..Y9+12000 outside:1 name:"Loading apron"
@@ -59,7 +59,7 @@ boundary /B3/dock /site/apron t:420
 boundary /B2..B1/dock /out t:460
 boundary /B3/dock /B3/vault t:300
   door D2
-space /B3..B2/eStair stair X9+1600..X10 Y8..Y9 stair:N form:return entry:2000 landing:2200 riser:150 name:"East stair"
+space /B3..B2/eStair stair X9+1600..X10 Y8..Y9 stair:N form:return entry:2900 landing:3020 riser:150 name:"East stair"
 space /B1/eStair stair X9+1600..X10 Y8..Y9 name:"East stair"
 stack eStair B3..B1 type:stair
 boundary /B3..B1/eStair /B3..B1/service t:240

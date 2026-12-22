@@ -1,19 +1,19 @@
 # The gap between the two wall ends is a passage on B2 and a void on B1.
-path /partition X6,Y7 arc X6+850,Y7+2550 X6,Y7+5100 X6,Y9-5100 cubic 1650,0 3550,1960 X6,Y9
-space /B2/arc gallery X4+4800..X6-1800 Y7..Y9 + X4..X4+4800 Y7+4800..Y9 + X6-1800..X6 Y7..Y7+5100 + X6-1800..X6 Y9-5100..Y9 name:"Gallery 1" floor:"White stone" finish.wall:Plaster
-space /B2/spline gallery X6+1800..X8-4950 Y7..Y9 + X8-4950..X8 Y7+2400..Y9 + X6..X6+1800 Y7..Y7+5100 + X6..X6+1800 Y9-5100..Y9 name:"Gallery 2" floor:Oak finish.wall:Plaster
-  area X7-4600..X7+4600 Y8..Y9-1800 name:Plinth floor-z:B2+300 floor:Stone
-space /B1/arc void X4..X6-1800 Y7..Y9 + X6-1800..X6 Y7..Y7+5100 + X6-1800..X6 Y9-5100..Y9 void:1 name:"Above gallery 1" ceiling:0
-space /B1/spline void X6+1800..X8 Y7..Y9 + X6..X6+1800 Y7..Y7+5100 + X6..X6+1800 Y9-5100..Y9 void:1 name:"Above gallery 2" ceiling:0
-space /B2/cross gallery X6-1800..X6+1800 Y7+5100..Y9-5100 name:Crossing floor:"White stone"
-space /B1/cross void X6-1800..X6+1800 Y7+5100..Y9-5100 void:1 name:"Above crossing" ceiling:0
+path /partition X6,Y7 arc X6+1400,Y7+3600 X6,Y7+7200 X6,Y9-7200 cubic 2300,0 5000,3120 X6,Y9
+space /B2/arc gallery X4+8400..X6-3000 Y7..Y9 + X4..X4+8400 Y7+8400..Y9 + X6-3000..X6 Y7..Y7+7200 + X6-3000..X6 Y9-7200..Y9 name:"Gallery 1" floor:"White stone" finish.wall:Plaster
+space /B2/spline gallery X6+3000..X8-8550 Y7..Y9 + X8-8550..X8 Y7+4200..Y9 + X6..X6+3000 Y7..Y7+7200 + X6..X6+3000 Y9-7200..Y9 name:"Gallery 2" floor:Oak finish.wall:Plaster
+  area X7-6800..X7+6800 Y8..Y9-1800 name:Plinth floor-z:B2+300 floor:Stone
+space /B1/arc void X4..X6-3000 Y7..Y9 + X6-3000..X6 Y7..Y7+7200 + X6-3000..X6 Y9-7200..Y9 void:1 name:"Above gallery 1" ceiling:0
+space /B1/spline void X6+3000..X8 Y7..Y9 + X6..X6+3000 Y7..Y7+7200 + X6..X6+3000 Y9-7200..Y9 void:1 name:"Above gallery 2" ceiling:0
+space /B2/cross gallery X6-3000..X6+3000 Y7+7200..Y9-7200 name:Crossing floor:"White stone"
+space /B1/cross void X6-3000..X6+3000 Y7+7200..Y9-7200 void:1 name:"Above crossing" ceiling:0
 boundary /B2/cross /B1/cross type:void
 boundary /B2..B1/arc /B2..B1/cross type:open
 boundary /B2..B1/spline /B2..B1/cross type:open
 
-# Allow half the 300 mm service wall thickness to keep both entrances 4800 mm clear.
-space /B2/entry1 gallery X4..X4+4800 Y7..Y7+4800 name:"Entry 1" floor:"White stone"
-space /B2/entry2 gallery X8-4950..X8 Y7..Y7+2400 name:"Entry 2" floor:"White stone"
+# Allow half the 300 mm service wall thickness to keep both entrances 8400 mm clear.
+space /B2/entry1 gallery X4..X4+8400 Y7..Y7+8400 name:"Entry 1" floor:"White stone"
+space /B2/entry2 gallery X8-8550..X8 Y7..Y7+4200 name:"Entry 2" floor:"White stone"
 boundary /B2/entry1 /B1/arc type:void
 boundary /B2/entry2 /B1/spline type:void
 boundary /B2/north /B2/entry1 type:open

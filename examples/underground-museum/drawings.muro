@@ -7,54 +7,100 @@ import ./frames.muro
 drawing A-000 A2 "Sheet index"
   index all 1/1
 drawing A-001 A2 "Site plan"
-  site all 1/300
+  site all 1/400
 drawing A-101 A2 "B1 plan - Approach and upper walk"
-  plan B1 1/300 dims:both details:none
+  plan B1 1/400 dims:both details:none
 drawing A-102 A2 "B2 plan - Galleries and sculpture hall"
-  plan B2 1/250 dims:both details:none refs:A-201,A-202
+  plan B2 1/350 dims:both details:none refs:A-201,A-202
 drawing A-103 A2 "B3 plan - Court, stores and delivery lane"
-  plan B3 1/200 crop:-20600,-22000,91300,45300 details:none
+  plan B3 1/300 crop:-28000,-31500,137000,66000 refs:A-401
 drawing A-104 A2 "Roof plan - Court and skylights"
-  roof all 1/200
+  roof all 1/300
 drawing A-105 A2 "B2 ceiling plan"
-  ceiling B2 1/200
+  ceiling B2 1/300
 drawing A-106 A2 "B2 area plan"
-  areas B2 1/200
+  areas B2 1/300
 drawing A-111 A2 "B2 plan - Galleries 1 and 2 and the court"
-  plan B2 1/100 crop:-6750,-3750,40700,31600 refs:A-401 tags:typed
+  plan B2 1/200 crop:-9400,-6900,57400,52000 tags:typed
 drawing A-112 A2 "B1 plan - Upper walk and voids"
-  plan B1 1/100 crop:-6750,-3750,40700,31600
+  plan B1 1/200 crop:-9400,-6900,57400,52000
 drawing A-201 A2 "North-south section - Gallery 1 and ramp"
-  section X5+950 1/100 hatch:diagonal levels:storeys dims:both details:none
+  section X5+950 1/200 hatch:diagonal levels:storeys dims:both details:none
 drawing A-202 A2 "North-south section - Gallery 2 and cinema"
-  section X7-950 1/100 hatch:diagonal levels:storeys dims:both details:none
+  section X7-950 1/200 hatch:diagonal levels:storeys dims:both details:none
 drawing A-203 A2 "East-west section - Approach to sculpture wing"
-  section Y5+4500 1/300 hatch:diagonal levels:storeys dims:both details:none
+  section Y5+7200 1/400 hatch:diagonal levels:storeys dims:both details:none
 drawing A-204 A2 "Sculpture hall - Balcony, pit and curved roof"
-  section B2+6900 1/75 hatch:diagonal crop:-10800,-11100,30100,1800 levels:storeys
+  section B2+10200 1/100 hatch:diagonal crop:-9600,-15100,43000,3500 levels:storeys
 drawing A-205 A2 "Court and gallery walk - Detailed section"
-  section X6 1/50 crop:-4300,-14800,14500,1700 hatch:diagonal refs:A-401
+  section X6 1/75 crop:-8100,-20500,22500,1800 hatch:diagonal
 drawing A-206 A2 "B3 to B2 ramp - Longitudinal sections"
-  section Y3+4275 1/75 crop:-4800,-13500,36600,-3750 hatch:diagonal box:0,0,566,177 caption:"North run, rising east"
-  section Y3+1725 1/75 crop:-4800,-13500,36600,-3750 hatch:diagonal box:0,184,566,178 caption:"South run, rising west"
+  section Y3+5850 1/100 crop:-4400,-19500,50600,-4200 hatch:diagonal box:0,0,566,177 caption:"North run, rising east"
+  section Y3+2250 1/100 crop:-4400,-19500,50600,-4200 hatch:diagonal box:0,184,566,178 caption:"South run, rising west"
 drawing A-207 A2 "North galleries - Centre girder and foundation"
-  section X6 1/50 crop:6800,-14900,31700,1100 hatch:diagonal levels:storeys dims:both details:none
+  section X6 1/75 crop:9600,-21300,50600,1600 hatch:diagonal levels:storeys dims:both details:none
 drawing A-208 A2 "Sculpture wing - Frame and recessed foundation"
-  section A3+1500 1/75 look:right crop:-2100,-11400,35700,1800 hatch:diagonal levels:storeys dims:both details:none
+  section A3+1500 1/100 look:right crop:-2800,-15600,37600,3600 hatch:diagonal levels:storeys dims:both details:none
 drawing A-301 A2 "Main stair - B2 to B1"
-  stair /B2/mainStair 1/30 view:plan box:0,0,227,362 caption:Plan
-  stair /B2/mainStair 1/50 view:longitudinal flight:F1 box:233,0,333,175 caption:"Lower flight"
-  stair /B2/mainStair 1/50 view:longitudinal flight:F2 side:right box:233,184,333,178 caption:"Upper flight"
+  stair /B2/mainStair 1/50 view:plan box:0,0,227,362 caption:Plan
+  stair /B2/mainStair 1/60 view:longitudinal flight:F1 box:233,0,333,175 caption:"Lower flight"
+  stair /B2/mainStair 1/60 view:longitudinal flight:F2 side:right box:233,184,333,178 caption:"Upper flight"
 drawing A-302 A2 "Main stair - Treads and nosing"
-  stair /B2/mainStair 1/5 view:longitudinal flight:F1 crop:200,-8280,1300,-7260 box:0,0,265,362 caption:Treads
+  stair /B2/mainStair 1/5 view:longitudinal flight:F1 crop:200,-11880,1300,-10860 box:0,0,265,362 caption:Treads
   detail Tread 1/2 for:"/B2/mainStair#finish.F1.3" view:section box:274,0,292,362 caption:Nosing
 drawing A-400 A2 "W1 court window - Plan and elevation"
-  detail CourtWindow 1/10 for:N22 view:plan box:0,0,566,114 caption:"Jamb plan"
-  detail CourtWindow 1/10 for:N22 view:elevation box:0,118,566,244 caption:Elevation
+  detail CourtWindow 1/15 for:N31 view:plan box:0,0,566,114 caption:"Jamb plan"
+  detail CourtWindow 1/20 for:N31 view:elevation box:0,118,566,244 caption:Elevation
 drawing A-401 A2 "W1 court window - Section"
-  detail CourtWindow 1/10 for:N22 view:section
-drawing A-402 A2 "Gallery walk - Window in the curved wall"
-  plan B2 1/10 crop:14400,10200,19200,11500 box:0,0,566,157 caption:"Jamb plan"
-  section X6 1/5 crop:9875,-8130,12025,-7290 box:0,164,566,198 hatch:diagonal caption:"Sill section"
+  detail CourtWindow 1/15 for:N31 view:section
+drawing A-402 A2 "Court - Wall and roof setting out"
+  plan B3 1/200 crop:-1800,-11200,49800,25600 box:0,0,276,208 caption:"Court floor / B3"
+  plan B2 1/200 crop:-1800,-11200,49800,25600 box:290,0,276,208 caption:"Gallery walk / B2"
+  section X6 1/200 crop:-12400,-21400,26800,4600 box:0,213,276,149 caption:"Section at X6"
+  note "39600 east to west" 122,62 110,75 3.5
+  note "24000 north to south" 53,138 68,148 3.5
+  note "25200 chord" 505,86 516,60 3.5
+  note "X6 / Y5 + 7200" 442,122 455,103 3.5
+  note "19550 minor axis" 200.88,265 206,244 3.5
+  note "W5" 202.91,310.15 260,301 3.5
+  note "1818 to axes" 207.5,326.6 260,333 3.5
+  text "Court dimensions in mm" 315,252 5
+  text "Four cubic spans per ellipse. Axis lengths rounded to 1 mm." 315,266 3.8
+  text "B3" 315,284 4
+  text "Wall axes at X4 + 4200, X8 - 4200, Y5 - 4800 and Y6 + 4800" 343,284 3.8
+  text "B2 / B1" 315,296 4
+  text "Wall centreline 35638 x 20365, centre X6 / Y5 + 7200" 343,296 3.8
+  text "Roof" 315,308 4
+  text "Opening 34213 x 19550, concentric, scale 0.96" 343,308 3.8
+  text "Setback" 315,320 3.6
+  text "1818 north and south, 1981 east and west to wall axes" 343,320 3.6
+  text "W5" 315,336 4
+  text "Length along wall 9600, height 540, sill 2400 above B2" 343,336 3.8
+  text "W1" 315,350 4
+  text "Flat glass, width 4200, height 3350, sill 450 above B3" 343,350 3.8
+  text "N31 and N32 centres are 2100 from X5 and X7 respectively." 343,361 3.4
+drawing A-403 A2 "W1 court window - Fixings and drainage at N31"
+  section X5+2100 1/2 crop:18936,-14330,19466,-14030 box:0,0,280,177 caption:"Head section"
+  section X5+2100 1/2 crop:18936,-17730,19466,-17430 box:0,185,280,177 caption:"Sill section"
+  plan B3 1/2 crop:11750,18920,12260,19480 box:288,0,278,362 caption:"West jamb in plan"
+  note "Head flashing" 66.5,86 53,63 3.4
+  note "Backing rod" 131.5,79.5 101,47 3.4
+  note "Frame fixing" 170,53 193,41 3.4
+  note "10 mm joint" 247,81 261,62 3.4
+  note "Steel on plywood" 225,95 245,121 3.4
+  note "Thermal break" 153,107 111,150 3.4
+  note "Glazing bead" 182,123 214,164 3.4
+  note "Setting block" 153,281 200,241 3.4
+  note "Drain slot" 126,283 96,253 3.4
+  note "Sill flashing" 77,302 59,280 3.4
+  note "Stone sill" 235,300 255,271 3.4
+  note "Grout bed" 145,316 111,351 3.4
+  note "Insulation" 236,336 255,354 3.4
+  note "Folded reveal" 417,127 453,86 3.4
+  note "Concrete anchor" 371,184 352,159 3.4
+  note "Interior bead" 447,177 499,143 3.4
+  note "Edge spacer" 443,199 482,242 3.4
+  note "Exterior seal" 403,231 365,256 3.4
+  note "Membrane return" 376,275.5 410,314 3.4
 drawing A-501 A2 "Opening schedule by type"
-  schedule typed 1/50 fields:code,kind,front,width,height,sill,qty,levels widths:43,50,138,52,52,54,41,134 rows:5
+  schedule typed 1/100 fields:code,kind,front,width,height,sill,qty,levels widths:43,50,138,52,52,54,41,134 rows:5

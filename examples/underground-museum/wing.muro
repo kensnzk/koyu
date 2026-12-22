@@ -1,6 +1,6 @@
 # The sculpture hall spans two storeys in frame AB, rotated 23 degrees.
-# Intersect A1 with the main Y lines for a constant 6 m link.
-space /B2..B1/link corridor cell:X10,Y5-1500;A1,Y5-1500;A1,Y5+4500;X10,Y5+4500 name:Link floor:Granite
+# Intersect A1 with the main Y lines for a constant 9.6 m link.
+space /B2..B1/link corridor cell:X10,Y5-3000;A1,Y5-3000;A1,Y5+6600;X10,Y5+6600 name:Link floor:Granite
 boundary /B2..B1/east /B2..B1/link type:open
 boundary /B2..B1/link /out t:420
 space /B2/bridge lobby A1..A2 B2..B3 name:"Sculpture lobby" ceiling:0
@@ -10,17 +10,17 @@ boundary /B2..B1/bridge /out t:420
 
 space /B2/sculpt gallery A2..A5 B2..B3 name:"Sculpture hall" floor:Limestone
   area A2+6000..A4+2100 B2+2700..B3-2700 name:Pit floor-z:B2-450 floor:"Black granite"
-  area A2+600..A2+6000 B2+5700..B2+8100 name:Incline floor-z:"A2+600,B2 A2+6000,B2-450"
+  area A2+600..A2+6000 B2+8400..B2+12000 name:Incline floor-z:"A2+600,B2 A2+6000,B2-450"
 space /B1/overlook void A2..A5 B2..B3 void:1 name:"Above sculpture hall" ceiling:0
 boundary /B2/sculpt /B1/overlook type:void
 boundary /B2/bridge /B2/sculpt type:open
-path /balcony A2,B2 cubic 2850,-350 8400,-3850 A2,B3
+path /balcony A2,B2 cubic 4200,-600 13500,-5400 A2,B3
 boundary /B1/bridge /B1/overlook t:220
   line /balcony
   top B1+1200
 boundary /B2/sculpt /out t:460
 boundary /B1/overlook /out t:460
-space /B2/wingStair stair A1..A2 B1..B2 stair:S form:return turn:L entry:3000 landing:3300 riser:150 name:"Wing stair"
+space /B2/wingStair stair A1..A2 B1..B2 stair:S form:return turn:L entry:4100 landing:4220 riser:150 name:"Wing stair"
   construction waist:180 rail:900 curb:70 post:960 clearance:2100
 space /B1/wingStair stair A1..A2 B1..B2 name:"Wing stair"
 stack wingStair B2..B1 type:stair
@@ -31,7 +31,7 @@ boundary /B2..B1/wingStair /out t:460
 space /B2..B1/landing lobby A2..A2+4200 B2-3000..B2 name:"Stair lobby" floor:Oak
 space /B2/endBay gallery A5-4200..A5 B2-3000..B2 name:"Gallery lobby" floor:Oak
 space /B2/annex gallery A2..A5 B1..B2-3000 + A2+4200..A5-4200 B2-3000..B2 name:"Gallery 3" floor:Oak
-  ceiling A2,B1,B2+2900 A5,B1,B2+3270 A2,B2,B2+3100
+  ceiling A2,B1,B2+4350 A5,B1,B2+4900 A2,B2,B2+4600
 space /B1/annex gallery A2..A5 B1..B2-3000 + A2+4200..A5 B2-3000..B2 name:Crafts floor:Oak
 boundary /B2..B1/landing /B2..B1/wingStair type:open
 boundary /B2..B1/landing /B2..B1/annex type:open
@@ -44,8 +44,8 @@ boundary /B2..B1/annex /B2..B1/wingStair t:260
 boundary /B1/landing /B1/overlook t:260
 boundary /B1/annex /B1/overlook t:260
   window W3 at:0.17
-  window W3 at:0.50
-  window W3 at:0.83
+  window W3 at:0.47
+  window W3 at:0.68
 boundary /B2/annex /out t:460
 boundary /B1/annex /out edge:E t:460
 boundary /B1/annex /out edge:S t:320
