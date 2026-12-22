@@ -136,6 +136,14 @@ Use `geometry` and `details` for selected hosts and `drawings` and `sheet` for o
 
 ## How a change ships
 
+**Repository push permission.** Push only when the user explicitly instructs
+you to `Pushして` for the specific change. Quoting that phrase, discussing the
+rule, and requests to commit, include work in a PR or release it do not
+authorize a push. This applies to every branch and tag, including updates
+to existing PRs. Do not publish local commits through an API or another
+client to bypass this rule. Until authorized, keep the work local. This
+rule takes precedence over the publishing steps below.
+
 **Work on a branch. Never edit in the working tree of `main`** — cut the branch before the first edit, not after the last one.
 
 **It is four steps, and the fourth is yours.**
