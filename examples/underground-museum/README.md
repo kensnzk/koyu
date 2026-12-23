@@ -743,16 +743,31 @@ koyu sheet examples/underground-museum/connections-drawings.muro --pdf connectio
 The [placement basis](../../docs/reference/muro/detail.md#host-coordinates)
 controls which edits move each profile. The beam starts at Y7, but the
 bearing follows the column at Y8. Moving the beam start along the axis
-does not change the distance from the column. The link follows the line
-where the two floors meet. Its angle comes from the shared edge.
+does not change the distance from the column.
+
+[connections.muro](connections.muro#L157)
+
+```muro
+attach support Bearing on:/north/baseAxis at:B3/X6/Y8 offset:800,0 angle:270 span:800
+```
+
+The link follows the line where the two floors meet.
+Its angle comes from the shared edge.
+
+[connections.muro](connections.muro#L196)
+
+```muro
+attach link LinkJoint on:/B1/link at:/B1/bridge span:1600
+```
 
 The two foundation details reuse the same section. The main mat uses a
 fixed grid position. The pit follows its own rotated outline.
 
+[connections.muro](connections.muro#L175-L177)
+
 ```muro
-attach support Bearing on:/north/baseAxis at:B3/X6/Y8 offset:800,0 angle:270 span:800
-attach link LinkJoint on:/B1/link at:/B1/bridge span:1600
 attach raft Raft on:/main/east at:X6,Y7+1800 span:900
+
 attach pit Raft on:/wing/pit at:6000,2300,0 span:900
 ```
 

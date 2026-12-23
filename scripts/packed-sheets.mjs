@@ -44,6 +44,11 @@ test("offline installation", async t => {
     assert.doesNotMatch(cuts, /Retaining lip/);
     for (const side of ["L","R","S","H"]) for (const id of ["rail","stop"])
       assert.ok(cuts.includes('data-ref="'+id+side+'"'));
+    const joints = JSON.parse(koyu("sheet", dir + "/connections-drawings.muro", "--check", "--json"));
+    assert.deepEqual(joints.errors, []);
+    assert.deepEqual(joints.warnings, []);
+    assert.deepEqual(joints.pages, ["A-600", "A-610R", "A-610C",
+      ...Array.from({ length: 16 }, (_, i) => "A-" + (601 + i))]);
     const report = JSON.parse(koyu("sheet", dir + "/drawings.muro", "--check", "--json"));
     assert.deepEqual(report.errors, []);
     assert.deepEqual(report.warnings, []);
