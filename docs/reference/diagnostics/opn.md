@@ -337,6 +337,15 @@ The two marked faces span 220 mm on a 300 mm wall. Read `-host.half` and `host.h
 The reported file and line locate the placement. For an imported expression
 or arc, the message also gives the file and line of the failing instruction.
 
+In muro 2.1.0 both wall replacement seams must fit within explicit
+wall limits. The message identifies the seam and the wall elevation
+in millimetres. A local section part has no implied width. The drawing
+check compares it with the floor, platform and ceiling on each actual cut
+after slab joins. Positive area shared by an independent fitting and a
+slab is an error. A part continuous with the corresponding wall seam
+can terminate in the slab, so the drawing check reports that contact
+as a warning. Lines, isolated touches and remote cuts do not count.
+
 ## OPN13 — opening crosses the finished floor or ceiling {#opn13}
 
 `error`

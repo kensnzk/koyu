@@ -77,6 +77,43 @@ space /L1/s stair X1..X2 Y1..Y2 stair:path
 space /L2/s stair X1..X2 Y1..Y2
 stack s L1..L2 type:stair`;
 const half="X1+1000,Y1+2000 arc X1+3000,Y1+4000 X1+5000,Y1+2000";
+test("every tread centre cuts through the complete width at a shared subdivision",()=>{
+  for(const path of [half,"X1+5100,Y1+1400 cubic 1400,550 2600,-440 X1+1000,Y1+4600"]){
+    const f=derive(parse(curved(path)));
+    for(let step=1;step<=17;step++){
+      const opts=new Map([["view","cross"],["step",String(step)]]);
+      const svg=stairDetail(f,"/L1/s",.04,"en",opts,undefined,section=>{
+        const hits=section.entities.filter(e=>e.of==="run" && e.class==="cut" && e.kind==="stair" &&
+          Math.abs(Math.max(...e.polygon.map(p=>p.z))-3400*step/18)<1e-5);
+        assert.equal(hits.length,1);
+        const us=hits[0]!.polygon.map(p=>p.u);
+        close(Math.min(...us),0);
+        close(Math.max(...us),1200);
+      }).svg;
+      assert.match(svg,/data-of="stair-cut" data-ref="stair"/);
+    }
+  }
+});
+
+test("a taper tangent at one corner does not place a joint on the adjacent transverse cut",()=>{
+  const s=source.replace("2.0.0","2.1.0").replace("space /L1",`detail Grip
+  section part P rubber 0,0 0,-34 4,-34 4,0
+detail Tread joint
+  section point A 18,-4
+  use nosing Grip P at:A angle:90
+  section replace stair 18,-4 52,0
+space /L1`).replace("width:1200","width:1=900,4=1500,10=1200")
+    .replace("  construction","  attach finish Tread at:step\n  construction");
+  const f=derive(parse(s));
+  const grip=f.joints![0]!.shapes[0]!;
+  assert.ok(grip.kind==="part");
+  assert.deepEqual([grip.start,...grip.segments.map(q=>q.end)],[{x:18,y:-4},{x:52,y:-4},{x:52,y:0},{x:18,y:0}]);
+  const opts=new Map([["view","cross"],["flight","G"],["step","1"]]);
+  assert.match(stairDetail(f,"/L1/s",.04,"en",opts).svg,/data-of="stair-cut" data-ref="stair"/);
+  const section=sectionForm(f,{axis:"X",at:1200,look:"W"});
+  assert.ok(section.replacements?.some(r=>r.ref==="/L1/s#finish.F.4"));
+});
+
 test("a semicircular winder uses walking-line arc length, varying normals and a curved plan arrow",()=>{
   const f=derive(parse(curved(half))),r=f.runs[0]!,p=r.parts[0]!;
   close(r.going,2000*Math.PI);

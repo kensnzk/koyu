@@ -532,7 +532,7 @@ The detail reads the going and rise from the step. The tread has
 a 34 mm wide recess for a 4 mm rubber strip. A-302 selects the
 third step of the lower flight.
 
-[details.muro](details.muro#L161-L171)
+[details.muro](details.muro#L162-L172)
 
 ```muro
 detail Tread joint
@@ -567,7 +567,7 @@ the opening width, sill and head. A-400 and A-401 show N31.
 asset W1 window w:4200 sill:450 detail:CourtWindow
 ```
 
-[details.muro](details.muro#L2-L12)
+[details.muro](details.muro#L3-L13)
 
 ```muro
 detail CourtWindow
@@ -585,10 +585,45 @@ detail CourtWindow
 
 ![A-403. Head, sill and west jamb at the north walk](figures/A-403.png)
 
+### Shared sections on W1
+
+[sash/profiles.muro](sash/profiles.muro) defines the glazing bead
+and inner rail once. The files under [sash](sash/) print W1-01
+independently of the building. The opening detail imports the profiles
+and uses its four bound points to place each section. The two jambs
+read the same profile in opposite directions.
+
+[details.muro](details.muro#L40-L43)
+
+```muro
+  use railL InnerRail profile at:L
+  use railR InnerRail profile at:R
+  use stopL GlazingBead profile at:L
+  use stopR GlazingBead profile at:R
+```
+
+At the sill and head, the same sections face into the opening.
+The flashing, setting block and other surrounding parts stay in
+the window definition. [A-404](cuts.muro) cuts N31 at 1200 mm above B3
+and at X5+2100 through the centre of the window. Both sheets print at
+full scale.
+
+```sh
+koyu check sash/main.muro --strict
+koyu sheet sash/drawings.muro -o out
+koyu sheet cuts.muro -o out
+```
+
+Changing the first `let t 3` in GlazingBead updates W1-01, both jambs
+and the head and sill at N31 and N32. The profile dimensions stay on
+W1-01. The sheet leaders in cuts.muro have fixed paper coordinates.
+
+### Glass, wall and drainage
+
 Each pane has one section profile. Its plan spans the opening width supplied by W1. The two panes have the same front outline. The edge
 seal and spacer close the 16 mm cavity between the 8 mm panes.
 
-[details.muro](details.muro#L15-L18)
+[details.muro](details.muro#L16-L19)
 
 ```muro
   part paneA glass
@@ -600,7 +635,7 @@ seal and spacer close the 16 mm cavity between the 8 mm panes.
 The plan replacement ends at the outside edges of the two concrete
 jambs. Each recess receives an anchor. The wall faces set the depth.
 
-[details.muro](details.muro#L29-L34)
+[details.muro](details.muro#L30-L35)
 
 ```muro
   plan point A -280,-half
@@ -615,7 +650,7 @@ The section replacement spans the head and sill. The head clip fixes
 the frame to the concrete. A folded lining returns over the plywood
 and stops 10 mm short of the plaster.
 
-[details.muro](details.muro#L84-L86)
+[details.muro](details.muro#L85-L87)
 
 ```muro
   section part lower substrate -half,base-260 half,base-260 half,base-90 -half,base-90
@@ -623,14 +658,14 @@ and stops 10 mm short of the plaster.
   section replace wall lower.p1 lower.p2 upper.p8 upper.p7
 ```
 
-[details.muro](details.muro#L124-L125)
+[details.muro](details.muro#L125-L126)
 
 ```muro
   section part clipH steel 37,H.y+90 37,H.y+84 46,H.y+84 46,H.y+60 52,H.y+60 52,H.y+90
   section part pinH steel 29,H.y+160 29,H.y+84 25,H.y+84 25,H.y+77 41,H.y+77 41,H.y+84 37,H.y+84 37,H.y+160
 ```
 
-[details.muro](details.muro#L134-L140)
+[details.muro](details.muro#L135-L141)
 
 ```muro
   section part plyH plywood 63,H.y+44 inside-2,H.y+44 inside-2,H.y+56 63,H.y+56
@@ -646,7 +681,7 @@ The setting block supports the sealed unit. The outer profile leaves
 an 8 mm drainage slot above the sloping flashing. The folded edge
 projects 45 mm past the wall.
 
-[details.muro](details.muro#L89-L91)
+[details.muro](details.muro#L90-L92)
 
 ```muro
   section part shoe metal -60,base-60 -24,base-60 -24,base-17 -27,base-17 -27,base-57 -57,base-57 -57,base-21 -60,base-21
@@ -654,14 +689,14 @@ projects 45 mm past the wall.
   section part nose metal -60,base-10 -24,base-6 -24,base+20 -60,base+20 -60,base+17 -27,base+17 -27,base-3 -57,base-6 -60,base-6
 ```
 
-[details.muro](details.muro#L96-L97)
+[details.muro](details.muro#L97-L98)
 
 ```muro
   section part bridgeS polyamide -24,base-22 24,base-22 24,base-17 -24,base-17
   section part setting rubber -19,base-17 19,base-17 19,base -19,base
 ```
 
-[details.muro](details.muro#L103-L105)
+[details.muro](details.muro#L104-L106)
 
 ```muro
   section part cleat steel -half+5.2,base-87 -half+10.2,base-87 -half+10.2,base-52 -half-16.4,base-55 -half-16.4,base-60 -half+5.2,base-57

@@ -1,0 +1,19 @@
+drawing 1.0.0
+source ./main.muro
+language en
+revision B 2026-12-23 "Court sash profile study"
+import ./frames.muro
+
+drawing A-404 A2 "N31 - W1-01 profiles at the court window"
+  plan B3 1/1 crop:11830,19125,12100,19285 box:0,0,278,177 caption:"West jamb   /   B3 +1200"
+  plan B3 1/1 crop:16100,19125,16370,19285 box:288,0,278,177 caption:"East jamb   /   B3 +1200"
+  section X5+2100 1/1 crop:19074,-14265,19344,-14105 box:0,185,278,177 caption:"Head   /   X5 +2100"
+  section X5+2100 1/1 crop:19074,-17645,19344,-17485 box:288,185,278,177 caption:"Sill   /   X5 +2100"
+  note "Glazing bead" 206.5,62.5 239,42 3.8
+  note "Inner rail" 150,53 85,38 3.8
+  note "Glazing bead" 387.5,62.5 355,42 3.8
+  note "Inner rail" 444,53 509,38 3.8
+  note "Glazing bead" 191,325 232,354 3.8
+  note "Inner rail" 202.5,271.5 247,240 3.8
+  note "Glazing bead" 479,258 520,229 3.8
+  note "Inner rail" 490.5,311.5 535,343 3.8

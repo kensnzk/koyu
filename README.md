@@ -22,7 +22,7 @@ An exploration of text-native architectural description with **space as the prim
 This is a complete building entry.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -38,7 +38,7 @@ boundary /L1/a /out
 Extend the grid and add the adjacent room with its exterior relation.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3600 5400
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -67,7 +67,7 @@ A building can also be written as a set of files and composed — additive layer
 
 ## Getting started
 
-Use Node.js 22 or later. Build this checkout for muro 2.0.0 and
+Use Node.js 22 or later. Build this checkout for muro 2.1.0 and
 [drawing 1.0.0](docs/reference/drawing.md). Verify the local reader
 before changing any 1.9 entry with [migrate](docs/reference/cli/migrate.md).
 

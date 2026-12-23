@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { ATTR_LEDGER, CARRY_NAMESPACE } from "../src/core/vocabulary.js";
 import { canonicalFrame, CANONICAL_FORMAT, NEWEST_LANGUAGE_VERSION } from "../src/core/model.js";
-import { openingProjection } from "../src/core/detail.js";
+import { openingProjection, standaloneDetail } from "../src/core/detail.js";
 import { JOINT_FIELDS } from "../src/core/joint-fields.js";
 import { placements, requiredFields, ROW_FIELDS } from "../src/core/row-fields.js";
 import {
@@ -166,7 +166,7 @@ export function dictionary() {
       version: NEWEST_LANGUAGE_VERSION, declarations: cases(parse, "head"),
       children: child.filter(k => /^[a-z]/.test(k)), edits: child.filter(k => !/^[a-z]/.test(k)),
       pathOperators: cases(source("src/core/chain.ts"), "tokens[i]"),
-      openingProjection,
+      openingProjection, standaloneDetail,
       marks: comparisons(source("src/core/detail.ts"), "kind"),
       namespace: CARRY_NAMESPACE.source,
     },

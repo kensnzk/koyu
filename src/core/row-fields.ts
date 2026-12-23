@@ -23,6 +23,7 @@ export const ROW_FIELDS = {
   "boundary.line": { z: "level" },
   "bind opening": { width: "difference-x", bottom: "point-y", top: "point-y" },
   "bind ceiling": { height: "point-y" },
+  "detail.use": { at: "point", angle: "degrees", mirror: ["x","y"] },
   "boundary.attach": {
     at: "fraction", span: "positive", scope: projections, room: "reference",
     area: "reference", edge: directions, corner: directions, roof: "reference", member: "reference",
@@ -83,6 +84,8 @@ export function readFields<R extends Row>(
       if (typeof rule !== "string" && !rule.includes(raw)) invalid();
       if (rule === "reference" ? numeric : raw.includes(":")) invalid();
       if (rule === "difference-x" && !/^\w+\.x-\w+\.x$/.test(raw)) invalid();
+      if (rule === "point" && !/^[a-zA-Z_]\w*$/.test(raw)) invalid();
+      if (rule === "degrees" && (!numeric || !Number.isFinite(Number(raw)))) invalid();
       if (rule === "point-y" && !/^\w+\.y$/.test(raw)) invalid();
       values[key] = raw;
     }

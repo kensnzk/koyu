@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md"],
+  "why": "The local section and its annotations exist without a building. Four anchors with nonzero origins place the part in the receiving cuts and expose its oriented vertices to dimensions."
+}

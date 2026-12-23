@@ -1,6 +1,6 @@
 import { sectionPaths } from "./detail-projection.js";
 import { applyJointSections, claim, type Claim } from "./joints.js";
-import { facePoint, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
+import { facePoint, partCells, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
 // koyu — the section and the elevation (ADR-0064)
 //
 // **This reads a `Form` and nothing else.** Every body it cuts was raised by `derive` and
@@ -24,7 +24,7 @@ import { formBodies, type FormBody, type FormSubject } from "./bodies.js";
 import type { Form, FormOpening } from "./derive.js";
 import type { DetailInstance, DetailShape } from "./detail.js";
 import type { Edge, GridFrame, Pt } from "./model.js";
-import { clipHalf, crossing, type Crossing, hull, signedArea, splitByRegion, subtract } from "./poly.js";
+import { overlaps, clipHalf, crossing, type Crossing, hull, signedArea, splitByRegion, subtract } from "./poly.js";
 import { AREA_EPS, EPS, PARALLEL_EPS } from "./tolerance.js";
 
 /** Which axis names the plane. `"X"` means the plane `x = at`. */
@@ -113,6 +113,38 @@ export interface SectionReplacement {
   outline?: Pt[];
   projected?:ReturnType<typeof projectStroke>[];
   paths: Extract<DetailShape, { segments: unknown }>[];
+}
+
+// A local part has no inferred length. Compare only the material present
+// on this exact cut, after the explicit connections have trimmed the slabs.
+export function sectionContacts(form:Form, section:FormSection|LineFormSection) {
+  const contacts=new Map<string,boolean>();
+  for(const r of section.replacements??[]) {
+    if(r.joint || !r.fullPaths) continue;
+    const opening=form.openings.find(o=>o.ref===r.ref);
+    if(!opening) continue;
+    const slabs=section.entities.filter(e=>e.class==="cut" && e.of==="slab" &&
+      (e.ref===opening.a || e.ref===opening.b) && ["floor","platform","ceiling"].includes(e.kind??""));
+    const paths=r.projected??r.paths.map(s=>projectStroke(s,p=>({x:r.centre+r.across*p.x,y:r.floor+p.y})));
+    for(const p of paths) {
+      if(p.kind!=="part") continue;
+      const low=Math.min(...p.points.map(q=>q.y)), high=Math.max(...p.points.map(q=>q.y));
+      let cells:Pt[][]|undefined;
+      for(const e of slabs) {
+        if(e.polygon.every(q=>q.z<=low+EPS) || e.polygon.every(q=>q.z>=high-EPS)) continue;
+        cells??=partCells(p.id,p.points,msg=>{throw Error(msg);});
+        if(!overlaps(cells,[e.polygon.map(q=>({x:q.u,y:q.z}))])) continue;
+        const ceiling=e.kind==="ceiling";
+        const face=ceiling?"ceiling":"floor";
+        const message=r.ref+" "+r.detail+"."+p.id+" overlaps "+face+" of "+e.ref+" in section";
+        // A layer continuing through the wall splice can terminate in
+        // the slab. Report the overlap separately from a buried fitting.
+        const continuation=ceiling ? Math.abs(high-r.clip.top)<=EPS : Math.abs(low-r.clip.bottom)<=EPS;
+        contacts.set(message,continuation);
+      }
+    }
+  }
+  return contacts;
 }
 
 export interface FormSection {
@@ -387,6 +419,27 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
       }
     }
   }
+  // A tread can have an internal subdivision exactly on the cut. Match
+  // both endpoints and both heights: a free edge or a riser is not a seam.
+  const seams = new Map<string,{front?:FormBody;back?:FormBody}>();
+  if (!elevation) for (const body of bodies) {
+    if (body.of!=="run" || body.kind!=="stair" || body.cap) continue;
+    const depths=body.poly.map(behind);
+    const side=Math.min(...depths)>=-EPS && Math.max(...depths)>EPS ? "back" :
+      Math.max(...depths)<=EPS && Math.min(...depths)<-EPS ? "front" : undefined;
+    if (!side) continue;
+    const key=(i:number)=>[body.poly[i]!.x,body.poly[i]!.y,body.bottom[i],body.top[i]].join(",");
+    for(let i=0;i<depths.length;i++) {
+      const j=(i+1)%depths.length;
+      if(Math.abs(depths[i]!)>EPS || Math.abs(depths[j]!)>EPS) continue;
+      const id=body.ref+"|"+[key(i),key(j)].sort().join("|");
+      const pair=seams.get(id)??{};
+      pair[side]=body;
+      seams.set(id,pair);
+    }
+  }
+  const internal=new Set<FormBody>();
+  for(const {front,back} of seams.values()) if(front && back) internal.add(back);
   for (const body of bodies) {
     if(body.cap) {
       const hit=profiledEntity(body,frame,elevation,levels);
@@ -410,7 +463,7 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
     // plane reaches −0.5 and +0.5, and would be reported as standing behind a plane that goes
     // straight through it.
     const wholly = { behind: lo >= -EPS && hi > EPS, front: hi <= EPS && lo < -EPS };
-    if (!wholly.behind && !wholly.front) {
+    if ((!wholly.behind && !wholly.front) || internal.has(body)) {
       // It reaches both sides: the plane crossed it.
       const cut = frame.cut(body);
       const polygon = cut && body.of === "roof" && body.bottom.every((z, i) => z === body.top[i])

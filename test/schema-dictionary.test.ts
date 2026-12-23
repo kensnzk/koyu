@@ -86,6 +86,17 @@ test("structural rows reject misplaced, unknown and repeated keys even when anot
   assert.throws(() => readFields("bind opening", ["height:A.y"], fail));
 });
 
+test("the profile dictionary matches standalone declarations and the opening anchor grammar", () => {
+  assert.deepEqual(schema.muro.standaloneDetail,{version:"2.1.0",requires:"part",host:false});
+  assert.deepEqual(schema.muro.openingProjection.placement,
+    {source:"section",anchors:["left","right","sill","head"],extent:"local"});
+  assert.deepEqual(schema.rows["detail.use"],{at:"point",angle:"degrees",mirror:["x","y"]});
+  const fail = (msg:string):never => { throw Error(msg); };
+  assert.deepEqual(readFields("detail.use",["at:East2"],fail),{at:"East2"});
+  for (const fields of [["at:East2","at:A"],["at:A.x"],["at:1"],["at:"],["scope:local"]])
+    assert.throws(()=>readFields("detail.use",fields,fail));
+});
+
 test("host write permissions are a subset of reads and all joint fields are documented", () => {
   const ref = read("docs/reference/muro/detail.md").split("## Shared fields and projections")[1]!.split("\n## ")[0]!;
   assert.deepEqual(table(ref).map(row => row.map(codes)), Object.entries(JOINT_FIELDS)

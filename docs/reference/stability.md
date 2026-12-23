@@ -42,6 +42,11 @@ can add views to Form. Check single-profile blocks before changing the header.
 Use `extend local` to preserve one view. Explicit placement dimensions on
 a bound opening are retained as `requested` in canonical JSON. Derived
 projections and input defaults stay out of the source records.
+A [standalone detail](muro/detail.md#standalone-parts) and a `use` row
+with `at` require muro 2.1.0. Canonical format 2.0 stores their written
+rows. Changing a profile changes its definition in a model difference.
+Changing an anchor changes the receiving definition. The earlier
+unanchored `use` syntax retains its meaning.
 
 - [Paths](muro/paths.md) retain references and inline chains at each wall
   station. [Areas](muro/area.md#canonical-json) may use `cell` or `path`
@@ -137,7 +142,7 @@ alone does not imply support for spatial mode. See [JSON compatibility](json/ind
 
 | Surface | What is promised |
 |---|---|
-| **The grammar and semantics of muro 2.0.0** | what could be read at this version stays readable with the same meaning |
+| **The grammar and semantics of muro 2.1.0 and earlier supported versions** | what could be read at this version stays readable with the same meaning |
 | **The rules of composition** | layer strength order, resolution of single values, editing of sets, provenance. The same input always gives the same result |
 | **[Identity](identity.md)** | same uid, same thing. The rules for paths and names |
 | **[The three attribute tiers and namespaces](scope.md)** | including the promise that the carried tier is not read |

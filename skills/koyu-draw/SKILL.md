@@ -120,4 +120,6 @@ Its `scale` is SVG units per millimetre. Paper scales belong in the set.
 
 ## Opening profiles in muro 2.1.0
 
+Print a standalone detail with `detail Bead 1/1 view:section` without `for`. Verify the receiving plan and section separately. An anchored `use West Bead P at:A` places the section at a named point in the receiving view and keeps the source annotations on the part sheet.
+
 For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

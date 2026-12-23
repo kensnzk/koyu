@@ -52,3 +52,6 @@ with the dictionary.
 | D41 | A TypeError inside joint evaluation propagates unchanged through structural diagnostics. | reference/diagnostics/geo.md | joint-selection | - |
 | D42 | A section spans 1600 by default, or 120 to 480 explicitly. The plan cut retains a channel void. Plan profiles extend between 500 and 2100. Local paths stay in one view. | reference/muro/detail.md | detail-extent | - |
 | D43 | Placement width 1600 overrides 1500. The detail binds height 1600 despite 1900 requested. Both warnings and both difference directions preserve the written dimensions. | reference/diagnostics/opn.md | detail-extent | - |
+| D44 | A standalone part prints with its own dimensions and no host, openings or bodies. Earlier headers still require a binding. | reference/muro/detail.md | detail-profile | - |
+| D45 | Named points, angles and reflections place section profiles in receiving views and joints, including arc direction, cubic controls and nested aliases. The written anchor survives canonical comparison and both differences. | reference/muro/detail.md | detail-profile | - |
+| D46 | Changing the bead from 3 to 4 mm moves its inner corners on both jambs, sill and head of N31 and N32. The rest of the printed cuts stay identical. | reference/drawing.md | detail-profile | - |

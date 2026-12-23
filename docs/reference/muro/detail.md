@@ -36,6 +36,84 @@ boundary /L1/r /out edge:W
 boundary /L1/r /out edge:E
 ```
 
+## Standalone parts
+
+In muro 2.1.0 a `detail` without a binding or a `joint` qualifier describes
+a standalone part or assembly. It needs at least one closed `part`.
+It can include local plan, section and elevation paths, lengths, points,
+dimensions and notes. It cannot read a host, match a wall, replace a cut
+or set an opening extent. A standalone detail gives no dimensions to
+a window, door or room. It adds a definition to `Form.details` and no
+placed parts or building bodies.
+
+Print the part with `detail Bead 1/1 view:section` in a [drawing set](../drawing.md).
+The source can contain just a version and the part definition. To use
+the same file in a building, put the definition in a shared layer and
+import it in each entry.
+
+```text
+Placement = "use" Local Earlier PartId "at:" Point [ "angle:" Degrees ] [ "mirror:" ("x" | "y") ]
+```
+
+Declare a point in the receiving plan, section or elevation before the
+placement. `at` maps the local origin of an earlier standalone section
+part to that point. A joint can use a host expression for the point.
+Negate the specified coordinate before rotating counterclockwise about
+the origin. Angles accept signed decimal degrees. Options may appear in
+any order. An explicit angle or reflection replaces both defaults.
+Without an opening binding the defaults are zero degrees and no reflection.
+
+```muro
+muro 2.1.0
+detail Strip
+  section part P metal 0,0 10,0 10,2 0,2
+detail Assembly
+  plan point O 20,5
+  use strip Strip P at:O mirror:y angle:90
+  plan dim full strip.p1 strip.p2 3
+```
+
+After a plan and section `bind opening`, using one of its four points
+without either option selects the following orientations. Profile x is
+depth and profile y points into the opening. Use `angle:0` to keep the
+source axes even at a jamb.
+
+| Role | Output | Coordinates for a profile vertex (x, y) |
+| --- | --- | --- |
+| Left A | plan | (A.x + y, A.y + x) |
+| Right B | plan | (B.x − y, B.y + x) |
+| Sill C | section | (C.x + x, C.y + y) |
+| Head D | section | (D.x + x, D.y − y) |
+
+```muro
+muro 2.1.0
+detail Bead
+  section part P metal 2,-4 8,-4 8,6 2,6
+  section dim depth P.p1 P.p2 -5
+  section note label P.p3 24,20 "Profile only"
+detail Bay
+  plan point A 40,10
+  plan point B 1440,10
+  section point C 10,650
+  section point D 10,2200
+  plan line width metal A B
+  section line height metal C D
+  bind opening width:B.x-A.x bottom:C.y top:D.y
+  use west Bead P at:A
+  use east Bead P at:B
+  use lower Bead P at:C
+  use upper Bead P at:D
+  section dim span lower.p3 upper.p3 -100
+```
+
+Each placement retains its material, curves and vertex order. The
+receiving view can refer to the placed vertices, as in the span above.
+The source dimensions, notes and other views remain on the part sheet.
+A placement stays local to that cut, like an inline part. It supplies
+no span, end treatment or corner joint. The [plain use instruction](#reusing-parts-and-lengths)
+still imports a length or the selected part's projections without an
+anchor. The receiving detail still controls the allowed views. A stair joint accepts plan and section. A ceiling group accepts section only.
+
 ## Opening projections
 
 In muro 2.1.0 a `part` block in an opening with plan and section anchors
@@ -168,11 +246,11 @@ Indent instructions one level. Within the detail, use ASCII letters, digits and 
 | `replace A B C D` | Identify two horizontal section edges, lower then upper, each from negative to positive wall face. |
 | `group ceiling` | After the opening, start the final group of ceiling points, lengths, section marks and the ceiling binding. |
 
-A path, dimension or note accepts a point name, a previously drawn vertex from its own view or a pair of expressions. Each `bind` takes its listed fields exactly once in any order. The width is a difference of two named x coordinates. The other fields each require a named y coordinate. Each of those names must appear directly on a path in its view. A dimension or note alone does not qualify. A detail requires at least one binding and accepts each kind once. An arc requires distinct non-collinear points. Zero-length straight segments, nonpositive widths, heights and ceiling heights are errors.
+A path, dimension or note accepts a point name, a previously drawn vertex from its own view or a pair of expressions. Each `bind` takes its listed fields exactly once in any order. The width is a difference of two named x coordinates. The other fields each require a named y coordinate. Each of those names must appear directly on a path in its view. A dimension or note alone does not qualify. An opening or ceiling detail accepts each binding once. A [standalone part](#standalone-parts) has no binding. An arc requires distinct non-collinear points. Zero-length straight segments, nonpositive widths, heights and ceiling heights are errors.
 
 ## Instances and output
 
-Declare or import the definition before a `window detail:A` or `door detail:A` instance. An [opening asset](asset.md#local-details-on-a-type-or-placement) can supply the detail or accompany an instance detail. Omit `w`, `h` and `sill` on the placement. A door requires a zero bottom. The opening retains its type, position and operation. Set `scope` and `insert` on the placement. Several instances may refer to one detail. To change the binding, scope or insertion in an override, remove and add the opening. A `space` resolves its `detail` after composition and cannot combine it with `h` or `ceiling:0`.
+Declare or import the definition before a `window detail:A` or `door detail:A` instance. An [opening asset](asset.md#local-details-on-a-type-or-placement) can supply the detail or accompany an instance detail. In muro 2.0.0 omit `w`, `h` and `sill` on a bound placement. In muro 2.1.0 these fields can supply [opening inputs](#opening-projections). A door requires a zero bottom. The opening retains its type, position and operation. Set `scope` and `insert` on the placement. Several instances may refer to one detail. To change the binding, scope or insertion in an override, remove and add the opening. A `space` resolves its `detail` after composition and cannot combine it with `h` or `ceiling:0`.
 
 ## Dimensions at each opening
 

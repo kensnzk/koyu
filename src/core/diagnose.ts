@@ -45,6 +45,7 @@ import {
   isNamespaced,
   openingStyleOwner,
 } from "./vocabulary.js";
+import { openingProjection } from "./detail.js";
 import { hasCeiling } from "./fabric.js";
 import { formBodies } from "./bodies.js";
 import { plane } from "./plenum.js";
@@ -407,6 +408,19 @@ function checkSurfaces(ctx: Ctx): void {
     for (const o of form.openings) {
       const boundary = raw[o.boundary]!;
       const written = canonicalOpeningOrder(boundary)[o.index]!;
+      if (model.version===openingProjection.version && written.insert && boundary.limits) {
+        const d=form.detailInstances?.find(q=>q.ref===o.ref);
+        const wall=form.boundaries.find(q=>q.ref===d?.boundaryRef)?.material;
+        if(d?.replace && d.opening && wall) {
+          const base=o.z0-d.opening.sill;
+          for(const [side,z,limit] of [["bottom",base+d.replace[0].y,wall.z0],
+              ["top",base+d.replace[2].y,wall.z1]] as const) {
+            if(boundary.limits[side] && (side==="bottom" ? limit-z : z-limit)>EPS)
+              emit("OPN12",o.ref+" "+d.name+" section seam at "+z+" mm exceeds wall "+side+" at "+limit+" mm",
+                {line:written.line,file:boundary.file,path:[o.a,o.b]});
+          }
+        }
+      }
       for (const ref of [o.a, o.b]) {
         if (!exposed.has(ref) && !(o.kind === "door" && written.attrs.sill != null)) continue;
         const { floor, ceiling } = finish(o, ref);

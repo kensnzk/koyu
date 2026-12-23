@@ -455,6 +455,17 @@ export function applyJointSections(f:Form,frame:Frame,entities:SectionEntity[],r
     if(!cross) continue;
     const centre=cross(d.datum,0);
     if(centre==null) continue;
+    // At an end of the nosing a taper may only touch the plane. Keep a
+    // widening tread if its interior crosses the plane beyond that end.
+    if(d.hosts.stair && Math.abs(Math.abs(delta/dot)-d.span/2)<=1e-5) {
+      const run=f.runs.find(r=>r.path===d.room);
+      const tread=run?.solids.filter(s=>s.component==="stair" && s.step===d.values.step &&
+        Math.abs(s.z1-d.datum)<1e-6 && s.part && d.ref.endsWith("."+s.part+"."+s.step));
+      if(tread?.length) {
+        const depths=tread.flatMap(s=>(s.outline??rectToPoly(s.rect)).map(frame.behind));
+        if(!depths.some(v=>v< -1e-7) || !depths.some(v=>v>1e-7)) continue;
+      }
+    }
     const transform=(q:Pt)=>{
       const y=d.datum+q.y,x=cross(y,q.x);
       if(x==null) throw Error("Missing section crossing for "+d.ref+" at "+d.source);

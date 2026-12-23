@@ -1,3 +1,5 @@
+import { sectionContacts } from "./core/section.js";
+import { openingProjection } from "./core/detail.js";
 import { projectionKind } from "./draw/view-fields.js";
 import { bounds, clipHalf, hull, signedArea } from "./core/poly.js";
 import { canonicalBoundaryOrder, canonicalOpeningOrder, type Model, type Pt } from "./core/model.js";
@@ -438,6 +440,13 @@ export function reviewProjections(model:Model,form:Form,a:Audit):InspectProjecti
         observed.set(k,seen);
       }
       checked(a,elevation?"elevationFaces":"sectionFaces");
+    }
+    if(!elevation && model.version===openingProjection.version) {
+      for(const [message,continuation] of sectionContacts(form,section)) {
+        const issues=continuation?a.warnings:a.errors;
+        const located=message+" along ("+[q.x1,q.y1]+") to ("+[q.x2,q.y2]+")";
+        if(!issues.includes(located)) issues.push(located);
+      }
     }
     comparePanels(form,section,elevation,bodies,u,depth,a);
     if(!elevation)return;

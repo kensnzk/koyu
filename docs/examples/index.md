@@ -17,7 +17,9 @@ allocation through the section, the opening register and a revision.
 The [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum)
 connects three basement levels around a rectangular court with an elliptical roof opening. Its README
 pairs selected drawings with source excerpts, from the two grids to the
-section through a window sill. The installed package includes the same
+section through a window sill. The standalone sheet in `sash/drawings.muro`
+and the building cuts in `cuts.muro` use the same two [profiles](../reference/muro/detail.md#standalone-parts).
+The installed package includes the same
 files under `examples/underground-museum/`.
 
 ## Scale
@@ -30,7 +32,7 @@ files under `examples/underground-museum/`.
 | [basement](basement.md) | 86 lines / 1 file | 4 | 15 | 49 | 1,242.08 m² | — |
 | [mansion](mansion.md) | 192 lines / 1 file | 11 | 122 | 332 | 2,366.40 m² | 162.16 m² |
 | [tower](tower.md) | 453 lines / 9 files | 12 | 178 | 543 | 4,785.92 m² | 941.16 m² |
-| [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum) | 842 lines / 11 building files | 4 | 119 | 324 | 21,036.26 m² | 1,310.40 m² |
+| [underground museum](https://github.com/kensnzk/koyu/tree/main/examples/underground-museum) | 862 lines / 12 building files | 4 | 119 | 324 | 21,036.26 m² | 1,310.40 m² |
 | [complex](complex.md) | 646 lines / 10 files | 22 | 425 | 1,364 | 31,606.24 m² | — |
 | [twin](twin.md) | 1,220 lines / 11 files | 39 | 1,808 | 5,973 | 141,448.56 m² | 6,534.08 m² |
 

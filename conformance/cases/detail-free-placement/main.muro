@@ -1,0 +1,7 @@
+muro 2.1.0
+detail Strip
+  section part P metal 0,0 10,0 10,2 0,2
+detail Assembly
+  plan point O 20,5
+  use strip Strip P at:O mirror:y angle:90
+  plan dim full strip.p1 strip.p2 3

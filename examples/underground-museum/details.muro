@@ -1,3 +1,4 @@
+import ./sash/profiles.muro
 # N31 and N32. Positive depth faces the gallery. All dimensions are in mm.
 detail CourtWindow
   let width host.width
@@ -36,10 +37,10 @@ detail CourtWindow
   plan part frameR metal width+60,-60 width-20,-60 width-20,-24 width+60,-24 width+60,-27 width-17,-27 width-17,-57 width+60,-57
   plan part capL metal -60,-57 -57,-57 -57,-27 -60,-27
   plan part capR metal width+60,-57 width+57,-57 width+57,-27 width+60,-27
-  plan part railL metal -60,24 -8,24 -8,35 -11,35 -11,27 -57,27 -57,57 -11,57 -11,43 -8,43 -8,60 -60,60
-  plan part railR metal width+60,24 width+8,24 width+8,35 width+11,35 width+11,27 width+57,27 width+57,57 width+11,57 width+11,43 width+8,43 width+8,60 width+60,60
-  plan part stopL metal -8,24 20,24 20,60 -8,60 -8,57 17,57 17,27 -5,27 -5,40 -15,40 -15,37 -8,37
-  plan part stopR metal width+8,24 width-20,24 width-20,60 width+8,60 width+8,57 width-17,57 width-17,27 width+5,27 width+5,40 width+15,40 width+15,37 width+8,37
+  use railL InnerRail profile at:L
+  use railR InnerRail profile at:R
+  use stopL GlazingBead profile at:L
+  use stopR GlazingBead profile at:R
   plan part keyL polyamide -52,-24 -47,-24 -47,24 -52,24
   plan part keyR polyamide width+52,-24 width+47,-24 width+47,24 width+52,24
   plan part bridgeL polyamide -22,-24 -17,-24 -17,24 -22,24
@@ -90,8 +91,8 @@ detail CourtWindow
   section part channel metal -60,base-21 -27,base-17 -27,base-14 -60,base-18
   section part nose metal -60,base-10 -24,base-6 -24,base+20 -60,base+20 -60,base+17 -27,base+17 -27,base-3 -57,base-6 -60,base-6
   section part faceS metal -60,base-6 -57,base-6 -57,base+17 -60,base+17
-  section part railS metal 24,base-60 24,base-8 35,base-8 35,base-11 27,base-11 27,base-57 57,base-57 57,base-11 43,base-11 43,base-8 60,base-8 60,base-60
-  section part stopS metal 24,base-8 24,base+20 60,base+20 60,base-8 57,base-8 57,base+17 27,base+17 27,base-5 40,base-5 40,base-15 37,base-15 37,base-8
+  use railS InnerRail profile at:S
+  use stopS GlazingBead profile at:S
   section part keyS polyamide -24,base-52 24,base-52 24,base-47 -24,base-47
   section part bridgeS polyamide -24,base-22 24,base-22 24,base-17 -24,base-17
   section part setting rubber -19,base-17 19,base-17 19,base -19,base
@@ -114,8 +115,8 @@ detail CourtWindow
   # Head. The folded lining stops short of the north walk plaster.
   section part head metal -60,H.y+60 -60,H.y-20 -24,H.y-20 -24,H.y+60 -27,H.y+60 -27,H.y-17 -57,H.y-17 -57,H.y+60
   section part capH metal -57,H.y+60 -27,H.y+60 -27,H.y+57 -57,H.y+57
-  section part railH metal 24,H.y+60 24,H.y+8 35,H.y+8 35,H.y+11 27,H.y+11 27,H.y+57 57,H.y+57 57,H.y+11 43,H.y+11 43,H.y+8 60,H.y+8 60,H.y+60
-  section part stopH metal 24,H.y+8 24,H.y-20 60,H.y-20 60,H.y+8 57,H.y+8 57,H.y-17 27,H.y-17 27,H.y+5 40,H.y+5 40,H.y+15 37,H.y+15 37,H.y+8
+  use railH InnerRail profile at:H
+  use stopH GlazingBead profile at:H
   section part keyH polyamide -24,H.y+52 24,H.y+52 24,H.y+47 -24,H.y+47
   section part bridgeH polyamide -24,H.y+22 24,H.y+22 24,H.y+17 -24,H.y+17
   section part beadA rubber -24,H.y-3 -16,H.y-3 -16,H.y-18 arc -20,H.y-22 -24,H.y-18

@@ -113,7 +113,7 @@ export function isNewerVersion(a: string, b: string): boolean {
   return (major || minor || Number(pa[3] ?? 0) - Number(pb[3] ?? 0)) > 0;
 }
 
-/** Both accepted spellings of the 2.0 language share all building semantics. */
+/** The common building rules introduced in 2.0 also apply to 2.1.0. */
 export function usesMuro2(model: Pick<Model, "version">): boolean {
   return isNewerVersion(model.version, "1.9");
 }
@@ -1649,7 +1649,10 @@ export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | Foundati
   if ("steps" in member) return {start:member.start,steps:member.steps};
   if ("rows" in member) return { ...(member.joint ? {joint:true} : {}), rows: member.rows.map(({tokens}) =>
     tokens[0]==="bind" && tokens[1]==="opening"
-      ? [...tokens.slice(0,2), ...tokens.slice(2).sort(compareCanonical)] : tokens) };
+      ? [...tokens.slice(0,2), ...tokens.slice(2).sort(compareCanonical)]
+      : tokens[0]==="use" && tokens.length>4
+        ? [...tokens.slice(0,4), ...tokens.slice(4).map(t=>t.startsWith("angle:") ?
+          "angle:" + (Number(t.slice(6))%360) : t).sort(compareCanonical)] : tokens) };
   if ("faces" in member) {
     return {
       level: member.level, type: member.type, eaveZ: member.eaveZ, highZ: member.highZ,

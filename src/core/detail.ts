@@ -22,7 +22,10 @@ export const openingProjection = {
   version: "2.1.0", dimensions: ["w","h","sill"],
   reads: ["host.width","host.height","host.sill","host.head"],
   extension: ["local","start..end"], defaults: {section:"width",plan:"height"},
+  placement: { source: "section", anchors: ["left","right","sill","head"], extent: "local" },
 } as const;
+
+export const standaloneDetail = {version: openingProjection.version, requires: "part", host: false} as const;
 
 type View = "plan" | "section" | "elevation";
 export type DetailPoint = Pt;
@@ -156,6 +159,30 @@ function openingPoints(fields: string[], line: number): [string, string, string,
   return [left!.slice(0, -2), right!, bottom.slice(0, -2), top.slice(0, -2)];
 }
 
+// Reflect the source coordinate first, then rotate about its local origin.
+// Keep quarter turns exact so a shared vertex remains a usable seam.
+type Edge = typeof openingProjection.placement.anchors[number];
+function placeProfile(part: Stroke, view: View, angle: number, mirror: "x"|"y"|undefined, at: Pt, fail: (msg:string)=>never): Stroke {
+  const radians = angle*Math.PI/180;
+  const cos = angle%90===0 ? Math.round(Math.cos(radians)) : Math.cos(radians);
+  const sin = angle%90===0 ? Math.round(Math.sin(radians)) : Math.sin(radians);
+  const reflected = !!mirror;
+  function move(p: Pt): Pt {
+    const dx = mirror==="x" ? -p.x : p.x, dy = mirror==="y" ? -p.y : p.y;
+    const x = at.x + (cos*dx - sin*dy);
+    const y = at.y + (sin*dx + cos*dy);
+    if (Math.abs(x) === Infinity || Math.abs(y) === Infinity) fail("Non-finite profile position");
+    return {x,y};
+  }
+  return {...part,view,start:move(part.start),
+    segments:part.segments.map(s => {
+      const end = move(s.end);
+      if (s.kind === "arc") return {...s,end,via:move(s.via),center:move(s.center),ccw:reflected ? !s.ccw : s.ccw};
+      if (s.kind === "cubic") return {...s,end,c1:move(s.c1),c2:move(s.c2)};
+      return {...s,end};
+    })};
+}
+
 // The definition pass resolves exported dimensions before placement. An unknown
 // host ordinate propagates only inside this pass. A drawing always requires
 // concrete coordinates, and none of these placeholders enter Model or Form.
@@ -172,6 +199,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   const edgeKey = (a: string, b: string) => (a < b ? a + "|" + b : b + "|" + a);
   const values = new Map<string, number>();
   const points = new Map<string, { view: View; at: Pt }>();
+  const pointViews = new Map<string,View>();
   const ids = new Set<string>();
   const vertices = new Set<string>();
   const views = new Map<string, Stroke>();
@@ -184,6 +212,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   const anchors = new Map<string, number>();
   const result: FormDetail = { name: decl.path, points: [], shapes: [] };
   let frontBinding = false, openingOrigin = 0;
+  let openingAnchors: ReturnType<typeof openingPoints> | undefined;
   let line = decl.line;
   function fail(reason: string): never {
     throw new SourceError(line, reason, decl.file);
@@ -322,6 +351,10 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       projection.projected = true;
       args = ["part", projection.id, projection.material, ...args];
     } else finishBlock();
+    if (op === "bind" && args[0] === "opening" && !decl.joint)
+      openingAnchors = openingPoints(args.slice(1), line);
+    if ((op === "section" || op === "plan" || op === "elevation") && args[0] === "point")
+      pointViews.set(args[1]!,op);
     if (selected) {
       const wanted = "part" in selected ? selected.part : undefined;
       if (op === "let") {
@@ -348,11 +381,21 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
     if(op==="use"){
       const [alias,source,id]=args;
       const definition=source && decl.uses?.get(source);
-      if(!definition || !alias || !id || args.length!==3) fail("Expected use <id> <earlier detail> <part or length>");
+      if(!definition || !alias || !id) fail("Expected use <id> <earlier detail> <part or length>");
+      const {at,angle,mirror} = readFields("detail.use", args.slice(3), fail);
       define(alias);
+      if (!at && (angle !== undefined || mirror)) fail("A placement angle or mirror requires at");
+      const view = at ? pointViews.get(at) : undefined;
+      if (at) {
+        if (!view) fail("Unknown placement anchor: " + at);
+        if (ceilingGroup && view!=="section") fail("Only section marks belong to group ceiling");
+        if (definition.joint || definition.needsHost || definition.bindings.opening || definition.bindings.ceiling !== undefined)
+          fail("use at requires a standalone detail in muro " + openingProjection.version + ": " + source);
+      }
       // Import only an explicitly declared scalar. A point coordinate or
       // a placement-dependent expression cannot become an implicit input.
       if (definition.rows.some(r => r.tokens[0] === "let" && r.tokens[1] === id)) {
+        if (at) fail("use at requires a section part, not a length");
         const length = () => {
           const value = evaluate(definition, undefined, {length:id}).value;
           if (value === undefined || !Number.isFinite(value)) fail("A shared length cannot read its host");
@@ -362,11 +405,32 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
         else values.set(alias,length());
         continue;
       }
-      if (selected && (!("part" in selected) || alias !== selected.part)) continue;
-      const shared=evaluate(definition,host,{part:id});
+      const wanted = !selected || ("part" in selected && alias === selected.part);
+      if (!wanted && !at) continue;
+      const shared = evaluate(definition, at ? undefined : host, {part:id});
       needsHost ||= shared.needsHost;
-      const parts=shared.result.shapes.filter((s):s is Stroke=>s.id===id && s.kind==="part");
+      let parts = shared.result.shapes.filter((s):s is Stroke=>s.id===id && s.kind==="part");
       if(!parts.length) fail("No shared part "+source+"."+id);
+      if (view && at) {
+        const profile = parts.find(p => p.view === openingProjection.placement.source);
+        if (!profile) fail("Missing section part " + source + "." + id);
+        // The old opening shorthand supplies defaults only without an explicit transform.
+        const edge: Edge | undefined = angle === undefined && !mirror && view!=="elevation" && openingAnchors
+          ? openingProjection.placement.anchors[openingAnchors.indexOf(at)] : undefined;
+        const turn = angle !== undefined ? Number(angle)%360 : edge==="left" || edge==="right" ? 90 : 0;
+        const flip = mirror ?? (edge==="left" || edge==="head" ? "y" : undefined);
+        if (!wanted) {
+          // Another selected part may refer to just one ordinate of this placement.
+          const local = placeProfile(profile,view,turn,flip,{x:0,y:0},fail);
+          [local.start,...local.segments.map(s=>s.end)].forEach((p,i) => {
+            for (const axis of ["x","y"] as const)
+              defer(view+":"+alias+".p"+(i+1)+"."+axis, () => ordinate(at,view,axis)+p[axis]);
+          });
+          continue;
+        }
+        parts = [placeProfile(profile,view,turn,flip,named(at,view),fail)];
+        ranges.set(alias,openingProjection.placement.extent);
+      }
       for (const item of parts) {
         result.shapes.push({...item,id:alias});
         const pts=[item.start,...item.segments.map(p=>p.end)];
@@ -484,7 +548,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       values.set(args[0]!, number(args[1]!));
     } else if (op === "bind" && args[0] === "opening") {
       if (result.opening) fail("Duplicate opening binding");
-      const [left, right, bottom, top] = openingPoints(args.slice(1), line);
+      const [left, right, bottom, top] = openingAnchors!;
       frontBinding = [left, right, bottom, top].every(id => points.get(id!)?.view === "elevation");
       const widthView = frontBinding ? "elevation" : "plan";
       const heightView = frontBinding ? "elevation" : "section";
@@ -663,10 +727,12 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   } else for (const {mark} of pendingMarks) mark();
   if (frontBinding && (result.replace || result.planSeams || result.wall || result.ceiling !== undefined))
     fail("Wall and ceiling connections need plan and section opening anchors");
+  const standalone = decl.projectOpenings && !result.opening && result.ceiling === undefined &&
+    result.shapes.some(s => s.kind === standaloneDetail.requires);
   if (result.shapes.some(s => s.view === "elevation") || result.points.some(p => p.view === "elevation")) {
-    if (!result.opening) fail("An elevation requires an opening");
+    if (!result.opening && !standalone) fail("An elevation requires an opening or a standalone part");
     if (!result.shapes.some(s => s.view === "elevation" && "segments" in s)) fail("Missing path in detail elevation");
-    result.elevationOrigin = openingOrigin;
+    if (result.opening) result.elevationOrigin = openingOrigin;
   }
   const seamEdge = (v: View, a: string, b: string) => partEdges.has(v + ":" + edgeKey(key(v, a), key(v, b)));
   for (const [id, source] of anchors) {
@@ -713,7 +779,8 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   line = decl.line;
   if (ceilingGroup && result.ceiling === undefined) fail("A ceiling group needs a ceiling point");
   if ((needsHost || result.wall || result.replace) && !result.opening) fail("A host or wall requires an opening");
-  if (!result.opening && result.ceiling === undefined) fail("A detail must declare an opening or a ceiling");
+  if (!result.opening && result.ceiling === undefined && !standalone)
+    fail(decl.projectOpenings ? "A standalone detail requires a part" : "A detail must declare an opening or a ceiling");
   // Every binding anchor above must occur on a path in its own view.
   return { result, needsHost };
 }
@@ -726,6 +793,8 @@ export function resolveDetail(decl: DetailDecl, host?: DetailHost): FormDetail {
 /** Retain only scalar bindings on the source model. Drawing geometry belongs to Form. */
 export function finishDetail(decl: DetailDecl, model?:Model): void {
   for(const {tokens,line} of decl.rows) if(tokens[0]==="use"){
+    if(tokens.length>4 && model?.version!==openingProjection.version)
+      throw new SourceError(line,"use at requires muro " + openingProjection.version,decl.file);
     const other=model?.details?.get(tokens[2]!);
     if(!other || other===decl) throw new SourceError(line,"Use a previously defined part or length",decl.file);
     (decl.uses??=new Map()).set(other.path,other);

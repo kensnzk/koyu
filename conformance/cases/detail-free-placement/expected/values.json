@@ -1,0 +1,8 @@
+{
+  "/details/0/name":"Assembly",
+  "/details/0/shapes/0/view":"plan",
+  "/details/0/shapes/0/start":{"x":20,"y":5},
+  "/details/0/shapes/0/segments/1/end":{"x":22,"y":15},
+  "/details/0/shapes/1/a":{"x":20,"y":5},
+  "/details/0/shapes/1/b":{"x":20,"y":15}
+}

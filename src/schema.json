@@ -5,7 +5,8 @@
     "children": ["area","attach","bind","bottom","ceiling","construction","door","elevation","extend","face","flight","floor","group","hole","landing","let","line","lining","match","outline","part","plan","replace","section","seg","space","surface","tolerance","top","trim","use","window"],
     "edits": ["+","-","="],
     "pathOperators": ["arc","cubic"],
-    "openingProjection": {"version":"2.1.0","dimensions":["w","h","sill"],"reads":["host.width","host.height","host.sill","host.head"],"extension":["local","start..end"],"defaults":{"section":"width","plan":"height"}},
+    "openingProjection": {"version":"2.1.0","dimensions":["w","h","sill"],"reads":["host.width","host.height","host.sill","host.head"],"extension":["local","start..end"],"defaults":{"section":"width","plan":"height"},"placement":{"source":"section","anchors":["left","right","sill","head"],"extent":"local"}},
+    "standaloneDetail": {"version":"2.1.0","requires":"part","host":false},
     "marks": ["dim","line","note","part","point"],
     "namespace": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)+$"
   },
@@ -38,6 +39,7 @@
     "boundary.line": {"z":"level"},
     "bind opening": {"width":"difference-x","bottom":"point-y","top":"point-y"},
     "bind ceiling": {"height":"point-y"},
+    "detail.use": {"at":"point","angle":"degrees","mirror":["x","y"]},
     "boundary.attach": {"at":"fraction","span":"positive","scope":["plan","section","both","local"],"room":"reference","area":"reference","edge":["N","E","S","W"],"corner":["N","E","S","W"],"roof":"reference","member":"reference"},
     "stair.attach": {"at":["step","start","end","landing","rail","post","side"],"scope":["plan","section","both","local"],"on":"label","side":["left","right"]},
     "flight": {"width":"width-profile","risers":{"integer":true,"min":2,"max":10000}},

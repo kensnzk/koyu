@@ -24,6 +24,8 @@ Choose one cutting plane or one detail. The drawing goes to a file and stdout re
 
 ## Local detail
 
+For a [standalone part](../muro/detail.md#standalone-parts), select the definition directly. For example, run `koyu section examples/underground-museum/sash/main.muro --detail GlazingBead --view section` without a host selector.
+
 `--detail` selects a `detail` by name. Its authored views appear together at the same scale. Select a single authored view with `--view plan`, `--view section` or `--view elevation`. Selecting a missing view is a usage error. Coordinates are local to each view. The command draws the paths, circular arcs, dimensions and notes stored in the derived detail. The heading lists the dimensions bound to the building in millimetres. The drawing includes no projected geometry from the rest of the building.
 
 Add `--for` with a unique opening name or its full Form reference to draw one application. It is required when the definition reads host dimensions. The default path is `out/detail-<name>.svg` with a suffix for the selected opening when present. A [declared insertion](../muro/detail.md) applies to the building section selected with `--at`. Set `-s` or `--scale` in pixels per millimetre, or omit it to fit the views automatically. The style and output flags below apply to both commands. Cutting plane, direction and roof options apply only to the building section.
@@ -112,6 +114,11 @@ npx tsx src/cli.ts section examples/house/main.muro --at X2 --look N
 | 0 | It was written |
 | 1 | It could not be drawn (the whole building stands behind the viewer), or the input could not be read |
 | 2 | The selector is missing or unknown, the chosen direction runs along the plane, or the detail flags are incompatible |
+
+A transverse stair cut on an internal subdivision shows the shared
+edge once when the adjoining cells have matching top and bottom
+elevations. An isolated tangent at a tapered tread corner does not
+activate a step replacement.
 
 **An empty SVG is never written out silently and announced as "generated".**
 

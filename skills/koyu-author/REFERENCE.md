@@ -370,4 +370,6 @@ For muro 2.0.0 use the same path sequence in building paths and detail marks. St
 
 ## Opening profiles in muro 2.1.0
 
+A standalone `detail Bead` needs a local part and no host. Declare it before the receiving detail or joint. Use `use West Bead P at:A angle:30` to rotate the section of P counterclockwise at an earlier named point in the receiving view. `mirror:y` negates local y before rotation. With neither option a bound opening point keeps its default orientation. The placement is local to that cut. Reference `West.p1` for a dimension on the receiving sheet.
+
 For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

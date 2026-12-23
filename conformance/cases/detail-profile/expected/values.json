@@ -1,0 +1,42 @@
+{
+  "/details/0/name": "Bay",
+  "/details/0/opening": {
+    "width": 1400,
+    "sill": 650,
+    "head": 2200
+  },
+  "/details/0/shapes/2/view": "plan",
+  "/details/0/shapes/2/start": {
+    "x": 36,
+    "y": 12
+  },
+  "/details/0/shapes/3/segments/1/end": {
+    "x": 1434,
+    "y": 18
+  },
+  "/details/0/shapes/4/view": "section",
+  "/details/0/shapes/4/start": {
+    "x": 12,
+    "y": 646
+  },
+  "/details/0/shapes/5/segments/1/end": {
+    "x": 18,
+    "y": 2194
+  },
+  "/details/0/shapes/6/a": {
+    "x": 18,
+    "y": 656
+  },
+  "/details/0/shapes/6/b": {
+    "x": 18,
+    "y": 2194
+  },
+  "/details/1/name": "Bead",
+  "/details/1/shapes/0/start": {
+    "x": 2,
+    "y": -4
+  },
+  "/details/1/shapes/2/text": "Profile only",
+  "/openings": [],
+  "/spaces": []
+}

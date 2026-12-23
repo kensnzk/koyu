@@ -182,7 +182,7 @@ and a scale `1/N` with a positive integer denominator.
 | `plan L3 1/150` | One level. Optional `details` and `tags:typed`, `tags:all` or `tags:none` (default). |
 | `section X5+4800 1/150 look:W` | A [cut reference](cli/section.md). Optional `look` and `details`. |
 | `elevation S 1/160` | A [building face](cli/elevation.md). Optional `frame` names a grid frame. `details` selects opening fronts. |
-| `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
+| `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Omit `for` for a [standalone part](muro/detail.md#standalone-parts). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
 | `schedule untyped 1/125 columns:4 rows:2` | Select `all`, `typed`, `untyped`, `door` or `window`. Optional `details`. Columns default to 3 and rows to 1, each in 1–99. |
 
 `details:all` (default) includes eligible local replacements or opening
