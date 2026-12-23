@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { usesMuro2 } from "./core/model.js";
+import { SourceError, usesMuro2 } from "./core/model.js";
 import { check } from "./core/diagnose.js";
 import { tokenize } from "./core/parse.js";
 import { headerVersion } from "./drawing-file.js";
@@ -20,6 +20,16 @@ function drawingEdition(content: string) {
   for (const [i, line] of content.split(/\r?\n/).entries()) {
     const tokens = tokenize(line, i + 1);
     if (tokens.length) return headerVersion(tokens);
+  }
+}
+
+// A malformed header has no valid version to preserve. The candidate
+// still has to load and pass preflight through the selected entry.
+function storedEdition(content: string) {
+  try { return drawingEdition(content); }
+  catch (error) {
+    if (error instanceof SourceError) return undefined;
+    throw error;
   }
 }
 
@@ -79,7 +89,7 @@ export function writeLayer(file: string, layer: string, content: string, allowEr
       // Their versions cannot be inferred from a successful preflight here.
       if (!editingEntry && drawing && previous && set.files.includes(target) &&
           drawingEdition(content) === drawingVersion &&
-          drawingEdition(readFileSync(target, "utf8")) === previousDrawingVersion)
+          storedEdition(readFileSync(target, "utf8")) === previousDrawingVersion)
         throw Error("Keep the earlier header on a shared drawing file or import a separate copy");
       const review = checkDrawings(set);
       if (!review.ok) return { ...review, ...rejected };

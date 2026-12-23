@@ -368,6 +368,16 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
       assert.ok(checkDrawings(set).ok);
       assert.ok((await write(older,"older.muro",newer)).ok);
     }
+    const malformed='# shared\ndrawing "1.0.0\n'+frame;
+    writeFileSync(framePath,malformed);
+    const repair="drawing 1.1.0\n"+frame;
+    assert.equal((await write(set,"frame.muro",malformed,true)).written,false);
+    assert.equal((await write(set,"frame.muro",repair.replace("A3","Missing"),true)).written,false);
+    assert.equal(readFileSync(framePath,"utf8"),malformed);
+    const saved=await write(set,"frame.muro",repair);
+    assert.ok(saved.ok,saved.parseError);
+    assert.equal(readFileSync(framePath,"utf8"),repair);
+    assert.ok(checkDrawings(older).ok);
     assert.ok((await write(set,"frame.muro",shared)).ok);
     const refs = JSON.parse((await c.call("layers", { file: set })).text);
     assert.deepEqual(refs.map((r:{kind:string})=>r.kind).sort(), ["building","drawing","drawing"]);

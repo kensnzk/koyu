@@ -39,7 +39,9 @@ The check covers the selected entry. Other entries may share a frame.
 When editing an imported drawing file, `write_layer` rejects an in-place
 upgrade from `drawings 1` or `drawing 1.0.0` to `drawing 1.1.0`, even
 with `allowErrors`. Keep the earlier header or import a separate copy.
-An entry can upgrade its own header. Check other sets separately after
+An entry can upgrade its own header. If the existing header is malformed,
+a replacement can repair it. The proposal must still pass the selected
+entry's version and drawing checks. Check other sets separately after
 changing shared frame content.
 
 Keep building and drawing entries distinct. Submit a new building or
