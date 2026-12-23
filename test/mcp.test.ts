@@ -338,6 +338,14 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
     assert.match(rejected.parseError, /Unknown frame/);
     assert.ok(!existsSync(set));
     assert.ok((await write(file, "set.muro", drawing)).ok);
+    const ceiling=drawing.replace("plan L1 1/50 tags:typed refs:A-201,A-501 dims:both","ceiling L1 1/50 details:none");
+    const old=await write(set,"set.muro",ceiling.replace("drawing 1.1.0","drawing 1.0.0"),true);
+    assert.equal(old.written,false);
+    assert.match(old.parseError,/ceiling option details requires drawing 1\.1\.0/);
+    assert.equal(readFileSync(set,"utf8"),drawing);
+    assert.equal((await write(set,"set.muro",ceiling)).ok,true);
+    assert.equal(readFileSync(set,"utf8"),ceiling);
+    assert.ok((await write(set,"set.muro",drawing)).ok);
     assert.equal((await write(set, "set.muro", drawing.replace("plan L1 1/50", "plan L1 1/1"),true)).written, false);
     assert.equal((await write(set, "set.muro", model)).written, false);
     assert.equal(readFileSync(set, "utf8"), drawing);

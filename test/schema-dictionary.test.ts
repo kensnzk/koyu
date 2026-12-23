@@ -109,6 +109,7 @@ test("drawing examples and editor completions offer exactly the primary views", 
   const reference = read("docs/reference/drawing.md").split("## Drawing definitions")[1]!.split("`details:all`")[0]!;
   const views = Object.keys(schema.drawing.views).sort();
   const snippets = JSON.parse(read("editors/vscode/drawing.code-snippets"));
+  assert.equal(snippets["Drawing set"].body[0],"drawing "+schema.drawing.version);
   const names = snippets["Drawing view"].body.join(" ").match(/\|([a-z,-]+)\|/)[1].split(",");
   assert.deepEqual(names.sort(), views);
   assert.deepEqual(table(reference).map(r => codes(r[0]!)[0]!.split(" ")[0]).sort(), views);

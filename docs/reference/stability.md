@@ -14,7 +14,7 @@ Each version identifies a separate contract.
 | Version | What it attaches to | Currently |
 |---|---|---|
 | **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.1.0** |
-| **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.0.0` |
+| **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.1.0` |
 | **The koyu version** | **the implementation.** "This implementation's surfaces will not break." It declares which muro it implements — `koyu --version`, `package.json`'s `muro` field, and the MCP `serverInfo` all say so, from one ledger | The package version |
 | **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.0` |
 | **The assessment context version** | **the input `koyu validate` takes** — the effective date and the external values a judgement is made against | `koyu-context/1` |
@@ -108,7 +108,9 @@ The following results are derived from the building. They stay out of canonical 
 ### Drawing output
 
 The [sheet command](cli/sheet.md) defines the arguments, exit codes, view
-boxes, scale, schedule columns, codes and grouping for `drawing 1.0.0`.
+boxes, scale, schedule columns, codes and grouping. The
+[drawing version](drawing.md) controls the available view options.
+The reader accepts `drawing 1.1.0`, `drawing 1.0.0` and `drawings 1`.
 Drawing settings leave building composition, Form and canonical JSON unchanged.
 The [drawing language](cli/index.md#drawing-language) applies to generated
 captions. Written text and identifiers retain their values.

@@ -6,7 +6,7 @@ import { openingProjection, standaloneDetail } from "../src/core/detail.js";
 import { JOINT_FIELDS } from "../src/core/joint-fields.js";
 import { placements, requiredFields, ROW_FIELDS } from "../src/core/row-fields.js";
 import {
-  backgroundPage, choices, cropAliases, cropRules, drawingVersion, frameFields, languages, legacyDrawingVersion,
+  backgroundPage, choices, cropAliases, cropRules, drawingAdditions, drawingVersion, previousDrawingVersion, frameFields, languages, legacyDrawingVersion,
   revisionKeys, scheduleFields, sharedOptions, titles, viewOptions,
 } from "../src/draw/view-fields.js";
 
@@ -173,7 +173,8 @@ export function dictionary() {
     },
     attributes, placements, rows: ROW_FIELDS, requiredFields, joints: JOINT_FIELDS,
     drawing: {
-      version: drawingVersion, legacyVersion: legacyDrawingVersion, languages,
+      version: drawingVersion, previousVersion: previousDrawingVersion, legacyVersion: legacyDrawingVersion,
+      additions: drawingAdditions, languages,
       commands: comparisons(source("src/drawing-file.ts"), "command"),
       sharedOptions, views: viewOptions, cropAliases, cropRules, backgroundPage, choices, titles, revisionKeys, frameFields, scheduleFields,
     },

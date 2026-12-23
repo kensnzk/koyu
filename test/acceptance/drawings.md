@@ -1,10 +1,10 @@
-# Drawing 1.0.0 acceptance criteria
+# Drawing acceptance criteria
 
 The studio in `test/fixtures/drawing-contract/main.muro` is 4 m by 6 m on a 6 m by 8 m site. Its south window is 1500 mm wide, with a sill at 500 mm and a head at 2100 mm. The stair entry uses the separate two-flight building in `conformance/cases/stair-path`. The tests measure SVG paths, title fields and schedule cells against the declared dimensions. PDF inspection requires the tools in the sheet gate.
 
 | ID | Required result | Source in docs | Test files |
 | --- | --- | --- | --- |
-| S01 | Both drawing headers resolve the same source. Duplicate relative imports contribute a single frame file. Changing sheets leaves the canonical building unchanged. | reference/drawing.md | drawing-contract, drawing-file |
+| S01 | All three headers resolve the same source. Only 1.1.0 accepts roof and ceiling crops and detail filters on those views and stair plans. Imports cannot increase the version. Duplicate relative imports contribute a single frame file. Changing sheets leaves the canonical building unchanged. | reference/drawing.md | drawing-contract, drawing-file |
 | S02 | A3 measures 420 × 297 mm, the viewport starts at 10,10 mm and the border lies 5 mm inside the paper edges. Literal frame text uses its declared baseline and height. | reference/drawing.md | drawing-contract, drawing-file |
 | S03 | Entry project East Hall overrides Common. Office West is inherited. Sheet P prints all title values and local revision R2 dated 2026-11-03. Sheet S retains R1 dated 2026-11-02. | reference/drawing.md | drawing-contract, preflight |
 | S04 | Japanese output translates the plan, revision, schedule and operation labels, omits the room path and retains Hall, Pane, W and the literal note. Its leader runs from 320,200 to 330,205 mm. | reference/drawing.md | drawing-contract, drawing-file, frame-file |

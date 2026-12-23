@@ -31,8 +31,8 @@ Keep the existing header to retain explicit projections. Before changing
 it, review opening parts that have only one profile. Add `extend local`
 to keep a part in its original view. Check any supplied opening dimensions
 against the bound dimensions. A mismatch reports [OPN14](../diagnostics/opn.md#opn14).
-Review the placed sections with `sheet --check`. The drawing file keeps
-its `drawing 1.0.0` header.
+Review the placed sections with `sheet --check`. The building migration
+alone does not require changing the [drawing version](../drawing.md).
 
 ## Migrating a building from 1.9 to 2.0.0
 

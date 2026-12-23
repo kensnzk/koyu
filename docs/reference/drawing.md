@@ -14,7 +14,7 @@ Use [sheet](cli/sheet.md) to inspect and print the set. The
 ## Drawing entries and reusable frames
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 source ./main.muro
 import ./frames.muro
 
@@ -24,7 +24,17 @@ drawing A-501 A3 "Opening schedule"
   schedule typed 1/30 columns:4
 ```
 
-Begin each file with `drawing 1.0.0`. This is the version of the drawing notation. A sheet declaration has a number, frame and title. The earlier header `drawings 1` is also accepted. The entry takes exactly one `source`.
+Begin each file with `drawing 1.1.0`. A sheet declaration has a number,
+frame and title. The entry takes exactly one `source`.
+
+The drawing version is independent of the building version. The headers
+`drawing 1.0.0` and `drawings 1` both select the earlier grammar. Use
+`drawing 1.1.0` for `details` or `crop` on `roof` and `ceiling` and for
+`details` on `stair` with `view:plan`. Stair sections already accept
+`details` in the earlier grammar. Each file can import its own version
+or an earlier one. To use an older reader, remove the newer options and
+restore compatible headers throughout the import chain.
+
 Each `import` loads frames and further imports. Paths are relative to the
 file that declares them. Each imported file contributes once. Cycles,
 duplicate frame names and duplicate drawing numbers are errors.
@@ -34,7 +44,7 @@ Building layers compose independently. Quoting and comments follow
 For example, the imported `frames.muro` can contain
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 frame A3 420,297
   viewport 14,14 392,244
   line 9,9 411,9 411,288 9,288 9,9
@@ -77,7 +87,7 @@ current revision. Printed continuation pages share their sheet's entry.
 ## Sheet language and annotations
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 language ja
 source ./main.muro
 
@@ -126,7 +136,7 @@ reserve the area for the view and place the fields over the empty cells.
 Each exported SVG embeds the frame. Reissuing the set requires the inputs.
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 frame Bottom 420,297
   background ./office.dxf
   viewport 14,14 392,244

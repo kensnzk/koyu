@@ -68,7 +68,7 @@ A building can also be written as a set of files and composed — additive layer
 ## Getting started
 
 Use Node.js 22 or later. Build this checkout for muro 2.1.0 and
-[drawing 1.0.0](docs/reference/drawing.md). Verify the local reader
+[drawing 1.1.0](docs/reference/drawing.md). Verify the local reader
 before changing any 1.9 entry with [migrate](docs/reference/cli/migrate.md).
 
 ```sh

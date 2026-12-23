@@ -68,7 +68,7 @@ The subcommands are `check` `validate` `layers` `diff` `migrate` `plan` `axo` `s
 
 ## Building and drawing files
 
-Keep `muro 2.1.0` and [`drawing 1.0.0`](docs/reference/drawing.md)
+Keep `muro 2.1.0` and [`drawing 1.1.0`](docs/reference/drawing.md)
 in separate entries. Run `check` on the building and `sheet --check`
 on its drawing entry. Compare revisions with `diff` and `sheet --diff`.
 Use `formBodies` for solid geometry. Preserve the upper ring and every

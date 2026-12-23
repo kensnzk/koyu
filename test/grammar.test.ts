@@ -118,7 +118,7 @@ test("no bundled example carries a line-head word the grammar does not know", ()
 
   for (const file of files) {
     const lines = readFileSync(file, "utf8").split("\n");
-    const companion=lines.some(s=>/^drawing\s+1\.0\.0\s*$/.test(s));
+    const companion=lines.some(s=>/^(?:drawing\s+1\.[01]\.0|drawings\s+1)\s*$/.test(s));
     for (const [i, raw] of lines.entries()) {
       const line = raw.split("#")[0]!;
       if (!line.trim()) continue;

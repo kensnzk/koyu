@@ -12,7 +12,8 @@ from the east at B3.
 ![Cutaway of the galleries, court and sculpture wing](figures/museum.jpg)
 
 The [building](main.muro) uses muro 2.1.0. The [drawing set](drawings.muro)
-uses drawing 1.0.0. Each excerpt links to its lines in the complete
+uses drawing 1.0.0. The [connection sheets](connections-drawings.muro)
+use drawing 1.1.0 for cropped roof and ceiling plans. Each excerpt links to its lines in the complete
 example. Keep the files together so that imports resolve.
 
 ## Print the sheets

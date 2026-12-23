@@ -64,8 +64,10 @@
     "stair": {"read":["tread","riser","width","waist","rail","step","rise","curb","wall","floor","slab"],"bind":[],"replace":["section"]}
   },
   "drawing": {
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "previousVersion": "1.0.0",
     "legacyVersion": "1",
+    "additions": {"ceiling":["details","crop"],"roof":["details","crop"],"stair.plan":["details"]},
     "languages": ["ja","en"],
     "commands": ["background","drawing","drawings","field","frame","import","info","label","language","line","note","revision","source","text","viewport"],
     "sharedOptions": ["box","caption","align"],

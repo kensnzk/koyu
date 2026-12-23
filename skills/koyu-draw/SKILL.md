@@ -37,10 +37,13 @@ boundary /L1/room /out
   door D edge:S
 ```
 
-Save this adjacent file as `set.muro`.
+Save this adjacent file as `set.muro`. Keep an existing `drawing 1.0.0`
+or `drawings 1` header for its original options. Use `drawing 1.1.0` for
+`crop` or `details` on roof and ceiling plans and for `details` on a stair
+plan. An entry can import frames of its own or an earlier version.
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 source ./main.muro
 language en
 revision A 2026-12-20 "Opening set"

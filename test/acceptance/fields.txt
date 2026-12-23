@@ -116,7 +116,10 @@ D23 joints.roof read bind replace
 D24 joints.return read bind replace
 D25 joints.member read bind replace
 D26 joints.stair read bind replace
-S01 drawing version legacyVersion
+S01 drawing version previousVersion legacyVersion
+S01 drawing.additions.ceiling details crop
+S01 drawing.additions.roof details crop
+S01 drawing.additions.stair.plan details
 S04 drawing.languages ja en
 S01 drawing.commands drawing drawings import source
 S02 drawing.commands frame line viewport
