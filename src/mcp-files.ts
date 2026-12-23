@@ -1,8 +1,11 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { usesMuro2 } from "./core/model.js";
+import { SourceError, usesMuro2 } from "./core/model.js";
 import { check } from "./core/diagnose.js";
+import { tokenize } from "./core/parse.js";
+import { headerVersion } from "./drawing-file.js";
+import { drawingVersion, previousDrawingVersion } from "./draw/view-fields.js";
 import { checkDrawings, loadDrawingSet, parseFileWith } from "./parse-file.js";
 
 function drawingHeader(content: string) {
@@ -11,6 +14,27 @@ function drawingHeader(content: string) {
     if (text && !text.startsWith("#")) return /^drawings?(?:\s|$)/.test(text);
   }
   return false;
+}
+
+function drawingEdition(content: string) {
+  for (const [i, line] of content.split(/\r?\n/).entries()) {
+    const tokens = tokenize(line, i + 1);
+    if (tokens.length) return headerVersion(tokens);
+  }
+}
+
+// A malformed header has no valid version to preserve. The candidate
+// still has to load and pass preflight through the selected entry.
+function storedEdition(target: string) {
+  try { return drawingEdition(readFileSync(target, "utf8")); }
+  catch (error) {
+    if (error instanceof SourceError) return undefined;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EACCES" || code === "EPERM")
+      throw Error(code + ": Cannot verify the shared drawing header. Restore read access before saving drawing " +
+        drawingVersion + " or supply a complete frame compatible with drawing " + previousDrawingVersion);
+    throw error;
+  }
 }
 
 export function isDrawingFile(file: string) {
@@ -65,6 +89,12 @@ export function writeLayer(file: string, layer: string, content: string, allowEr
       if (!drawing && canonical(set.source) !== canonical(entry)) throw Error("Drawing source differs from the building entry");
       if (![...set.files, ...set.model.layers].some(p => canonical(p) === target))
         throw Error("Layer is outside this drawing set");
+      // Other sets can import this file from outside the entry directory.
+      // Their versions cannot be inferred from a successful preflight here.
+      if (!editingEntry && drawing && previous && set.files.includes(target) &&
+          drawingEdition(content) === drawingVersion &&
+          storedEdition(target) === previousDrawingVersion)
+        throw Error("Keep the earlier header on a shared drawing file or import a separate copy");
       const review = checkDrawings(set);
       if (!review.ok) return { ...review, ...rejected };
       report = { ...review, spaces: set.model.spaces.size };

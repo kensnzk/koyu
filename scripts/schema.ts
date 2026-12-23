@@ -2,10 +2,11 @@ import { readFileSync, writeFileSync } from "node:fs";
 import ts from "typescript";
 import { ATTR_LEDGER, CARRY_NAMESPACE } from "../src/core/vocabulary.js";
 import { canonicalFrame, CANONICAL_FORMAT, NEWEST_LANGUAGE_VERSION } from "../src/core/model.js";
+import { openingProjection, standaloneDetail } from "../src/core/detail.js";
 import { JOINT_FIELDS } from "../src/core/joint-fields.js";
 import { placements, requiredFields, ROW_FIELDS } from "../src/core/row-fields.js";
 import {
-  backgroundPage, choices, cropAliases, cropRules, drawingVersion, frameFields, languages, legacyDrawingVersion,
+  backgroundPage, choices, cropAliases, cropRules, drawingAdditions, drawingVersion, previousDrawingVersion, frameFields, languages, legacyDrawingVersion,
   revisionKeys, scheduleFields, sharedOptions, titles, viewOptions,
 } from "../src/draw/view-fields.js";
 
@@ -136,9 +137,11 @@ function canonical() {
     foundations: keys(...members.filter(t => t.getProperty("t"))),
     roofs: keys(roof), "roofs.trim": keys(field(roof, "trim")), "roofs.lining": keys(field(roof, "lining")),
     paths: keys(path), "paths.steps": keys(rows(path, "steps")),
+    placements: keys(...members.filter(t => t.getProperty("detail") && t.getProperty("at"))),
     details: keys(...members.filter(t => t.getProperty("rows"))),
     "spaces.areas": keys(rows(space, "areas")), "spaces.profiles": profiles,
     "boundaries.attachments": keys(rows(boundary, "attachments")),
+    "openings.requested": [...openingProjection.dimensions].sort(),
     "spaces.stair": keys(stair), "stair.build": keys(field(stair, "build")),
     "stair.attachments": keys(rows(stair, "attachments")),
     flight: keys(flight), "flight.width": keys(rows(flight, "width")),
@@ -164,12 +167,14 @@ export function dictionary() {
       version: NEWEST_LANGUAGE_VERSION, declarations: cases(parse, "head"),
       children: child.filter(k => /^[a-z]/.test(k)), edits: child.filter(k => !/^[a-z]/.test(k)),
       pathOperators: cases(source("src/core/chain.ts"), "tokens[i]"),
+      openingProjection, standaloneDetail,
       marks: comparisons(source("src/core/detail.ts"), "kind"),
       namespace: CARRY_NAMESPACE.source,
     },
     attributes, placements, rows: ROW_FIELDS, requiredFields, joints: JOINT_FIELDS,
     drawing: {
-      version: drawingVersion, legacyVersion: legacyDrawingVersion, languages,
+      version: drawingVersion, previousVersion: previousDrawingVersion, legacyVersion: legacyDrawingVersion,
+      additions: drawingAdditions, languages,
       commands: comparisons(source("src/drawing-file.ts"), "command"),
       sharedOptions, views: viewOptions, cropAliases, cropRules, backgroundPage, choices, titles, revisionKeys, frameFields, scheduleFields,
     },

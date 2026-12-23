@@ -15,7 +15,7 @@ npx tsx src/cli.ts json examples/two-rooms.muro
 
 ```json
 {
-  "format": "koyu-canonical/2.0",
+  "format": "koyu-canonical/2.1",
   "muro": "1.2",
   "name": "二室",
   "unit": "mm",
@@ -74,18 +74,21 @@ The first thing the document announces is **the version of the format itself**. 
 
 | Key | Version of what | Raised when |
 |---|---|---|
-| `format` | **the spelling of canonical JSON** — the keys, their order, the collation, the normalisation, the spelling of numbers. Currently `koyu-canonical/2.0` | minor for additions to existing documents; major when an existing spelling changes |
+| `format` | **the spelling of canonical JSON** — the keys, their order, the collation, the normalisation, the spelling of numbers. Currently `koyu-canonical/2.1` | minor for additions to existing documents; major when an existing spelling changes |
 | `muro` | **the language version of the source**, passed through. **Absent if it was not written.** Spelled `muro` whatever word the source used — a file written `koyu 1.1` still says `"muro": "1.1"` | when the semantics of the language change |
 
 They are separate because **the same semantics can be respelled with different keys**. Adding the `a` key, which preserves the written direction of a boundary, changed the spelling without changing one word of the language. The converse also happens: a language version can rise without the spelling moving.
 
 **A minor bump still moves the bytes of every document.** `format` is the first key there is, so a document that gains none of the new keys still gains a new first line. Nothing about a minor bump is invisible; what "minor" promises is that no *existing* key changed its name, its place or its spelling.
 
-**Spatial mode keeps format 2.0.** The optional `mode: "spatial"` field is present only
-for a source that explicitly declares both Muro 1.6 and spatial mode. Existing building
-sources retain their canonical bytes. A consumer must check the language and mode as well
-as the format: accepting format 2.0 alone does not establish spatial support. A consumer
-that does not support spatial mode must reject it, never discard the field or apply
+**Format 2.1 adds `placements` and `openings[].requested`.** The writer uses
+the same format identifier for all supported source versions. Re-export
+both inputs with the same writer before comparing bytes or hashes. A reader
+that cannot interpret the new records must reject the document.
+
+**Check the language and mode separately.** The optional `mode: "spatial"`
+field requires an explicit spatial declaration. A consumer that does not
+support spatial mode must reject it, never discard the field or apply
 building defaults.
 
 **A source with no version declaration gets no version stamped.** Stamping one would claim a version the author never wrote. A source that wants its version recorded here writes the line — `muro 1.2` from 1.2 on, `koyu 1.1` and earlier before it.

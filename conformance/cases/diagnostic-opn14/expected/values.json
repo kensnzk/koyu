@@ -1,0 +1,9 @@
+{
+  "/openings/0/w": 1600,
+  "/openings/0/z0": 600,
+  "/openings/0/z1": 2200,
+  "/detailInstances/0/shapes/2/start": {"x":0,"y":0},
+  "/detailInstances/0/shapes/2/segments/1/end": {"x":1600,"y":8},
+  "/detailInstances/0/shapes/4/segments/1/end": {"x":1600,"y":2100},
+  "/detailInstances/0/shapes/5/b": {"x":1600,"y":0}
+}

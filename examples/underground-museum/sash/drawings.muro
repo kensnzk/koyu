@@ -1,0 +1,21 @@
+drawing 1.0.0
+source ./main.muro
+language en
+frame A4 297,210
+  viewport 8,8 281,163
+  line 6,6 291,6 291,204 6,204 6,6
+  line 6,177 291,177
+  line 68,177 68,204
+  line 205,177 205,204
+  line 246,177 246,204
+  label project 11,185 2.7
+  label title 73,185 2.7
+  label scale 210,185 2.7
+  label number 251,185 2.7
+  field project 11,198 5.5
+  field title 73,198 5.5
+  field scale 210,198 4.5
+  field number 251,198 5.5
+drawing W1-01 A4 "Glazing bead and inner rail"
+  detail GlazingBead 1/1 view:section box:0,0,139,163
+  detail InnerRail 1/1 view:section box:142,0,139,163

@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md", "docs/reference/diagnostics/opn.md"],
+  "why": "A placement changes the inherited width. The section fixes the height. Each override names the placement and its sources."
+}

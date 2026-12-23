@@ -23,6 +23,12 @@ export const ROW_FIELDS = {
   "boundary.line": { z: "level" },
   "bind opening": { width: "difference-x", bottom: "point-y", top: "point-y" },
   "bind ceiling": { height: "point-y" },
+  "detail.use": { at: "point", angle: "degrees", mirror: ["x","y"] },
+  attach: {
+    at: "host-xyz|grid-point|contact-reference|grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
+    edge: directions, offset: "local-xy", to: "host-xy|grid-point", count: { integer: true, min: 2, max: 10000 },
+    angle: "degrees", span: "positive", scope: projections,
+  },
   "boundary.attach": {
     at: "fraction", span: "positive", scope: projections, room: "reference",
     area: "reference", edge: directions, corner: directions, roof: "reference", member: "reference",
@@ -43,6 +49,7 @@ type Row = keyof typeof ROW_FIELDS;
 export const requiredFields = {
   "bind opening": ["width", "bottom", "top"],
   "bind ceiling": ["height"],
+  attach: ["at"],
   "stair.attach": ["at"],
   flight: ["width", "risers"],
 } as const satisfies { [R in Row]?: readonly (keyof typeof ROW_FIELDS[R])[] };
@@ -83,6 +90,8 @@ export function readFields<R extends Row>(
       if (typeof rule !== "string" && !rule.includes(raw)) invalid();
       if (rule === "reference" ? numeric : raw.includes(":")) invalid();
       if (rule === "difference-x" && !/^\w+\.x-\w+\.x$/.test(raw)) invalid();
+      if (rule === "point" && !/^[a-zA-Z_]\w*$/.test(raw)) invalid();
+      if (rule === "degrees" && (!numeric || !Number.isFinite(Number(raw)))) invalid();
       if (rule === "point-y" && !/^\w+\.y$/.test(raw)) invalid();
       values[key] = raw;
     }
@@ -96,7 +105,23 @@ export function readFields<R extends Row>(
     .map(key => [key, values[key]])) as Fields<R>;
 }
 
-export function readAttachment<R extends "boundary.attach" | "stair.attach">(
+// A numeric triple identifies the host frame even if the level has a numeric name.
+export function hostPoint(at:string, dimensions=3) {
+  const parts=at.split(",");
+  return parts.length===dimensions && parts.every(n=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(n) && Number.isFinite(+n));
+}
+
+// The parser and both placement passes must agree about the source of
+// the level. An area station starts with a number, a grid pair with a line.
+export function attachmentBasis(at:string) {
+  const coords=at.split(",");
+  if(coords.length===1) return "contact";
+  if(coords.length===2) return hostPoint(coords[0]!,1)?"perimeter":"grid";
+  if(hostPoint(at)) return "host";
+  return at.startsWith("/")?"path":"level";
+}
+
+export function readAttachment<R extends "attach" | "boundary.attach" | "stair.attach">(
   row: R, args: string[], line: number, fail: (message: string) => never,
 ) {
   const [label, detail, ...tokens] = args;

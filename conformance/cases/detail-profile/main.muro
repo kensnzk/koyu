@@ -1,0 +1,18 @@
+muro 2.1.0
+detail Bead
+  section part P metal 2,-4 8,-4 8,6 2,6
+  section dim depth P.p1 P.p2 -5
+  section note label P.p3 24,20 "Profile only"
+detail Bay
+  plan point A 40,10
+  plan point B 1440,10
+  section point C 10,650
+  section point D 10,2200
+  plan line width metal A B
+  section line height metal C D
+  bind opening width:B.x-A.x bottom:C.y top:D.y
+  use west Bead P at:A
+  use east Bead P at:B
+  use lower Bead P at:C
+  use upper Bead P at:D
+  section dim span lower.p3 upper.p3 -100

@@ -24,6 +24,7 @@ Omitted, it is `at:0.5` (the middle). `at` points at the opening's **center**.
 | [OPN11](#opn11) | error | The wall must contain the specified opening height |
 | [OPN12](#opn12) | error | A detail disagrees with its host or lacks the selected scope or seams |
 | [OPN13](#opn13) | error | An opening crosses the finished floor or ceiling of an adjacent space |
+| [OPN14](#opn14) | warning | An opening dimension overrides a different written value |
 
 A `seg` follows the same placement rules, and [SEG04–SEG08](seg.md) correspond one to one with OPN04–OPN08. An opening on a vertical boundary (`stair`, `shaft`, `void`) is not interpreted, which [VRT05](vrt.md#vrt05) says. How to get a code is on [Reading a diagnostic](reading.md).
 
@@ -336,6 +337,15 @@ The two marked faces span 220 mm on a 300 mm wall. Read `-host.half` and `host.h
 The reported file and line locate the placement. For an imported expression
 or arc, the message also gives the file and line of the failing instruction.
 
+In muro 2.1.0 both wall replacement seams must fit within explicit
+wall limits. The message identifies the seam and the wall elevation
+in millimetres. A local section part has no implied width. The drawing
+check compares it with the floor, platform and ceiling on each actual cut
+after slab joins. Positive area shared by an independent fitting and a
+slab is an error. A part continuous with the corresponding wall seam
+can terminate in the slab, so the drawing check reports that contact
+as a warning. Lines, isolated touches and remote cuts do not count.
+
 ## OPN13 — opening crosses the finished floor or ceiling {#opn13}
 
 `error`
@@ -357,3 +367,33 @@ boundary /L1/a /out edge:W
 ```
 
 The floor rises across the door. In muro 2.0.0, for rooms with explicit finish geometry the check intersects the sill and head footprints with each adjacent floor and ceiling cell. This includes the underside of a [roof lining](../muro/roof.md) where one is fitted. A floor above the sill or a ceiling below the head by more than the [length tolerance](../form/index.md) fails. The message identifies the opening, room, face and largest penetration in millimetres. Check the entire width. Provide a matching landing, set the opening bottom with `sill`, or revise the profile. The check only covers derived faces and frames. It does not check clearances for moving leaves.
+
+## OPN14 — a bound opening overrides a written dimension {#opn14}
+
+`warning`
+
+```muro-warn
+muro 2.1.0
+grid X 0 6000
+grid Y 0 4000
+level L1 100 h:3000 slab:180
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+detail Bay
+  let width host.width
+  plan point L 0,0
+  plan point R width,0
+  section point S 0,500
+  section point H 0,2100
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line Axis metal L R
+  section line Edge metal S H
+  part Glass glass
+    section 0,500 8,500 8,2100 0,2100
+  plan dim widthDim Glass.p1 Glass.p2 -60
+asset W window detail:Bay
+boundary /L1/a /out
+  window W name:N3 edge:S w:1600 h:1900
+```
+
+The section binds the head at 2100 mm and the sill at 500 mm. The resulting height of 1600 mm overrides the placement height of 1900 mm. Check the [input order](../muro/detail.md#opening-projections) and either remove the redundant value or revise the binding. Each differing dimension produces one warning on the placement. Related locations identify the detail and any type that supplied that dimension. Equal values do not warn.

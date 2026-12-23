@@ -53,7 +53,7 @@ the line drawn in plan. A component uses the world X and Y bounds of a
 polygon or path for placement. Its footprint must fit the actual region.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4000
 grid Y 0 4000
 axis D1 X1,Y1 X1+1000,Y1-1000
@@ -163,7 +163,7 @@ surface geometry.
 #### A lowered floor and the ceiling beneath it
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 2000 4000
 grid Y 0 3000
 level L1 800 h:2900 slab:170
@@ -189,7 +189,7 @@ also tests the full frame footprint against the local finishes.
 #### An exterior platform and a semi-outdoor floor
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3000 6000 9000
 grid Y 0 4000
 level L1 55300 slab:150

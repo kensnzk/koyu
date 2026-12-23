@@ -1,5 +1,6 @@
+import { changingProfile, sectionPaths } from "./detail-projection.js";
 import { applyJointSections, claim, type Claim } from "./joints.js";
-import { facePoint, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
+import { facePoint, partCells, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
 // koyu — the section and the elevation (ADR-0064)
 //
 // **This reads a `Form` and nothing else.** Every body it cuts was raised by `derive` and
@@ -23,7 +24,7 @@ import { formBodies, type FormBody, type FormSubject } from "./bodies.js";
 import type { Form, FormOpening } from "./derive.js";
 import type { DetailInstance, DetailShape } from "./detail.js";
 import type { Edge, GridFrame, Pt } from "./model.js";
-import { clipHalf, crossing, type Crossing, hull, signedArea, splitByRegion, subtract } from "./poly.js";
+import { overlaps, clipHalf, crossing, type Crossing, hull, signedArea, splitByRegion, subtract } from "./poly.js";
 import { AREA_EPS, EPS, PARALLEL_EPS } from "./tolerance.js";
 
 /** Which axis names the plane. `"X"` means the plane `x = at`. */
@@ -48,8 +49,13 @@ export interface SectionPt {
   z: number;
 }
 
+interface SectionFeedback {
+  /** A selected detail could not replace a full opening cut. Coordinates are section mm. */
+  onWarning?: (message: string, clip: SectionReplacement["clip"]) => void;
+}
+
 /** The plane, and the direction it is looked at from. */
-export interface SectionSpec {
+export interface SectionSpec extends SectionFeedback {
   axis: SectionAxis;
   /** where the plane sits along `axis`, world mm */
   at: number;
@@ -73,7 +79,7 @@ export interface SectionLine {
  * The viewer looks toward the line's left side, so the line direction is left-to-right on the
  * sheet. The two endpoints name the frame; the cutting plane itself is infinite.
  */
-export interface LineSectionSpec {
+export interface LineSectionSpec extends SectionFeedback {
   cut: SectionLine;
   /** a caller-owned name for the cut, when there is one */
   atRef?: string;
@@ -112,6 +118,46 @@ export interface SectionReplacement {
   outline?: Pt[];
   projected?:ReturnType<typeof projectStroke>[];
   paths: Extract<DetailShape, { segments: unknown }>[];
+}
+
+// A local part has no inferred length. Compare only the material present
+// on this exact cut, after the explicit connections have trimmed the slabs.
+export function sectionContacts(form:Form, section:FormSection|LineFormSection) {
+  const contacts=new Map<string,boolean>();
+  for(const r of section.replacements??[]) {
+    if(!r.fullPaths) continue;
+    const grid=r.joint && r.ref.startsWith("#");
+    const opening=!r.joint && form.openings.find(o=>o.ref===r.ref);
+    if(!grid && !opening) continue;
+    const solids=section.entities.filter(e=>e.class==="cut" && e.polygon.length>=3 &&
+      (grid ? e.of!=="space" && e.of!=="opening" : opening && e.of==="slab" &&
+       (e.ref===opening.a || e.ref===opening.b) && ["floor","platform","ceiling"].includes(e.kind??"")));
+    const paths=r.projected??r.paths.map(s=>projectStroke(s,p=>({x:r.centre+r.across*p.x,y:r.floor+p.y})));
+    for(const p of paths) {
+      if(p.kind!=="part") continue;
+      const low=Math.min(...p.points.map(q=>q.y)), high=Math.max(...p.points.map(q=>q.y));
+      let cells:Pt[][]|undefined;
+      for(const e of solids) {
+        if(e.polygon.every(q=>q.z<=low+EPS) || e.polygon.every(q=>q.z>=high-EPS)) continue;
+        cells??=partCells(p.id,p.points,msg=>{throw Error(msg);});
+        if(!overlaps(cells,[e.polygon.map(q=>({x:q.u,y:q.z}))])) continue;
+        if(grid) {
+          // A section does not establish the full extent of a fitting.
+          // Report residual material for review without guessing a 3D clash.
+          contacts.set(r.ref+" "+r.detail+"."+p.id+" overlaps "+(e.kind??e.of)+" of "+e.ref+" in section",true);
+          continue;
+        }
+        const ceiling=e.kind==="ceiling";
+        const face=ceiling?"ceiling":"floor";
+        const message=r.ref+" "+r.detail+"."+p.id+" overlaps "+face+" of "+e.ref+" in section";
+        // A layer continuing through the wall splice can terminate in
+        // the slab. Report the overlap separately from a buried fitting.
+        const continuation=ceiling ? Math.abs(high-r.clip.top)<=EPS : Math.abs(low-r.clip.bottom)<=EPS;
+        contacts.set(message,continuation);
+      }
+    }
+  }
+  return contacts;
 }
 
 export interface FormSection {
@@ -285,6 +331,10 @@ function lineFrame(spec: LineSectionSpec): SectionFrame {
   return { u, behind, cut };
 }
 
+export function projectedStation(section: FormSection | LineFormSection) {
+  return ("axis" in section ? axisFrame(section) : lineFrame(section)).u;
+}
+
 /** Project a local front along the same stations and vertical drift as its host.
  * The sheet clips these marks to the visible portion of the opening. */
 export function openingFront(form: Form, section: FormSection | LineFormSection,
@@ -386,6 +436,27 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
       }
     }
   }
+  // A tread can have an internal subdivision exactly on the cut. Match
+  // both endpoints and both heights: a free edge or a riser is not a seam.
+  const seams = new Map<string,{front?:FormBody;back?:FormBody}>();
+  if (!elevation) for (const body of bodies) {
+    if (body.of!=="run" || body.kind!=="stair" || body.cap) continue;
+    const depths=body.poly.map(behind);
+    const side=Math.min(...depths)>=-EPS && Math.max(...depths)>EPS ? "back" :
+      Math.max(...depths)<=EPS && Math.min(...depths)<-EPS ? "front" : undefined;
+    if (!side) continue;
+    const key=(i:number)=>[body.poly[i]!.x,body.poly[i]!.y,body.bottom[i],body.top[i]].join(",");
+    for(let i=0;i<depths.length;i++) {
+      const j=(i+1)%depths.length;
+      if(Math.abs(depths[i]!)>EPS || Math.abs(depths[j]!)>EPS) continue;
+      const id=body.ref+"|"+[key(i),key(j)].sort().join("|");
+      const pair=seams.get(id)??{};
+      pair[side]=body;
+      seams.set(id,pair);
+    }
+  }
+  const internal=new Set<FormBody>();
+  for(const {front,back} of seams.values()) if(front && back) internal.add(back);
   for (const body of bodies) {
     if(body.cap) {
       const hit=profiledEntity(body,frame,elevation,levels);
@@ -409,7 +480,7 @@ function entitiesOf({bodies, facets, levels}: Projection, frame: SectionFrame, e
     // plane reaches −0.5 and +0.5, and would be reported as standing behind a plane that goes
     // straight through it.
     const wholly = { behind: lo >= -EPS && hi > EPS, front: hi <= EPS && lo < -EPS };
-    if (!wholly.behind && !wholly.front) {
+    if ((!wholly.behind && !wholly.front) || internal.has(body)) {
       // It reaches both sides: the plane crossed it.
       const cut = frame.cut(body);
       const polygon = cut && body.of === "roof" && body.bottom.every((z, i) => z === body.top[i])
@@ -473,7 +544,7 @@ export function sectionForm(form: Form, spec: SectionSpec | LineSectionSpec): Fo
 /** Project the profile only when both wall faces are cut inside the opening.
  * The same section plane clips only the host cut. Back projections, touching
  * boundaries, slabs and the solids themselves keep their original coordinates. */
-function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
+function sectionCuts(form: Form, projection: Projection, frame: SectionFrame, spec: SectionSpec | LineSectionSpec) {
   const original = entitiesOf(projection, frame);
   let entities = original;
   const used: Claim[] = [];
@@ -488,9 +559,8 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
     const {segment:s, t, z0, w, cx, cy} = opening;
     const floor = z0 - d.opening!.sill;
     const bottom = floor + d.replace[0].y, top = floor + d.replace[2].y;
-    const paths = d.shapes.filter(
-      (p): p is SectionReplacement["paths"][number] => p.view === "section" && "segments" in p,
-    );
+    const station = (d.planOrigin ?? d.elevationOrigin ?? 0) + w/2;
+    let paths:SectionReplacement["paths"];
     const apply = (wall: Pt[][], project: (p: Pt) => Pt, projected: ReturnType<typeof projectStroke>[])
         : Pick<SectionReplacement, "fullPaths" | "joins"> => {
       claim(used, {ref:d.ref, source:d.source ?? d.name, target:{of:"boundary", ref:d.boundaryRef}, clip:wall});
@@ -559,7 +629,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       const hole = trace.openings.find((h) => h.ref === d.ref)!;
       // A cut must cross both faces at every change of wall direction.
       // A grazing or ambiguous crossing keeps the ordinary cut intact.
-      function crossingAt(z: number, y: number) {
+      function crossingAt(z: number, y: number, takeStation=false) {
         let found: number | undefined;
         for (let i = 1; i < trace!.line.length; i++) {
           if (trace!.distances[i - 1]! < hole.from - 1e-5 || trace!.distances[i]! > hole.to + 1e-5) continue;
@@ -573,7 +643,9 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
           }
           const u = x / (x - v);
           if (u < -1e-8 || u > 1 + 1e-8) continue;
-          const at = frame.u(a) + u * (frame.u(b) - frame.u(a));
+          const at = takeStation
+            ? trace!.distances[i-1]! + u*(trace!.distances[i]!-trace!.distances[i-1]!)
+            : frame.u(a) + u * (frame.u(b) - frame.u(a));
           if (found !== undefined && Math.abs(at - found) > 1e-5) return;
           found = at;
         }
@@ -581,7 +653,8 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       }
       const heights = (trace.rows ?? []).map(r => r.z);
       const rows: [Pt, Pt][] = [];
-      for (const y of [bottom, ...heights.filter(y => y > bottom && y < top), top]) {
+      const levels=[bottom, ...heights.filter(y => y > bottom && y < top), top];
+      for (const y of levels) {
         const a = crossingAt(y, -t / 2), b = crossingAt(y, t / 2);
         if (a == null || b == null || a === b || (rows.length && (b-a)*(rows[0]![1].x-rows[0]![0].x) <= 0)) {
           rows.length = 0;
@@ -591,12 +664,46 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       }
       if (!rows.length) continue;
       const [a,b] = rows[0]!, [c,e] = rows.at(-1)!;
-      const centre = (a.x + b.x) / 2,
-        across = ((d.insert === "left" ? 1 : -1) * (b.x - a.x)) / t;
       const outline = [a, ...rows.map(r => r[1]), ...rows.slice(1).reverse().map(r => r[0])];
-      const wall = rows.slice(1).map(([l,r],i) => [...rows[i]!,r,l]);
       const xs = outline.map(p => p.x);
       const clip = {left:Math.min(...xs), right:Math.max(...xs), bottom, top};
+      // Only a full crossing is eligible. A miss or partial jamb is an ordinary cut by design.
+      const fallback = (reason: string) => {
+        const at = spec.atRef ?? ("cut" in spec
+          ? `(${spec.cut.x1},${spec.cut.y1}) to (${spec.cut.x2},${spec.cut.y2})`
+          : spec.axis + "=" + spec.at);
+        const name = d.label ? d.label + " (" + d.ref + ")" : d.ref;
+        spec.onWarning?.(`Section ${at}: kept the ordinary opening at ${name}. Could not insert ${d.name} because ${reason}.`, clip);
+      };
+      if (d.sweeps) {
+        // On one chord between height rows the crossing parameter is
+        // a ratio of affine functions of z. Extrema occur on a row or
+        // where the cutting plane passes through a chord endpoint.
+        const stations=levels.map(z=>crossingAt(z,0,true)).filter(s=>s!==undefined);
+        if (stations.length!==levels.length) {
+          fallback("the wall centre line lacks a unique crossing at one or more heights");
+          continue;
+        }
+        let lo=Math.min(...stations),hi=Math.max(...stations);
+        for (const [i,s] of trace.distances.entries()) {
+          if (s<hole.from || s>hole.to) continue;
+          const sides=levels.map(z=>frame.behind(facePoint(trace,i,z,0)));
+          if (Math.min(...sides)<=0 && Math.max(...sides)>=0) {
+            lo=Math.min(lo,s);
+            hi=Math.max(hi,s);
+          }
+        }
+        const origin=(d.planOrigin ?? d.elevationOrigin ?? 0)-hole.from;
+        const changing = changingProfile(d.sweeps,origin+lo,origin+hi);
+        if (changing !== undefined) {
+          fallback("the cut crosses an end or a depth change of " + changing + " as height varies");
+          continue;
+        }
+        paths=sectionPaths(d,origin+(lo+hi)/2);
+      } else paths=sectionPaths(d,station);
+      const centre = (a.x + b.x) / 2,
+        across = ((d.insert === "left" ? 1 : -1) * (b.x - a.x)) / t;
+      const wall = rows.slice(1).map(([l,r],i) => [...rows[i]!,r,l]);
       let ambiguous = false;
       const project = (p: Pt) => {
           const z = floor + p.y,
@@ -611,7 +718,10 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
         };
       const stops = heights.map(y => y-floor);
       const projected = paths.map(s => projectStroke(s, project, stops));
-      if (ambiguous) continue;
+      if (ambiguous) {
+        fallback("the section cannot locate a unique crossing for the detail");
+        continue;
+      }
       replacements.push({
         ref: d.ref,
         boundaryRef: d.boundaryRef,
@@ -650,6 +760,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       right = Math.max(u0, u1);
     }
     if (Math.abs((right - left) * Math.abs(cosine) - t) > EPS) continue;
+    paths = sectionPaths(d,station + frame.behind({x:cx,y:cy}) / cosine);
     const across = (d.insert === "left" ? 1 : -1) / cosine;
     const clip = { left, right, bottom, top };
     const cover = [
@@ -681,7 +792,7 @@ function sectionOf(form: Form, projection: () => Projection, spec: SectionSpec |
     return {
       cut: spec.cut,
       ...(spec.atRef !== undefined ? { atRef: spec.atRef } : {}),
-      ...sectionCuts(form, projection(), frame),
+      ...sectionCuts(form, projection(), frame, spec),
     };
   }
   if (axisOf(spec.look) !== spec.axis) {
@@ -694,7 +805,7 @@ function sectionOf(form: Form, projection: () => Projection, spec: SectionSpec |
     at: spec.at,
     ...(spec.atRef !== undefined ? { atRef: spec.atRef } : {}),
     look: spec.look,
-    ...sectionCuts(form, projection(), axisFrame(spec)),
+    ...sectionCuts(form, projection(), axisFrame(spec), spec),
   };
 }
 

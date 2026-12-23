@@ -57,7 +57,7 @@ The criteria above check the individual observations in those suites.
 | D11 | Source links, actual cuts, scene solids, printed counts, dimensions, revisions and changed pages agree across a set. | `preflight` `audit-review` `extra-audit` `drawing-integrity` |
 | D10 | Frame import and PDF output preserve scale, paper dimensions, vector paths, printed contour positions and searchable Japanese text. | `frame-file` |
 | A01 | Grid, surface, joint, stair and body dimensions match the measured examples in the [acceptance criteria](geometry.md). | `geometry-contract` `geometry-outcomes` `storey-outcomes` `arrival-contract` `flight-arrivals` `wall-contact` |
-| A02 | Host bindings, places and replaced material match the [detail criteria](details.md). | `detail-contract` `source-outcomes` `record-outcomes` `selection-contract` `joint-selection` |
+| A02 | Host bindings, places and replaced material match the [detail criteria](details.md). | `detail-contract` `source-outcomes` `record-outcomes` `selection-contract` `joint-selection` `detail-extent` `detail-profile` `grid-placement` |
 | A03 | Printed dimensions, language, references and page selection match the [drawing criteria](drawings.md). | `drawing-contract` `drawing-outcomes` `stair-print-outcomes` `sheet-outcomes` `rail-contract` `sheet-observations` |
 | V01 | Architectural assessments stay outside structural checks. Rule registration and JSON contracts reject invalid input. | `domains` `assessment-contract` `assessment-acceptance` |
 | V02 | Built-in access, daylight, run, site and collision findings retain the declared rule and evidence. | `builtin-catalog` `builtin-access` `builtin-daylight` `builtin-geometry-assessment` `builtin-site-collision` |

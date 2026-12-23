@@ -11,8 +11,9 @@ from the east at B3.
 
 ![Cutaway of the galleries, court and sculpture wing](figures/museum.jpg)
 
-The [building](main.muro) uses muro 2.0.0. The [drawing set](drawings.muro)
-uses drawing 1.0.0. Each excerpt links to its lines in the complete
+The [building](main.muro) uses muro 2.1.0. The [drawing set](drawings.muro)
+uses drawing 1.0.0. The [connection sheets](connections-drawings.muro)
+use drawing 1.1.0 for cropped roof and ceiling plans. Each excerpt links to its lines in the complete
 example. Keep the files together so that imports resolve.
 
 ## Print the sheets
@@ -516,7 +517,7 @@ drawing A-206 A2 "B3 to B2 ramp - Longitudinal sections"
 The main stair has 40 rises of 150 mm per storey. The attachment
 places the same tread detail on each step.
 
-[west.muro](west.muro#L16-L20)
+[west.muro](west.muro#L18-L22)
 
 ```muro
 space /B3..B2/mainStair stair X3..X4 Y5..Y6 stair:N form:return entry:4150 landing:4170 riser:150 flights:X3+200..X3+3840,X4-3840..X4-200 name:"Main stair"
@@ -532,7 +533,7 @@ The detail reads the going and rise from the step. The tread has
 a 34 mm wide recess for a 4 mm rubber strip. A-302 selects the
 third step of the lower flight.
 
-[details.muro](details.muro#L164-L174)
+[details.muro](details.muro#L162-L172)
 
 ```muro
 detail Tread joint
@@ -564,15 +565,15 @@ the opening width, sill and head. A-400 and A-401 show N31.
 [openings.muro](openings.muro#L8-L8)
 
 ```muro
-asset W1 window detail:CourtWindow
+asset W1 window w:4200 sill:450 detail:CourtWindow
 ```
 
-[details.muro](details.muro#L2-L12)
+[details.muro](details.muro#L3-L13)
 
 ```muro
 detail CourtWindow
-  let width 4200
-  let base 450
+  let width host.width
+  let base host.sill
   let half host.half
   let outer -half-45
   let inside half+40
@@ -585,25 +586,57 @@ detail CourtWindow
 
 ![A-403. Head, sill and west jamb at the north walk](figures/A-403.png)
 
-The two panes share their depths between plan and section. The edge
+### Shared sections on W1
+
+[sash/profiles.muro](sash/profiles.muro) defines the glazing bead
+and inner rail once. The files under [sash](sash/) print W1-01
+independently of the building. The opening detail imports the profiles
+and uses its four bound points to place each section. The two jambs
+read the same profile in opposite directions.
+
+[details.muro](details.muro#L40-L43)
+
+```muro
+  use railL InnerRail profile at:L
+  use railR InnerRail profile at:R
+  use stopL GlazingBead profile at:L
+  use stopR GlazingBead profile at:R
+```
+
+At the sill and head, the same sections face into the opening.
+The flashing, setting block and other surrounding parts stay in
+the window definition. [A-404](cuts.muro) cuts N31 at 1200 mm above B3
+and at X5+2100 through the centre of the window. Both sheets print at
+full scale.
+
+```sh
+koyu check sash/main.muro --strict
+koyu sheet sash/drawings.muro -o out
+koyu sheet cuts.muro -o out
+```
+
+Changing the first `let t 3` in GlazingBead updates W1-01, both jambs
+and the head and sill at N31 and N32. The profile dimensions stay on
+W1-01. The sheet leaders in cuts.muro have fixed paper coordinates.
+
+### Glass, wall and drainage
+
+Each pane has one section profile. Its plan spans the opening width supplied by W1. The two panes have the same front outline. The edge
 seal and spacer close the 16 mm cavity between the 8 mm panes.
 
-[details.muro](details.muro#L15-L21)
+[details.muro](details.muro#L16-L19)
 
 ```muro
   part paneA glass
-    plan 0,-16 width,-16 width,-8 0,-8
     section -16,base -8,base -8,H.y -16,H.y
   part paneB glass
-    plan 0,8 width,8 width,16 0,16
     section 8,base 16,base 16,H.y 8,H.y
-    elevation 0,base width,base width,H.y 0,H.y
 ```
 
 The plan replacement ends at the outside edges of the two concrete
 jambs. Each recess receives an anchor. The wall faces set the depth.
 
-[details.muro](details.muro#L32-L37)
+[details.muro](details.muro#L30-L35)
 
 ```muro
   plan point A -280,-half
@@ -618,7 +651,7 @@ The section replacement spans the head and sill. The head clip fixes
 the frame to the concrete. A folded lining returns over the plywood
 and stops 10 mm short of the plaster.
 
-[details.muro](details.muro#L87-L89)
+[details.muro](details.muro#L85-L87)
 
 ```muro
   section part lower substrate -half,base-260 half,base-260 half,base-90 -half,base-90
@@ -626,14 +659,14 @@ and stops 10 mm short of the plaster.
   section replace wall lower.p1 lower.p2 upper.p8 upper.p7
 ```
 
-[details.muro](details.muro#L127-L128)
+[details.muro](details.muro#L125-L126)
 
 ```muro
   section part clipH steel 37,H.y+90 37,H.y+84 46,H.y+84 46,H.y+60 52,H.y+60 52,H.y+90
   section part pinH steel 29,H.y+160 29,H.y+84 25,H.y+84 25,H.y+77 41,H.y+77 41,H.y+84 37,H.y+84 37,H.y+160
 ```
 
-[details.muro](details.muro#L137-L143)
+[details.muro](details.muro#L135-L141)
 
 ```muro
   section part plyH plywood 63,H.y+44 inside-2,H.y+44 inside-2,H.y+56 63,H.y+56
@@ -649,7 +682,7 @@ The setting block supports the sealed unit. The outer profile leaves
 an 8 mm drainage slot above the sloping flashing. The folded edge
 projects 45 mm past the wall.
 
-[details.muro](details.muro#L92-L94)
+[details.muro](details.muro#L90-L92)
 
 ```muro
   section part shoe metal -60,base-60 -24,base-60 -24,base-17 -27,base-17 -27,base-57 -57,base-57 -57,base-21 -60,base-21
@@ -657,14 +690,14 @@ projects 45 mm past the wall.
   section part nose metal -60,base-10 -24,base-6 -24,base+20 -60,base+20 -60,base+17 -27,base+17 -27,base-3 -57,base-6 -60,base-6
 ```
 
-[details.muro](details.muro#L99-L100)
+[details.muro](details.muro#L97-L98)
 
 ```muro
   section part bridgeS polyamide -24,base-22 24,base-22 24,base-17 -24,base-17
   section part setting rubber -19,base-17 19,base-17 19,base -19,base
 ```
 
-[details.muro](details.muro#L106-L108)
+[details.muro](details.muro#L104-L106)
 
 ```muro
   section part cleat steel -half+5.2,base-87 -half+10.2,base-87 -half+10.2,base-52 -half-16.4,base-55 -half-16.4,base-60 -half+5.2,base-57
@@ -674,6 +707,77 @@ projects 45 mm past the wall.
 
 The detailed parts appear in the drawings. The 3D view uses the
 opening and frame solids derived from the building.
+
+## Connections in the building sections
+
+The [connection definitions](connections.muro) are imported by the building.
+The [connection sheets](connections-drawings.muro) use the same building
+as the general set. Each sheet pairs a dimensioned section on the left
+with the actual building cut above its plan on the right. A-610C uses
+the floor plan coordinates for the reflected ceiling. A-610R shows both
+openings in the roof.
+
+```sh
+koyu sheet examples/underground-museum/connections-drawings.muro --check
+koyu sheet examples/underground-museum/connections-drawings.muro --pdf connections.pdf
+```
+
+| Sheet | Placement | Section grid | Plan view | Placement basis |
+| --- | --- | --- | --- | --- |
+| A-601 | `light` · Rooflight curb and glass edge | `Y8-3000` | B1 roof | Contact · West edge of the rooflight band, 150 mm along the joint |
+| A-602 | `rim` · Court opening - Roof edge | `X6` | B1 roof | Element · Midpoint of the court curve, 25 mm left of the tangent |
+| A-603 | `gravel` · Court paving - Gravel stop | `Y5+7200` | B3 plan | Contact · West edge of the gravel bed shared with the court |
+| A-604 | `lobby` · Entry - Suspended ceiling step | `X1+2200` | B1 ceiling | Element · Lowered ceiling region inside the entrance |
+| A-605 | `fold` · Print gallery - Inclined ceiling | `Y3+4950` | B1 ceiling | Element · Inclined ceiling of the print gallery |
+| A-606 | `ramp` · Ramp - Movement joint | `Y3+5850` | B3 plan | Element · Ramp surface at the joint |
+| A-607 | `walk` · Upper walk - Edge of void | `X6` | B2 plan | Element · Midpoint of the walk curve, 178 mm left of the tangent |
+| A-608 | `support` · North girder - Column connection | `X6` | B2 plan | Contact · Column centre plus 800 mm along the north girder |
+| A-609 | `raft` · Mat foundation - Waterproofing | `X6` | B3 plan | Grid · Fixed cut at X6 and Y7+1800 through the main mat |
+| A-610 | `link` · Link - Junction of the two grids | `Y5+1800` | B1 plan | Contact · Shared floor edge at the rotated wing |
+| A-611 | `reading` · Library - Raised reading floor | `X2+4200` | B1 plan | Element · Edge of the raised reading area |
+| A-612 | `base` · Column base - Stone lining | `X6` | B3 plan | Element · Column centre and width axis |
+| A-613 | `desk` · Reception - Fixed counter | `X2+3500` | B1 plan | Element · Centre and rotation of the fixed counter |
+| A-614 | `slot` · West approach - Drainage slot | `Y5+7200` | B1 plan | Grid · Two grid points on the west approach |
+| A-615 | `stairlight` · Main stair rooflight | `Y5+7200` | B1 roof | Contact · West edge shared by the roof and stair glazing |
+| A-616 | `pit` · Sculpture hall recessed mat | `A3` | B2 plan | Element · First edge of the rotated mat |
+
+The [placement basis](../../docs/reference/muro/detail.md#host-coordinates)
+controls which edits move each profile. The beam starts at Y7, but the
+bearing follows the column at Y8. Moving the beam start along the axis
+does not change the distance from the column.
+
+[connections.muro](connections.muro#L157)
+
+```muro
+attach support Bearing on:/north/baseAxis at:B3/X6/Y8 offset:800,0 angle:270 span:800
+```
+
+The link follows the line where the two floors meet.
+Its angle comes from the shared edge.
+
+[connections.muro](connections.muro#L196)
+
+```muro
+attach link LinkJoint on:/B1/link at:/B1/bridge span:1600
+```
+
+The two foundation details reuse the same section. The main mat uses a
+fixed grid position. The pit follows its own rotated outline.
+
+[connections.muro](connections.muro#L175-L177)
+
+```muro
+attach raft Raft on:/main/east at:X6,Y7+1800 span:900
+
+attach pit Raft on:/wing/pit at:6000,2300,0 span:900
+```
+
+For the reception counter, `area:Reception` supplies the footprint.
+The profile supplies the heights. The column base uses the depth of
+the column at X6/Y8. The reading floor selects the raised surface
+explicitly. The slot takes its length and axis from two grid points on the approach.
+The span controls which building cuts include a profile. A plan line
+describes a separate seam or outline. The inserts do not add solids.
 
 ## Drawing frame, detail views and schedule
 

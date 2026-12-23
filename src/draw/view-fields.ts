@@ -1,4 +1,8 @@
-export const drawingVersion = "1.0.0";
+export const drawingVersion = "1.1.0";
+export const previousDrawingVersion = "1.0.0";
+export const drawingAdditions: Record<string, readonly string[]> = {
+  ceiling: ["details", "crop"], roof: ["details", "crop"], "stair.plan": ["details"],
+};
 export const legacyDrawingVersion = "1";
 export const languages = ["ja", "en"] as const;
 // A crop selects part of an existing projection. Keep the authored name for
@@ -17,7 +21,7 @@ export const viewOptions: Record<string, readonly string[]> = {
   section: [...cuts, "details", "look", "crop", "refs", "levels"],
   elevation: ["frame", "details", "crop", "levels", "grid-line", "dims"],
   index: ["rows"], finishes: ["rows"], parts: ["rows"],
-  ceiling: [], roof: [], areas: [], site: [], interior: ["face", "details"],
+  ceiling: drawingAdditions.ceiling!, roof: drawingAdditions.roof!, areas: [], site: [], interior: ["face", "details"],
   stair: ["view", "flight", "step", "side", "details", "crop"],
   detail: ["for", "view"],
   schedule: ["details", "columns", "rows", "fields", "widths", "refs"],

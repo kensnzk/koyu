@@ -40,14 +40,14 @@ skill.
 
 ## Structural checks and drawing cuts
 
-Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use Node.js 22 or later and check `koyu --version` for muro 2.1.0.
 Use the local executable. In a checkout, build with `npm run build`
 and substitute `node dist/cli.js` for `koyu` from that directory.
 
 Save as `pit.muro`.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3000 6000
 grid Y 0 4500
 level L1 0 h:3000 slab:200

@@ -5,7 +5,7 @@ description: Compose, check and print drawing sets from a muro building. Use for
 
 # Draw from a building
 
-Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use Node.js 22 or later and check `koyu --version` for muro 2.1.0.
 Use the local executable. In a checkout, build with `npm run build`
 and substitute `node dist/cli.js` for `koyu` from that directory.
 
@@ -18,7 +18,7 @@ for shared frames, and in the building for building layers.
 Save this building as `main.muro` in a working directory.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name ReadingRoom
 grid X 0 3000 6000
 grid Y 0 4500
@@ -37,10 +37,13 @@ boundary /L1/room /out
   door D edge:S
 ```
 
-Save this adjacent file as `set.muro`.
+Save this adjacent file as `set.muro`. Keep an existing `drawing 1.0.0`
+or `drawings 1` header for its original options. Use `drawing 1.1.0` for
+`crop` or `details` on roof and ceiling plans and for `details` on a stair
+plan. An entry can import frames of its own or an earlier version.
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 source ./main.muro
 language en
 revision A 2026-12-20 "Opening set"
@@ -117,3 +120,27 @@ With `koyu-mcp` call `drawings` with the set `file` and `check: true`.
 Use `sheet` with the same entry, `id: "A-501"` and `page: 1` for
 one SVG. Use `plan_svg` on the building for a standalone view.
 Its `scale` is SVG units per millimetre. Paper scales belong in the set.
+
+## Host coordinates
+
+Select a placement by label or quoted instance reference on a detail
+sheet. Check the cut and crop after moving an element. A local point
+moves with the host, a grid pair retains the grid intersection and a
+contact follows the named centre, crossing or shared edge. Use `details` and the same XY `crop` on plans, reflected ceiling
+plans and roof plans. Retain the floor plan orientation. Check the
+section at the station for remaining material and report overlaps.
+For a limited opening profile, check sections inside and outside its
+span. An oblique cut through a moving wall can cross the end of a
+profile with height. The building section then keeps the ordinary cut.
+Check the warning in `sheet --check` or on standard error when printing.
+For MCP `sheet`, inspect `structuredContent.warnings` alongside the SVG
+in `content[0].text`. A client that reads only the SVG should request
+`drawings` with `check: true` first.
+Use the drawing number, cut and opening reference to locate the affected
+view. Review the named part's extent before changing the cut.
+
+## Opening profiles in muro 2.1.0
+
+Print a standalone detail with `detail Bead 1/1 view:section` without `for`. Verify the receiving plan and section separately. An anchored `use West Bead P at:A` places the section at a named point in the receiving view and keeps the source annotations on the part sheet.
+
+For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

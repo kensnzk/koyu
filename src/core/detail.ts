@@ -1,6 +1,8 @@
 import { signedArea, overlaps } from "./poly.js";
 import { polygonSelfIntersection, SourceError, type Model, type Pt } from "./model.js";
 import { arc, readChain, type Step } from "./chain.js";
+import { projectParts, type Sweep } from "./detail-projection.js";
+import { CUT_HEIGHT } from "./run-spec.js";
 import { EPS } from "./tolerance.js";
 
 import { partCells, projectStroke } from "./placements.js";
@@ -16,6 +18,15 @@ export function jointScope(detail: FormDetail, scope: JointScope | undefined, fa
   return scope ?? (has("section") ? (has("plan") ? "both" : "section") : "plan");
 }
 
+export const openingProjection = {
+  version: "2.1.0", dimensions: ["w","h","sill"],
+  reads: ["host.width","host.height","host.sill","host.head"],
+  extension: ["local","start..end"], defaults: {section:"width",plan:"height"},
+  placement: { source: "section", anchors: ["left","right","sill","head"], extent: "local" },
+} as const;
+
+export const standaloneDetail = {version: openingProjection.version, requires: "part", host: false} as const;
+
 type View = "plan" | "section" | "elevation";
 export type DetailPoint = Pt;
 export type DetailSegment = Exclude<Step<Pt>, { kind: "arc" }> | ReturnType<typeof arc>;
@@ -30,7 +41,11 @@ interface Bindings {
   ceiling?: number;
 }
 export interface DetailHost {
+  input?: {width?: number; height:number; sill:number; head:number};
+  cut?: number;
   values?: Partial<Record<JointField,number>>;
+  /** A decision sets a level-relative height even when this profile starts at the host surface. */
+  datumOffset?: number;
   thickness: number;
   ceiling?: number;
   scope: "opening" | "both";
@@ -47,6 +62,7 @@ export interface DetailInstance extends FormDetail {
 }
 
 export interface FormDetail extends Bindings {
+  sweeps?: Sweep[];
   windows?: {target:JointTarget;view:"plan"|"section";a:Pt;b:Pt}[];
   matches?: Partial<Record<JointField,number>>;
   /** Explicit target seams remove host geometry only. The complete detail remains visible. */
@@ -65,6 +81,8 @@ export interface FormDetail extends Bindings {
 
 /** Keep authored expressions and their order. Moving a point preserves its dependants. */
 export interface DetailDecl {
+  projectOpenings?: true;
+  readsOpening?: true;
   joint?:true;
   uses?:Map<string,DetailDecl>;
   path: string;
@@ -143,20 +161,48 @@ function openingPoints(fields: string[], line: number): [string, string, string,
   return [left!.slice(0, -2), right!, bottom.slice(0, -2), top.slice(0, -2)];
 }
 
+// Reflect the source coordinate first, then rotate about its local origin.
+// Keep quarter turns exact so a shared vertex remains a usable seam.
+type Edge = typeof openingProjection.placement.anchors[number];
+function placeProfile(part: Stroke, view: View, angle: number, mirror: "x"|"y"|undefined, at: Pt, fail: (msg:string)=>never): Stroke {
+  const radians = angle*Math.PI/180;
+  const cos = angle%90===0 ? Math.round(Math.cos(radians)) : Math.cos(radians);
+  const sin = angle%90===0 ? Math.round(Math.sin(radians)) : Math.sin(radians);
+  const reflected = !!mirror;
+  function move(p: Pt): Pt {
+    const dx = mirror==="x" ? -p.x : p.x, dy = mirror==="y" ? -p.y : p.y;
+    const x = at.x + (cos*dx - sin*dy);
+    const y = at.y + (sin*dx + cos*dy);
+    if (Math.abs(x) === Infinity || Math.abs(y) === Infinity) fail("Non-finite profile position");
+    return {x,y};
+  }
+  return {...part,view,start:move(part.start),
+    segments:part.segments.map(s => {
+      const end = move(s.end);
+      if (s.kind === "arc") return {...s,end,via:move(s.via),center:move(s.center),ccw:reflected ? !s.ccw : s.ccw};
+      if (s.kind === "cubic") return {...s,end,c1:move(s.c1),c2:move(s.c2)};
+      return {...s,end};
+    })};
+}
+
 // The definition pass resolves exported dimensions before placement. An unknown
 // host ordinate propagates only inside this pass. A drawing always requires
 // concrete coordinates, and none of these placeholders enter Model or Form.
 type Import = { part: string } | { length:string } | { vertex: string; view: View; axis: "x"|"y" };
 function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
-  result:FormDetail; needsHost:boolean; value?:number;
+  result:FormDetail; needsHost:boolean; readsOpening:boolean; value?:number;
 } {
   let needsHost = false,
+    readsOpening = false,
     ceilingGroup = false,
     readsCeiling = false;
+  const ranges = new Map<string,[number,number] | "local">();
+  const pendingMarks: Array<{mark: () => void; index:number}> = [];
   const ceilingPoints = new Set<string>();
   const edgeKey = (a: string, b: string) => (a < b ? a + "|" + b : b + "|" + a);
   const values = new Map<string, number>();
   const points = new Map<string, { view: View; at: Pt }>();
+  const pointViews = new Map<string,View>();
   const ids = new Set<string>();
   const vertices = new Set<string>();
   const views = new Map<string, Stroke>();
@@ -169,6 +215,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   const anchors = new Map<string, number>();
   const result: FormDetail = { name: decl.path, points: [], shapes: [] };
   let frontBinding = false, openingOrigin = 0;
+  let openingAnchors: ReturnType<typeof openingPoints> | undefined;
   let line = decl.line;
   function fail(reason: string): never {
     throw new SourceError(line, reason, decl.file);
@@ -206,6 +253,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
     const shared = evaluate(decl.uses!.get(use.tokens[2]!)!, host,
       {vertex:use.tokens[3]+"."+index, view, axis});
     needsHost ||= shared.needsHost;
+    readsOpening ||= shared.readsOpening;
     values.set(id, shared.value!);
     return shared.value!;
   }
@@ -225,7 +273,13 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       if (!match || (pos && !match[1])) fail("Invalid detail expression: " + expr);
       const token = match[2]!;
       let n = /^\d/.test(token) ? Number(token) : values.get(token) ?? deferred.get(token)?.();
-      if ((decl.joint || (selected && host?.values)) && token.startsWith("host.")) {
+      if (decl.projectOpenings && openingProjection.reads.some(field=>field===token)) {
+        needsHost = true;
+        readsOpening = true;
+        const key = token.slice(5) as keyof NonNullable<DetailHost["input"]>;
+        n = host ? host.input?.[key] : NaN;
+        if (n === undefined) fail("Missing opening input " + token);
+      } else if ((decl.joint || (selected && host?.values)) && token.startsWith("host.")) {
         const key=token.slice(5) as JointField;
         if(!readable.has(key)) fail("Unknown host dimension "+key);
         needsHost=true;
@@ -268,8 +322,27 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
     if (block && !block.projected) throw new SourceError(block.line, "A part requires a projection", decl.file);
     block = undefined;
   };
+  let lastProfile: string | undefined;
   for (const row of decl.rows) {
     line = row.line;
+    if (row.tokens[0] === "extend") {
+      if (selected) continue;
+      const range = row.tokens[1];
+      if (!decl.projectOpenings || !lastProfile || ceilingGroup || row.tokens.length !== 2 || !range)
+        fail("Expected extend after an opening profile");
+      if (range === "local") ranges.set(lastProfile,"local");
+      else {
+        const pair = range.split("..");
+        if (pair.length !== 2) fail("Expected extend start..end or extend local");
+        const a = number(pair[0]!), b = number(pair[1]!);
+        if (a >= b) fail("An extent must increase");
+        ranges.set(lastProfile,[a,b]);
+      }
+      finishBlock();
+      lastProfile = undefined;
+      continue;
+    }
+    lastProfile = undefined;
     let [op, ...args] = row.tokens;
     const projection =
       block &&
@@ -282,6 +355,10 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       projection.projected = true;
       args = ["part", projection.id, projection.material, ...args];
     } else finishBlock();
+    if (op === "bind" && args[0] === "opening" && !decl.joint)
+      openingAnchors = openingPoints(args.slice(1), line);
+    if ((op === "section" || op === "plan" || op === "elevation") && args[0] === "point")
+      pointViews.set(args[1]!,op);
     if (selected) {
       const wanted = "part" in selected ? selected.part : undefined;
       if (op === "let") {
@@ -308,11 +385,21 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
     if(op==="use"){
       const [alias,source,id]=args;
       const definition=source && decl.uses?.get(source);
-      if(!definition || !alias || !id || args.length!==3) fail("Expected use <id> <earlier detail> <part or length>");
+      if(!definition || !alias || !id) fail("Expected use <id> <earlier detail> <part or length>");
+      const {at,angle,mirror} = readFields("detail.use", args.slice(3), fail);
       define(alias);
+      if (!at && (angle !== undefined || mirror)) fail("A placement angle or mirror requires at");
+      const view = at ? pointViews.get(at) : undefined;
+      if (at) {
+        if (!view) fail("Unknown placement anchor: " + at);
+        if (ceilingGroup && view!=="section") fail("Only section marks belong to group ceiling");
+        if (definition.joint || definition.needsHost || definition.bindings.opening || definition.bindings.ceiling !== undefined)
+          fail("use at requires a standalone detail in muro " + openingProjection.version + ": " + source);
+      }
       // Import only an explicitly declared scalar. A point coordinate or
       // a placement-dependent expression cannot become an implicit input.
       if (definition.rows.some(r => r.tokens[0] === "let" && r.tokens[1] === id)) {
+        if (at) fail("use at requires a section part, not a length");
         const length = () => {
           const value = evaluate(definition, undefined, {length:id}).value;
           if (value === undefined || !Number.isFinite(value)) fail("A shared length cannot read its host");
@@ -322,11 +409,33 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
         else values.set(alias,length());
         continue;
       }
-      if (selected && (!("part" in selected) || alias !== selected.part)) continue;
-      const shared=evaluate(definition,host,{part:id});
+      const wanted = !selected || ("part" in selected && alias === selected.part);
+      if (!wanted && !at) continue;
+      const shared = evaluate(definition, at ? undefined : host, {part:id});
       needsHost ||= shared.needsHost;
-      const parts=shared.result.shapes.filter((s):s is Stroke=>s.id===id && s.kind==="part");
+      readsOpening ||= shared.readsOpening;
+      let parts = shared.result.shapes.filter((s):s is Stroke=>s.id===id && s.kind==="part");
       if(!parts.length) fail("No shared part "+source+"."+id);
+      if (view && at) {
+        const profile = parts.find(p => p.view === openingProjection.placement.source);
+        if (!profile) fail("Missing section part " + source + "." + id);
+        // The old opening shorthand supplies defaults only without an explicit transform.
+        const edge: Edge | undefined = angle === undefined && !mirror && view!=="elevation" && openingAnchors
+          ? openingProjection.placement.anchors[openingAnchors.indexOf(at)] : undefined;
+        const turn = angle !== undefined ? Number(angle)%360 : edge==="left" || edge==="right" ? 90 : 0;
+        const flip = mirror ?? (edge==="left" || edge==="head" ? "y" : undefined);
+        if (!wanted) {
+          // Another selected part may refer to just one ordinate of this placement.
+          const local = placeProfile(profile,view,turn,flip,{x:0,y:0},fail);
+          [local.start,...local.segments.map(s=>s.end)].forEach((p,i) => {
+            for (const axis of ["x","y"] as const)
+              defer(view+":"+alias+".p"+(i+1)+"."+axis, () => ordinate(at,view,axis)+p[axis]);
+          });
+          continue;
+        }
+        parts = [placeProfile(profile,view,turn,flip,named(at,view),fail)];
+        ranges.set(alias,openingProjection.placement.extent);
+      }
       for (const item of parts) {
         result.shapes.push({...item,id:alias});
         const pts=[item.start,...item.segments.map(p=>p.end)];
@@ -352,7 +461,9 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       fields[key]=n;
       needsHost=true;
       if(host) {
-        const actual=host.values?.[key];
+        let actual=host.values?.[key];
+        if(op==="bind" && actual!=null && (key==="floor" || key==="ceiling" || key==="roof"))
+          actual+=host.datumOffset??0;
         if(actual==null) fail("Missing host dimension "+key);
         if(Math.abs(actual-n)>EPS) fail("Host "+key+" is "+actual+" mm, expected "+n+" mm");
       }
@@ -444,7 +555,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       values.set(args[0]!, number(args[1]!));
     } else if (op === "bind" && args[0] === "opening") {
       if (result.opening) fail("Duplicate opening binding");
-      const [left, right, bottom, top] = openingPoints(args.slice(1), line);
+      const [left, right, bottom, top] = openingAnchors!;
       frontBinding = [left, right, bottom, top].every(id => points.get(id!)?.view === "elevation");
       const widthView = frontBinding ? "elevation" : "plan";
       const heightView = frontBinding ? "elevation" : "section";
@@ -452,8 +563,10 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       const width = named(right!, widthView).x - openingOrigin;
       const sill = named(bottom!, heightView).y,
         head = named(top!, heightView).y;
-      if ([width, sill, head].some(Number.isNaN)) fail("An opening dimension cannot depend on its own host");
-      if (!(width > 0 && head > sill && Number.isFinite(width) && Number.isFinite(head - sill))) {
+      const unresolved = [width, sill, head].some(Number.isNaN);
+      if (unresolved && !(decl.projectOpenings && readsOpening && !host))
+        fail("An opening dimension cannot depend on its own host");
+      if (!unresolved && !(width > 0 && head > sill && Number.isFinite(width) && Number.isFinite(head - sill))) {
         fail("Opening width and height must be positive and finite");
       }
       for (const name of [left, right, bottom, top]) anchors.set(name, line);
@@ -482,14 +595,27 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
         values.set(id + ".y", p.y);
         result.points.push({ view: op, id, at: p });
       } else if ((kind === "note" || kind === "dim") && rest.length === 3) {
-        const a = at(rest[0]!),
-          b = at(rest[1]!);
-        if (a.x === b.x && a.y === b.y) fail("Coincident dimension or leader endpoints");
-        result.shapes.push(
-          kind === "note"
-            ? { view: op, kind, id, a, b, text: rest[2]!.replace(/\{([^{}]+)\}/g,(_,v:string)=>String(Number(number(v).toFixed(4)))) }
-            : { view: op, kind, id, a, b, offset: number(rest[2]!) },
-        );
+        // Read input expressions now, even when the wall or a generated
+        // vertex is unavailable. Only named endpoints need the projection.
+        const markLine = line;
+        const endpoint = (token:string) => {
+          const literal = token.includes(",") ? at(token) : undefined;
+          return () => literal ?? at(token);
+        };
+        const start = endpoint(rest[0]!), end = endpoint(rest[1]!);
+        const content = kind === "note"
+          ? rest[2]!.replace(/\{([^{}]+)\}/g,(_,v:string)=>String(Number(number(v).toFixed(4))))
+          : number(rest[2]!);
+        const mark = () => {
+          line = markLine;
+          const a = start(), b = end();
+          if (a.x === b.x && a.y === b.y) fail("Coincident dimension or leader endpoints");
+          result.shapes.push(typeof content === "string"
+            ? { view: op, kind: "note", id, a, b, text: content }
+            : { view: op, kind: "dim", id, a, b, offset: content });
+        };
+        if (decl.projectOpenings && result.opening && !ceilingGroup) pendingMarks.push({mark, index:result.shapes.length});
+        else mark();
       } else if ((kind === "part" || kind === "line") && rest.length >= 3) {
         const vertex = (token: string) => {
           if (points.has(token)) vertices.add(token);
@@ -556,6 +682,12 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
             fail(`Part ${id} has different ${extent} extents in ${firstView} and ${secondView} (${a.join("..")} and ${b.join("..")} mm)`);
         }
         result.shapes.push(shape);
+        if (kind === "part" && op === "elevation" && projection &&
+          (views.has("plan:"+id) || views.has("section:"+id))) lastProfile = id;
+        if (kind === "part" && op !== "elevation") {
+          lastProfile = projection ? id : undefined;
+          if (ceilingGroup || !projection) ranges.set(id,"local");
+        }
       } else fail("Invalid " + op + " detail instruction: " + args.join(" "));
     }
   }
@@ -563,7 +695,7 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   if (selected) {
     const value = "vertex" in selected ? ordinate(selected.vertex,selected.view,selected.axis) :
       "length" in selected ? number(selected.length) : undefined;
-    return {result,needsHost,value};
+    return {result,needsHost,readsOpening,value};
   }
   if(decl.joint && host) {
     const conflicts=partConflicts(result,fail);
@@ -575,14 +707,49 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
     for(const w of result.windows??[]) {
       if(!result.shapes.some(s=>s.view===w.view && s.kind==="part")) fail("No replacement part in "+w.view);
     }
-    return {result,needsHost:true};
+    return {result,needsHost:true,readsOpening};
   }
+  if (decl.projectOpenings && (!result.opening || frontBinding) && decl.rows.some(r=>r.tokens[0]==="extend")) fail("An extent requires an opening");
+  if (decl.projectOpenings && result.opening && !frontBinding) {
+    if (host || !needsHost) {
+      const source = result.shapes;
+      const {sill, head} = result.opening;
+      const intersects = (z:number) => z >= sill && z < head;
+      // A plan outside this opening omits the insertion. Its local drawing
+      // still needs a section through the opening for vertex references.
+      const cut = host?.cut ?? CUT_HEIGHT;
+      const localCut = intersects(cut) ? cut : intersects(CUT_HEIGHT) ? CUT_HEIGHT : (sill+head)/2;
+      const finish = projectParts(result,openingOrigin,localCut,ranges,strokeExtent,fail);
+      const repeats = new Set<string>();
+      for (const p of result.shapes) if (p.kind === "part") {
+        const key = p.view + ":" + p.id;
+        if (repeats.has(key)) {
+          for (let i=1; i<=4; i++) points.delete(key+".p"+i);
+          continue;
+        }
+        repeats.add(key);
+        [p.start,...p.segments.map(s=>s.end)].forEach((at,i)=>
+          points.set(key+".p"+(i+1),{view:p.view,at}));
+      }
+      // Preserve declaration order even when a mark needs a generated vertex.
+      for (const {mark,index} of pendingMarks) {
+        mark();
+        const shape = result.shapes.pop()!;
+        const next = source[index];
+        const position = next ? result.shapes.findIndex(s=>s.id===next.id) : result.shapes.length;
+        result.shapes.splice(position,0,shape);
+      }
+      finish();
+    }
+  } else for (const {mark} of pendingMarks) mark();
   if (frontBinding && (result.replace || result.planSeams || result.wall || result.ceiling !== undefined))
     fail("Wall and ceiling connections need plan and section opening anchors");
+  const standalone = decl.projectOpenings && !result.opening && result.ceiling === undefined &&
+    result.shapes.some(s => s.kind === standaloneDetail.requires);
   if (result.shapes.some(s => s.view === "elevation") || result.points.some(p => p.view === "elevation")) {
-    if (!result.opening) fail("An elevation requires an opening");
+    if (!result.opening && !standalone) fail("An elevation requires an opening or a standalone part");
     if (!result.shapes.some(s => s.view === "elevation" && "segments" in s)) fail("Missing path in detail elevation");
-    result.elevationOrigin = openingOrigin;
+    if (result.opening) result.elevationOrigin = openingOrigin;
   }
   const seamEdge = (v: View, a: string, b: string) => partEdges.has(v + ":" + edgeKey(key(v, a), key(v, b)));
   for (const [id, source] of anchors) {
@@ -629,9 +796,10 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
   line = decl.line;
   if (ceilingGroup && result.ceiling === undefined) fail("A ceiling group needs a ceiling point");
   if ((needsHost || result.wall || result.replace) && !result.opening) fail("A host or wall requires an opening");
-  if (!result.opening && result.ceiling === undefined) fail("A detail must declare an opening or a ceiling");
+  if (!result.opening && result.ceiling === undefined && !standalone)
+    fail(decl.projectOpenings ? "A standalone detail requires a part" : "A detail must declare an opening or a ceiling");
   // Every binding anchor above must occur on a path in its own view.
-  return { result, needsHost };
+  return { result, needsHost, readsOpening };
 }
 
 export function resolveDetail(decl: DetailDecl, host?: DetailHost): FormDetail {
@@ -642,15 +810,21 @@ export function resolveDetail(decl: DetailDecl, host?: DetailHost): FormDetail {
 /** Retain only scalar bindings on the source model. Drawing geometry belongs to Form. */
 export function finishDetail(decl: DetailDecl, model?:Model): void {
   for(const {tokens,line} of decl.rows) if(tokens[0]==="use"){
+    if(tokens.length>4 && model?.version!==openingProjection.version)
+      throw new SourceError(line,"use at requires muro " + openingProjection.version,decl.file);
     const other=model?.details?.get(tokens[2]!);
     if(!other || other===decl) throw new SourceError(line,"Use a previously defined part or length",decl.file);
     (decl.uses??=new Map()).set(other.path,other);
   }
   const {
     result: { opening, ceiling, decisions },
-    needsHost,
+    needsHost, readsOpening,
   } = evaluate(decl);
-  decl.bindings = { opening, ...(decisions?{decisions}:{}), ceiling: Number.isNaN(ceiling) ? undefined : ceiling };
+  if (readsOpening) decl.readsOpening = true;
+  // Opening inputs are unknown on the declaration. Only publish a complete
+  // interval here. Each placement resolves its own dimensions.
+  const fixed = opening && Object.values(opening).every(Number.isFinite) ? opening : undefined;
+  decl.bindings = { opening:fixed, ...(decisions?{decisions}:{}), ceiling: Number.isNaN(ceiling) ? undefined : ceiling };
   if (needsHost) decl.needsHost = true;
   if (opening && ceiling !== undefined) decl.mixed = true;
 }

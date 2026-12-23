@@ -1,4 +1,4 @@
-drawings 1
+drawing 1.1.0
 source ./main.muro
 language ja
 import ./frames.muro
@@ -21,3 +21,7 @@ drawing L A3 Local
   local L1 1/10 crop:1000,-500,3000,500 tags:typed
 drawing Z A3 Sill
   wall-section X1+2000 1/10 crop:-500,-200,500,1200
+drawing CL A3 "Ceiling crop"
+  ceiling L1 1/10 crop:500,500,2200,1600 details:none
+drawing RF A3 "Roof crop"
+  roof all 1/10 crop:500,500,2200,1600 details:none

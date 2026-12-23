@@ -19,7 +19,7 @@ The key order is fixed.
 
 | Key | Present | Content |
 |---|---|---|
-| `format` | **always** | the version of this format itself; currently `"koyu-canonical/2.0"` |
+| `format` | **always** | the version of this format itself; currently `"koyu-canonical/2.1"` |
 | `muro` | only with a version declaration | [the language version](../muro/version.md), passed through. **Spelled `muro` whatever word the source used** — a file written `koyu 1.1` still says `"muro": "1.1"`, because the key names the thing being versioned |
 | `mode` | only with `mode spatial` | `"spatial"`; absence means the building reading. Consumers must not infer walls for a spatial model |
 | `name` | if `name` was written | the name of the building |
@@ -31,7 +31,8 @@ The key order is fixed.
 | `axes` | if an `axis` is declared | axis name → pair of primary grid-point references |
 | `levels` | **always** | name → `{ z, h?, slab?, underground? }`; keys in collation order |
 | `roofs` | if declared | path → level, roof parameters, grid-relative outline, holes and panels |
-| `details` | if declared | name → `{ rows }` or `{ joint: true, rows }` in collation order. Each row is an array of tokens after quote and comment processing. Row order preserves expression dependencies and drawing order. |
+| `placements` | if declared | Attachment label to written placement in collation order. `at` retains the local coordinates, path station, grid references or second element. A grid pair remains distinct from a grid triple. `edge` selects the side of the second element. Numeric coordinates in local `at`, `to` and `offset` remain comma-separated strings. A zero `offset` is omitted. Equivalent decimal spellings normalize to the same values. The angle is a decimal string reduced to [0, 360). Zero is omitted. Derived stations are absent. |
+| `details` | if declared | name → `{ rows }` or `{ joint: true, rows }` in collation order. Each row is an array of tokens after quote and comment processing. Row order preserves expression dependencies and drawing order. Standalone parts use the same records. An anchored `use` row retains the alias, source, part and `at:Point` token. Placement options are sorted by token. An explicit `angle` retains its signed remainder in degrees after division by 360, including zero. `mirror` retains the coordinate name. The transformed coordinates belong to Form. |
 | `assets` | if declared | name → `{ kind, attrs? }`; keys in collation order |
 | `paths` | if declared | path → `{ start, steps }`. Each step preserves its kind, control points and end reference. |
 | `polygons` | if declared | path → `[[x, y], …]`; keys in collation order |
@@ -130,7 +131,7 @@ A rotated orthogonal grid adds one entry per declaration in `frames`. The frame 
 
 ## roofs, beams and foundations
 
-These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written height. In muro 2.0.0 a `surface` contains ordered rows of grid-point strings with heights. The `cover:partial` setting adds `partial: true`. A `trim` carries its side, curve path and signed offset in `dy` for every side. The rows retain the controls of the [bicubic surface](../muro/roof.md#bicubic-surfaces). The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.0 must also support the declared Muro edition before interpreting these fields.
+These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written height. In muro 2.0.0 a `surface` contains ordered rows of grid-point strings with heights. The `cover:partial` setting adds `partial: true`. A `trim` carries its side, curve path and signed offset in `dy` for every side. The rows retain the controls of the [bicubic surface](../muro/roof.md#bicubic-surfaces). The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.1 must also support the declared Muro edition before interpreting these fields.
 
 ## zones
 
@@ -250,6 +251,7 @@ effective detail name whether inherited or written at the placement.
 | Key | Present | Content |
 |---|---|---|
 | `kind` | **always** | `door` / `window` |
+| `requested` | explicit detail placement dimensions in 2.1.0 | Original placement width, height and sill before binding. |
 | `scope` | if written | apply the opening alone or check the ceiling as well |
 | `insert` | if written | orientation of the placed replacement in general views |
 | `ref` | when an asset is used | the asset name |
@@ -306,8 +308,10 @@ on an arc, and `c1` and `c2` only on a cubic.
 | `details` | `rows` `joint` |
 | `spaces.areas` | `at` `cell` `path` `attrs` |
 | `spaces.profiles` | `floor` `ceiling` |
+| `placements` | `detail` `at` `on` `face` `area` `edge` `offset` `to` `count` `angle` `span` `scope` |
 | `boundaries.attachments` | `label` `detail` `room` `at` `span` `scope` `edge` `area` `roof` `member` `corner` |
 | `spaces.stair` | `parts` `build` `attachments` |
+| `openings.requested` | `w` `h` `sill` |
 | `stair.build` | `waist` `rail` `post` `wall` `curb` `clearance` `side` |
 | `stair.attachments` | `label` `detail` `at` `scope` `side` `on` |
 | `flight` | `kind` `name` `path` `width` `risers` |

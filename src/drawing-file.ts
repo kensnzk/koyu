@@ -1,5 +1,5 @@
 import {
-  backgroundPage, choices, cropRules, drawingVersion, frameFields, languages, legacyDrawingVersion,
+  backgroundPage, choices, cropRules, drawingAdditions, drawingVersion, previousDrawingVersion, frameFields, languages, legacyDrawingVersion,
   projectionKind, sharedOptions, titles, viewOptions,
 } from "./draw/view-fields.js";
 import type { Measurements } from "./draw/drafting.js";
@@ -21,7 +21,7 @@ function point(token: string, positive = false): Point {
   return [+coords[0]!, +coords[1]!];
 }
 
-function view(tokens: string[]): View {
+function view(tokens: string[], version: string): View {
   const [kind, target, scale, ...args] = tokens;
   const opts = new Map<string,string>();
   const primary = projectionKind(kind ?? "");
@@ -35,10 +35,15 @@ function view(tokens: string[]): View {
       throw new Error(`Invalid or repeated ${kind} option ${arg}`);
     opts.set(key, arg.slice(sep+1));
   }
+  if (version === previousDrawingVersion) {
+    const projection = kind === "stair" ? "stair." + opts.get("view") : kind;
+    const added = drawingAdditions[projection]?.find(key => opts.has(key));
+    if (added) throw Error(`${projection} option ${added} requires drawing ${drawingVersion}`);
+  }
   if(kind==="stair"){
     const projection=opts.get("view");
     if(!projection && opts.has("crop") || projection && !choices.stairView.includes(projection) ||
-       (opts.has("flight") || opts.has("details")) && !["longitudinal","cross"].includes(projection??"") ||
+       opts.has("flight") && !["longitudinal","cross"].includes(projection??"") || (opts.has("details") && !projection) ||
        opts.has("side") && (projection!=="longitudinal" || !choices.stairSide.includes(opts.get("side")!)) ||
        opts.has("step") && (projection!=="cross" || !/^[1-9]\d*$/.test(opts.get("step")!)))
       throw Error("Invalid stair projection or selector");
@@ -84,23 +89,37 @@ export interface DrawingSet {
 
 type Overlay=(path:string)=>string|undefined;
 
+/** The drawing reader and proposed layer edits recognize the same headers. */
+export function headerVersion(tokens: string[]) {
+  if (tokens.length !== 2) return;
+  const [command, version] = tokens;
+  if (command === "drawings" && version === legacyDrawingVersion) return previousDrawingVersion;
+  if (command === "drawing" && (version === drawingVersion || version === previousDrawingVersion)) return version;
+}
+
 /** Resolve drawing and building imports independently. An overlay never writes to disk. */
 export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
   const info:Record<string,string>={};
   const common:Record<string,string>={};
   const frames = new Map<string, Frame>(), drawings = new Map<string, Drawing>();
-  const active = new Set<string>(), done = new Set<string>();
+  const active = new Set<string>(), done = new Map<string,string>();
   let source: string | undefined, language:Language|undefined;
-  function read(file: string, imported: boolean) {
+  function read(file: string, parentVersion?: string) {
+    const imported = parentVersion !== undefined;
     const spelled=resolve(file);
     let path:string;
     try { path=realpathSync.native(spelled); }
     catch(e){ if(overlay?.(spelled)==null) throw e; path=spelled; }
     if (active.has(path)) throw new Error(`Circular drawing import ${path}`);
-    if (done.has(path)) return;
+    function checkImport(version: string) {
+      if (parentVersion === previousDrawingVersion && version === drawingVersion)
+        throw Error(`Importing ${path} requires drawing ${drawingVersion}`);
+    }
+    const prior = done.get(path);
+    if (prior) return checkImport(prior);
     active.add(path);
     const relative = (target: string) => resolve(dirname(path), target);
-    let header = false, frame: Frame | undefined, drawing: Drawing | undefined;
+    let header: string | undefined, frame: Frame | undefined, drawing: Drawing | undefined;
     for (const [i,raw] of (overlay?.(path)??overlay?.(spelled)??readFileSync(path,"utf8")).split(/\r?\n/).entries()) {
       try {
         const tokens = tokenize(raw,i+1);
@@ -108,16 +127,15 @@ export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
         const [command, a, b, c] = tokens as [string,string,string,string];
         const count = tokens.length;
         if (!header) {
-          const current = command === "drawing" && a === drawingVersion;
-          const legacy = command === "drawings" && a === legacyDrawingVersion;
-          if (count !== 2 || !(current || legacy)) throw new Error("Expected drawing 1.0.0");
-          header = true;
+          header = headerVersion(tokens);
+          if (!header) throw new Error(`Expected drawing ${previousDrawingVersion} or drawing ${drawingVersion}`);
+          checkImport(header);
           continue;
         }
         if (!/^\s/.test(raw)) {
           frame = undefined;
           drawing = undefined;
-          if (command === "import" && count === 2) read(relative(a),true);
+          if (command === "import" && count === 2) read(relative(a),header);
           else if (command==="info" && titles.includes(a) && count===3 && b) {
             const dest = imported ? common : info;
             if(Object.hasOwn(dest,a)) throw Error("Duplicate info "+a);
@@ -148,7 +166,7 @@ export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
           if (count!==(leader ? 5 : 4) || !a || !(size>0 && Number.isFinite(size)))
             throw new Error("Expected text, paper coordinates and positive size");
           drawing.labels.push({kind:command,value:a,size,at:point(leader?c:b),tip:leader?point(b):undefined});
-        } else if (drawing) drawing.views.push(view(tokens));
+        } else if (drawing) drawing.views.push(view(tokens,header));
         else if (frame) {
           const [w,h] = frame.size;
           const location = (s: string): Point => {
@@ -177,11 +195,11 @@ export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
         throw new Error(`${path}:${i+1}: ${(err as Error).message}`);
       }
     }
-    if (!header) throw new Error(`${path}: expected drawing 1.0.0`);
+    if (!header) throw new Error(`${path}: expected drawing ${drawingVersion}`);
     active.delete(path);
-    done.add(path);
+    done.set(path,header);
   }
-  read(entry,false);
+  read(entry);
   if (!source || !drawings.size) throw new Error("A drawing set needs a source and drawings");
   for (const [name,f] of frames) if (!f.viewport) throw new Error(`Missing viewport for ${name}`);
   for (const d of drawings.values()) {
@@ -201,7 +219,7 @@ export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
   const model=parseFileWith(source,overlay);
   const {errors}=check(model);
   if(errors.length) throw Error(errors.join("\n"));
-  return {source,files:[...done],language:language??"en",model,frames,drawings:[...drawings.values()]};
+  return {source,files:[...done.keys()],language:language??"en",model,frames,drawings:[...drawings.values()]};
 }
 
 type Input=DrawingSet|string;
@@ -215,10 +233,10 @@ export function listDrawings(input:Input) {
   }))};
 }
 
-export function renderDrawings(input:Input, selected?:string) {
+export function renderDrawings(input:Input, selected?:string, onWarning?:(message:string)=>void) {
   const {model,frames,drawings,language}=readSet(input);
   if(selected!==undefined && !drawings.some(d=>d.id===selected)) throw Error("Unknown drawing "+selected);
-  return printDrawings(model,frames,drawings,language,selected);
+  return printDrawings(model,frames,drawings,language,{selected,onWarning});
 }
 export { renderDrawings as drawingFile };
 
@@ -231,7 +249,8 @@ export function checkDrawings(input:Input) {
     const form=deriveBase(model);
     const inspect=reviewProjections(model,form,{errors,warnings,checks});
     const measurements=new Map<View,Measurements>();
-    const printed=printDrawings(model,frames,drawings,language,undefined,form,errors,inspect,measurements);
+    const printed=printDrawings(model,frames,drawings,language,{onWarning:message=>warnings.push(message)},
+      form,errors,inspect,measurements);
     pages.push(...printed.keys());
     auditDrawings(model,form,drawings,printed,{errors,warnings,checks},{frames,language,measurements});
   }catch(e){errors.push((e as Error).message);}

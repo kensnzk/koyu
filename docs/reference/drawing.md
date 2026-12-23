@@ -14,7 +14,7 @@ Use [sheet](cli/sheet.md) to inspect and print the set. The
 ## Drawing entries and reusable frames
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 source ./main.muro
 import ./frames.muro
 
@@ -24,7 +24,17 @@ drawing A-501 A3 "Opening schedule"
   schedule typed 1/30 columns:4
 ```
 
-Begin each file with `drawing 1.0.0`. This is the version of the drawing notation. A sheet declaration has a number, frame and title. The earlier header `drawings 1` is also accepted. The entry takes exactly one `source`.
+Begin each file with `drawing 1.1.0`. A sheet declaration has a number,
+frame and title. The entry takes exactly one `source`.
+
+The drawing version is independent of the building version. The headers
+`drawing 1.0.0` and `drawings 1` both select the earlier grammar. Use
+`drawing 1.1.0` for `details` or `crop` on `roof` and `ceiling` and for
+`details` on `stair` with `view:plan`. Stair sections already accept
+`details` in the earlier grammar. Each file can import its own version
+or an earlier one. To use an older reader, remove the newer options and
+restore compatible headers throughout the import chain.
+
 Each `import` loads frames and further imports. Paths are relative to the
 file that declares them. Each imported file contributes once. Cycles,
 duplicate frame names and duplicate drawing numbers are errors.
@@ -34,7 +44,7 @@ Building layers compose independently. Quoting and comments follow
 For example, the imported `frames.muro` can contain
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 frame A3 420,297
   viewport 14,14 392,244
   line 9,9 411,9 411,288 9,288 9,9
@@ -77,7 +87,7 @@ current revision. Printed continuation pages share their sheet's entry.
 ## Sheet language and annotations
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 language ja
 source ./main.muro
 
@@ -126,7 +136,7 @@ reserve the area for the view and place the fields over the empty cells.
 Each exported SVG embeds the frame. Reissuing the set requires the inputs.
 
 ```text
-drawing 1.0.0
+drawing 1.1.0
 frame Bottom 420,297
   background ./office.dxf
   viewport 14,14 392,244
@@ -182,8 +192,19 @@ and a scale `1/N` with a positive integer denominator.
 | `plan L3 1/150` | One level. Optional `details` and `tags:typed`, `tags:all` or `tags:none` (default). |
 | `section X5+4800 1/150 look:W` | A [cut reference](cli/section.md). Optional `look` and `details`. |
 | `elevation S 1/160` | A [building face](cli/elevation.md). Optional `frame` names a grid frame. `details` selects opening fronts. |
-| `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
+| `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Omit `for` for a [standalone part](muro/detail.md#standalone-parts). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
 | `schedule untyped 1/125 columns:4 rows:2` | Select `all`, `typed`, `untyped`, `door` or `window`. Optional `details`. Columns default to 3 and rows to 1, each in 1–99. |
+
+Ceiling and roof plans accept `details` and `crop` in the same XY coordinates
+as a floor plan. Increasing X goes right and increasing Y goes up, including
+on a reflected ceiling plan. The visible surface changes. The plan axes
+do not. A visible host includes the edge of a hole. A selected connection
+supplies plan paths on that surface. Elevation paths are clipped to the
+visible host face. An interior view uses the station on its boundary.
+A stair plan can include plan paths at the selected stair.
+Ceiling and roof plans, interior views and stair plans include the full
+visible connection paths in the drawing bounds before an explicit crop.
+Hidden connections do not enlarge the drawing.
 
 `details:all` (default) includes eligible local replacements or opening
 fronts. `details:none` retains ordinary cuts or opening outlines.
@@ -418,6 +439,14 @@ clearance between continuous curves. Wall and slab intersections at
 centrelines are excluded. Beams and columns are tested against openings.
 Their penetrations and other intersections between unlike materials that
 need interpretation appear as warnings. A warning does not fail the check.
+
+When a [full opening cut](form/section.md#detail-replacement) keeps
+the ordinary opening because the selected detail changes with height
+or has no unique projection, the report names the drawing, cut, opening
+and detail. Compare the section line with the named part's extent.
+`details:none` and crops outside the replacement bounds suppress this
+warning. A cut wholly outside a limited part can still show the rest
+of the detail.
 
 Grid dimensions use measured intervals. The renderer offsets crowded
 labels or reports an error. Detail notes and dimensions can move on paper

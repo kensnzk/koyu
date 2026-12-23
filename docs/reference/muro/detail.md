@@ -5,10 +5,10 @@ mode: reference
 
 # Local details and shared dimensions
 
-In muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
+From muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4800
 grid Y 0 3600
 level L1 100 h:3000 slab:200
@@ -36,13 +36,156 @@ boundary /L1/r /out edge:W
 boundary /L1/r /out edge:E
 ```
 
+## Standalone parts
+
+In muro 2.1.0 a `detail` without a binding or a `joint` qualifier describes
+a standalone part or assembly. It needs at least one closed `part`.
+It can include local plan, section and elevation paths, lengths, points,
+dimensions and notes. It cannot read a host, match a wall, replace a cut
+or set an opening extent. A standalone detail gives no dimensions to
+a window, door or room. It adds a definition to `Form.details` and no
+placed parts or building bodies.
+
+Print the part with `detail Bead 1/1 view:section` in a [drawing set](../drawing.md).
+The source can contain just a version and the part definition. To use
+the same file in a building, put the definition in a shared layer and
+import it in each entry.
+
+```text
+Placement = "use" Local Earlier PartId "at:" Point [ "angle:" Degrees ] [ "mirror:" ("x" | "y") ]
+```
+
+Declare a point in the receiving plan, section or elevation before the
+placement. `at` maps the local origin of an earlier standalone section
+part to that point. A joint can use a host expression for the point.
+Negate the specified coordinate before rotating counterclockwise about
+the origin. Angles accept signed decimal degrees. Options may appear in
+any order. An explicit angle or reflection replaces both defaults.
+Without an opening binding the defaults are zero degrees and no reflection.
+
+```muro
+muro 2.1.0
+detail Strip
+  section part P metal 0,0 10,0 10,2 0,2
+detail Assembly
+  plan point O 20,5
+  use strip Strip P at:O mirror:y angle:90
+  plan dim full strip.p1 strip.p2 3
+```
+
+After a plan and section `bind opening`, using one of its four points
+without either option selects the following orientations. Profile x is
+depth and profile y points into the opening. Use `angle:0` to keep the
+source axes even at a jamb.
+
+| Role | Output | Coordinates for a profile vertex (x, y) |
+| --- | --- | --- |
+| Left A | plan | (A.x + y, A.y + x) |
+| Right B | plan | (B.x − y, B.y + x) |
+| Sill C | section | (C.x + x, C.y + y) |
+| Head D | section | (D.x + x, D.y − y) |
+
+```muro
+muro 2.1.0
+detail Bead
+  section part P metal 2,-4 8,-4 8,6 2,6
+  section dim depth P.p1 P.p2 -5
+  section note label P.p3 24,20 "Profile only"
+detail Bay
+  plan point A 40,10
+  plan point B 1440,10
+  section point C 10,650
+  section point D 10,2200
+  plan line width metal A B
+  section line height metal C D
+  bind opening width:B.x-A.x bottom:C.y top:D.y
+  use west Bead P at:A
+  use east Bead P at:B
+  use lower Bead P at:C
+  use upper Bead P at:D
+  section dim span lower.p3 upper.p3 -100
+```
+
+Each placement retains its material, curves and vertex order. The
+receiving view can refer to the placed vertices, as in the span above.
+The source dimensions, notes and other views remain on the part sheet.
+A placement stays local to that cut, like an inline part. It supplies
+no span, end treatment or corner joint. The [plain use instruction](#reusing-parts-and-lengths)
+still imports a length or the selected part's projections without an
+anchor. The receiving detail still controls the allowed views. A stair joint accepts plan and section. A ceiling group accepts section only.
+
+## Opening projections
+
+In muro 2.1.0 a `part` block in an opening with plan and section anchors
+can supply one profile. The effective width runs between the two bound
+plan stations. The bound sill and head set the height.
+
+```text
+  let width host.width
+  let base host.sill
+  plan point L 0,0
+  plan point R width,0
+  section point S 0,base
+  section point H 0,base+3350
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line axis metal L R
+  section line edge metal S H
+  part pane glass
+    section -16,base -8,base -8,H.y -16,H.y
+  plan dim span pane.p1 pane.p2 -80
+```
+
+For `w`, `h` and `sill`, the placement supplies each input before
+the asset. The usual height and sill defaults apply to missing values.
+`host.width` requires a written width. `host.height`, `host.sill` and
+`host.head` read the input height, bottom and their sum. These inputs
+are evaluated before `bind opening`. The binding sets the final opening,
+so a fixed dimension wins over either input. Differences from written
+dimensions produce [OPN14](../diagnostics/opn.md#opn14).
+
+When a dimension combines an opening input with `host.t` or `host.half`,
+the opening and its detail use the same wall thickness. A joint's
+`bind t` supplies it before the opening is evaluated. A competing
+boundary thickness remains an error.
+
+An imported part reads the receiving opening's inputs, including inputs
+used by a referenced vertex. Unselected parts supply no input requirements.
+Notes and dimensions can read the same inputs even when their endpoints
+depend on a projected part. The entry's version applies to all details,
+including those declared or imported before the version line.
+
+- A section profile spans the opening width. The plan cuts it at the
+  plan height above the level, normally 1200 mm. A cut outside the
+  opening omits the insertion from the general plan. The local drawing
+  keeps its own cut at 1200 mm or, if outside, at mid-height.
+- A plan profile spans the opening height. Its representative section
+  cuts the opening at mid-width. The [building section](../form/section.md#detail-replacement)
+  uses the crossing on the wall centre line, including on curved walls.
+  If the crossing moves across a profile end or a change of depth with
+  height, the building section retains the ordinary cut.
+- Immediately after the profile, `extend 120..480` limits the span to
+  local stations or heights in millimetres. Bounds accept length
+  expressions and must increase. Cuts include the start and exclude the end.
+  `extend local` keeps just the supplied view. Inline `plan part` and
+  `section part` stay local, as do ceiling and joint details.
+- The opposite cut uses each material interval separately. Curves use
+  the insertion chords. A dimension or note can reference the generated
+  rectangle vertices when the cut produces one interval. The first point
+  is the lower left, followed by the lower right, upper right and upper left.
+- The front shows the profile extent across the span. Identical generated
+  fronts of the same material share one outline. There is no depth sorting.
+  Explicit plan and section pairs retain their written views. An explicit
+  elevation supplies the span before the opening defaults. An explicit
+  range must agree with it.
+
 ## Parts and projections
 
 In the following grammar each instruction or projection occupies one line. The [path grammar](paths.md) supplies `Chain`. A projection belongs to the preceding `part` until the next instruction. Indentation inside a detail only separates its instructions from top-level declarations.
 
 ```text
-Part        = "part" Id Material Newline Projection { Newline Projection }
+Part        = "part" Id Material Newline Projection { Newline Projection } [ Newline Extent ]
 Projection  = View Chain
+Extent      = "extend" ( "local" | Length ".." Length )
 View        = "plan" | "section" | "elevation"
 Point       = Name | Id ".p" Index | Length "," Length
 Replacement = ( "plan" | "section" ) "replace" "wall" Vertex Vertex Vertex Vertex
@@ -50,7 +193,9 @@ Replacement = ( "plan" | "section" ) "replace" "wall" Vertex Vertex Vertex Verte
 Vertex      = Name | Id ".p" Index
 ```
 
-Use one material and at most one projection per view. A single-view part can also use the short form `View part Id Material Chain`. Separate single-view instructions have distinct identifiers. Repeating an identifier in two independent instructions is an error.
+An optional `extend` ends the block. It applies only to an [opening profile](#opening-projections) with a plan or section.
+
+Use one material and at most one projection per view. For a part confined to one view use `View part Id Material Chain`. Separate single-view instructions have distinct identifiers. Repeating an identifier in two independent instructions is an error.
 
 ```text
   let span 1200
@@ -116,18 +261,18 @@ Indent instructions one level. Within the detail, use ASCII letters, digits and 
 | `replace A B C D` | Identify two horizontal section edges, lower then upper, each from negative to positive wall face. |
 | `group ceiling` | After the opening, start the final group of ceiling points, lengths, section marks and the ceiling binding. |
 
-A path, dimension or note accepts a point name, a previously drawn vertex from its own view or a pair of expressions. Each `bind` takes its listed fields exactly once in any order. The width is a difference of two named x coordinates. The other fields each require a named y coordinate. Each of those names must appear directly on a path in its view. A dimension or note alone does not qualify. A detail requires at least one binding and accepts each kind once. An arc requires distinct non-collinear points. Zero-length straight segments, nonpositive widths, heights and ceiling heights are errors.
+A path, dimension or note accepts a point name, a previously drawn vertex from its own view or a pair of expressions. Each `bind` takes its listed fields exactly once in any order. The width is a difference of two named x coordinates. The other fields each require a named y coordinate. Each of those names must appear directly on a path in its view. A dimension or note alone does not qualify. An opening or ceiling detail accepts each binding once. A [standalone part](#standalone-parts) has no binding. An arc requires distinct non-collinear points. Zero-length straight segments, nonpositive widths, heights and ceiling heights are errors.
 
 ## Instances and output
 
-Declare or import the definition before a `window detail:A` or `door detail:A` instance. An [opening asset](asset.md#local-details-on-a-type-or-placement) can supply the detail or accompany an instance detail. Omit `w`, `h` and `sill` on the placement. A door requires a zero bottom. The opening retains its type, position and operation. Set `scope` and `insert` on the placement. Several instances may refer to one detail. To change the binding, scope or insertion in an override, remove and add the opening. A `space` resolves its `detail` after composition and cannot combine it with `h` or `ceiling:0`.
+Declare or import the definition before a `window detail:A` or `door detail:A` instance. An [opening asset](asset.md#local-details-on-a-type-or-placement) can supply the detail or accompany an instance detail. In muro 2.0.0 omit `w`, `h` and `sill` on a bound placement. In muro 2.1.0 these fields can supply [opening inputs](#opening-projections). A door requires a zero bottom. The opening retains its type, position and operation. Set `scope` and `insert` on the placement. Several instances may refer to one detail. To change the binding, scope or insertion in an override, remove and add the opening. A `space` resolves its `detail` after composition and cannot combine it with `h` or `ceiling:0`.
 
 ## Dimensions at each opening
 
-The opening still takes its width, sill and head from the point ordinates. Those values must be independent of the host. In other expressions, `host.t` is the actual wall thickness including its default, and `host.half` is half that value. The centre line is at plan y and section x equal to zero. With `match wall.faces A B`, the two plan vertices must have equal x and y coordinates of minus and plus half the thickness respectively. Use these same vertices on the dimension line. A two-view part also checks its own transverse interval.
+The opening still takes its width, sill and head from the point ordinates. In 2.0.0 those values must be independent of the host. In 2.1.0 they can use the opening inputs below. In other expressions, `host.t` is the actual wall thickness including its default, and `host.half` is half that value. The centre line is at plan y and section x equal to zero. With `match wall.faces A B`, the two plan vertices must have equal x and y coordinates of minus and plus half the thickness respectively. Use these same vertices on the dimension line. A two-view part also checks its own transverse interval.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4200
 grid Y 0 3600
 level L1 0 h:2800 slab:150
@@ -209,6 +354,159 @@ remain effective on every sheet.
 
 [Section output](../cli/section.md) with `--detail Bay --for One` draws the resolved views. Local paths add no solids. A plan cut only intersects openings at its cut height. Wall paths, floor steps and roof surfaces come from the building declarations. No rule infers fit between profiles or correspondence between unbound marks. The IFC exporter does not preserve these local drawings.
 
+## Host coordinates
+
+In muro 2.1.0 an unindented `attach` places a standalone part or a joint.
+Use `on` for the element that receives the detail and supplies its
+dimensions. Choose `at` according to which change should move the detail.
+A beam can use any of the three forms.
+
+| Basis | Example on the same beam | Effect of moving the beam start along its axis |
+|---|---|---|
+| Element | `attach clip Clip on:/girder at:800,50,20` | The clip stays 800 mm from the start. |
+| Grid | `attach clip Clip on:/girder at:X2,Y2` | The clip stays at the intersection of X2 and Y2. |
+| Contact | `attach clip Clip on:/girder at:L1/X2/Y2` | The clip stays at the column centre while the beam reaches it. |
+
+The [boundary](#wall-connections) and [stair](#stair-connections)
+forms keep their own stations.
+
+```text
+attach label Detail on:reference at:location [face:kind] [area:name]
+       [edge:N|E|S|W] [offset:along,left] [angle:degrees | to:point]
+       [count:N] [span:mm] [scope:plan|section|both|local]
+
+location = x,y,z | path,fraction,level | fraction,level
+         | grid,grid[,level] | reference
+point    = x,y | grid,grid
+```
+
+Write the options on one line. A label is unique among top-level
+placements. Use `drop attach label` before replacing one.
+Local y points left of local x in plan. Local z points up, including
+on a ceiling. The receiving height is sampled at each station. On a
+slope, x and y are horizontal distances. The profile stays vertical.
+
+| Host | Origin in plan and positive x direction | Zero height |
+|---|---|---|
+| Beam or strip foundation | Start of the centre line, towards its end | Underside |
+| Column or pad | Centre, along its width axis | Base |
+| Mat | First outline point, towards the second | Base |
+| Room, including a ramp | Lower corner of the combined range bounds in the room’s grid frame, along the lower edge. For ranges in different frames, use a grid position or a named area. A cell uses its first canonical edge. | Finished top at the station, or underside for a ceiling |
+| Named area | Start of its first perimeter edge, along that edge | Same as the selected room surface |
+| Roof | First edge of the outline, otherwise the first surface row or face in plan | Roof top |
+| Component without a selected face | Component centre, along its rotated width axis | Level |
+
+A cell starts at the first reference in canonical order and runs
+counterclockwise. An inferred roof without an outline, surface or face
+has no authored axis. A missing or ambiguous host is an error.
+A component's own placement stays independent. Only an explicit
+attachment to its area follows the component.
+
+For example, `attach clip Clip on:/girder at:800,50,20` places the
+origin 800 mm along the beam, 50 mm to the left and 20 mm above
+its underside. `angle` turns the detail counterclockwise from the
+host axis at that origin. Section x points left of the resulting
+axis. Section y is height from the origin. Elevation x follows the axis.
+Height readings such as `host.memberBase` and `match` use the origin as
+zero. A `bind` decision still sets a dimension relative to the level.
+
+### Grid positions
+
+A grid pair `at:X2,Y2` uses the receiving height in the table above.
+It requires `on`. A triple `at:X2,Y2,L1` uses the written level with
+any offset and can stand alone. With either spelling the initial axis
+is world +X, including on a rotated grid. A grid segment takes its
+direction from the endpoints. A grid station that misses its host fails.
+
+### Contacts between elements
+
+With `at:reference`, name a second, distinct element by its Form
+reference. The first element supplies the receiving height and any
+replacement target. A second room contributes its floor or platform,
+or its ceiling when selecting a ceiling. Component footprints alone
+supply no contact height.
+
+- A column or pad selects its centre. Two centres must coincide.
+  With a beam or strip the centre must lie on its axis. Two such axes
+  must cross once within both members. Use the first element's direction.
+- Otherwise use the midpoint of the shared straight edge in plan.
+  Collinear adjoining pieces form one edge. Use `edge:W` to select the
+  west side of the **second** element, including along a hole in the
+  first. The tangent keeps the second element on the left. For diagonal
+  edges the larger normal component selects the side, with Y winning a tie.
+  The selection must give exactly one edge. Either room may span several
+  grid frames because the common edge supplies the origin and direction.
+  Omit `edge` for point contacts.
+- A contact requires both footprints and touching or overlapping height
+  intervals at the selected station. An offset along a shared edge
+  moves this check along the edge and must stay within its ends.
+  For a point contact the check stays at the centre or crossing.
+  The final origin must still meet the first element. A contact takes
+  neither `to` nor `count`.
+
+For a contact or a path station, `offset:along,left` shifts the origin
+in millimetres along the initial direction and to its left **before**
+`angle` turns the detail. For example, `on:/girder at:L1/X2/Y2
+offset:800,0 angle:270` measures 800 mm from the column along the
+girder, then turns the detail clockwise by a quarter turn.
+A zero offset is equivalent to omitting it.
+
+### Segments, paths and host selection
+
+- A single station uses `at` as its origin. The section span is centred
+  there and defaults to 1 mm. It selects cuts, without stretching the paths.
+- With `to`, use the same coordinates as `at` for the second point,
+  without z. The endpoints define the axis, the origin is the midpoint
+  and the length supplies the span. Omit `angle` and `span`.
+- With `to` and `count` (2 through 10000), the first and last origins are
+  the endpoints. Intermediate origins divide the interval equally. Each
+  uses its own `span` and samples its own host.
+- To follow a [path](paths.md), write `at:/path,0.5,L1` for the
+  half-length station. Use `at:0.5,L1` with `on` and `area` for the
+  perimeter of a named region. The fraction ranges from 0 to 1.
+  Height uses the written level and any level offset. Local x follows the tangent. `angle:90` turns it to the left normal.
+  A count on an open path includes the starting station and the end.
+  A closed path or perimeter divides one circuit without duplicating
+  its start. This places rigid details at stations. It does not bend
+  the paths of a part between stations.
+- Without `on`, use local dimensions only. With `on`, use the room path
+  or the body's Form reference. A room selects a
+  floor or platform. Use `face` to select a body kind explicitly, including
+  `floor`, `platform`, `ceiling` or `ramp`. A room's `area` restricts
+  the station to the named region. A component area without `face`
+  supplies only the footprint dimensions.
+- Each origin must meet the selected surface. Different heights at the
+  same point require a more specific selection. A joint reads
+  `host.memberWidth` and `host.memberDepth` from the projected extents,
+  `host.memberBase` and `host.memberTop` at the origin, and the applicable
+  floor, ceiling or roof heights. Use `match` to check a dimension. At an unshifted level a room
+  can supply a `bind floor`, `bind ceiling` or `bind slab` decision.
+  A roof accepts `bind roof` and `bind roofT` under the same rules as
+  a wall attachment. Competing decisions are errors. A binding applies
+  once to the named owner, including for a repeated placement. Use `replace member` or the corresponding surface target
+  for an actual cut. An absent host or a replacement missing its target
+  is an error. A part overlapping remaining cut material produces a review
+  warning on the section sheet. This check only compares the selected cut.
+
+```muro
+muro 2.1.0
+grid X 0 4000
+grid Y 0 3000
+level L1 0 h:2700 slab:200
+space /L1/r X1..X2 Y1..Y2
+  area X1..X2 Y1..Y2 name:strip
+detail Trim joint
+  let z host.floor
+  section part trim metal -10,z 10,z 10,z+4 -10,z+4
+attach row Trim on:/L1/r face:floor area:strip at:400,800,0 to:3600,800 count:3 span:80 scope:section
+attach side Trim on:/L1/r at:600,1800,0 angle:90
+```
+
+The row places three strips at x = 400, 2000 and 3600 mm. Their tops
+are 4 mm above the floor. The second placement turns the axis 90 degrees.
+The Form references are `#row.1`, `#row.2`, `#row.3` and `#side`.
+Use a quoted reference such as `for:"#row.2"` in a drawing.
+
 ## Stair connections
 
 A [stair space](vertical-circulation.md#optional-stair-construction)
@@ -282,7 +580,7 @@ and y points into the room. In section x points into the room and y
 measures height from the level. Both systems start on the wall axis.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4800
 grid Y 0 3600
 level L1 100 h:3000 slab:200

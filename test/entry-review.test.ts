@@ -246,3 +246,38 @@ test("migration emits no patch for a rejected opening or a path outside the work
     assert.equal(readFileSync(join(dir,"main.muro"),"utf8"),src);
   }
 });
+
+test("MCP requires a readable shared header before writing the newer drawing edition",t=>{
+  const {dir,file}=project();
+  const target=join(dir,"frame.muro");
+  const frame=sheets.slice(sheets.indexOf("frame A"),sheets.indexOf("drawing P"));
+  const old="drawing 1.0.0\n"+frame;
+  const current="drawing 1.1.0\n"+frame;
+  const entry=sheets.replace(frame,"import ./frame.muro\n");
+  writeFileSync(file,entry.replace("1.0.0","1.1.0"));
+  const read=fs.readFileSync;
+  const denied=t.mock.method(fs,"readFileSync",(path:unknown,...rest:unknown[])=>{
+    if(path===target) throw Object.assign(Error("access denied"),{code:"EACCES"});
+    return Reflect.apply(read,fs,[path,...rest]);
+  });
+  syncBuiltinESMExports();
+  try{
+    for(const original of [old,current]){
+      writeFileSync(target,original);
+      const refused=writeLayer(file,"frame.muro",current+"# change\n",true);
+      assert.equal(refused.written,false);
+      assert.ok("parseError" in refused);
+      assert.match(refused.parseError,/EACCES.*verify.*header.*read access/);
+      assert.equal(read(target,"utf8"),original);
+    }
+    const compatible=old.replace("395,240","390,240");
+    assert.equal(writeLayer(file,"frame.muro",compatible,false).written,target);
+    assert.equal(read(target,"utf8"),compatible);
+  }finally{
+    denied.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.ok(checkDrawings(file).ok);
+  writeFileSync(file,entry);
+  assert.ok(checkDrawings(file).ok);
+});

@@ -106,7 +106,7 @@ export interface ModelDiff {
   gridSlopeY?: { from: number; to: number };
   frames?: { added: string[]; removed: string[]; changed: ChangedItem[] };
   axes?: { added: string[]; removed: string[]; changed: ChangedItem[] };
-  members?: Partial<Record<"roofs" | "beams" | "foundations" | "details" | "paths", { added: string[]; removed: string[]; changed: ChangedItem[] }>>;
+  members?: Partial<Record<"roofs" | "beams" | "foundations" | "details" | "paths" | "placements", { added: string[]; removed: string[]; changed: ChangedItem[] }>>;
   levels: { added: string[]; removed: string[]; changed: ChangedItem[] };
   assets: { added: string[]; removed: string[]; changed: ChangedItem[] };
   polygons: { added: string[]; removed: string[]; changed: ChangedItem[] };
@@ -415,6 +415,8 @@ function openingFields(mb: Model, oa: Opening, ob: Opening): FieldChange[] {
   sub("detail", oa.detail, ob.detail);
   sub("scope", oa.scope, ob.scope);
   sub("insert", oa.insert, ob.insert);
+  for (const key of ["w", "h", "sill"] as const)
+    sub("requested." + key, oa.requested?.[key], ob.requested?.[key]);
   sub("w", oa.w, ob.w);
   sub("h", oa.h, ob.h);
   sub("hinge", oa.hinge, ob.hinge);
@@ -525,7 +527,7 @@ export function semanticDiff(a: Model, b: Model): ModelDiff {
     columns: { added: [], removed: [], changed: [] },
   };
   // Compare written definitions only; a grid move is already reported by the grid diff.
-  for (const kind of ["roofs", "beams", "foundations", "details", "paths"] as const) {
+  for (const kind of ["roofs", "beams", "foundations", "details", "paths", "placements"] as const) {
     const oldMembers = [...(a[kind]?.values() ?? [])], newMembers = [...(b[kind]?.values() ?? [])];
     if (!oldMembers.length && !newMembers.length) continue;
     const left = new Map(oldMembers.map(m => [m.path, canonicalMemberDefinition(m)]));

@@ -4,7 +4,7 @@ The first test file owns the named observation. The last column selects an exist
 
 | ID | Required result | Source in docs | Test files | Existing test |
 | --- | --- | --- | --- | --- |
-| K01 | Both 2.0 headers keep their spelling. Only the version differs in a header edit. Named flights and local floor elevations give identical geometry. The JSON format stays koyu-canonical/2.0, the unit is mm and implicit building mode adds no mode field. | reference/muro/version.md | core-contract, release, conformance, flight-arrivals | - |
+| K01 | Both 2.0 headers keep their spelling. Only the version differs in a header edit. Named flights and local floor elevations give identical geometry. The JSON format is koyu-canonical/2.1, the unit is mm and implicit building mode adds no mode field. | reference/muro/version.md | core-contract, release, conformance, flight-arrivals | - |
 | K02 | A later override adds a zero-valued attribute and replaces a name. It keeps the layer order, equals direct input byte for byte and reports easting 1 to 0 and 0 to 1. | reference/muro/composition.md | core-contract, compose, composition, identity, core-meaning | - |
 | K03 | Editing either control by 100 normal to a 6 m cubic changes that step in both directions and adds 0.15 m² per floor. | reference/muro/paths.md | core-contract, curved-measurements, geometry-properties | - |
 | K04 | Editing an interior floor or ceiling point preserves all other knots in canonical data and in both profile differences. | reference/muro/paths.md | core-contract, surfaces | - |
@@ -20,7 +20,7 @@ The first test file owns the named observation. The last column selects an exist
 | K14 | A drawing title revision is distinct from a building edit in the CLI comparison and checking the set resolves the source. | reference/cli/sheet.md | entry-review, cli, drawing-file | the CLI checks a drawing set |
 | K15 | MCP resolves the selected elevation, curved location and detail host without sending unrelated model records. | reference/mcp/tools-read.md | mcp, entry-review | MCP resolves elevations |
 | K16 | Selected sheets have the same bytes and revision differences over MCP as through the drawing API. | reference/mcp/tools-read.md | mcp, entry-review | MCP drawings and sheet preserve |
-| K17 | An invalid composed replacement preserves the previous layer, including on final rename failure. | reference/mcp/tools-write.md | mcp, entry-review | MCP preflights drawing imports |
+| K17 | An invalid composed replacement preserves the previous layer, including on final rename failure. A shared frame keeps its valid earlier header when only one entry upgrades. A valid replacement can repair a malformed header. An unreadable frame blocks a 1.1.0 replacement and allows a checked 1.0.0 replacement. | reference/mcp/tools-write.md | mcp, entry-review | MCP preflights drawing imports |
 | K18 | EOF drains the final unterminated request and each preceding large reply exactly once. | reference/mcp/protocol.md | mcp | MCP drains multiple |
 | K19 | Plan and vertical SVG tools apply the requested locale, scale and opening selection consistently with CLI output. | reference/mcp/tools-read.md | mcp, cli | MCP SVG tools match |
 | K20 | The Form entry exposes the approved body reader with its published exports. Browser modules introduce no runtime package dependency. | reference/api/index.md | public-api-subpaths, public-api, package-surface | src/form.ts: the declared contract |

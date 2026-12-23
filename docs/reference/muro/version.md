@@ -6,16 +6,16 @@ mode: reference
 # muro — the version line
 
 ```muro-part
-muro 2.0.0
+muro 2.1.0
 ```
 
 **One line declaring which version of the semantics this file is read under.** These are the accepted versions, and the order is the order of old to new.
 
 ```text
-0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9   2.0   2.0.0
+0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9   2.0   2.0.0   2.1.0
 ```
 
-Write `muro 2.0.0` for a new building. The earlier `muro 2.0` spelling has the same building semantics. Canonical JSON records the exact declaration. Changing only the header changes only the version field in the [model difference](../cli/diff.md). Both spellings accept [named flights](vertical-circulation.md#named-flights-and-landings) and derive the same stair rise, riser count and floor openings from the finished floors. A missing patch compares as zero for ordering. Only listed spellings are accepted.
+Write `muro 2.1.0` to use [opening projections](detail.md#opening-projections) and [standalone parts](detail.md#standalone-parts) with placement at named points in details and joints. `muro 2.0.0` keeps its explicit projections. The earlier `muro 2.0` spelling has the same building semantics. Canonical JSON records the exact declaration. Changing only the header changes only the version field in the [model difference](../cli/diff.md). Both spellings accept [named flights](vertical-circulation.md#named-flights-and-landings) and derive the same stair rise, riser count and floor openings from the finished floors. A missing patch compares as zero for ordering. Only listed spellings are accepted.
 
 **Omitted, the file is read as `1.1` — and always will be.** The reading of an undeclared file is frozen; it does not follow the newest version.
 
@@ -24,6 +24,15 @@ That is a promise about the future, so it is worth saying plainly: **a file with
 It used to follow the newest, which meant an undeclared file was re-read under new semantics every time the tool moved, silently — nothing reports the absence of a declaration. The 1.0 → 1.1 move stopped reading `exterior` out of the type position, and undeclared files written in the old dialect lost their outside spaces without a word. Freezing removes that rather than warning about it.
 
 The cost is the same statement from the other side: **an undeclared file never gets new notation.** Write the line to move forward.
+
+## Migrating a building from 2.0.0 to 2.1.0
+
+Keep the existing header to retain explicit projections. Before changing
+it, review opening parts that have only one profile. Add `extend local`
+to keep a part in its original view. Check any supplied opening dimensions
+against the bound dimensions. A mismatch reports [OPN14](../diagnostics/opn.md#opn14).
+Review the placed sections with `sheet --check`. The building migration
+alone does not require changing the [drawing version](../drawing.md).
 
 ## Migrating a building from 1.9 to 2.0.0
 
@@ -79,9 +88,9 @@ Exactly two tokens: the word and the version.
 | Written | Result |
 |---|---|
 | `muro 1.2` | accepted |
-| `muro` | `muro takes a version: muro 2.0.0` |
+| `muro` | `muro takes a version: muro 2.1.0` |
 | `muro 1.2 latest` | `Extra tokens on the muro version declaration: latest` |
-| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0)` |
+| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)` |
 
 **It is declared in the base layer only, and only once.**
 

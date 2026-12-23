@@ -77,7 +77,7 @@ It is neither overridable nor removable, and the tension there is real: which wa
 ## In full
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name 方位の最小例
 unit mm
 grid X 0 3600 7200

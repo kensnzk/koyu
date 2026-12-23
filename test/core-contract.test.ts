@@ -24,9 +24,9 @@ function checked(text:string) {
 function record(source:string) { return JSON.parse(toCanonical(checked(source))); }
 
 test("K01 independent model and canonical versions preserve the written header", () => {
-  for (const version of ["2.0.0","2.0"]) {
+  for (const version of ["2.1.0","2.0.0","2.0"]) {
     const {muro,format,unit,mode} = record(curved.replace("2.0.0",version));
-    assert.deepEqual({muro,format,unit,mode},{muro:version,format:"koyu-canonical/2.0",unit:"mm",mode:undefined});
+    assert.deepEqual({muro,format,unit,mode},{muro:version,format:"koyu-canonical/2.1",unit:"mm",mode:undefined});
   }
   const full = checked(stairs);
   const short = checked(stairs.replace("muro 2.0.0", "muro 2.0"));
@@ -220,4 +220,25 @@ test("K35 CLI runs gives the authored flight name and the correct going and rise
   assert.equal(p.status,0,p.stderr);
   assert.deepEqual(p.stdout.trim().split("\t"),["L1→L2","stair","s","rise 2600mm","path",
     "F 13 risers of 200mm, tread 300mm","going 3600mm","/L1/s"]);
+});
+
+test("K01 the CLI and MCP identify placements and requested dimensions as canonical 2.1",()=>{
+  const files=["detail-grid","diagnostic-opn14"].map(name=>"conformance/cases/"+name+"/main.muro");
+  const input=files.map((file,id)=>JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",
+    params:{name:"canonical_json",arguments:{file}}})).join("\n");
+  const mcp=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8",timeout:30000});
+  assert.equal(mcp.status,0,mcp.stderr);
+  const messages=mcp.stdout.trimEnd().split("\n").map(s=>JSON.parse(s));
+  assert.deepEqual(messages.map(m=>m.id),[0,1]);
+  const docs=files.map((file,id)=>{
+    const cli=spawnSync(process.execPath,["--import","tsx","src/cli.ts","json",file],{encoding:"utf8"});
+    assert.equal(cli.status,0,cli.stderr);
+    const doc=JSON.parse(cli.stdout);
+    assert.equal(doc.format,"koyu-canonical/2.1");
+    assert.deepEqual(JSON.parse(messages[id].result.content[0].text),doc);
+    return doc;
+  });
+  assert.deepEqual(docs[0].placements.side,{detail:"Trim",at:"X1+600,Y1+1800,L1",on:"/L1/r",angle:"90"});
+  const opening=docs[1].boundaries[0].openings[0];
+  assert.deepEqual([opening.requested,opening.h],[{w:1600,h:1900},1600]);
 });

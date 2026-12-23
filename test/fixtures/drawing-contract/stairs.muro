@@ -1,4 +1,4 @@
-drawing 1.0.0
+drawings 1
 source ../../../conformance/cases/stair-path/main.muro
 import ./frames.muro
 drawing Plan A3 Stairs

@@ -45,6 +45,7 @@ import {
   isNamespaced,
   openingStyleOwner,
 } from "./vocabulary.js";
+import { openingProjection } from "./detail.js";
 import { hasCeiling } from "./fabric.js";
 import { formBodies } from "./bodies.js";
 import { plane } from "./plenum.js";
@@ -115,6 +116,7 @@ export const DIAGNOSTIC_CODES = {
   OPN10: "error", // curtain-wall panel layout is not applicable or not a whole count
   OPN11: "error", // An explicit vertical interval exceeds its host wall.
   OPN12: "error", // A detail is inconsistent at this opening.
+  OPN14: "warning", // A more specific opening dimension overrides another written value.
   OPN13: "error", // An opening intersects a floor or ceiling finish.
   CMP01: "error", // component asset declaration or area reference cannot be resolved
   CMP02: "error", // transformed component footprint extends outside its host area
@@ -386,7 +388,7 @@ function checkSurfaces(ctx: Ctx): void {
   );
   const exposed = new Set(rooms.map((s) => s.path));
   const host =
-    model.boundaries.find(b=>b.attachments?.length) ??
+    model.placements?.[0] ?? model.boundaries.find(b=>b.attachments?.length) ??
     model.boundaries.find(
       (b) =>
         b.route ||
@@ -406,6 +408,19 @@ function checkSurfaces(ctx: Ctx): void {
     for (const o of form.openings) {
       const boundary = raw[o.boundary]!;
       const written = canonicalOpeningOrder(boundary)[o.index]!;
+      if (model.version===openingProjection.version && written.insert && boundary.limits) {
+        const d=form.detailInstances?.find(q=>q.ref===o.ref);
+        const wall=form.boundaries.find(q=>q.ref===d?.boundaryRef)?.material;
+        if(d?.replace && d.opening && wall) {
+          const base=o.z0-d.opening.sill;
+          for(const [side,z,limit] of [["bottom",base+d.replace[0].y,wall.z0],
+              ["top",base+d.replace[2].y,wall.z1]] as const) {
+            if(boundary.limits[side] && (side==="bottom" ? limit-z : z-limit)>EPS)
+              emit("OPN12",o.ref+" "+d.name+" section seam at "+z+" mm exceeds wall "+side+" at "+limit+" mm",
+                {line:written.line,file:boundary.file,path:[o.a,o.b]});
+          }
+        }
+      }
       for (const ref of [o.a, o.b]) {
         if (!exposed.has(ref) && !(o.kind === "door" && written.attrs.sill != null)) continue;
         const { floor, ceiling } = finish(o, ref);
@@ -1304,7 +1319,9 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
       });
     }
     if (o.detail) {
-      const opening = model.details?.get(o.detail)?.bindings.opening;
+      const decl = model.details?.get(o.detail);
+      const [sill,head] = openingInterval(model,o);
+      const opening = decl?.projectOpenings ? {sill,head} : decl?.bindings.opening;
       const level = boundaryRoom(model, b)?.level;
       const pitch = level && levelPitch(model, level, ctx.levels);
       if (!opening || !pitch || b.kind !== "wall" || b.air || opening.sill < 0 || opening.head > pitch) {
@@ -1314,6 +1331,22 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
       } else {
         try {
           openingDetail(model, b, o, pitch);
+          if (decl?.projectOpenings) {
+            const asset = o.ref ? model.assets.get(o.ref) : undefined;
+            for (const key of ["w","h","sill"] as const) {
+              const final = key === "sill" ? sill : o[key];
+              const request = o.requested?.[key];
+              const type = asset?.attrs[key];
+              if ((request !== undefined && request !== final) || (type !== undefined && type !== final)) {
+                const inputs = [type !== undefined ? "type " + type : "", request !== undefined ? "placement " + request : ""];
+                emit("OPN14", (o.attrs.name ?? o.kind) + " resolves " + key + " to " + final + " mm in " +
+                  o.detail + " (" + inputs.filter(Boolean).join(", ") + ")", {
+                    line:o.line,file:b.file,path:[b.a,b.b],related:[loc(decl.line,decl.file),
+                      ...(asset && type !== undefined ? [loc(asset.line,asset.file)] : [])],
+                  });
+              }
+            }
+          }
         } catch (e) {
           if (!(e instanceof SourceError)) throw e;
           emit("OPN12", e.raw, { line: o.line, file: b.file, path: [b.a, b.b] });

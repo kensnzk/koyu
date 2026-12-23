@@ -49,7 +49,7 @@ Whether it can be placed is decided in the same order as for an opening — take
 They replace the boundary's `spec` for that stretch alone.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name 分節の書き方
 unit mm
 

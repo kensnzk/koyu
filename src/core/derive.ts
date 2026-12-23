@@ -54,6 +54,7 @@ import {
   isNewerVersion, usesMuro2,
 } from "./model.js";
 import { finishStairs } from "./stair-placements.js";
+import { placeDetails } from "./placed-details.js";
 import { applyJointPlans, jointModel, resolveJoints, type JointInstance } from "./joints.js";
 import { resolveDetail, resolveInstance, type DetailInstance, type FormDetail } from "./detail.js";
 import { memberPlanEntities } from "./member-plans.js";
@@ -102,10 +103,17 @@ export const OPENING_HEAD = 2000;
 /** 扉以外の開口の高さの既定 mm (開口の `h:` で上書き) */
 export const OPENING_H = 1200;
 
-/** Use the host level as zero when comparing placements across language versions. */
+/** Read only inputs available before the detail binding. */
+export function openingInput(input: Record<string, unknown>, kind: Opening["kind"]) {
+  const height = Number(input.h ?? (kind === "door" ? OPENING_HEAD : OPENING_H));
+  const sill = Number(input.sill ?? (kind === "door" ? 0 : OPENING_HEAD - height));
+  return {width: input.w === undefined ? undefined : Number(input.w), height, sill, head:sill+height};
+}
+
 export function openingInterval(model: Model, opening: Opening, level = 0): [number, number] {
-  const binding = opening.detail ? model.details!.get(opening.detail)!.bindings.opening : undefined;
-  if (binding) return [level + binding.sill, level + binding.head];
+  const decl = opening.detail ? model.details!.get(opening.detail) : undefined;
+  const binding = decl?.bindings.opening;
+  if (binding && !decl?.readsOpening) return [level + binding.sill, level + binding.head];
   const door = opening.kind === "door";
   const height = opening.h ?? (door ? OPENING_HEAD : OPENING_H);
   if (usesMuro2(model) && typeof opening.attrs.sill === "number") {
@@ -452,9 +460,24 @@ export function boundaryRoom(model: Model, b: Boundary): Space | undefined {
   return sa ?? sb;
 }
 
+// Parsing resolves opening dimensions before jointModel builds its private
+// view. Read an unambiguous bind here without making it a written boundary
+// attribute. jointModel still checks ownership, scope and conflicts.
+export function wallThickness(model: Model, b: Boundary): number {
+  if (b.t !== undefined) return b.t;
+  let bound: number | undefined;
+  for (const a of b.attachments ?? []) {
+    const t = model.details?.get(a.detail)?.bindings.decisions?.t;
+    if (t === undefined) continue;
+    if (bound !== undefined || a.scope === "local" || !(t > 0)) return WALL_T;
+    bound = t;
+  }
+  return bound ?? WALL_T;
+}
+
 /** Use the same room and wall as the body builder. The opening may be
  * on either side of a boundary written in either order. */
-export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: number) {
+export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: number, cut = CUT_HEIGHT) {
   const decl = model.details!.get(o.detail!)!;
   const room = boundaryRoom(model, b)!;
   const scope = o.scope ?? (decl.mixed ? "both" : "opening");
@@ -464,7 +487,10 @@ export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: numb
       throw new SourceError(o.line, "The detail needs a constant ceiling at this opening", b.file);
     const ceilingTop = scope === "both" && hasCeiling(room, isSemiOutdoor(model, room)) ? heff(model, room) : undefined;
     const ceiling = ceilingTop === undefined ? undefined : ceilingTop - CEILING_T;
-    const host = { thickness: b.t ?? WALL_T, scope, ...(ceiling !== undefined ? { ceiling } : {}) } as const;
+    const inputs = decl.readsOpening ? { cut, input: openingInput({
+      ...(o.ref ? model.assets.get(o.ref)?.attrs : {}), ...o.requested
+    },o.kind) } : decl.projectOpenings && cut !== CUT_HEIGHT ? {cut} : {};
+    const host = { ...inputs, thickness: wallThickness(model, b), scope, ...(ceiling !== undefined ? { ceiling } : {}) } as const;
     const detail = resolveInstance(decl, host, pitch, insert !== undefined);
     return { ...detail, room: room.path, host, insert } as const;
   } catch (e) {
@@ -796,7 +822,7 @@ export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
     }
 
     const bands = canonicalSegOrder(b).map(g => ({ g, p: placeBand(model, b, g, "seg", wallSegs) }));
-    const t = b.air ? Math.min(b.t ?? RAIL_T, RAIL_T_MAX) : (b.t ?? WALL_T);
+    const t = b.air ? Math.min(b.t ?? RAIL_T, RAIL_T_MAX) : wallThickness(model, b);
     let top: number | undefined;
     if (z0 !== undefined) {
       if (b.air) {
@@ -824,7 +850,7 @@ export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
         if (p.o.detail && pitch !== undefined && b.kind === "wall" && !b.air) {
           // A file move may change diagnostics, never the geometry or its serialization.
           instances.push(Object.defineProperty({
-            ...openingDetail(model, b, p.o, pitch), ref: openingRef, boundaryRef: ref,
+            ...openingDetail(model, b, p.o, pitch, cut), ref: openingRef, boundaryRef: ref,
             ...(typeof name === "string" ? { label: name } : {}),
           }, "source", {value:srcRef(p.o.line,b.file)}));
         }
@@ -952,6 +978,7 @@ export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
   else if(usesMuro2(model)) flatStairArrivals(model,derived,orderedBoundaries);
   resolveJoints(model,derived,orderedBoundaries);
   finishStairs(model,derived);
+  placeDetails(model,derived);
   return derived;
 }
 

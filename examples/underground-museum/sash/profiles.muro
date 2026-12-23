@@ -1,0 +1,22 @@
+# All coordinates are relative to the glass edge on the opening axis.
+# x is depth toward the gallery. y points into the clear opening.
+detail GlazingBead
+  let t 3
+  let lip -15
+  section part profile metal 24,-8 24,20 60,20 60,-8 60-t,-8 60-t,20-t 24+t,20-t 24+t,-5 40,-5 40,lip 37,lip 37,-8
+  section dim depth profile.p2 profile.p3 10
+  section dim height profile.p2 24,lip -12
+  section dim leg profile.p3 profile.p4 11
+  section dim hook profile.p9 profile.p10 12
+  section dim thickness profile.p4 profile.p5 12
+  section note face profile.p7 10,9 "Metal, t = {t} mm"
+  section note catch profile.p10 11,-27 "Retaining lip"
+
+detail InnerRail
+  let t 3
+  section part profile metal 24,-60 24,-8 35,-8 35,-8-t 24+t,-8-t 24+t,-60+t 60-t,-60+t 60-t,-8-t 43,-8-t 43,-8 60,-8 60,-60
+  section dim depth profile.p1 profile.p12 -10
+  section dim height profile.p1 profile.p2 12
+  section dim slot profile.p3 profile.p10 10
+  section dim wall profile.p3 profile.p4 37
+  section note face profile.p7 74,-37 "Metal, t = {t} mm"

@@ -1,4 +1,4 @@
-muro 2.0.0
+muro 2.1.0
 name Underground Museum
 unit mm
 
@@ -25,3 +25,4 @@ import ./east.muro
 import ./wing.muro
 import ./roofs.muro
 import ./structure.muro
+import ./connections.muro

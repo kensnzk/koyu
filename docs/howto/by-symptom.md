@@ -81,6 +81,7 @@ The exit code stays 0 unless you pass `--strict`. **Some of these mean nothing g
 | `A space shares its path with a zone` | Both a space and a zone occupy the same path | Settle on one of them | [ZON02](../reference/diagnostics/zon.md) |
 | `A door on a vertical boundary is not interpreted` | An opening written on a stair, shaft or void boundary. It has no effect on passage | Delete it. Passage is carried by the vertical boundary itself | [VRT05](../reference/diagnostics/vrt.md#vrt05) |
 | `A door on an open boundary has no effect on passage` | `type:open` is already passable | Delete the opening, or make the boundary a `wall` again | [OPN03](../reference/diagnostics/opn.md#opn03) |
+| `resolves h to` | A detail sets a different opening height | Compare the type and placement with the two bound heights | [OPN14](../reference/diagnostics/opn.md#opn14) |
 | `cuts nothing` | The drawn line matches the default adjacency line, or falls outside the allocation | Redraw it, or delete it | [LIN03](../reference/diagnostics/lin.md) |
 | `The area spills outside the region of` | An `area` runs past its parent space | Shrink its extent → [Counted and uncounted divisions](uncounted-divisions.md) | [SEG02](../reference/diagnostics/seg.md) |
 | No column stands for a column declaration | There is no floor at that grid crossing, or the space is semi-outdoor with no floor above | Revisit the declared grid lines, or the extent with a floor | [COL01](../reference/diagnostics/col.md) |

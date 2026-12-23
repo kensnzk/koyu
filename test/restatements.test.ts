@@ -471,3 +471,14 @@ test("governed prose does not restate changing ledger sizes", () => {
   }
   assert.deepEqual(found, [], `write the ledger link instead of its changing size:\n  ${found.join("\n  ")}`);
 });
+
+test("the symptom guide groups linked diagnostics by their actual severity",()=>{
+  const guide=readFileSync(join(root,"docs/howto/by-symptom.md"),"utf8");
+  for(const [heading,severity] of [["check stops with an error","error"],["check emits warnings only","warning"]] as const){
+    const section=guide.split(/^## /m).find(s=>s.split("\n")[0]!.endsWith(heading));
+    assert.ok(section,heading);
+    const codes=[...section.matchAll(/\[([A-Z]{3}\d{2})\]\(/g)].map(m=>m[1]!);
+    assert.ok(codes.length>0);
+    for(const code of codes) assert.equal(DIAGNOSTIC_CODES[code as keyof typeof DIAGNOSTIC_CODES],severity,code);
+  }
+});

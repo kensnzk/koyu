@@ -2,7 +2,7 @@
   "Drawing set": {
     "prefix": "drawing-set",
     "body": [
-      "drawing 1.0.0",
+      "drawing 1.1.0",
       "source ${1:./main.muro}",
       "language ${2|en,ja|}",
       "frame A3 420,297",

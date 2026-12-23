@@ -66,6 +66,7 @@ export const MURO_SUPPORT: readonly { muro: string; since: string; until: string
   { muro: "1.9", since: "0.33.0", until: null },
   { muro: "2.0", since: "0.35.0", until: null },
   { muro: "2.0.0", since: "0.35.0", until: null },
+  { muro: "2.1.0", since: "0.36.0", until: null },
 ];
 
 /** The word a version line is written with from 1.2 on. */
@@ -92,7 +93,7 @@ export const LAST_KOYU_SPELLED_VERSION = "1.1";
  * `since` column is written in this vocabulary, and every surface that answers "which muro
  * does this build speak" needs both halves at once.
  */
-export const KOYU_VERSION = "0.35.0";
+export const KOYU_VERSION = "0.36.0";
 
 /**
  * Whether `a` names a later language version than `b`.
@@ -112,7 +113,7 @@ export function isNewerVersion(a: string, b: string): boolean {
   return (major || minor || Number(pa[3] ?? 0) - Number(pb[3] ?? 0)) > 0;
 }
 
-/** Both accepted spellings of the 2.0 language share all building semantics. */
+/** The common building rules introduced in 2.0 also apply to 2.1.0. */
 export function usesMuro2(model: Pick<Model, "version">): boolean {
   return isNewerVersion(model.version, "1.9");
 }
@@ -221,8 +222,8 @@ export const DEFAULT_LANGUAGE_VERSION = "1.1";
 /**
  * The canonical spelling version is independent of the language and package versions.
  * A format bump changes every document's bytes, including unchanged older sources.
- * The optional `mode` key is gated by an explicit Muro 1.6 declaration and spatial opt-in;
- * it keeps format 2.0 so building documents retain their existing canonical bytes.
+ * Format 2.1 adds the placements map and requested opening dimensions.
+ * The optional mode key still requires an explicit spatial opt-in.
  * Consumers must understand the declared language and mode before interpreting a document.
  *
  * The format keeps the name `koyu` because it is the implementation's output spelling — the
@@ -235,7 +236,7 @@ export const DEFAULT_LANGUAGE_VERSION = "1.1";
  * found no language version in it, which is the silent misread the format version exists to
  * prevent.
  */
-export const CANONICAL_FORMAT = "koyu-canonical/2.0";
+export const CANONICAL_FORMAT = "koyu-canonical/2.1";
 
 /** 方位。edge指定は「最初に書いた空間」の矩形から見た辺。N=+Y, S=-Y, E=+X, W=-X */
 export type Edge = "N" | "E" | "S" | "W";
@@ -578,6 +579,8 @@ export type BoundaryKind = "wall" | "open" | "stair" | "shaft" | "void";
 interface WallGap { end: "start" | "end"; mm: number }
 
 export interface Opening {
+  /** Written dimensions before the detail resolves the placement. */
+  requested?: Partial<Record<"w" | "h" | "sill", number>>;
   detail?: string;
   scope?: "opening" | "both";
   insert?: "left" | "right";
@@ -730,7 +733,11 @@ export interface RoofDecl {
 }
 
 export type Curve = import("./chain.js").Chain<string> & { path: string; line: number; file?: string };
+export type Placement = import("./row-fields.js").Fields<"attach"> & {
+  path: string; detail: string; line: number; file?: string;
+};
 export interface Model {
+  placements?: Placement[];
   /** A geometric failure reported by the surface check after composition. */
   curveIssue?: SourceError;
   paths?: Curve[];
@@ -1494,6 +1501,7 @@ export function bandPosition(b: Opening | Seg): number | string {
 export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
   return {
     kind: o.kind,
+    ...(o.requested ? { requested: sortObj(o.requested) } : {}),
     ...(o.ref ? { ref: o.ref } : {}),
     ...(o.detail ? { detail: o.detail } : {}),
     w: o.w,
@@ -1641,11 +1649,14 @@ export function normalizeRegionOrder(model: Model): void {
 }
 
 /** Source facts shared by canonical JSON and the semantic diff. */
-export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl | DetailDecl | Curve): Record<string, unknown> {
+export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl | DetailDecl | Curve | Placement): Record<string, unknown> {
   if ("steps" in member) return {start:member.start,steps:member.steps};
   if ("rows" in member) return { ...(member.joint ? {joint:true} : {}), rows: member.rows.map(({tokens}) =>
     tokens[0]==="bind" && tokens[1]==="opening"
-      ? [...tokens.slice(0,2), ...tokens.slice(2).sort(compareCanonical)] : tokens) };
+      ? [...tokens.slice(0,2), ...tokens.slice(2).sort(compareCanonical)]
+      : tokens[0]==="use" && tokens.length>4
+        ? [...tokens.slice(0,4), ...tokens.slice(4).map(t=>t.startsWith("angle:") ?
+          "angle:" + (Number(t.slice(6))%360) : t).sort(compareCanonical)] : tokens) };
   if ("faces" in member) {
     return {
       level: member.level, type: member.type, eaveZ: member.eaveZ, highZ: member.highZ,
@@ -1768,6 +1779,9 @@ export function toCanonical(model: Model): string {
     ),
     ...(model.roofs?.length ? {
       roofs: sortObj(Object.fromEntries(model.roofs.map(roof => [roof.path, canonicalMemberDefinition(roof)]))),
+    } : {}),
+    ...(model.placements?.length ? {
+      placements: sortObj(Object.fromEntries(model.placements.map(p => [p.path, canonicalMemberDefinition(p)]))),
     } : {}),
     ...(model.details?.size ? {
       details: sortObj(Object.fromEntries([...model.details].map(([id, d]) => [id, canonicalMemberDefinition(d)]))),

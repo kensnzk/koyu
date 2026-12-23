@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md"],
+  "why": "A repeated attachment includes both endpoints. Its section spans stay independent. A separate station turns the axis one quarter turn."
+}

@@ -109,9 +109,13 @@ function pieceOutline(space: Space, others: Pt[][]): Segment[] {
 
 /** Shared faces follow the derived pieces, including oblique edges of a grid cell. */
 function sharedFromPieces(a: Space, b: Space): Segment[] {
-  const A = regionOf(a), B = regionOf(b);
+  return sharedEdges(regionOf(a),regionOf(b),hasPolygonAllocation(a) || hasPolygonAllocation(b));
+}
+
+/** A shared edge faces out of the first ring set, including along a hole. */
+export function sharedEdges(A:Pt[][],B:Pt[][],diagonals=true):Segment[] {
   const eb = B.flatMap(polyEdges);
-  const out = hasPolygonAllocation(a) || hasPolygonAllocation(b) ? sharedCellEdges(A, B) : [];
+  const out = diagonals ? sharedCellEdges(A, B) : [];
   for (const ea of A.flatMap(polyEdges)) {
     for (const o of eb) {
       if (o.edge !== FACING[ea.edge]) continue;

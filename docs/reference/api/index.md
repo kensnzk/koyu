@@ -245,8 +245,10 @@ operation can be an entry path or a loaded `DrawingSet`.
 - `listDrawings(input)` returns the source path, file list, language,
   sheet IDs, paper sizes, resolved fields, targets and options.
 - `checkDrawings(input)` returns the [inspection report](../cli/sheet.md#inspect-without-writing).
-- `renderDrawings(input, id?)` returns a `Map<string,string>` from printed
+- `renderDrawings(input, id?, onWarning?)` returns a `Map<string,string>` from printed
   page number to self-contained SVG. `drawingFile` is an alias for the same function.
+  The optional callback receives each [opening section warning](../form/section.md#detail-replacement)
+  with its drawing number. Pass `undefined` for the ID to include all drawings.
   `sheetPdf(pages)` returns a Buffer with the [PDF prerequisites](../cli/sheet.md#print-pdf).
 - `diffDrawings(before, after)` returns `buildingChanged` (canonical data),
   `sourceChanged` (path), `settings` (changed sheet declarations, resolved
@@ -296,6 +298,10 @@ const entrance = drawings.sectionSheet({
   axis: "X", at: 43200, openingDetails: opening => opening.asset === "Pair"
 });
 ```
+
+On building sections, `sectionSheet` and `svgSection` accept the same
+[`onWarning(message, clip)` option](../form/section.md#detail-replacement)
+as `sectionForm`.
 
 Selection precedes clipping on that sheet. Unselected openings retain
 their bound dimensions and ordinary wall and finish geometry. An opening

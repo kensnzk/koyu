@@ -23,12 +23,12 @@ Boundaries may name spaces declared later.
 ## The version line
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 ```
 
 Optional. If you write it, it goes in the ENTRY layer only, exactly once — never
-in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0.
-Write `muro 2.0.0`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
+in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0 2.1.0.
+Write `muro 2.1.0`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
 and earlier. A file with no version line is read as 1.1 and stays there.
 
 ## grid — the reference lines
@@ -196,7 +196,7 @@ In muro 2.0.0 a later, stronger `over asset` updates existing door and
 window references. Write a value on the opening to keep it independent
 of future type changes.
 
-In muro 2.0.0 a `detail` can supply an opening’s width and elevations or a space’s ceiling height. Declare it before its instances. Set `detail:Name` on a door or window type or on its placement. Keep the type reference when adding a local detail. Match any type dimensions and omit `w`, `h` and `sill` on the placement. Set `scope` and `insert` there only. A space with a ceiling binding omits `h`. Write `section point S 0,600` for a sill and refer to `S.y` in `bind opening`. Read `host.half` for opposite wall faces. Use `scope:opening` to exclude the final `group ceiling` or `scope:both` to check its height. Declare a shared part with `part Id Material` and consecutive `plan` and `section` paths. Match plan y and section x extents. Add an `elevation` projection for the front, matching plan x and section y. A front alone can bind width, bottom and top from elevation points. Use `Id.p1` for the first vertex in that view. Use `plan replace wall` for two transverse edges and `section replace wall` for two horizontal edges. Use `section replace floor` or `section replace ceiling` with two finish vertices for the host slab. A bound ceiling is its underside. Activate the selected views with `insert:left` or `insert:right`. Use `section --detail Name --for OpeningName` for the instance and `section --at` for the building cut.
+In muro 2.0.0 a `detail` can supply an opening’s width and elevations or a space’s ceiling height. Declare it before its instances. Set `detail:Name` on a door or window type or on its placement. Keep the type reference when adding a local detail. In muro 2.0 and 2.0.0 match any type dimensions and omit `w`, `h` and `sill` on the placement. In muro 2.1.0 the placement can supply these inputs before the type. The binding sets the final dimensions. Set `scope` and `insert` there only. A space with a ceiling binding omits `h`. Write `section point S 0,600` for a sill and refer to `S.y` in `bind opening`. Read `host.half` for opposite wall faces. Use `scope:opening` to exclude the final `group ceiling` or `scope:both` to check its height. Declare a shared part with `part Id Material` and consecutive `plan` and `section` paths. Match plan y and section x extents. Add an `elevation` projection for the front, matching plan x and section y. A front alone can bind width, bottom and top from elevation points. Use `Id.p1` for the first vertex in that view. Use `plan replace wall` for two transverse edges and `section replace wall` for two horizontal edges. Use `section replace floor` or `section replace ceiling` with two finish vertices for the host slab. A bound ceiling is its underside. Activate the selected views with `insert:left` or `insert:right`. Use `section --detail Name --for OpeningName` for the instance and `section --at` for the building cut.
 
 ### Curves and joints
 
@@ -314,7 +314,7 @@ zone above it supplies the value.
 
 ```muro-part
 # main.muro — the entry
-muro 2.0.0
+muro 2.1.0
 name Corner building
 unit mm
 grid X 0 6400 12800
@@ -366,4 +366,10 @@ Only then does `koyu site` have coverage and floor-area ratio to report. If the
 brief does not turn on the site, leave all of this out — the building alone
 checks green.
 
-For muro 2.0.0 use the same path sequence in building paths and detail marks. Start with a point, then append a point for a straight segment, `arc via end` or `cubic c1 c2 end`. A building cubic starts and ends on grid intersections. Enter controls in local millimetres along the chord and to its left. Use `line /path` on the matching boundary. The chord can be vertical or diagonal in plan. A roof accepts rows of `surface` points in a rectangular bicubic control net. See the paths and roof references for supported combinations. Inside a detail use `bind opening width:R.x-L.x bottom:S.y top:H.y`, `bind ceiling height:C.y` or `match wall.faces A B` with earlier points. A host ceiling read needs no ceiling binding. Omit an explicit sill on a bound window. On an ordinary window or door in muro 2.0.0 the sill sets the opening bottom. The full frame must clear the adjacent finished faces. Write wall stations in order of increasing height. A bare upper chord translates the base. An upper chain or named path supplies its own shape. Opening and seg widths refer to the base length. Keep intermediate bends between the local finishes. The optional roof child `tolerance` sets the surface residual limit in millimetres.
+For muro 2.0.0 use the same path sequence in building paths and detail marks. Start with a point, then append a point for a straight segment, `arc via end` or `cubic c1 c2 end`. A building cubic starts and ends on grid intersections. Enter controls in local millimetres along the chord and to its left. Use `line /path` on the matching boundary. The chord can be vertical or diagonal in plan. A roof accepts rows of `surface` points in a rectangular bicubic control net. See the paths and roof references for supported combinations. Inside a detail use `bind opening width:R.x-L.x bottom:S.y top:H.y`, `bind ceiling height:C.y` or `match wall.faces A B` with earlier points. A host ceiling read needs no ceiling binding. Omit an explicit sill on a bound window in muro 2.0 and 2.0.0. On an ordinary window or door in muro 2.0.0 the sill sets the opening bottom. The full frame must clear the adjacent finished faces. Write wall stations in order of increasing height. A bare upper chord translates the base. An upper chain or named path supplies its own shape. Opening and seg widths refer to the base length. Keep intermediate bends between the local finishes. The optional roof child `tolerance` sets the surface residual limit in millimetres.
+
+## Opening profiles in muro 2.1.0
+
+A standalone `detail Bead` needs a local part and no host. Declare it before the receiving detail or joint. Use `use West Bead P at:A angle:30` to rotate the section of P counterclockwise at an earlier named point in the receiving view. `mirror:y` negates local y before rotation. With neither option a bound opening point keeps its default orientation. The placement is local to that cut. Reference `West.p1` for a dimension on the receiving sheet.
+
+For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

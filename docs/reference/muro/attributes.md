@@ -220,6 +220,10 @@ The owner names in the first column also select the row in `attrSpec`.
 | `boundary.line` | `z` | [Elevation of a wall station](paths.md) |
 | `bind opening` | `width` `bottom` `top` | [Bound opening](detail.md) from a difference of x coordinates and two y coordinates |
 | `bind ceiling` | `height` | [Ceiling ordinate](detail.md) |
+| `detail.use` | `at` | [Standalone section placement](detail.md#standalone-parts) at a named point |
+| `detail.use` | `angle` | Counterclockwise rotation in degrees |
+| `detail.use` | `mirror` | Negate the local `x` or `y` coordinate before rotation |
+| `attach` | `at` `on` `face` `area` `edge` `offset` `to` `count` `angle` `span` `scope` | [Host coordinates](detail.md#host-coordinates) |
 | `boundary.attach` | `at` `span` `scope` `room` `area` `edge` `corner` `roof` `member` | [Wall connection](detail.md#wall-connections) at a fraction along an edge |
 | `stair.attach` | `at` `on` `side` `scope` | [Connection](detail.md) at named stair locations |
 | `flight` | `width` `risers` | [Clear width or width stations and riser count](vertical-circulation.md) |
@@ -266,7 +270,7 @@ The value comes from the **deepest zone** whose path is a prefix of the space's 
 **Which key travels is chosen by whatever asks for it.** Core hands nothing down of its own accord; the resolution runs when something names a key — [`koyu stats --by`](../cli/stats.md), the MCP `model_summary`, a validation rule reading the key it cares about. A space is therefore grouped along as many divisions at once as it carries.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name 継承の例
 grid X 0 4000 8000
 grid Y 0 4000

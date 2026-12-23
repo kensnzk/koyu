@@ -4,6 +4,13 @@ K21 muro namespace
 K02 muro.declarations asset axis azimuth band beam column drop foundation frame grid import level mode name origin over polygon space stack unit zone
 K01 muro.declarations koyu muro
 D01 muro.declarations detail
+D47 muro.declarations attach
+D47 rows.attach at on face area to count angle span scope
+D60 rows.attach edge offset
+D47 requiredFields.attach at
+D47 canonical.records.root placements
+D60 canonical.nested.placements edge offset
+D47 canonical.nested.placements detail at on face area to count angle span scope
 G09 muro.declarations boundary
 G03 muro.declarations path
 G31 muro.declarations roof
@@ -16,6 +23,17 @@ G44 muro.children construction
 G43 muro.children flight landing
 D09 muro.children door window
 D05 muro.children elevation part plan section
+D42 muro.children extend
+D42 muro.openingProjection version
+D44 muro.standaloneDetail version requires host
+D45 muro.openingProjection.placement source extent
+D45 muro.openingProjection.placement.anchors left right sill head
+D45 rows.detail.use at angle mirror
+D42 muro.openingProjection.extension local start..end
+D42 muro.openingProjection.defaults section plan
+D43 muro.openingProjection.dimensions w h sill
+D43 muro.openingProjection.reads host.width host.height host.sill host.head
+D43 canonical.records.openings requested
 D08 muro.children match
 G31 muro.children face
 D14 muro.children group
@@ -98,7 +116,10 @@ D23 joints.roof read bind replace
 D24 joints.return read bind replace
 D25 joints.member read bind replace
 D26 joints.stair read bind replace
-S01 drawing version legacyVersion
+S01 drawing version previousVersion legacyVersion
+S01 drawing.additions.ceiling details crop
+S01 drawing.additions.roof details crop
+S01 drawing.additions.stair.plan details
 S04 drawing.languages ja en
 S01 drawing.commands drawing drawings import source
 S02 drawing.commands frame line viewport
@@ -112,8 +133,8 @@ S12 drawing.views.elevation frame details crop levels grid-line dims
 S13 drawing.views.index rows
 S14 drawing.views.finishes rows
 S15 drawing.views.parts rows
-S16 drawing.views.ceiling -
-S17 drawing.views.roof -
+D48 drawing.views.ceiling details crop
+D48 drawing.views.roof details crop
 S18 drawing.views.areas -
 S19 drawing.views.site -
 S20 drawing.views.interior face details
@@ -183,3 +204,4 @@ D27 canonical.nested.stair.attachments at detail label on scope side
 K07 canonical.nested.flight kind name path risers width
 K07 canonical.nested.flight.width mm riser
 K07 canonical.nested.landing kind name path z
+D43 canonical.nested.openings.requested w h sill

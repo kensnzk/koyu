@@ -54,9 +54,10 @@ def test_the_current_format_is_one_this_exporter_reads(pair):
     assert model["canonical"]["format"] in READS_CANONICAL
 
 
-def test_spatial_model_is_refused_before_export():
+@pytest.mark.parametrize("version", ["koyu-canonical/2.0", "koyu-canonical/2.1"])
+def test_spatial_model_is_refused_before_export(version):
     with pytest.raises(ValueError, match="spatial mode"):
-        export({"canonical": {"format": "koyu-canonical/2.0", "mode": "spatial", "unit": "mm"}})
+        export({"canonical": {"format": version, "mode": "spatial", "unit": "mm"}})
 
 
 @pytest.mark.parametrize("case", ["paths", "surfaces", "local-slope"])

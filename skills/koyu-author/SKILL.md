@@ -36,7 +36,7 @@ Two facts about the notation decide whether what you write means what you meant:
 ## A whole small building
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name Flat on a tight site
 unit mm
 
@@ -137,14 +137,14 @@ them one at a time.
 
 ## Curved wall, ceiling region and wall base
 
-Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use Node.js 22 or later and check `koyu --version` for muro 2.1.0.
 Use the local executable. In a checkout, build with `npm run build`
 and substitute `node dist/cli.js` for `koyu` from that directory.
 
 Save as `hall.muro`.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3000 6000
 grid Y 0 4500
 level L1 0 h:3000 slab:200
@@ -182,6 +182,18 @@ Use `use Local Earlier Name` for a part or a host-independent `let` in
 an earlier detail. A wall and a stair accept the same projection choices
 on `attach`. Use `scope:local` for a separate detail without `bind` or
 replacement. A single view requires the corresponding projection.
+For a fixed detail use host coordinates by default. Write an unindented
+`attach trim Trim on:/L1/room face:ceiling at:400,600,0` to follow
+the ceiling underside. Room offsets follow the room's grid axes. For
+a room spanning several grid frames, use a named area or a grid point.
+Use `to` in the same local axes and `count` for
+repetition. For a station fixed to the grid, use `on:/girder at:X2,Y2`
+to sample the underside. Appending `,L1` fixes the datum at L1.
+For a connection, use `on:/girder at:L1/X2/Y2` to follow a column centre
+or `on:/roof at:/glass edge:W` to follow the west edge of the glass.
+Use `offset:800,0` for 800 mm along the contact axis before rotation.
+Loose furniture needs no attachment.
+Check the cut after moving the host.
 An unresolved attachment needs the correct
 wall segment and station. A failed `match` requires comparing the two
 dimensions with their design sources. Keep unresolved values explicit.

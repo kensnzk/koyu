@@ -379,7 +379,9 @@ test("S31 accepted drawing files exercise every documented parser setting and en
     (!kind || v.kind===kind) && v.options[key] ? [v.options[key]!] : []));
   const {viewOptions, sharedOptions, cropAliases, cropRules, frameFields, revisionKeys} = grammar;
   const accepted = {
-    version: "1.0.0", legacyVersion: "1", languages: rows("language"), commands,
+    version: "1.1.0", previousVersion: "1.0.0", legacyVersion: "1",
+    additions: {ceiling:["details","crop"],roof:["details","crop"],"stair.plan":["details"]},
+    languages: rows("language"), commands,
     sharedOptions: ["align","box","caption"],
     views: Object.fromEntries(names.filter(name=>!(name in cropAliases)).map(name=>[
       name,unique(allViews.filter(v=>v.kind===name).flatMap(v=>Object.keys(v.options))
@@ -399,7 +401,8 @@ test("S31 accepted drawing files exercise every documented parser setting and en
   const sorted = (sets: Record<string,readonly string[]>) =>
     Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,[...v].sort()]));
   const parser = {
-    version:grammar.drawingVersion, legacyVersion:grammar.legacyDrawingVersion, languages:grammar.languages, commands,
+    version:grammar.drawingVersion, previousVersion:grammar.previousDrawingVersion, legacyVersion:grammar.legacyDrawingVersion,
+    additions:grammar.drawingAdditions, languages:grammar.languages, commands,
     sharedOptions, views:viewOptions, cropAliases, cropRules, backgroundPage:grammar.backgroundPage,
     choices:grammar.choices, titles:grammar.titles, revisionKeys, frameFields, scheduleFields:grammar.scheduleFields,
   };
@@ -480,4 +483,30 @@ drawing G A3 Parts
       [id,"3",refs.slice(10).join(", ")],
     ]),
   ]);
+});
+
+test("S01 version the new view options independently of the building and reusable frames",()=>{
+  const current="drawing 1.1.0";
+  const latest=input.replace("drawing 1.0.0",current);
+  assert.deepEqual(listDrawings(read(latest)),listDrawings(studio));
+  const newer=[
+    "roof all 1/50 details:none","roof all 1/50 crop:0,0,200,200",
+    "ceiling L1 1/50 details:all","ceiling L1 1/50 crop:0,0,200,200",
+    "stair /L1/s 1/25 view:plan details:none",
+  ];
+  for(const row of newer){
+    const source=latest+"\ndrawing Extra A3 Example\n  "+row;
+    const view=listDrawings(read(source)).drawings.at(-1)!.views[0]!;
+    assert.equal(view.options.details??view.options.crop,row.split(":").at(-1));
+    for(const header of ["drawing 1.0.0","drawings 1"])
+      assert.throws(()=>read(source.replace(current,header)),/requires drawing 1\.1\.0/);
+  }
+  const frames=resolve(root,"frames.muro");
+  const content=readFileSync(frames,"utf8").replace("drawing 1.0.0",current);
+  const withFrame=(source:string)=>loadDrawingSet(entry,file=>file===entry?source:file===frames?content:undefined);
+  assert.deepEqual(listDrawings(withFrame(latest)),listDrawings(studio));
+  assert.throws(()=>withFrame(input),/requires drawing 1\.1\.0/);
+  const repeated=latest.replace("import ./frames.muro","import ./frames.muro\nimport ./older.muro");
+  assert.throws(()=>loadDrawingSet(entry,file=>file===entry?repeated:file===frames?content:
+    file===resolve(root,"older.muro")?"drawings 1\nimport ./frames.muro":undefined),/requires drawing 1\.1\.0/);
 });

@@ -13,10 +13,10 @@ Each version identifies a separate contract.
 
 | Version | What it attaches to | Currently |
 |---|---|---|
-| **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.0.0** |
-| **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.0.0` |
+| **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.1.0** |
+| **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.1.0` |
 | **The koyu version** | **the implementation.** "This implementation's surfaces will not break." It declares which muro it implements — `koyu --version`, `package.json`'s `muro` field, and the MCP `serverInfo` all say so, from one ledger | The package version |
-| **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.0` |
+| **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.1` |
 | **The assessment context version** | **the input `koyu validate` takes** — the effective date and the external values a judgement is made against | `koyu-context/1` |
 
 A building file declares only [the language version](muro/version.md). It announces semantics, not the maturity of a processor.
@@ -24,7 +24,7 @@ A building file declares only [the language version](muro/version.md). It announ
 **A version is carried where something checks it, and nowhere else.** `koyu-context/1` is on this list because `validate` reads the string on arrival and refuses an input that does not match it. The shapes `validate` *returns* — `koyu-assessment`, `koyu-analysis` — carry no version at all: nothing reads them back, and judgement is [the face that does not freeze](../why/three-domains.md), so a version on it would announce a stability nobody intends to keep.
 
 ```muro-part
-muro 2.0.0
+muro 2.1.0
 ```
 
 **A separate format version is needed because the same semantics can be respelled with different keys.** Adding the `a` key, which preserves the written direction of a boundary, changed the spelling without changing one word of the language. The converse also happens: a language version can rise without the spelling moving.
@@ -34,8 +34,33 @@ muro 2.0.0
 The spellings [`muro 2.0` and `muro 2.0.0`](muro/version.md) select the same
 building rules. Canonical JSON keeps the written version. A change between
 these spellings affects only the version in the model difference.
-Canonical format 2.0 covers multiple language versions. Check the building
-version before interpreting its records.
+Canonical format 2.1 covers all supported language versions. The format
+identifier changes even for buildings without the new records. Compare
+canonical bytes only within one format. Check the building version and
+mode before interpreting its records.
+
+An unindented [attachment](muro/detail.md#host-coordinates) requires
+muro 2.1.0. Canonical format 2.1 includes the optional `placements` map.
+Numeric triples follow the receiving element. A grid pair fixes plan
+coordinates with a sampled host height. A third level fixes the datum.
+An element reference locates a contact. The written references, side
+and displacement survive composition. Only Form holds resolved stations.
+A room's local offsets and axes follow its declared grid frame.
+Differences use `members.placements` keyed by label. Earlier sources
+omit the field and retain their existing placement semantics.
+
+In muro 2.1.0 a single [opening profile](muro/detail.md#opening-projections)
+can add views to Form. Check single-profile blocks before changing the header.
+Use `extend local` to preserve one view. Explicit placement dimensions on
+a bound opening are retained as `requested` in canonical JSON. Derived
+projections and input defaults stay out of the source records.
+The position of the entry version line does not affect projections,
+including those of imported details.
+A [standalone detail](muro/detail.md#standalone-parts) and a `use` row
+with `at` require muro 2.1.0. Canonical format 2.1 stores their written
+rows. Changing a profile changes its definition in a model difference.
+Changing an anchor changes the receiving definition. The earlier
+unanchored `use` syntax retains its meaning.
 
 - [Paths](muro/paths.md) retain references and inline chains at each wall
   station. [Areas](muro/area.md#canonical-json) may use `cell` or `path`
@@ -85,7 +110,9 @@ The following results are derived from the building. They stay out of canonical 
 ### Drawing output
 
 The [sheet command](cli/sheet.md) defines the arguments, exit codes, view
-boxes, scale, schedule columns, codes and grouping for `drawing 1.0.0`.
+boxes, scale, schedule columns, codes and grouping. The
+[drawing version](drawing.md) controls the available view options.
+The reader accepts `drawing 1.1.0`, `drawing 1.0.0` and `drawings 1`.
 Drawing settings leave building composition, Form and canonical JSON unchanged.
 The [drawing language](cli/index.md#drawing-language) applies to generated
 captions. Written text and identifiers retain their values.
@@ -103,7 +130,7 @@ and PDF effects depend on the renderer.
 
 ## The two lines need not arrive together
 
-As things stand, **muro has reached 2.0.0 and koyu is still 0.x.**
+As things stand, **muro has reached 2.1.0 and koyu is still 0.x.**
 
 That is not a lag; it is what having two promises means. muro 1.0 says "what could be read at this version stays readable with the same meaning"; koyu 1.0 would say "this implementation's surfaces will not break". **The language is settled and the implementation has promised no freeze at all** — the first can settle first, and it did.
 
@@ -113,17 +140,22 @@ Outside viewers carry their own versions and declare which muro they follow.
 
 Whether a change raises the language version depends on whether it is **meaning-preserving**. The word has a fixed meaning here.
 
-> **Meaning-preserving means the derived artefacts — canonical JSON, the graph, the tallies, the SVG — are unchanged. It does not cover the number of diagnostics.**
+> **A meaning-preserving change leaves canonical JSON, the graph, the tallies and the SVG unchanged when compared under the same output formats.** The number of diagnostics may change.
 
-So **adding a check never moves the language version.** If the derived artefacts of an unambiguous source do not change by a single byte, the change is inside the definition. Conversely, a change that makes the same text mean a different building always raises the version.
+A [canonical format revision](json/index.md) can change the serialized
+bytes without changing the building. Compare the same source under a
+common format. For the move from 2.0 to 2.1, existing records must match
+byte for byte after accounting for the `format` value alone. A change
+to the building that the same text describes requires a language version
+change. Adding a check alone does not.
 
 An older declared version is **accepted only where the meaning is preserved**. Combinations where the declared version and vocabulary disagree are stopped by the [VER diagnostics](diagnostics/ver.md).
 
 **Spatial mode is an explicit opt-in in muro 1.6.** Its unwritten faces stay unresolved; omitting the mode preserves the building reading. See [mode](muro/mode.md).
 
-Its optional canonical `mode` field is gated by that opt-in and keeps format 2.0.
-Existing building sources produce the same canonical bytes; support for format 2.0
-alone does not imply support for spatial mode. See [JSON compatibility](json/index.md).
+The optional canonical `mode` field requires that opt-in. Support for the
+JSON format alone does not imply support for spatial mode.
+See [JSON compatibility](json/index.md).
 
 **One building-reading rule is exempt, and says so on its own page.** The rule that makes a face onto the outside a wall reaches every accepted version rather than being gated by the version line ([the version line](muro/version.md)). It is the only such exemption, and [BND08](diagnostics/bnd.md#bnd08) reports every file it reaches.
 
@@ -131,7 +163,7 @@ alone does not imply support for spatial mode. See [JSON compatibility](json/ind
 
 | Surface | What is promised |
 |---|---|
-| **The grammar and semantics of muro 2.0.0** | what could be read at this version stays readable with the same meaning |
+| **The grammar and semantics of muro 2.1.0 and earlier supported versions** | what could be read at this version stays readable with the same meaning |
 | **The rules of composition** | layer strength order, resolution of single values, editing of sets, provenance. The same input always gives the same result |
 | **[Identity](identity.md)** | same uid, same thing. The rules for paths and names |
 | **[The three attribute tiers and namespaces](scope.md)** | including the promise that the carried tier is not read |

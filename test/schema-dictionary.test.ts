@@ -86,6 +86,17 @@ test("structural rows reject misplaced, unknown and repeated keys even when anot
   assert.throws(() => readFields("bind opening", ["height:A.y"], fail));
 });
 
+test("the profile dictionary matches standalone declarations and the opening anchor grammar", () => {
+  assert.deepEqual(schema.muro.standaloneDetail,{version:"2.1.0",requires:"part",host:false});
+  assert.deepEqual(schema.muro.openingProjection.placement,
+    {source:"section",anchors:["left","right","sill","head"],extent:"local"});
+  assert.deepEqual(schema.rows["detail.use"],{at:"point",angle:"degrees",mirror:["x","y"]});
+  const fail = (msg:string):never => { throw Error(msg); };
+  assert.deepEqual(readFields("detail.use",["at:East2"],fail),{at:"East2"});
+  for (const fields of [["at:East2","at:A"],["at:A.x"],["at:1"],["at:"],["scope:local"]])
+    assert.throws(()=>readFields("detail.use",fields,fail));
+});
+
 test("host write permissions are a subset of reads and all joint fields are documented", () => {
   const ref = read("docs/reference/muro/detail.md").split("## Shared fields and projections")[1]!.split("\n## ")[0]!;
   assert.deepEqual(table(ref).map(row => row.map(codes)), Object.entries(JOINT_FIELDS)
@@ -98,6 +109,7 @@ test("drawing examples and editor completions offer exactly the primary views", 
   const reference = read("docs/reference/drawing.md").split("## Drawing definitions")[1]!.split("`details:all`")[0]!;
   const views = Object.keys(schema.drawing.views).sort();
   const snippets = JSON.parse(read("editors/vscode/drawing.code-snippets"));
+  assert.equal(snippets["Drawing set"].body[0],"drawing "+schema.drawing.version);
   const names = snippets["Drawing view"].body.join(" ").match(/\|([a-z,-]+)\|/)[1].split(",");
   assert.deepEqual(names.sort(), views);
   assert.deepEqual(table(reference).map(r => codes(r[0]!)[0]!.split(" ")[0]).sort(), views);
@@ -123,6 +135,7 @@ test("nested canonical fields agree with the reference and the structural option
     ["flight", "flight", ["name", "kind", "path"]],
     ["landing", "landing", ["name", "kind", "path"]],
     ["stair.attachments", "stair.attach", ["label", "detail"]],
+    ["placements", "attach", ["detail"]],
     ["boundaries.attachments", "boundary.attach", ["label", "detail"]],
   ] as const) assert.deepEqual(fields[record], [...fixed, ...Object.keys(ROW_FIELDS[row])].sort(), record);
 });
@@ -152,7 +165,7 @@ test("actual building records use the documented keys without leaking source loc
     check("root", doc);
     for (const k of ["grid", "origin"]) if (doc[k]) check(k, doc[k]);
     for (const [name, frame] of Object.entries<object>(doc.frames ?? {})) check("frames", frame, name);
-    for (const k of ["levels", "columns", "spaces", "boundaries", "zones", "assets", "details", "roofs", "beams", "foundations"])
+    for (const k of ["levels", "columns", "spaces", "boundaries", "zones", "assets", "details", "roofs", "beams", "foundations", "placements"])
       for (const item of Object.values<object>(doc[k] ?? {})) check(k, item);
     for (const col of doc.columns ?? []) for (const s of col.sections ?? []) check("columns.sections", s);
     for (const id in doc.paths) checkPath(doc.paths[id]);
@@ -161,6 +174,7 @@ test("actual building records use the documented keys without leaking source loc
       for (const k of ["trim", "lining"]) if (roof[k]) check("roofs." + k, roof[k]);
     }
     for (const b of doc.boundaries) {
+      for (const o of b.openings ?? []) if (o.requested) check("openings.requested",o.requested);
       for (const k of ["openings", "segs"]) for (const item of b[k] ?? []) check(k, item);
       checkPath(b.route);
       for (const row of b.stations ?? []) checkPath(row[3]);
@@ -182,17 +196,29 @@ test("actual building records use the documented keys without leaking source loc
     return doc;
   }
 
-  // Require every field on a structurally valid 2.0.0 building. The input
+  // Check each field against its declared building version. The input
   // dimensions below supply the expectations independently of the dictionary.
   const example = (name: string) => read("conformance/cases/" + name + "/main.muro")
     .replace(/^(muro|koyu) \S+/, "muro 2.0.0");
-  function valid(input: string) {
+  function valid(input: string, version = "2.0.0") {
     const model = parse(input);
     assert.deepEqual(checkDiagnostics(model).filter(d => d.severity === "error"), []);
     const doc = inspect(model);
-    assert.equal(doc.muro, "2.0.0");
+    assert.equal(doc.muro, version);
     return doc;
   }
+  const placed = valid(read("conformance/cases/detail-grid/main.muro"),"2.1.0");
+  assert.deepEqual(placed.placements.row, {detail:"Trim", at:"X1+400,Y1+800,L1", on:"/L1/r", face:"floor",
+    area:"strip", to:"X2-400,Y1+800", count:3, span:80, scope:"section"});
+  assert.equal(placed.placements.side.angle,"90");
+  assert.equal(schema.rows.attach.at,"host-xyz|grid-point|contact-reference|grid-point-height|path-fraction-height|area-fraction-height");
+  assert.deepEqual(schema.rows.attach.edge,["N","E","S","W"]);
+  assert.equal(schema.rows.attach.offset,"local-xy");
+  const contact=valid(read("conformance/cases/detail-contact/main.muro"),"2.1.0");
+  assert.deepEqual(contact.placements.trim,{detail:"Strip",on:"/L1/r",at:"/L1/i",edge:"W",offset:"100,0"});
+  assert.equal(schema.rows.attach.to,"host-xy|grid-point");
+  const local=valid(read("conformance/cases/detail-host/main.muro"),"2.1.0");
+  assert.deepEqual(local.placements.clip,{detail:"Clip",on:"/girder",at:"800,50,20",span:100});
   const studio = valid(read("test/fixtures/revision/main.muro")
     .replace("A:0,4000 B:0,6000", "A:0:Left,4000:Right B:0:Low,6000:High")
     .replace("  seg w:400", "  seg edge:N w:400")
@@ -264,7 +290,7 @@ foundation /mat level:L1 type:mat t:200 top:-500
     ["L2", "X3,Y3", "X5,Y3"], ["R", "X3,Y3-600", "X5,Y3-600"],
   ]);
 
-  const house = valid(read("examples/house.muro"));
+  const house = valid(read("examples/house.muro"),"2.1.0");
   const hallDoor = house.boundaries.find((b: {between: string[]}) =>
     b.between.includes("/home/hall1") && b.between.includes("/home/ldk"));
   assert.deepEqual(hallDoor.openings, [{ kind: "door", w: 800, at: 0.5, edge: "E", hinge: "S", swing: "b" }]);
@@ -295,6 +321,8 @@ foundation /mat level:L1 type:mat t:200 top:-500
     { riser: 1, mm: 1000 }, { riser: 7, mm: 1200 }, { riser: 13, mm: 950 },
     { riser: 19, mm: 1250 }, { riser: 25, mm: 1100 },
   ]);
+  const bound = valid(read("conformance/cases/diagnostic-opn14/main.muro").replace("name:N3", "name:N3 sill:500"),"2.1.0");
+  assert.deepEqual(bound.boundaries[0].openings[0].requested, {w:1600,h:1900,sill:500});
   assert.deepEqual([...missing].sort(), [], "Add a valid source example for each canonical field");
 
   // Also reject unexpected keys in larger composed examples. These do

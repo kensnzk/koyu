@@ -35,6 +35,20 @@ test("offline installation", async t => {
     for (const [, image] of guide.matchAll(/!\[[^\]]*\]\((figures\/[^)]+)\)/g))
       assert.ok(existsSync(join(cwd, dir, image)), image);
     koyu("check", dir + "/main.muro", "--strict");
+    koyu("check", dir + "/sash/main.muro", "--strict");
+    koyu("sheet", dir + "/sash/drawings.muro", "-o", "museum");
+    koyu("sheet", dir + "/cuts.muro", "-o", "museum");
+    const profiles = readFileSync(join(cwd, "museum/W1-01.svg"), "utf8");
+    const cuts = readFileSync(join(cwd, "museum/A-404.svg"), "utf8");
+    assert.match(profiles, /Retaining lip/);
+    assert.doesNotMatch(cuts, /Retaining lip/);
+    for (const side of ["L","R","S","H"]) for (const id of ["rail","stop"])
+      assert.ok(cuts.includes('data-ref="'+id+side+'"'));
+    const joints = JSON.parse(koyu("sheet", dir + "/connections-drawings.muro", "--check", "--json"));
+    assert.deepEqual(joints.errors, []);
+    assert.deepEqual(joints.warnings, []);
+    assert.deepEqual(joints.pages, ["A-600", "A-610R", "A-610C",
+      ...Array.from({ length: 16 }, (_, i) => "A-" + (601 + i))]);
     const report = JSON.parse(koyu("sheet", dir + "/drawings.muro", "--check", "--json"));
     assert.deepEqual(report.errors, []);
     assert.deepEqual(report.warnings, []);

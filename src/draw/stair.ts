@@ -2,6 +2,7 @@ import type { Form, FormRun } from "../core/derive.js";
 import { contours } from "../core/contours.js";
 import type { Pt } from "../core/model.js";
 import { bounds, overlaps, rectToPoly, splitByConvex } from "../core/poly.js";
+import { jointMarks } from "../core/placed-details.js";
 import { sectionForm } from "../core/section.js";
 import { centre, distance, landingRail, mix, noses, sidePoint, slopeRise, stairId, stations, treadMiddle } from "../core/stairs.js";
 import type { Measurements } from "./drafting.js";
@@ -43,9 +44,18 @@ function railHeight(run: FormRun, side: "left" | "right") {
   return selected === "both" || selected === side ? run.build?.rail : undefined;
 }
 
+function planMarks(joints:Form["joints"]) {
+  return (joints??[]).flatMap(d=>jointMarks(d,"plan").map(mark=>({...mark,ref:d.ref})));
+}
+
+function drawMarks(g:Plot,marks:ReturnType<typeof planMarks>) {
+  for(const mark of marks)
+    g.shape("stair-joint",mark.ref,[mark.points],mark.kind==="part"?"white":"none",'stroke-width=".85"',mark.kind==="part");
+}
+
 // Lay out a separate plan at each transfer. A single polygon hides
 // the lower treads when the walking line comes round a second time.
-function layeredPlan(run:FormRun,scale:number,lang:Language,compact:boolean,measure?:Measurements) {
+function layeredPlan(run:FormRun,joints:Form["joints"],scale:number,lang:Language,compact:boolean,measure?:Measurements) {
   const p=run.parts[0]!,ref=stairId(run,p),t=wording(lang);
   const edges=stations(run,p),row=noses(run,p),profile=p.widths;
   const spans=[1];
@@ -56,16 +66,23 @@ function layeredPlan(run:FormRun,scale:number,lang:Language,compact:boolean,meas
     prior.push(...cells);
   }
   spans.push(row.length);
-  const extent=bounds(p.outline!),{x1,y1,x2,y2}=extent,pitch=x2-x1+64/scale;
-  const right=x2+(spans.length-2)*pitch;
+  const layers=spans.slice(0,-1).map((first,j)=>{
+    const last=spans[j+1]!,high=last===row.length?last:last-1;
+    const marks=planMarks(joints?.filter(d=>{
+      const step=d.values.step??(d.datum-run.z0)/run.riser;
+      return step>=first-1e-6 && step<=high+1e-6;
+    }));
+    return {first,last,high,marks};
+  });
+  const {x1,y1,x2,y2}=bounds([...p.outline!,...layers.flatMap(l=>l.marks.flatMap(m=>m.points))]);
+  const pitch=x2-x1+64/scale,right=x2+(layers.length-1)*pitch;
   const x=(right+x1-run.going)/2,base=y1-96/scale-run.rise;
   const title=[t("STAIR PLAN"),run.path,ref,run.risers+" × "+r2(run.riser),
     t("TREAD")+" "+r2(run.tread),t("STAIR_WIDTH").replace("_"," ")+" "+
     (profile?profile.map(k=>k.riser+"R "+k.mm).join("    "):r2(p.s1))].join("     ");
   const g=plot([{x:x1,y:y1},{x:right,y:y2},...compact?[{x,y:base},{x:x+run.going,y:base+run.rise}]:[]],
     scale,lang,title,72,measure);
-  for(const [j,first] of spans.slice(0,-1).entries()) {
-    const last=spans[j+1]!;
+  for(const [j,{first,last,high,marks}] of layers.entries()) {
     const map=(q:Pt)=>({x:q.x+j*pitch,y:q.y});
     const segment=edges.filter(s=>s.d>=row[first-1]!.d-1e-6 && s.d<=row[last-1]!.d+1e-6);
     const poly=[...segment.map(q=>map(q.left)),...segment.map(q=>map(q.right)).reverse()];
@@ -93,7 +110,7 @@ function layeredPlan(run:FormRun,scale:number,lang:Language,compact:boolean,meas
     arrow(g,segment.map(q=>map(centre(q))),scale,ref);
     const edge=map({x:(x1+x2)/2,y:y1});
     const mark=(k:number)=>r2(run.z0+k*run.riser);
-    const high=last===row.length?last:last-1;
+    drawMarks(g,marks.map(m=>({...m,points:m.points.map(map)})));
     g.label(edge,[first+" – "+high+" R       Z "+mark(first-1)+" → "+mark(high)],11,0,52);
   }
   if(compact) {
@@ -108,14 +125,18 @@ function layeredPlan(run:FormRun,scale:number,lang:Language,compact:boolean,meas
 
 export function stairView(form:Form,run:FormRun,scale:number,lang:Language,opts:Map<string,string>,measure?:Measurements,inspect?:import("./prepare.js").InspectProjection) {
   const t=wording(lang),view=opts.get("view"),label=run.path+"   "+run.level+" – "+run.upper;
-  const plan=run.parts.flatMap(ring),extent=bounds(plan);
+  const plan=run.parts.flatMap(ring);
+  const details=opts.get("details")?.split(",")??["all"];
+  const joints=form.joints?.filter(d=>d.room===run.path && (details.includes("all")||details.includes(d.name)));
   if(!view || view==="plan"){
     const compact=!view;
-    if(run.parts[0]!.openFrom) return layeredPlan(run,scale,lang,compact,measure);
+    if(run.parts[0]!.openFrom) return layeredPlan(run,joints,scale,lang,compact,measure);
     const title=t("STAIR PLAN")+"    "+label+"    "+t("RISE")+" "+r2(run.rise)+"    "+run.risers+" R";
     const length=run.going+run.parts.filter(p=>p.kind==="landing").length*800;
+    const marks=planMarks(joints);
+    const points=[...plan,...marks.flatMap(m=>m.points)],extent=bounds(points);
     const start=extent.x2+80/scale, base=extent.y1;
-    const g=plot([...plan,...compact?[{x:start+length,y:base+run.rise}]:[]],scale,lang,title,70,measure);
+    const g=plot([...points,...compact?[{x:start+length,y:base+run.rise}]:[]],scale,lang,title,70,measure);
     if(compact) g.label({x:start+length/2,y:base+run.rise},[t("DEVELOPED PROFILE")],10,0,-22);
     const holes=run.parts.flatMap(p=>p.cells??[ring(p)]);
     const opening=contours(holes)??holes;
@@ -178,6 +199,7 @@ export function stairView(form:Form,run:FormRun,scale:number,lang:Language,opts:
       } else g.label(mix(row[Math.floor(row.length/2)]!.left,row[Math.floor(row.length/2)]!.right,.75),
         [r2(p.s1)+" / "+r2(p.tread!)],9);
     }
+    drawMarks(g,marks);
     return g.sheet();
   }
   const p=run.parts.find(q=>q.kind==="flight" && (!opts.has("flight") || stairId(run,q)===opts.get("flight")));
@@ -194,8 +216,7 @@ export function stairView(form:Form,run:FormRun,scale:number,lang:Language,opts:
     b=middle.right;
   } else if(stations(run,p).some(s=>Math.abs(distance(a,at(s))+distance(at(s),b)-distance(a,b))>.01))
     throw Error("Use a straight section cut or the developed profile for a curved flight");
-  const details=opts.get("details")?.split(",")??["all"];
-  const joints=form.joints?.filter(d=>d.room===run.path && (details.includes("all")||details.includes(d.name)));
+
   const cut={x1:a.x,y1:a.y,x2:b.x,y2:b.y};
   const section=sectionForm({...form,joints,detailInstances:undefined},{cut});
   inspect?.(section,false);

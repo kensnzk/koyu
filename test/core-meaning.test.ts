@@ -36,6 +36,15 @@ function checked(text: string) {
 // and names the affected record. A change to an unrelated field cannot satisfy it.
 type Edit = [record: string, leaf: string, from: string, to: string, before: unknown, after: unknown];
 const edits: [string, Edit[]][] = [
+  [read("conformance/cases/detail-contact/main.muro"), [
+    ["placements", "placements.trim.edge", "edge:W", "edge:E", "W", "E"],
+    ["placements", "placements.trim.offset", "offset:100,0", "offset:200,0", "100,0", "200,0"],
+  ]],
+  [read("conformance/cases/detail-grid/main.muro")+"space /out outside:1\nboundary /L1/r /out t:160\n", [
+    ["placements", "placements.row.count", "count:3", "count:5", 3, 5],
+    ["placements", "placements.row.span", "span:80", "span:60", 80, 60],
+    ["placements", "placements.side.angle", "angle:90", "angle:45", "90", "45"],
+  ]],
   [source, [
     ["root", "muro", "2.0.0", "2.0", "2.0.0", "2.0"],
     ["root", "mode", "name Studio", "mode spatial\nname Studio", undefined, "spatial"],
@@ -67,6 +76,9 @@ const edits: [string, Edit[]][] = [
     ["paths", "paths./arch.start", "arch X1,Y1", "arch X1,Y1+10", "X1,Y1", "X1,Y1+10"],
     ["paths.steps", "paths./arch.steps.0.via", "X1-200", "X1-220", "X1-200,Y1+3000", "X1-220,Y1+3000"],
   ]],
+  [read("conformance/cases/diagnostic-opn14/main.muro").replace(" w:1500","").replace(" h:1900",""), [
+    ["openings.requested", "boundaries.0.openings.0.requested.w", "w:1600", "w:1700", 1600, 1700],
+  ]],
   [ceiling, [
     ["spaces.areas", "spaces./L1/r.areas.0.attrs.ceiling-z", "L1+2700", "L1+2800", "L1+2700", "L1+2800"],
   ]],
@@ -95,7 +107,7 @@ test("every variable canonical root field, record and attribute owner has a sour
   const cases = edits.flatMap(([, rows]) => rows);
   const records = {...fields.records, ...fields.nested};
   const doc = JSON.parse(toCanonical(checked(source)));
-  assert.equal(doc.format, "koyu-canonical/2.0");
+  assert.equal(doc.format, "koyu-canonical/2.1");
   assert.equal(doc.unit, "mm");
   const roots = cases.map(([, leaf]) => leaf.split(".")[0]!);
   assert.deepEqual([...new Set(["format", "unit", ...roots])].sort(), [...fields.records.root!].sort());
@@ -123,6 +135,10 @@ function assertEdit(d: ModelDiff, path: string[], from: unknown, to: unknown) {
     const area = (x: unknown) => x === -1000 ? "48.00 m2" : "48.80 m2";
     return assert.deepEqual(d.polygons.changed, [{path:id,fields:[{field:"area",from:area(from),to:area(to)}]}]);
   }
+  if (key === "openings" && tail[1] === "requested") {
+    return assert.deepEqual(d.boundaries.changed, [{between:["/L1/a","/out"],
+      fields:["window N3 requested.w","window N3 w"].map(field=>({field,from:String(from),to:String(to)}))}]);
+  }
   const changed = root === "boundaries" ? d.boundaries.changed.find(b => b.edge === ["E","N","S","W"][Number(id)])
     : root === "levels" || root === "assets" || root === "spaces" || root === "zones" || root === "frames" || root === "axes"
       ? d[root]?.changed.find(c => c.path === id)
@@ -135,7 +151,7 @@ function assertEdit(d: ModelDiff, path: string[], from: unknown, to: unknown) {
     };
     return assert.deepEqual([area("from"),area("to")], [from,to]);
   }
-  if (root === "roofs" || root === "paths" || root === "details" || root === "beams" || root === "foundations"
+  if (root === "placements" || root === "roofs" || root === "paths" || root === "details" || root === "beams" || root === "foundations"
     || key === "stair" || key === "profiles" || key === "attachments") {
     const field = changed.fields.find(f => f.field === key);
     assert.ok(field);

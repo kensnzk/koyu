@@ -49,6 +49,9 @@ These three modes are mutually exclusive. Each accepts an optional
 Checking renders the entire set in memory. It reports `ok`, `errors`,
 `warnings`, output `pages` and `checks` by category. See the
 [limits of the checks](../drawing.md#drawing-checks).
+When a selected section detail cannot replace a full opening cut,
+the command also reports the warning on standard error while writing
+SVG or PDF. The output keeps the ordinary opening.
 A comparison reports changes to the building, source path, settings,
 and output pages. See [result fields](../api/index.md#drawing-sets).
 

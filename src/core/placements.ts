@@ -242,8 +242,10 @@ export function applyPlanDetails(f: Form) {
       const p = steps[i]!;
       return [xy(p, -half), xy(q, -half), xy(q, half), xy(p, half)];
     });
+    const outside = new Set(d.sweeps?.filter(s=>s.profile.view==="plan" &&
+      (plan.cut < s.from || plan.cut >= s.to)).map(s=>s.profile.id));
     const paths = d.shapes
-      .filter((s): s is Stroke => s.view === "plan" && "segments" in s)
+      .filter((s): s is Stroke => s.view === "plan" && "segments" in s && !outside.has(s.id))
       .map((s) => projectStroke(s, (p) => xy(origin + p.x, side * p.y)));
     requireMaterial(owner, "plan", "opening", clip, openingMaterial(owner, paths));
     const cut = plan.entities.filter(e => e.of === "opening" && e.ref === d.ref && e.class === "cut");

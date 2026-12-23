@@ -1,9 +1,10 @@
-import { includesKey, placements, readAttachment, readFields } from "./row-fields.js";
+import { attachmentBasis, hostPoint, includesKey, placements, readAttachment, readFields } from "./row-fields.js";
 // koyu v0 — 記法パーサ
 // 一行が一文。図面が数百年運んできた抽象度を、そのままテキストにする。
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
 // 分担して書き、合成時のコンフリクト (パス・アセット・グリッドの重複) は言葉のエラーになる。
 
+import { openingInput, wallThickness, WALL_T } from "./derive.js";
 import { stairRow } from "./stair-spec.js";
 import { verticalRun } from "./vertical.js";
 import { deriveCurvedRegions } from "./curved-regions.js";
@@ -48,7 +49,7 @@ import {
 } from "./model.js";
 import { bounds, convexPieces, signedArea } from "./poly.js";
 import { matOutline, memberRef, type BeamDecl, type FoundationDecl } from "./members.js";
-import { declareDetail, finishDetail, type DetailDecl } from "./detail.js";
+import { openingProjection, declareDetail, finishDetail, resolveDetail, type DetailDecl } from "./detail.js";
 import { readRoofGeometry,roofOffset } from "./roof.js";
 import { deriveDefaultBoundaries, derivePieces } from "./graph.js";
 
@@ -111,7 +112,12 @@ function checkModeVersion(model: Model): void {
       if (!usesMuro2(model) || asset.kind === "component") {
         throw new SourceError(asset.line, "A detail requires a muro 2.0.0 door or window asset", asset.file);
       }
-      checkTypeDimensions(model, asset, String(asset.attrs.detail), asset.line, asset.file);
+      if (model.version === openingProjection.version) {
+        const decl = model.details?.get(String(asset.attrs.detail));
+        if (!decl?.bindings.opening && !decl?.readsOpening)
+          throw new SourceError(asset.line, "Unknown opening detail: " + asset.attrs.detail, asset.file);
+        dimensions(asset.attrs, asset.line, asset.file);
+      } else checkTypeDimensions(model, asset, String(asset.attrs.detail), asset.line, asset.file);
     }
   }
   if (!isNewerVersion(model.version, "1.8")) {
@@ -327,6 +333,20 @@ function ingest(
   // 正準JSONには見分けのつかないキーが二つ並ぶ。同一性はここで一つに決める。
   // NFKC は採らない — ㎡ や ① を書き換えてしまい、それは書かれた表記の保存に反する
   const lines = source.normalize("NFC").split(/\r?\n/);
+  // Imported layers and preceding declarations use the entry's language.
+  // Leave validation, duplicate detection and error locations to the main pass.
+  if (layer === 0) {
+    for (const [i, raw] of lines.entries()) {
+      if (!/^[mk"]/.test(raw)) continue;
+      let row: string[];
+      try { row = tokenize(raw, i + 1); } catch { break; }
+      const [word, version] = row;
+      if (word !== "muro" && word !== "koyu") continue;
+      if (row.length === 2 && version && SUPPORTED_LANGUAGE_VERSIONS.includes(version))
+        model.version = version;
+      break;
+    }
+  }
 
   for (let i = 0; i < lines.length; i++) {
     try {
@@ -347,6 +367,7 @@ function ingest(
           head === "use" ||
           head === "let" ||
           head === "part" ||
+          head === "extend" ||
           head === "group" ||
           head === "match" ||
           head === "replace"
@@ -722,8 +743,57 @@ function ingest(
         });
         break;
       }
+      case "attach": {
+        const fail = (msg:string):never => { throw new SourceError(ln,msg,file); };
+        if (model.version !== openingProjection.version) fail("Detail placement requires muro " + openingProjection.version);
+        const {label, detail:name, fields} = readAttachment("attach",rest,ln,fail);
+        if (model.placements?.some(p=>p.path===label)) fail("Duplicate attachment " + label);
+        if ((fields.area || fields.face) && !fields.on) fail("area or face requires on");
+        const coords=fields.at.split(",");
+        const basis=attachmentBasis(fields.at);
+        const local=basis==="host",contact=basis==="contact",path=basis==="path"||basis==="perimeter";
+        if(!fields.on && (local||contact||basis==="grid")) fail("Placements without a level require on");
+        if(contact && (!fields.at.includes("/")||fields.at===fields.on)) fail("Expected a second element reference");
+        if(fields.edge && !contact) fail("edge requires a shared edge");
+        if(fields.offset!==undefined) {
+          if(!contact&&!path) fail("offset requires a contact or a path");
+          if(!hostPoint(fields.offset,2)) fail("Expected offset:x,y in mm");
+          fields.offset=fields.offset.split(",").map(Number).join(",");
+          if(fields.offset==="0,0") delete fields.offset;
+        }
+        if(contact && (fields.to||fields.count)) fail("A contact selects one station");
+        if(fields.to && local!==hostPoint(fields.to,2)) fail("Use the same coordinate system for at and to");
+        if(basis==="perimeter"&&!fields.area) fail("A perimeter station requires area");
+        if (fields.count && !fields.to && !path) fail("count requires to or a path");
+        if (path && fields.to) fail("A path station cannot take to");
+        if (fields.to && fields.angle !== undefined) fail("Choose to or angle");
+        if (fields.to && !fields.count && fields.span) fail("A continuous segment already sets its span");
+        if(local) {
+          fields.at=coords.map(Number).join(",");
+          if(fields.to) fields.to=fields.to.split(",").map(Number).join(",");
+        } else if(!contact) {
+          const height=basis==="grid" ? undefined : coords.pop()!;
+          if(height!==undefined) levelPoint(model,height,ln);
+          if(path) {
+            const fraction=coords.at(-1)!;
+            if(!/^\d+(\.\d+)?$/.test(fraction) || Number(fraction)>1) fail("Expected a path fraction from 0 to 1");
+            coords[coords.length-1]=String(Number(fraction));
+          }
+          fields.at=(path ? coords.join(",") : memberRef(model,coords.join(","),ln))+
+            (height===undefined?"":","+height.replace(/[+-]0+$/,""));
+          if(fields.to) fields.to=memberRef(model,fields.to,ln);
+        }
+        if(fields.angle!==undefined) {
+          const a=Number(fields.angle)%360;
+          if(!a) delete fields.angle;
+          else fields.angle=String(a<0?a+360:a);
+        }
+        (model.placements??=[]).push({path:label,detail:name,...fields,line:ln,file});
+        break;
+      }
       case "detail":
         detail = declareDetail(model, rest, ln, file);
+        if (model.version === openingProjection.version && !detail.joint) detail.projectOpenings = true;
         break;
       case "path": {
         const name=rest[0];
@@ -1936,11 +2006,12 @@ function resolveOpeningTypes(model: Model, state: Composition): void {
   for (const boundary of model.boundaries) {
     const rows = state.placements.get(boundary);
     if (!rows) continue;
+    const thickness = wallThickness(model, boundary);
     boundary.openings = rows.map(({ kind, attrs, asset, line, file, legacy }) => {
       if (!usesMuro2(model) && legacy) return legacy;
       try {
-        const resolved = readOpening(kind, attrs, line, model, asset);
-        if (asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
+        const resolved = readOpening(kind, attrs, line, model, asset, thickness);
+        if (model.version !== openingProjection.version && asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
           checkTypeDimensions(model, asset, resolved.detail, line, file);
         }
         return resolved;
@@ -1978,7 +2049,19 @@ function checkTypeDimensions(model: Model, asset: Asset, detail: string, line: n
   }
 }
 
-function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: Model, asset?: Asset): Opening {
+function dimensions(input: Attrs, line: number, file?: string) {
+  const out: NonNullable<Opening["requested"]> = {};
+  for (const key of openingProjection.dimensions) {
+    const n = input[key];
+    if (n === undefined) continue;
+    if (typeof n !== "number" || !Number.isFinite(n) || (key === "sill" ? n < 0 : n <= 0))
+      throw new SourceError(line, "Invalid opening " + key, file);
+    out[key] = n;
+  }
+  return out;
+}
+
+function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: Model, asset?: Asset, thickness?: number): Opening {
   const ref = asset?.name;
   const attrs = { ...asset?.attrs };
   mergeOpeningAttrs(attrs, instance);
@@ -1989,7 +2072,22 @@ function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: 
   if ((scope || insert) && !detail) throw new SourceError(ln, "scope and insert require a detail on the opening");
   if (scope !== undefined && !includesKey(placements.opening.scope, scope)) throw new SourceError(ln, "Expected scope:opening or scope:both");
   if (insert !== undefined && !includesKey(placements.opening.insert, insert)) throw new SourceError(ln, "Expected insert:left or insert:right");
-  if (detail !== undefined) {
+  let requested: Opening["requested"];
+  if (detail !== undefined && model.version === openingProjection.version) {
+    const decl = model.details?.get(detail);
+    if (!decl?.bindings.opening && !decl?.readsOpening) throw new SourceError(ln, "Unknown opening detail: " + detail);
+    const written = dimensions(instance, ln);
+    if (Object.keys(written).length) requested = written;
+    const input = { ...dimensions(asset?.attrs ?? {}, asset?.line ?? ln, asset?.file), ...written };
+    const size = decl.readsOpening
+      ? resolveDetail(decl, { scope: "opening", thickness: thickness ?? WALL_T,
+          input: openingInput(input, kind) }).opening!
+      : decl.bindings.opening!;
+    if (kind === "door" && size.sill !== 0) throw new SourceError(ln, "A door detail must start at floor level");
+    attrs.w = size.width;
+    attrs.h = size.head - size.sill;
+    if (decl.readsOpening || attrs.sill !== undefined) attrs.sill = size.sill;
+  } else if (detail !== undefined) {
     if (instance.w !== undefined || instance.h !== undefined || instance.sill !== undefined) {
       throw new SourceError(ln, "A detail supplies both opening dimensions. Omit w, h and sill on the placement");
     }
@@ -2019,6 +2117,7 @@ function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: 
     kind,
     ...(ref ? { ref } : {}),
     ...(detail ? { detail } : {}),
+    ...(requested ? { requested } : {}),
     ...(scope ? { scope } : {}),
     ...(insert ? { insert } : {}),
     w,
@@ -2435,6 +2534,13 @@ function applyTypedPatch(item: Area | Opening | Seg, patch: Attrs, ln: number): 
  *   drop column <名>          柱の宣言
  */
 function applyDrop(model: Model, rest: string[], ln: number): void {
+  if(rest[0]==="attach" && model.version===openingProjection.version) {
+    const i=model.placements?.findIndex(p=>p.path===rest[1])??-1;
+    if(rest.length!==2 || i<0) throw new SourceError(ln,"Expected drop attach <existing label>");
+    model.placements!.splice(i,1);
+    if(!model.placements!.length) delete model.placements;
+    return;
+  }
   if (rest[0] === "beam" || rest[0] === "foundation") {
     const members = rest[0] === "beam" ? model.beams : model.foundations;
     const index = members?.findIndex(m => m.path === rest[1]) ?? -1;

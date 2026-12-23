@@ -1,10 +1,12 @@
 {
   "muro": {
-    "version": "2.0.0",
-    "declarations": ["asset","axis","azimuth","band","beam","boundary","column","detail","drop","foundation","frame","grid","import","koyu","level","mode","muro","name","origin","over","path","polygon","roof","space","stack","unit","zone"],
-    "children": ["area","attach","bind","bottom","ceiling","construction","door","elevation","face","flight","floor","group","hole","landing","let","line","lining","match","outline","part","plan","replace","section","seg","space","surface","tolerance","top","trim","use","window"],
+    "version": "2.1.0",
+    "declarations": ["asset","attach","axis","azimuth","band","beam","boundary","column","detail","drop","foundation","frame","grid","import","koyu","level","mode","muro","name","origin","over","path","polygon","roof","space","stack","unit","zone"],
+    "children": ["area","attach","bind","bottom","ceiling","construction","door","elevation","extend","face","flight","floor","group","hole","landing","let","line","lining","match","outline","part","plan","replace","section","seg","space","surface","tolerance","top","trim","use","window"],
     "edits": ["+","-","="],
     "pathOperators": ["arc","cubic"],
+    "openingProjection": {"version":"2.1.0","dimensions":["w","h","sill"],"reads":["host.width","host.height","host.sill","host.head"],"extension":["local","start..end"],"defaults":{"section":"width","plan":"height"},"placement":{"source":"section","anchors":["left","right","sill","head"],"extent":"local"}},
+    "standaloneDetail": {"version":"2.1.0","requires":"part","host":false},
     "marks": ["dim","line","note","part","point"],
     "namespace": "^[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)+$"
   },
@@ -37,6 +39,8 @@
     "boundary.line": {"z":"level"},
     "bind opening": {"width":"difference-x","bottom":"point-y","top":"point-y"},
     "bind ceiling": {"height":"point-y"},
+    "detail.use": {"at":"point","angle":"degrees","mirror":["x","y"]},
+    "attach": {"at":"host-xyz|grid-point|contact-reference|grid-point-height|path-fraction-height|area-fraction-height","on":"reference","face":"reference","area":"reference","edge":["N","E","S","W"],"offset":"local-xy","to":"host-xy|grid-point","count":{"integer":true,"min":2,"max":10000},"angle":"degrees","span":"positive","scope":["plan","section","both","local"]},
     "boundary.attach": {"at":"fraction","span":"positive","scope":["plan","section","both","local"],"room":"reference","area":"reference","edge":["N","E","S","W"],"corner":["N","E","S","W"],"roof":"reference","member":"reference"},
     "stair.attach": {"at":["step","start","end","landing","rail","post","side"],"scope":["plan","section","both","local"],"on":"label","side":["left","right"]},
     "flight": {"width":"width-profile","risers":{"integer":true,"min":2,"max":10000}},
@@ -46,6 +50,7 @@
   "requiredFields": {
     "bind opening": ["width","bottom","top"],
     "bind ceiling": ["height"],
+    "attach": ["at"],
     "stair.attach": ["at"],
     "flight": ["width","risers"]
   },
@@ -59,12 +64,14 @@
     "stair": {"read":["tread","riser","width","waist","rail","step","rise","curb","wall","floor","slab"],"bind":[],"replace":["section"]}
   },
   "drawing": {
-    "version": "1.0.0",
+    "version": "1.1.0",
+    "previousVersion": "1.0.0",
     "legacyVersion": "1",
+    "additions": {"ceiling":["details","crop"],"roof":["details","crop"],"stair.plan":["details"]},
     "languages": ["ja","en"],
     "commands": ["background","drawing","drawings","field","frame","import","info","label","language","line","note","revision","source","text","viewport"],
     "sharedOptions": ["box","caption","align"],
-    "views": {"plan":["cut-width","hatch","grid-line","dims","details","tags","refs","crop"],"section":["cut-width","hatch","grid-line","dims","details","look","crop","refs","levels"],"elevation":["frame","details","crop","levels","grid-line","dims"],"index":["rows"],"finishes":["rows"],"parts":["rows"],"ceiling":[],"roof":[],"areas":[],"site":[],"interior":["face","details"],"stair":["view","flight","step","side","details","crop"],"detail":["for","view"],"schedule":["details","columns","rows","fields","widths","refs"]},
+    "views": {"plan":["cut-width","hatch","grid-line","dims","details","tags","refs","crop"],"section":["cut-width","hatch","grid-line","dims","details","look","crop","refs","levels"],"elevation":["frame","details","crop","levels","grid-line","dims"],"index":["rows"],"finishes":["rows"],"parts":["rows"],"ceiling":["details","crop"],"roof":["details","crop"],"areas":[],"site":[],"interior":["face","details"],"stair":["view","flight","step","side","details","crop"],"detail":["for","view"],"schedule":["details","columns","rows","fields","widths","refs"]},
     "cropAliases": {"local":"plan","wall-section":"section"},
     "cropRules": {"require":"crop","exclude":"dims"},
     "backgroundPage": "page",
@@ -75,8 +82,8 @@
     "scheduleFields": ["code","front","type","name","kind","qty","width","height","sill","head","style","panels","hinge","swing","spec","fire","detail","wall","levels","rooms","placements"]
   },
   "canonical": {
-    "format": "koyu-canonical/2.0",
-    "records": {"root":["format","muro","mode","name","unit","origin","azimuth","grid","frames","axes","levels","roofs","details","assets","paths","polygons","columns","beams","foundations","zones","spaces","boundaries"],"levels":["h","slab","underground","z"],"columns":["at","attrs","d","frame","levels","sections","size","x","y"],"spaces":["areas","at","attrs","cell","holes","level","profiles","stair","type"],"boundaries":["a","air","attachments","attrs","between","bottom","edge","kind","line","openings","route","segs","stations","t","top"],"openings":["at","attrs","detail","edge","h","hinge","insert","kind","ref","scope","swing","w"],"segs":["at","attrs","edge","w"]},
-    "nested": {"frames":["angle","at","names{axis}","{axis}"],"origin":["easting","elevation","epsg","northing","vertical"],"grid":["X","Y","namesX","namesY","slopeY"],"zones":["attrs"],"assets":["attrs","kind"],"columns.sections":["d","levels","w"],"beams":["d","from","level","to","top","w"],"foundations":["at","d","frame","from","level","outline","t","to","top","type","w"],"roofs":["attrs","eaveZ","faces","highZ","holes","level","lining","outline","partial","ridgeAxis","rise","slope","surface","thickness","tolerance","trim","type"],"roofs.trim":["curve","dy","side"],"roofs.lining":["gap","t"],"paths":["start","steps"],"paths.steps":["c1","c2","end","kind","via"],"details":["joint","rows"],"spaces.areas":["at","attrs","cell","path"],"spaces.profiles":["floor","ceiling"],"boundaries.attachments":["area","at","corner","detail","edge","label","member","roof","room","scope","span"],"spaces.stair":["attachments","build","parts"],"stair.build":["clearance","curb","post","rail","side","waist","wall"],"stair.attachments":["at","detail","label","on","scope","side"],"flight":["kind","name","path","risers","width"],"flight.width":["mm","riser"],"landing":["kind","name","path","z"]}
+    "format": "koyu-canonical/2.1",
+    "records": {"root":["format","muro","mode","name","unit","origin","azimuth","grid","frames","axes","levels","roofs","placements","details","assets","paths","polygons","columns","beams","foundations","zones","spaces","boundaries"],"levels":["h","slab","underground","z"],"columns":["at","attrs","d","frame","levels","sections","size","x","y"],"spaces":["areas","at","attrs","cell","holes","level","profiles","stair","type"],"boundaries":["a","air","attachments","attrs","between","bottom","edge","kind","line","openings","route","segs","stations","t","top"],"openings":["at","attrs","detail","edge","h","hinge","insert","kind","ref","requested","scope","swing","w"],"segs":["at","attrs","edge","w"]},
+    "nested": {"frames":["angle","at","names{axis}","{axis}"],"origin":["easting","elevation","epsg","northing","vertical"],"grid":["X","Y","namesX","namesY","slopeY"],"zones":["attrs"],"assets":["attrs","kind"],"columns.sections":["d","levels","w"],"beams":["d","from","level","to","top","w"],"foundations":["at","d","frame","from","level","outline","t","to","top","type","w"],"roofs":["attrs","eaveZ","faces","highZ","holes","level","lining","outline","partial","ridgeAxis","rise","slope","surface","thickness","tolerance","trim","type"],"roofs.trim":["curve","dy","side"],"roofs.lining":["gap","t"],"paths":["start","steps"],"paths.steps":["c1","c2","end","kind","via"],"placements":["angle","area","at","count","detail","edge","face","offset","on","scope","span","to"],"details":["joint","rows"],"spaces.areas":["at","attrs","cell","path"],"spaces.profiles":["floor","ceiling"],"boundaries.attachments":["area","at","corner","detail","edge","label","member","roof","room","scope","span"],"openings.requested":["h","sill","w"],"spaces.stair":["attachments","build","parts"],"stair.build":["clearance","curb","post","rail","side","waist","wall"],"stair.attachments":["at","detail","label","on","scope","side"],"flight":["kind","name","path","risers","width"],"flight.width":["mm","riser"],"landing":["kind","name","path","z"]}
   }
 }

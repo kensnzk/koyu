@@ -93,8 +93,7 @@
 // Their canonical bytes and derived opening classifications therefore move deliberately under
 // ADR-0070 and ADR-0071.
 
-// Muro 1.6 keeps canonical format 2.0. Only explicit source version declarations
-// change existing canonical fingerprints; every existing Form fingerprint is retained.
+// Spatial mode adds a field only for an explicit opt-in.
 
 // G60 measures the changed receiving floors under connected ramps and escalators.
 // Every other solid and the canonical bytes of basement, complex and twin are unchanged.
@@ -120,78 +119,84 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 // In 2.0, a rail joins only within its own height. This splits the
 // affected returns in complex, house (both), mansion, office, tower
 // and twin. The canonical column is unchanged.
+// In 2.1.0 the version headers change. Only the museum Form adds opening inputs
+// and part spans. The placed shapes, marks and building bodies are unchanged.
+// Format 2.1 changes only the format value in every example. All Form hashes stay fixed.
 const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>> = {
-  "examples/spatial/main.muro": ["eb3ab13826cdc7e0f1b31cf8424447011ffd3f0c9e3941d56b03148e6c417826", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
+  "examples/spatial/main.muro": ["6755a13aaac2255588743250b5dc13adcc19c1b880b01ed3bff93982ffef0981", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
   "examples/basement/main.muro": [
-    "b5f3bdac9e41e3b7e055563290cf507e9a083dbc98f9ee7d48972b8a24eb8c0b",
+    "98d8146c7469d8acbf51618e0baeddc5187bf68b1a9901f9d03cb8414d2f8bd2",
     "05be7957b394b4812f183667fe72de0c76f613aa3c6bb5d28a3e0af84cbd8c96",
   ],
   "examples/complex/main.muro": [
-    "6b07da392498438671ed3a7d0dd4cf29c0369b5b24b3ecb1b8ee6c671ca42603",
+    "12329ca4acab0eeb09d596fc90e0079d37178ff5379a3a2430992d77df9ea688",
     "d303e4d2221299488b0e2a569e0fd3f9e2355951b4434ce0628cf335c743af40",
   ],
   "examples/house.muro": [
-    "2cb8c1e1059311cf7b4deec6c702bd3214edcf7dbefe7dbc8f8e9d74a974de86",
+    "faf85fb784ae9519ee3caeeead0df6f329722239f9aeb7e2df50fbcfdbbd8630",
     "cc9ecb27892575d7cb6bc4feff956876473233ce963214e17f052160a09a3478",
   ],
   "examples/house/main.muro": [
-    "64830139b2308b002c72e861803bace61b73e02064997d1cdda2c91b04b6696b",
+    "d3cfc78ab608df4a86830e2404687e73eb53db8493b92c9fc26b14c82cbcd82f",
     "18940ae96d5b965a8ddab362cf2d2cd04209da0e23cb35d5db57f1fc51632566",
   ],
   "examples/joined-library/main.muro": [
-    "14297efad5c0a5e54b04fa9e41ba2eab631225b8261eb487c8568edb5e7f0275",
+    "1955e519b99b0b5f954c65feaf5ed7f2d9f4536c75e3ec01c21988428d23a830",
     "4b85477bb99850358cf84c741cb6a592a35679b3a28b9874568f26a0184089b0",
   ],
   "examples/mansion.muro": [
-    "bfc860659abc6d8f084c4caf63f3ad9bd902acb61e580aefbb607763dd58df33",
+    "a8940b9723fd8e5f57f9299d2e352ba78c01f6281d41035e856b0d17dfabcb4c",
     "b1cd5c58e04b11964cee4bd5da93a7b95239d03ddac1d8cef7b553f91d6eee99",
   ],
   "examples/office.muro": [
-    "f2d626bec8a93ced1eba9a4532f4028535ec53579b1fa26c98185ea0f9fd24da",
+    "2ee3f47813c51b429d928fbbd480e7b58e550978fca55b9daf55da69c38706d3",
     "fab2b6277ba3539e943b8596a16532dd514f832b9b78ad82b0bf332953e7c0ca",
   ],
   "examples/steps/01-one-room.muro": [
-    "4c23e5f10c4b43bb8dacd5220d6e3c7035bd79bb2f8a205f07bcb23f54e85b8d",
+    "ca5bab41074dbac2c7a4afe98ac8bd4d0fc7ce8559c91499f0f9cbbd67221e05",
     "f01644d2096c620c63dc5fd3c30199bce6640ffc3a5bfbb141ed0695528547fd",
   ],
   "examples/steps/02-two-rooms.muro": [
-    "6a192e4647735d60491423954f17a1703718e974815529e7543abbf1001606fc",
+    "00af990bb81c9c900f30e2aa2211622a7aaa95639cc005f8d085eea77463313e",
     "0eba0fb048f90f098fa5875fe2c8127df8d68e01c74e9ecb3745771dcbe4e31a",
   ],
   "examples/steps/03-door.muro": [
-    "5a167a7ea8a494f15a624e19adeb8a26f52b6cdbb78a03b9f124e219f431ece7",
+    "25646c1b4361baceacd4f930ee2a8e512241022403d79a8463330a77da836aca",
     "19381f8a3bcb2e5c86cac2431cc81ebeac190dc87794ffe63712b2f8193d326d",
   ],
   "examples/steps/04-exterior.muro": [
-    "d8ad1921e9c9b9f68ff723f3be532a24ec0b23439c9e436de17b2d5cb9827045",
+    "32e3e86fbaec46fca98e88cc8d36631a7f9fae12ab26704d7cc35e00aa31131d",
     "c04f165ece16a62be10f4293fbb1b948e63ef9b29ef4b1951a079ccbcdee2297",
   ],
   "examples/steps/05-two-storeys.muro": [
-    "f93bed0140c709240db501e08b5c4a9dd1863fa6e50e4a81e7ac5b485b5b96a5",
+    "a7cb8c5d49bfca5bde790b80b16274faab54fdb84b31c1937b05e8e8a3571015",
     "d4c0a82880f05d127f92948247121b3df1a1a599527690240f7b0ca24c91aace",
   ],
   "examples/steps/06-finished.muro": [
-    "fa6688981384dfe2a3ff4b5fd64ca034840e2e41f62b5a3bc197a1a10d206c4a",
+    "a00fc9879c1e61411419b0c755c51d3f70f51b80106f2a09e64ac65dcca32b0b",
     "433b74d5b0ccffb19bce6cc415375236f8e33ecfa9b4139d328a64138e41adc6",
   ],
   "examples/tower/main.muro": [
-    "5e863e763ecc6b09d6bbe0989536c0ca74f1a5ca38c29458ea31bc4f5947e35a",
+    "001a34f9ce3379477dbd54c759214c0502ad479357155fea6b5e2193ff9462af",
     "407c13ba39bdb4893e521b9dc09fff753fd7143ef0ac406e9e98c6a834673cb7",
   ],
   "examples/twin/main.muro": [
-    "41d8a73c2ea73e37a78286f22ad69d97f836d3a04943387d0f09bbdc75d36208",
+    "2b0709b22b8f3c93e18e3be3df9225ca483c358c7022eee23d6db94e427f7699",
     "40eb79a688785cad16fc2389030bd14c60b985e6cf682969f02e5ac824ab8483",
   ],
   "examples/two-rooms.muro": [
-    "5cc43c9e53f5c232fd94042d0ceca1ca8d8461101ead77971029bbfc8ee539d9",
+    "2b151f340abed22c34b5bdc94d151d481945e276bf790e11ea1e6c6937f0ca89",
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
   "examples/underground-museum/main.muro": [
-    "c61c975419776aa574cfb6a599c34e2bdb7ac13010081d1f6fb29f2cf1bbdb2c",
+    // Grid and contact placements retain their references. The two curve
+    // stations now use whole millimetres from the path (under 0.34 mm change).
+    // The body and opening arrays retain their previous bytes on both runtimes.
+    "cfeb063bd76dbbe71047bafbc1ab928794b4d6bad235040924fb52819db19887",
     // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
     // starting at the curved skylight. Pin both full outputs without rounding.
-    "a8712e27519a4dfd065cde6ea3bc8851082ed657f7b7da09bc100173c99a904e",
-    "367c843cb9712f94db2e1ffb7fb7df311831867891277e04484e1a40a23b805f",
+    "69e5c242188171a16e9e37c13f2db9f88d47724e1cacdd614b91c82f308c82aa",
+    "06efc298d33c9d0666d5081358e964dc4c4416628235272fe524c922ed36a6bc",
   ],
 };
 

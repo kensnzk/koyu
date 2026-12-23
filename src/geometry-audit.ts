@@ -1,6 +1,7 @@
 import { bodyRingAt, formBodies, type FormBody } from "./core/bodies.js";
 import { boundaryRoom, levelPitch, openingInterval, type Form, type FormBoundary } from "./core/derive.js";
-import { rectToPoly, bounds, area, areaOf, pointIn, signedArea, splitByConvex, subtract } from "./core/poly.js";
+import { AREA_EPS } from "./core/tolerance.js";
+import { rectToPoly, bounds, area, areaOf, onEdge, pointIn, signedArea, splitByConvex, subtract } from "./core/poly.js";
 import { CEILING_T, hasCeiling, ROOF_T } from "./core/fabric.js";
 import { bandStation, boundarySegments, gapIndex, placeBand } from "./core/graph.js";
 import { regionAtCut } from "./core/height-regions.js";
@@ -274,7 +275,14 @@ function checkRoomFaces(model:Model, form:Form, s:Form["spaces"][number], bodies
     const datum=b.datumRing??below?.datum??b.poly;
     if(!below && !s.void){
       const {floorAt}=finishes(datum);
-      if(datum.some((p,i)=>!close(b.bottom[i]!,floorAt(p))))badFloor=true;
+      if(datum.some((p,i)=>!close(b.bottom[i]!,floorAt(p)))) {
+        // A clipped sliver coincident with the edit boundary can belong
+        // to the unedited side. Verify that side at every vertex too.
+        const baseFloor=room.jointFloor?.z;
+        const seam=fitted && area(datum)<=AREA_EPS && edits.some(q=>
+          (q.profile || q.floor!=null) && datum.every(p=>onEdge(p,q.ring,1e-6)));
+        if(!seam || datum.some((p,i)=>!close(b.bottom[i]!,baseFloor??(floor?height(floor,p):z)))) badFloor=true;
+      }
     }
     faces.delete(base);
     faces.set(address(cap,b.top),{datum,cap});

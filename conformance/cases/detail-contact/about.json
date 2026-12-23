@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md"],
+  "why": "The inner floor lies east of its west edge. From the midpoint (1000,2000), the station advances 100 mm south with the inner floor to the left."
+}

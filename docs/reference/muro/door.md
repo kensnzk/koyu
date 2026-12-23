@@ -36,6 +36,8 @@ Without `w` no form can be built, so parse stops there and then.
 
 In muro 2.0.0 a nonnegative `sill` raises an ordinary door bottom above its level. The head moves by the same amount. A [detail](detail.md) can supply the width and height together. Write `door detail:A` or `door D detail:A` with a [matching type](asset.md#local-details-on-a-type-or-placement). Omit `w`, `h` and `sill` on the placement. Its bottom must be at the floor.
 
+In muro 2.1.0 a detail-bound placement may supply dimensions as [inputs to the binding](detail.md#opening-projections). A bound door still starts at floor level.
+
 A wall appears as a run of intervals divided by its openings. Where a door sits there is a hole from the opening bottom to the head, with a spandrel above it. **So long as that rule holds, there is no such operation as painting over a black wall band in the paper colour to fake a hole.**
 
 ## at — where along the segment
@@ -115,7 +117,7 @@ one under an older version declaration is VER08.
 ## Written out
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name Door operations
 unit mm
 

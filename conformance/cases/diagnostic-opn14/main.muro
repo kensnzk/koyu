@@ -1,0 +1,21 @@
+muro 2.1.0
+grid X 0 6000
+grid Y 0 4000
+level L1 100 h:3000 slab:180
+space /L1/a room X1..X2 Y1..Y2
+space /out outside:1
+detail Bay
+  let width host.width
+  plan point L 0,0
+  plan point R width,0
+  section point S 0,500
+  section point H 0,2100
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line Axis metal L R
+  section line Edge metal S H
+  part Glass glass
+    section 0,500 8,500 8,2100 0,2100
+  plan dim widthDim Glass.p1 Glass.p2 -60
+asset W window w:1500 detail:Bay
+boundary /L1/a /out
+  window W name:N3 edge:S w:1600 h:1900

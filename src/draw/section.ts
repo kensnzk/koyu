@@ -23,9 +23,12 @@ import {
   type LineFormSection,
   type SectionLine,
   type SectionAxis,
+  type SectionSpec,
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
+import { jointMarks } from "../core/placed-details.js";
+import { projectedStation } from "../core/section.js";
 import { detailPath, sheetJoints, sheetInstances, type OpeningDetailOptions } from "./detail.js";
 import { sectionLabel } from "./section-labels.js";
 import { textWidth, type Box } from "./paper.js";
@@ -33,7 +36,7 @@ import { simplifyProjection, visibleFaces } from "./visible.js";
 import { faces } from "./contours.js";
 import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type DraftOptions } from "./sheet.js";
 
-export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
+export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions, Pick<SectionSpec, "onWarning"> {
   /** which axis the plane is named on. `"X"` means the plane `x = at` */
   axis: SectionAxis;
   /** where the plane sits, world mm */
@@ -49,7 +52,7 @@ export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, Dra
 }
 
 /** A section whose plane follows a directed line in plan. */
-export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
+export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions, Pick<SectionSpec, "onWarning"> {
   cut: SectionLine;
   /** a caller-owned name for the cut */
   atRef?: string;
@@ -108,7 +111,7 @@ export function renderSection(
   const details = sheetInstances(form, opts);
   if ("cut" in opts) {
     const section = views.section({
-      cut: opts.cut,
+      cut: opts.cut, onWarning: opts.onWarning,
       ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     }, details, sheetJoints(form,opts));
     const where = opts.atRef ?? `(${opts.cut.x1}, ${opts.cut.y1})–(${opts.cut.x2}, ${opts.cut.y2})`;
@@ -117,7 +120,7 @@ export function renderSection(
   const look = opts.look ?? defaultLook(opts.axis);
   const section = views.section({
     axis: opts.axis,
-    at: opts.at,
+    at: opts.at, onWarning: opts.onWarning,
     ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     look,
   }, details, sheetJoints(form,opts));
@@ -259,6 +262,8 @@ function sheet(
   const visible = form.storeys || form.profile || fronts.size
     ? visibleFaces(beyond,new Set(fronts.keys()),facet) : paths(beyond);
   const obstacles:Box[] = [];
+  const u=projectedStation(section);
+  const elevations=sheetJoints(form,opts)?.filter(d=>d.shapes.some(s=>s.view==="elevation"))??[];
   let frontId = 0;
   for (const [e, loops] of visible) {
     record(e,loops);
@@ -274,6 +279,19 @@ function sheet(
       const x0=ext.empty ? b.u0 : ext.min0, x1=ext.empty ? b.u1 : ext.max0;
       const y0=ext.empty ? b.z0 : ext.min1, y1=ext.empty ? b.z1 : ext.max1;
       obstacles.push({x:x0*s,y:y0*s,width:(x1-x0)*s,height:(y1-y0)*s});
+    }
+    for(const d of elevations) {
+      const target=d.hosts.member??d.hosts.wall;
+      if(!target || target.ref!==e.ref || target.of!==e.of || (target.kind && target.kind!==e.kind)) continue;
+      const start=u(d.origin),k=u({x:d.origin.x+d.tangent.x,y:d.origin.y+d.tangent.y})-start;
+      if(Math.abs(k)<1e-6) continue;
+      const marks=jointMarks(d,"elevation",p=>({x:start+p.x*k,y:d.datum+p.y}));
+      if(!marks.length) continue;
+      const id="joint-front-"+frontId++;
+      parts.push(`<defs><clipPath id="${id}"><path d="${outline}"/></clipPath></defs><g ${subjectAttrs("joint",d.ref)} clip-path="url(#${id})" fill="none" stroke="${palette.ink}" stroke-width=".75">`);
+      for(const mark of marks)
+        parts.push(`<path d="${mark.points.map((p,i)=>point(i,p.x,p.y)).join(" ")}${mark.kind==="part"?" Z":""}"/>`);
+      parts.push("</g>");
     }
     const front = e.of === "opening" && fronts.get(e.ref);
     if (!front) continue;

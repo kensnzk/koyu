@@ -57,6 +57,8 @@ import { DRAWING_STYLES } from "./draw/sheet.js";
 import { axisOf } from "./core/section.js";
 import { slopeText, verticalRuns } from "./core/vertical.js";
 
+const drawingWarning = (message:string) => console.error("Warning: " + message);
+
 function load(file: string): Model {
   return parseFile(file); // import による合成もここで働く
 }
@@ -327,7 +329,7 @@ function main(argv: string[]): number {
         if(json) console.log(JSON.stringify(out));
         else if("ok" in out) {
           for(const e of out.errors) console.error(e);
-          for(const w of out.warnings) console.error("Warning: "+w);
+          for(const w of out.warnings) drawingWarning(w);
           console.log(out.pages.length+" pages, "+out.errors.length+" errors, "+out.warnings.length+" warnings");
         }else if("drawings" in out) for(const d of out.drawings) console.log(d.id,d.title,d.frame,d.views.map(v=>v.kind+" "+v.target).join(", "));
         else console.log(JSON.stringify(out,null,2));
@@ -345,7 +347,7 @@ function main(argv: string[]): number {
     if (pdf && !/\.pdf$/i.test(pdf)) die("--pdf expects a .pdf path");
     const dir = options.get("-o") ?? "out";
     try {
-      const pages = renderDrawings(file,options.get("--id"));
+      const pages = renderDrawings(file,options.get("--id"),drawingWarning);
       if (pdf) {
         const bytes = sheetPdf(pages);
         mkdirSync(dirname(pdf),{recursive:true});
@@ -768,7 +770,7 @@ function main(argv: string[]): number {
       }
       const sc = numOpt(rest, "-s", "--scale");
       const outPath = opt(rest, "-o", "--out") ?? `out/section-${at}.svg`;
-      const options = { ...drawingOptions(rest), ...openingDetailOptions(model, rest), atRef: at, ...(sc !== undefined ? { scale: sc } : {}) };
+      const options = { ...drawingOptions(rest), ...openingDetailOptions(model, rest), atRef: at, onWarning: drawingWarning, ...(sc !== undefined ? { scale: sc } : {}) };
       const named = namedAxisGeometry(model, at);
       let svg: string;
       if (named) {

@@ -2,7 +2,8 @@ import { type Form } from "../core/derive.js";
 import { type Model,type Pt,displayName,roundAreaM2 } from "../core/model.js";
 import { formBodies,type FormBody } from "../core/bodies.js";
 import { roomCells } from "../core/room-cells.js";
-import { area,areaOf,gradient,pointIn,bounds,splitByConvex } from "../core/poly.js";
+import { area,areaOf,gradient,pointIn,onEdge,bounds,splitByConvex } from "../core/poly.js";
+import { jointMarks } from "../core/placed-details.js";
 import { areaSchedule } from "../core/area-schedule.js";
 import { plane } from "../core/plenum.js";
 import type { SectionEntity } from "../core/section.js";
@@ -42,7 +43,8 @@ function outline(p:Pt[][]) {
   return contours(p)??p;
 }
 
-export function horizontal(model:Model,form:Form,kind:string,target:string,scale:number,lang:Language) {
+export function horizontal(model:Model,form:Form,kind:string,target:string,scale:number,lang:Language,
+  show:(d:{name:string})=>boolean=()=>true) {
   const t=wording(lang),site=kind==="site",areas=kind==="areas",ceiling=kind==="ceiling";
   const level=site ? form.levels.find(l=>form.spaces.some(r=>r.indoor&&r.level===l.name))?.name : target;
   const rooms=form.spaces.filter(s=>s.level===level && s.outline.length);
@@ -55,52 +57,6 @@ export function horizontal(model:Model,form:Form,kind:string,target:string,scale
   if(!site&&!areas&&!plates.length) throw Error("No "+kind+" surfaces for "+target);
   const title=site?t("SITE")+"   "+form.site.map(s=>s.path+"   "+roundAreaM2(s.areaM2)+" m²").join("   ") :
     t(kind.toUpperCase()+" PLAN")+(target==="all"?"":"    "+target);
-  const points=function*(){
-    if(site) for(const p of form.site) yield* p.points;
-    for(const r of rooms) for(const p of r.outline) yield* p;
-    for(const b of plates) yield* (ceiling?b.poly:b.cap??b.poly);
-  };
-  const g=plot(points(),scale,lang,title,areas?74:56);
-  if(site) {
-    for(const p of form.site){
-      g.shape("site",p.path,[p.points],"#fafbf8",'stroke-width="1.5"');
-      for(const [i,a] of p.points.entries()){
-        const b=p.points[(i+1)%p.points.length]!;
-        g.label({x:(a.x+b.x)/2,y:(a.y+b.y)/2},[String(r2(Math.hypot(b.x-a.x,b.y-a.y)))]);
-      }
-    }
-    if(model.azimuth) g.out.push(`<g transform="translate(38 74) rotate(${northRotation(model.azimuth.deg)})"><path d="M0 -20L5 10L0 4L-5 10Z" fill="#142934"/><text y="-24" text-anchor="middle" font-size="11">N</text></g>`);
-  }
-  for(const s of rooms){
-    const rings=outline(s.outline),centre=middle(rings);
-    if(site||areas||ceiling)
-      g.shape("space",s.path,rings,s.void?"white":s.outside?"#e2efdf":s.semiOutdoor?"#f6ebd5":"#edf2f4",'stroke-width="1.3"');
-    if(!areas) continue;
-    const name=displayName(model.spaces.get(s.path)!);
-    if(s.void) {g.label(centre,[name,t("EXCLUDED")]);continue;}
-    const measured=areaOf(s.outline)/1e6;
-    const precise=form.storeys?.rooms.find(r=>r.ref===s.path)?.area ?? model.spaces.get(s.path)?.curvedRegion?.areaM2 ?? measured;
-    const value=roundAreaM2(s.areaM2??0);
-    if(roundAreaM2(precise)!==value) throw Error("Area mismatch "+s.path);
-    const delta=precise-measured;
-    const p=rings[0]!;
-    const rect=p.length===4&&rings.length===1&&Math.abs((p[1]!.x-p[0]!.x)*(p[3]!.x-p[0]!.x)+(p[1]!.y-p[0]!.y)*(p[3]!.y-p[0]!.y))<.001;
-    const side=(i:number)=>Math.hypot(p[i]!.x-p[0]!.x,p[i]!.y-p[0]!.y)/1000;
-    const equation=Math.abs(delta)>.00001 ?
-      measured.toFixed(4)+(delta>0?" + ":" - ")+Math.abs(delta).toFixed(4) :
-      rect && Math.abs(side(1)*side(3)-measured)<.00001 ? r2(side(1))+" × "+r2(side(3))+" m" : "";
-    g.out.push(`<g data-area="${value}" data-outline="${measured}" data-curve="${delta}"><title>${esc(name)} / ${s.outline.map(a=>area(a)/1e6).join(" + ")} m²</title></g>`);
-    g.label(centre,[name,...(equation?[equation]:[]),value.toFixed(2)+" m²"]);
-  }
-  if(areas){
-    const sum=areaSchedule(form).levels.find(l=>l.level===target);
-    if(!sum||!rooms.length) throw Error("No spaces for "+target);
-    const page=g.sheet();
-    const note=[["INDOOR",sum.indoorM2],["semi-outdoor",sum.semiOutdoorM2],["OUTDOOR",sum.outdoorM2]] as const;
-    g.out.push(`<text x="18" y="${page.height-20}" font-size="11">${note.map(([l,v])=>t(l)+" "+v.toFixed(2)+" m²").join("   /   ")}</text>`);
-    return g.sheet();
-  }
-
   // Reuse the projection sweep in x,y. Merge coplanar strips. A sampled
   // curved surface keeps its perimeter instead of a line per triangle.
   const folded=new Set(form.roofs?.filter(r=>r.folded).map(r=>r.ref));
@@ -172,6 +128,60 @@ export function horizontal(model:Model,form:Form,kind:string,target:string,scale
     data.set(face,p);
     return face;
   })??[p.face]),new Set());
+  const marks=site||areas?[]:(form.joints??[]).flatMap(d=>{
+    if(!show(d) || (target!=="all" && d.level!==target)) return [];
+    const host=ceiling?d.hosts.ceiling:d.hosts.roof;
+    if(!host || !visible.some(([f,rings])=>f.ref===host.ref &&
+      (rings.some(r=>onEdge(d.origin,r)) || rings.filter(r=>pointIn(d.origin,r)).length%2===1))) return [];
+    return jointMarks(d,"plan").map(mark=>({...mark,ref:d.ref}));
+  });
+  const points=function*(){
+    if(site) for(const p of form.site) yield* p.points;
+    for(const r of rooms) for(const p of r.outline) yield* p;
+    for(const b of plates) yield* (ceiling?b.poly:b.cap??b.poly);
+    for(const mark of marks) yield* mark.points;
+  };
+  const g=plot(points(),scale,lang,title,areas?74:56);
+  if(site) {
+    for(const p of form.site){
+      g.shape("site",p.path,[p.points],"#fafbf8",'stroke-width="1.5"');
+      for(const [i,a] of p.points.entries()){
+        const b=p.points[(i+1)%p.points.length]!;
+        g.label({x:(a.x+b.x)/2,y:(a.y+b.y)/2},[String(r2(Math.hypot(b.x-a.x,b.y-a.y)))]);
+      }
+    }
+    if(model.azimuth) g.out.push(`<g transform="translate(38 74) rotate(${northRotation(model.azimuth.deg)})"><path d="M0 -20L5 10L0 4L-5 10Z" fill="#142934"/><text y="-24" text-anchor="middle" font-size="11">N</text></g>`);
+  }
+  for(const s of rooms){
+    const rings=outline(s.outline),centre=middle(rings);
+    if(site||areas||ceiling)
+      g.shape("space",s.path,rings,s.void?"white":s.outside?"#e2efdf":s.semiOutdoor?"#f6ebd5":"#edf2f4",'stroke-width="1.3"');
+    if(!areas) continue;
+    const name=displayName(model.spaces.get(s.path)!);
+    if(s.void) {g.label(centre,[name,t("EXCLUDED")]);continue;}
+    const measured=areaOf(s.outline)/1e6;
+    const precise=form.storeys?.rooms.find(r=>r.ref===s.path)?.area ?? model.spaces.get(s.path)?.curvedRegion?.areaM2 ?? measured;
+    const value=roundAreaM2(s.areaM2??0);
+    if(roundAreaM2(precise)!==value) throw Error("Area mismatch "+s.path);
+    const delta=precise-measured;
+    const p=rings[0]!;
+    const rect=p.length===4&&rings.length===1&&Math.abs((p[1]!.x-p[0]!.x)*(p[3]!.x-p[0]!.x)+(p[1]!.y-p[0]!.y)*(p[3]!.y-p[0]!.y))<.001;
+    const side=(i:number)=>Math.hypot(p[i]!.x-p[0]!.x,p[i]!.y-p[0]!.y)/1000;
+    const equation=Math.abs(delta)>.00001 ?
+      measured.toFixed(4)+(delta>0?" + ":" - ")+Math.abs(delta).toFixed(4) :
+      rect && Math.abs(side(1)*side(3)-measured)<.00001 ? r2(side(1))+" × "+r2(side(3))+" m" : "";
+    g.out.push(`<g data-area="${value}" data-outline="${measured}" data-curve="${delta}"><title>${esc(name)} / ${s.outline.map(a=>area(a)/1e6).join(" + ")} m²</title></g>`);
+    g.label(centre,[name,...(equation?[equation]:[]),value.toFixed(2)+" m²"]);
+  }
+  if(areas){
+    const sum=areaSchedule(form).levels.find(l=>l.level===target);
+    if(!sum||!rooms.length) throw Error("No spaces for "+target);
+    const page=g.sheet();
+    const note=[["INDOOR",sum.indoorM2],["semi-outdoor",sum.semiOutdoorM2],["OUTDOOR",sum.outdoorM2]] as const;
+    g.out.push(`<text x="18" y="${page.height-20}" font-size="11">${note.map(([l,v])=>t(l)+" "+v.toFixed(2)+" m²").join("   /   ")}</text>`);
+    return g.sheet();
+  }
+
   for(const [f,rings] of visible){
     const {slope}=data.get(f)!;
     const [low,high,c0,c1]=ranges.get(f.ref+" "+f.kind)!;
@@ -193,5 +203,7 @@ export function horizontal(model:Model,form:Form,kind:string,target:string,scale
     }
     g.label(c,values,10,0,values.length>2?36:0);
   }
+  for(const mark of marks)
+    g.shape("joint",mark.ref,[mark.points],mark.kind==="part"?"white":"none",'stroke-width=".9"',mark.kind==="part");
   return g.sheet();
 }

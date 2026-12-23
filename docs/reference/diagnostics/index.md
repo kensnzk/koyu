@@ -106,6 +106,7 @@ The order is the ledger's.
 | [OPN11](opn.md#opn11) | error | The wall must contain the specified opening height |
 | [OPN12](opn.md#opn12) | error | A detail disagrees with its host or lacks the selected scope or seams |
 | [OPN13](opn.md#opn13) | error | An opening crosses the finished floor or ceiling of an adjacent space |
+| [OPN14](opn.md#opn14) | warning | An opening dimension overrides a different written value |
 
 ### CMP — area-hosted components
 

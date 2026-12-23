@@ -1,11 +1,11 @@
-# W1 takes its opening dimensions from the plan and section of CourtWindow.
+# W1 supplies width and sill to CourtWindow. The section sets the height.
 import ./details.muro
 asset D2 door w:1800 h:2500 style:hinged-double
 asset D3 door w:2400 h:2700 style:sliding-double
 asset D4 door w:1100 h:2200 style:sliding
 asset EV door w:1400 h:2300 style:sliding-double
 asset AD door w:4800 h:3600 style:auto-double
-asset W1 window detail:CourtWindow
+asset W1 window w:4200 sill:450 detail:CourtWindow
 asset W4 window w:3000 h:1450 sill:780
 asset W2 window w:5200 h:2450 sill:300 style:curtain-wall panels:4
 asset W3 window w:5400 h:480 sill:1950
