@@ -37,8 +37,9 @@ these spellings affects only the version in the model difference.
 Canonical format 2.0 covers multiple language versions. Check the building
 version before interpreting its records.
 
-An unindented [grid attachment](muro/detail.md#grid-placements) requires
+An unindented [attachment](muro/detail.md#host-coordinates) requires
 muro 2.1.0. Canonical format 2.0 includes the optional `placements` map.
+Numeric triples follow the receiving element. An explicit grid reference stays fixed to the grid.
 Differences use `members.placements` keyed by label. Earlier sources
 omit the field and retain their existing placement semantics.
 

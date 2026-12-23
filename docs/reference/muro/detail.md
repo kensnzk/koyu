@@ -339,28 +339,59 @@ remain effective on every sheet.
 
 [Section output](../cli/section.md) with `--detail Bay --for One` draws the resolved views. Local paths add no solids. A plan cut only intersects openings at its cut height. Wall paths, floor steps and roof surfaces come from the building declarations. No rule infers fit between profiles or correspondence between unbound marks. The IFC exporter does not preserve these local drawings.
 
-## Grid placements
+## Host coordinates
 
-In muro 2.1.0 an unindented `attach` places a standalone part or a joint
-after the building bodies have been derived. Use the indented form for
-a [boundary](#wall-connections) or a [stair](#stair-connections) that
-supplies the direction and station itself.
+In muro 2.1.0 an unindented `attach` places a standalone part or a joint.
+For a detail fixed to a building element, name it with `on` and write
+`at:x,y,z` in millimetres in its local frame. Moving the host moves
+the attachment. The [boundary](#wall-connections) and [stair](#stair-connections)
+forms keep their own stations.
 
 ```text
-attach label Detail at:grid,grid,level [on:reference] [face:kind] [area:name]
-       [angle:degrees | to:grid,grid [count:N]] [span:mm] [scope:plan|section|both|local]
+attach label Detail on:reference at:x,y,z [face:kind] [area:name]
+       [angle:degrees | to:x,y [count:N]] [span:mm] [scope:plan|section|both|local]
 ```
 
-Write the options on one line. A label is unique among grid placements.
-Use `drop attach label` before replacing one. The level may include a
-vertical offset. The two grid references accept offsets and rotated grids.
-Plan x follows the axis, initially +X. Positive angles turn counterclockwise
-in the model. Plan y and section x point to the left of that axis. Section y
-measures height above the placement datum. Elevation x follows the axis.
+Write the options on one line. A label is unique among top-level
+placements. Use `drop attach label` before replacing one.
+Local y points left of local x in plan. Local z points up, including
+on a ceiling. The receiving height is sampled at each station. On a
+slope, x and y are horizontal distances. The profile stays vertical.
+
+| Host | Origin in plan and positive x direction | Zero height |
+|---|---|---|
+| Beam or strip foundation | Start of the centre line, towards its end | Underside |
+| Column or pad | Centre, along its width axis | Base |
+| Mat | First outline point, towards the second | Base |
+| Room, including a ramp | Lower corner of the joint range bounds, along the lower edge. A cell uses its first canonical edge. | Finished top at the station, or underside for a ceiling |
+| Named area | Start of its first perimeter edge, along that edge | Same as the selected room surface |
+| Roof | First edge of the outline, otherwise the first surface row or face in plan | Roof top |
+| Component without a selected face | Component centre, along its rotated width axis | Level |
+
+A cell starts at the first reference in canonical order and runs
+counterclockwise. An inferred roof without an outline, surface or face
+has no authored axis. A missing or ambiguous host is an error.
+A component's own placement stays independent. Only an explicit
+attachment to its area follows the component.
+
+For example, `attach clip Clip on:/girder at:800,50,20` places the
+origin 800 mm along the beam, 50 mm to the left and 20 mm above
+its underside. `angle` turns the detail counterclockwise from the
+host axis at that origin. Section x points left of the resulting
+axis. Section y is height from the origin. Elevation x follows the axis.
+Height readings such as `host.memberBase` and `match` use the origin as
+zero. A `bind` decision still sets a dimension relative to the level.
+
+Use grid coordinates `at:grid,grid,level` only for a position that must
+stay on the building grid. Grid offsets and rotated grids are allowed.
+With this explicit form, `on` checks the host at that fixed position.
+The initial axis is world +X and the height datum is the given level
+with any written offset. An independent placement can omit `on`.
 
 - A single station uses `at` as its origin. The section span is centred
   there and defaults to 1 mm. It selects cuts, without stretching the paths.
-- With `to`, the endpoints define the axis, the origin is the midpoint
+- With `to`, use the same coordinates as `at` for the second point,
+  without z. The endpoints define the axis, the origin is the midpoint
   and the length supplies the span. Omit `angle` and `span`.
 - With `to` and `count` (2 through 10000), the first and last origins are
   the endpoints. Intermediate origins divide the interval equally. Each
@@ -374,7 +405,7 @@ measures height above the placement datum. Elevation x follows the axis.
   its start. This places rigid details at stations. It does not bend
   the paths of a part between stations.
 - Without `on`, use local dimensions only. With `on`, use the room path
-  or the body's Form reference at the selected level. A room selects a
+  or the body's Form reference. A room selects a
   floor or platform. Use `face` to select a body kind explicitly, including
   `floor`, `platform`, `ceiling` or `ramp`. A room's `area` restricts
   the station to the named region. A component area without `face`
@@ -402,8 +433,8 @@ space /L1/r X1..X2 Y1..Y2
 detail Trim joint
   let z host.floor
   section part trim metal -10,z 10,z 10,z+4 -10,z+4
-attach row Trim at:X1+400,Y1+800,L1 on:/L1/r face:floor area:strip to:X2-400,Y1+800 count:3 span:80 scope:section
-attach side Trim at:X1+600,Y1+1800,L1 on:/L1/r angle:90
+attach row Trim on:/L1/r face:floor area:strip at:400,800,0 to:3600,800 count:3 span:80 scope:section
+attach side Trim on:/L1/r at:600,1800,0 angle:90
 ```
 
 The row places three strips at x = 400, 2000 and 3600 mm. Their tops

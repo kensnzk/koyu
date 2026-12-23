@@ -1,0 +1,7 @@
+{
+  "/joints/0/origin": {"x":1300,"y":650},
+  "/joints/0/tangent": {"x":1,"y":0},
+  "/joints/0/datum": 190,
+  "/joints/0/values/memberBase": -20,
+  "/joints/0/values/memberTop": 280
+}

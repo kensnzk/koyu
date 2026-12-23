@@ -47,7 +47,7 @@ test("D48 reflected ceiling and floor plans plot all vertices in the same world 
   const m=parse(room+`detail Tee joint
   plan line mark metal -110,0 190,0 190,70 40,90
   section part hanger metal 0,0 10,0 10,15 0,15
-attach trim Tee on:/L1/r face:ceiling at:X1+1300,Y1+700,L1 angle:90 span:120
+attach trim Tee on:/L1/r face:ceiling at:1300,700,0 angle:90 span:120
 `);
   const f=derive(m);
   for(const scale of [.1,.2]) {
@@ -99,16 +99,19 @@ test("D50 museum sheets carry each selected insert in the building cut and the m
   const f=derive(set.model);
   const actual=Object.fromEntries(f.joints!.map(j=>[j.label,j]));
   const ceiling=actual.lobby!;
-  assert.deepEqual([ceiling.origin,ceiling.values.ceiling,ceiling.values.ceilingTop],[{x:-23000,y:1501},4050,4800]);
-  assert.equal(actual.fold!.values.ceiling,4375);
-  assert.equal(actual.reading!.values.floor,150);
-  assert.equal(actual.ramp!.values.memberTop,1500);
-  assert.equal(actual.raft!.values.memberBase,-1650);
-  assert.equal(actual.support!.values.memberBase,-1700);
+  assert.equal(set.model.placements!.length,16);
+  assert.ok(set.model.placements!.every(a=>a.on && a.at.split(",").length===3 && a.at.split(",").every(n=>Number.isFinite(+n))));
+  assert.deepEqual([ceiling.origin,ceiling.datum,ceiling.values.ceiling,ceiling.values.ceilingTop],[{x:-23000,y:1501},-1950,0,750]);
+  assert.equal(actual.fold!.datum,-1625);
+  assert.equal(actual.reading!.datum,-5850);
+  assert.equal(actual.ramp!.datum,-16500);
+  assert.equal(actual.raft!.datum,-19650);
+  assert.deepEqual([actual.support!.origin,actual.support!.datum],[{x:24000,y:36800},-13700]);
   assert.equal(actual.base!.values.memberDepth,800);
   assert.deepEqual([actual.desk!.values.memberWidth,actual.desk!.values.memberDepth],[2800,840]);
   assert.equal(actual.slot!.span,2400);
-  assert.equal(actual.pit!.values.memberBase,-1890);
+  assert.equal(actual.pit!.datum,-13890);
+  assert.ok(Math.abs(actual.pit!.tangent.x-Math.cos(23*Math.PI/180))<1e-10);
   assert.equal(actual.stairlight!.hosts.roof!.ref,"/roof/west");
   assert.ok(Math.abs(actual.link!.origin.x-75051.6173)<.001);
   const pages=renderDrawings(set);
@@ -186,4 +189,91 @@ boundary /L1/r /out edge:S t:200
   const plan=(name:string)=>stairView(stair,stair.runs[0]!,.1,"en",new Map([["details",name],["view","plan"]])).svg;
   assert.equal(plan("Band").match(/data-of="stair-joint"/g)?.length,18);
   assert.doesNotMatch(plan("none"),/stair-joint/);
+});
+
+test("D54 a connection follows a translated, turned and lowered beam in the plan and cut",()=>{
+  const text=readFileSync("conformance/cases/detail-host/main.muro","utf8");
+  const placed=(s:string)=>derive(parse(s)).joints![0]!;
+  const xyz=(s:string)=>{ const j=placed(s);return [j.origin.x,j.origin.y,j.datum,j.tangent.x,j.tangent.y]; };
+  assert.deepEqual(xyz(text),[1300,650,190,1,0]);
+  for(const delta of [100,600]){
+    const shift=text.replaceAll("Y1+600","Y1+"+(600+delta));
+    assert.deepEqual(xyz(shift),[1300,650+delta,190,1,0]);
+    assert.deepEqual(placed(shift).values.memberBase,-20);
+  }
+  const turn=text.replace("X1+3500,Y1+600","X1+500,Y1+2600").replace("top:-30","top:-130");
+  assert.deepEqual(xyz(turn),[450,1400,90,0,1]);
+  const model=parse(turn),form=derive(model);
+  const sheet=planSheet(model,{level:"L1",scale:.1});
+  const [,,,,dx,dy]=sheet.modelToSheet;
+  const path=sheet.svg.split('data-ref="#clip"')[1]!.match(/ d="([^"]+)"/)![1]!;
+  const ends=[...path.matchAll(/[ML]([\d.-]+) ([\d.-]+)/g)].map(([,x,y])=>[Math.round((Number(x)-dx)*10),Math.round((dy-Number(y))*10)]);
+  assert.deepEqual([ends[0],ends.at(-1)],[[450,1400],[450,1500]]);
+  const cuts=(at:number)=>sectionForm(form,{axis:"Y",at,look:"N"}).replacements??[];
+  assert.deepEqual(cuts(1400)[0]!.clip,{left:440,right:460,bottom:90,top:94});
+  assert.deepEqual(cuts(1500),[]);
+});
+
+test("D55 host coordinates retain intent in canonical data, edits and repeated stations",()=>{
+  const src=room+`detail Foot joint
+  section part strip metal -10,0 10,0 10,4 -10,4
+attach row Foot on:/L1/r at:400,500,10 to:3400,500 count:3
+`;
+  const model=parse(src);
+  const equivalent=parse(src.replace("400,500,10","0400,+500,10.0").replace("3400,500","3400.0,500"));
+  assert.equal(toCanonical(equivalent),toCanonical(model));
+  assert.deepEqual(JSON.parse(toCanonical(model)).placements.row,{detail:"Foot",on:"/L1/r",at:"400,500,10",to:"3400,500",count:3});
+  for(const [field,from,to] of [["at","400,500,10","500,500,20"],["to","3400,500","3200,600"]] as const){
+    const edit=parse(src.replace(from,to));
+    assert.equal(JSON.parse(toCanonical(edit)).placements.row[field],to);
+    assert.deepEqual(semanticDiff(model,edit).members!.placements!.changed,[{path:"row",fields:[{field,from:JSON.stringify(from),to:JSON.stringify(to)}]}]);
+    assert.deepEqual(semanticDiff(edit,model).members!.placements!.changed,[{path:"row",fields:[{field,from:JSON.stringify(to),to:JSON.stringify(from)}]}]);
+  }
+  const moved=derive(parse(src.replace("X 0 4000","X 900 4900")));
+  assert.deepEqual(moved.joints!.map(j=>[j.origin.x,j.origin.y,j.datum]),[[1300,500,10],[2800,500,10],[4300,500,10]]);
+  assert.throws(()=>parse(src.replace("on:/L1/r ","")),/require on/);
+  assert.throws(()=>parse(src.replace("3400,500","X2,Y1")),/same coordinate/);
+  assert.throws(()=>parse(src.replace("400,500,10","X1,Y1,L1")),/same coordinate/);
+  assert.throws(()=>derive(parse(src.replace("3400,500","4400,500"))),/misses/);
+});
+
+test("D56 local profiles follow a bound underside and the named area independently of the room",()=>{
+  const source=room.replace("area X1..X2","area X1+400..X2")+`detail Tee joint
+  bind ceiling 2400
+  section part strip metal 0,0 12,0 12,4 0,4
+attach soffit Tee on:/L1/r face:ceiling area:strip at:200,500,-10
+`;
+  const pose=(s:string)=>{ const j=derive(parse(s)).joints![0]!; return [j.origin.x,j.origin.y,j.datum,j.values.ceiling]; };
+  assert.deepEqual(pose(source),[600,500,2390,10]);
+  assert.deepEqual(pose(source.replace("X1+400","X1+600").replace("2400","2500")),[800,500,2490,10]);
+  assert.throws(()=>derive(parse(source.replace("at:200","at:-100"))),/misses area/);
+});
+
+test("D57 a fixed component carries its detail while loose components need no attachment",()=>{
+  const src=room.replace("space /L1/r","asset Desk component w:800 d:400 plan-svg:./desk.svg\nspace /L1/r")
+    .replace("name:strip","name:strip asset:Desk rotate:90 offset-x:100");
+  assert.equal(derive(parse(src)).joints?.length??0,0);
+  const f=derive(parse(src+`detail Trim joint
+  section part strip metal 0,0 10,0 10,4 0,4
+attach edge Trim on:/L1/r area:strip at:200,-50,0
+`));
+  const j=f.joints![0]!;
+  assert.deepEqual(j.origin,{x:2150,y:1700});
+  assert.ok(Math.abs(j.tangent.x)<1e-10 && j.tangent.y===1);
+  assert.deepEqual([j.values.memberWidth,j.values.memberDepth].map(n=>Math.round(n!)),[800,400]);
+});
+
+test("D58 a rotated pad uses its centre and a strip uses its start",()=>{
+  const text=room+`frame AB at:X1+1000,Y1+1000 angle:90 A:0,1000 B:0,1000
+foundation /pad level:L1 type:pad at:A1,B1 w:800 d:600 t:400 top:-200
+foundation /strip level:L1 type:strip from:X2,Y1 to:X2,Y2 w:500 t:300
+detail Trim joint
+  section part strip metal 0,0 10,0 10,4 0,4
+attach pad Trim on:/pad at:200,50,0
+attach strip Trim on:/strip at:200,50,0
+`;
+  const joints=derive(parse(text)).joints!;
+  assert.deepEqual(joints.map(j=>[Math.round(j.origin.x),Math.round(j.origin.y),j.datum]),
+    [[950,1200,-600],[3950,200,-300]]);
+  assert.ok(joints.every(j=>Math.abs(j.tangent.x)<1e-10 && j.tangent.y===1));
 });

@@ -31,7 +31,7 @@ The key order is fixed.
 | `axes` | if an `axis` is declared | axis name → pair of primary grid-point references |
 | `levels` | **always** | name → `{ z, h?, slab?, underground? }`; keys in collation order |
 | `roofs` | if declared | path → level, roof parameters, grid-relative outline, holes and panels |
-| `placements` | if declared | Grid placement label to written placement in collation order. The angle is a decimal string reduced to [0, 360). Zero is omitted. Derived stations are absent. |
+| `placements` | if declared | Attachment label to written placement in collation order. Local `at` and `to` retain numeric offsets as comma-separated strings. Equivalent decimal spellings normalize to the same values. The angle is a decimal string reduced to [0, 360). Zero is omitted. Derived stations are absent. |
 | `details` | if declared | name → `{ rows }` or `{ joint: true, rows }` in collation order. Each row is an array of tokens after quote and comment processing. Row order preserves expression dependencies and drawing order. Standalone parts use the same records. An anchored `use` row retains the alias, source, part and `at:Point` token. Placement options are sorted by token. An explicit `angle` retains its signed remainder in degrees after division by 360, including zero. `mirror` retains the coordinate name. The transformed coordinates belong to Form. |
 | `assets` | if declared | name → `{ kind, attrs? }`; keys in collation order |
 | `paths` | if declared | path → `{ start, steps }`. Each step preserves its kind, control points and end reference. |

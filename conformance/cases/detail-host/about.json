@@ -1,0 +1,4 @@
+{
+  "pins": ["docs/reference/muro/detail.md"],
+  "why": "The beam starts at (500,600), points east and has its underside at 500-30-300. The clip is 800 along, 50 left and 20 above it."
+}

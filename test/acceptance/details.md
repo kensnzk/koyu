@@ -62,3 +62,8 @@ with the dictionary.
 | D51 | A semicircle and a closed perimeter place oriented stations without a duplicated endpoint. | reference/muro/detail.md | grid-placement | - |
 | D52 | A grid attachment can set a missing height or check a dimension without rewriting the source. | reference/muro/detail.md | grid-placement | - |
 | D53 | Elevations, developed faces and stair plans select inserted marks independently. | reference/drawing.md | grid-placement | - |
+| D54 | Moving a beam by 100 or 600 moves the clip equally. A quarter turn and a 100 drop place it at (450,1400,90) in the plan and cut. | reference/muro/detail.md | grid-placement | - |
+| D55 | A translated row gives x coordinates 1300, 2800 and 4300. Source differences retain local endpoints. | reference/muro/detail.md | grid-placement | - |
+| D56 | Shifting a named area and raising its ceiling moves a profile from (600,500,2390) to (800,500,2490). | reference/muro/detail.md | grid-placement | - |
+| D57 | An explicitly attached part follows a rotated desk to (2150,1700). The component alone creates no joint. | reference/muro/detail.md | grid-placement | - |
+| D58 | The same offset from a turned pad centre and a strip start gives (950,1200,-600) and (3950,200,-300). | reference/muro/detail.md | grid-placement | - |

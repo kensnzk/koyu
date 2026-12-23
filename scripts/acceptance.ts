@@ -7,7 +7,7 @@ export type Criterion = {
   id:string; result:string; reference:string; suites:string[]; owner:string; match:string;
 };
 const groups = [
-  ["core","K",78], ["geometry","G",64], ["details","D",53], ["drawings","S",46]
+  ["core","K",78], ["geometry","G",64], ["details","D",58], ["drawings","S",46]
 ] as const;
 
 export function criteria(): Criterion[] {

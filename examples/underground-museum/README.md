@@ -740,10 +740,21 @@ koyu sheet examples/underground-museum/connections-drawings.muro --pdf connectio
 | A-615 | `stairlight` · Main stair rooflight | `Y5+7200` | B1 roof |
 | A-616 | `pit` · Sculpture hall recessed mat | `A3` | B2 plan |
 
+The placements in this set use [host coordinates](../../docs/reference/muro/detail.md#host-coordinates).
+For example, the girder connection is 11600 mm from the start of the
+beam. Its section runs along the beam. The two foundation sections use
+the same profile. The pit takes its direction from the mat without
+repeating the angle of the wing.
+
+```muro
+attach support Bearing on:/north/baseAxis at:11600,0,0 angle:270 span:800
+attach pit Raft on:/wing/pit at:6000,2300,0 span:900
+```
+
 For the reception counter, `area:Reception` supplies the footprint.
 The profile supplies the heights. The column base uses the depth of
 the column at X6/Y8. The reading floor selects the raised surface
-explicitly. The slot takes its length and axis from two grid points.
+explicitly. The slot takes its length and axis from two points relative to the approach.
 The span controls which building cuts include a profile. A plan line
 describes a separate seam or outline. The inserts do not add solids.
 

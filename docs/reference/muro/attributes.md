@@ -223,7 +223,7 @@ The owner names in the first column also select the row in `attrSpec`.
 | `detail.use` | `at` | [Standalone section placement](detail.md#standalone-parts) at a named point |
 | `detail.use` | `angle` | Counterclockwise rotation in degrees |
 | `detail.use` | `mirror` | Negate the local `x` or `y` coordinate before rotation |
-| `attach` | `at` `on` `face` `area` `to` `count` `angle` `span` `scope` | [Grid placement](detail.md#grid-placements) |
+| `attach` | `at` `on` `face` `area` `to` `count` `angle` `span` `scope` | [Host coordinates](detail.md#host-coordinates) |
 | `boundary.attach` | `at` `span` `scope` `room` `area` `edge` `corner` `roof` `member` | [Wall connection](detail.md#wall-connections) at a fraction along an edge |
 | `stair.attach` | `at` `on` `side` `scope` | [Connection](detail.md) at named stair locations |
 | `flight` | `width` `risers` | [Clear width or width stations and riser count](vertical-circulation.md) |

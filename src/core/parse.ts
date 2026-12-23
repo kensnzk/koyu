@@ -1,4 +1,4 @@
-import { includesKey, placements, readAttachment, readFields } from "./row-fields.js";
+import { hostPoint, includesKey, placements, readAttachment, readFields } from "./row-fields.js";
 // koyu v0 — 記法パーサ
 // 一行が一文。図面が数百年運んできた抽象度を、そのままテキストにする。
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
@@ -736,22 +736,30 @@ function ingest(
         if (model.placements?.some(p=>p.path===label)) fail("Duplicate attachment " + label);
         if ((fields.area || fields.face) && !fields.on) fail("area or face requires on");
         const coords=fields.at.split(",");
+        const local=hostPoint(fields.at);
+        if(local && !fields.on) fail("Local coordinates require on");
+        if(fields.to && local!==hostPoint(fields.to,2)) fail("Use the same coordinate system for at and to");
         const perimeter=coords.length===2 && !!fields.area;
         const route=coords.length===3 && coords[0]!.startsWith("/");
         if (fields.count && !fields.to && !perimeter && !route) fail("count requires to or a path");
         if ((perimeter || route) && fields.to) fail("A path station cannot take to");
         if (fields.to && fields.angle !== undefined) fail("Choose to or angle");
         if (fields.to && !fields.count && fields.span) fail("A continuous segment already sets its span");
-        if (!perimeter && coords.length!==3) fail("Expected at:grid,grid,level");
-        const height=coords.pop()!;
-        levelPoint(model,height,ln);
-        if(perimeter || route) {
-          const fraction=coords.at(-1)!;
-          if(!/^\d+(\.\d+)?$/.test(fraction) || Number(fraction)>1) fail("Expected a path fraction from 0 to 1");
-          coords[coords.length-1]=String(Number(fraction));
+        if (!perimeter && coords.length!==3) fail("Expected at:x,y,z on a host or at:grid,grid,level");
+        if(local) {
+          fields.at=coords.map(Number).join(",");
+          if(fields.to) fields.to=fields.to.split(",").map(Number).join(",");
+        } else {
+          const height=coords.pop()!;
+          levelPoint(model,height,ln);
+          if(perimeter || route) {
+            const fraction=coords.at(-1)!;
+            if(!/^\d+(\.\d+)?$/.test(fraction) || Number(fraction)>1) fail("Expected a path fraction from 0 to 1");
+            coords[coords.length-1]=String(Number(fraction));
+          }
+          fields.at=(perimeter||route ? coords.join(",") : memberRef(model,coords.join(","),ln))+","+height.replace(/[+-]0+$/,"");
+          if(fields.to) fields.to=memberRef(model,fields.to,ln);
         }
-        fields.at=(perimeter||route ? coords.join(",") : memberRef(model,coords.join(","),ln))+","+height.replace(/[+-]0+$/,"");
-        if(fields.to) fields.to=memberRef(model,fields.to,ln);
         if(fields.angle!==undefined) {
           const a=Number(fields.angle)%360;
           if(!a) delete fields.angle;

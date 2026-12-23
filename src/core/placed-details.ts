@@ -1,10 +1,11 @@
+import { hostPoint } from "./row-fields.js";
 import { spline } from "./spline.js";
-import { areaOutline, areaPieces, compareCanonical, gridPoint, levelPoint, SourceError, srcRef, type Area, type Model, type Placement, type Pt } from "./model.js";
+import { areaOutline, areaPieces, compareCanonical, gridPoint, gridRangeOutline, memberFrame, levelPoint, SourceError, srcRef, type Area, type Model, type Placement, type Pt } from "./model.js";
 import { formBodies, type FormBody } from "./bodies.js";
 import type { Form } from "./derive.js";
 import { jointScope, resolveDetail, type DetailHost } from "./detail.js";
 import type { JointInstance } from "./joints.js";
-import { pointIn } from "./poly.js";
+import { bounds, pointIn } from "./poly.js";
 import { projectStroke } from "./placements.js";
 import { plane } from "./plenum.js";
 
@@ -27,9 +28,56 @@ function extent(rings:Pt[][], axis:Pt) {
   return hi-lo;
 }
 
+type HostFrame={ origin:Pt; axis:Pt; level:string };
+const east={x:1,y:0};
+
+// Use the declared axes. Reordering the fitted triangles or cutting a hole
+// must not change the origin, direction or handedness of the placement.
+function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:string)=>never):HostFrame {
+  const on=a.on!;
+  const space=m.spaces.get(on),column=f.columns.find(c=>c.ref===on);
+  const beam=m.beams?.find(b=>b.path===on),foundation=m.foundations?.find(b=>b.path===on);
+  const member=beam??foundation;
+  const roof=m.roofs?.find(r=>r.path===on);
+  if([space,column,beam,foundation,roof].filter(Boolean).length!==1) fail("needs one host frame for "+on);
+  function edge(level:string,points:Pt[]) {
+    const [p,q]=points;
+    if(!p || !q) return fail("needs a host axis");
+    const dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+    if(!len) return fail("has a zero length host axis");
+    return {level,origin:p,axis:{x:dx/len,y:dy/len}};
+  }
+  const point=(ref:string)=>gridPoint(m,ref.split(",").slice(0,2).join(","),a.line);
+  if(column) return {level:column.level,origin:{x:column.x,y:column.y},axis:column.basis?.[0]??east};
+  if(member) {
+    if("from" in member) return edge(member.level,[point(member.from),point(member.to)]);
+    if("at" in member) return {level:member.level,origin:point(member.at),
+      axis:memberFrame(m,member.at,member.frame)?.basis[0]??east};
+    return edge(member.level,member.outline.slice(0,2).map(point));
+  }
+  if(roof) {
+    const refs=roof.outline??roof.surface?.[0]??roof.faces[0];
+    if(!refs) return fail("needs an explicit roof outline or face for local coordinates");
+    return edge(roof.level,refs.slice(0,2).map(point));
+  }
+  if(!space?.level) return fail("needs a level on "+on);
+  if(area) {
+    const item=!a.face && f.components?.find(c=>c.space===on && c.area===a.area);
+    if(item) {
+      const r=item.rotation*Math.PI/180;
+      return {level:item.level,origin:item.centre,axis:{x:Math.cos(r),y:Math.sin(r)}};
+    }
+    return edge(space.level,areaOutline(m,area));
+  }
+  if(space.cell) return edge(space.level,space.cell.outline);
+  if(!space.rects.length) return fail("needs a room footprint");
+  const range=bounds(space.rects.flatMap(r=>[{x:r.x1,y:r.y1},{x:r.x2,y:r.y2}]));
+  return edge(space.level,gridRangeOutline(m,range));
+}
+
 // A path supplies a tangent at each station. A closed perimeter has
 // one copy of its seam. Each instance keeps a local, rigid frame.
-function stations(m:Model,a:Placement,area:Area|undefined,fail:(message:string)=>never) {
+function stations(m:Model,a:Placement,area:Area|undefined,frame:HostFrame|undefined,fail:(message:string)=>never) {
   const ref=a.at.slice(0,a.at.lastIndexOf(","));
   const count=a.count??1;
   const angle=Number(a.angle??0)*Math.PI/180;
@@ -62,10 +110,16 @@ function stations(m:Model,a:Placement,area:Area|undefined,fail:(message:string)=
       return {origin:{x,y},station,tangent:{x:(ny*c+nx*s)/norm,y:(ny*s-nx*c)/norm},span:a.span??1};
     });
   }
-  const start=gridPoint(m,ref,a.line),end=a.to && gridPoint(m,a.to,a.line);
+  const axis=frame?.axis??east;
+  const point=(token:string)=>{
+    if(!frame) return gridPoint(m,token,a.line);
+    const [u,v]=token.split(",").map(Number) as [number,number];
+    return {x:frame.origin.x+axis.x*u-axis.y*v,y:frame.origin.y+axis.y*u+axis.x*v};
+  };
+  const start=point(ref),end=a.to && point(a.to);
   const length=end?Math.hypot(end.x-start.x,end.y-start.y):0;
   if(end && length<1e-6) fail("needs distinct endpoints");
-  const tangent=end?{x:(end.x-start.x)/length,y:(end.y-start.y)/length}:{x:c,y:s};
+  const tangent=end?{x:(end.x-start.x)/length,y:(end.y-start.y)/length}:{x:axis.x*c-axis.y*s,y:axis.y*c+axis.x*s};
   const span=a.span??(end&&!a.count?length:1);
   return Array.from({length:count},(_,i)=>{
     const station=length*(count===1 ? .5:i/(count-1));
@@ -89,15 +143,19 @@ export function placeDetails(model:Model,form:Form) {
     if((!def.joint && def.needsHost) || def.bindings.opening || def.bindings.ceiling!==undefined || def.readsOpening)
       fail("requires a standalone part or a joint");
     const last=a.at.lastIndexOf(","), height=a.at.slice(last+1);
-    const level=height.split(/[+-]/)[0]!,datum=levelPoint(model,height,a.line);
     const room=a.on && model.spaces.get(a.on);
     const areas=room && a.area ? room.areas.filter(r=>r.attrs.name===a.area) : [];
     if(a.area && areas.length!==1) fail("needs one named area on "+a.on);
+    const frame=hostPoint(a.at)?hostFrame(model,form,a,areas[0],fail):undefined;
+    const level=frame?.level??height.split(/[+-]/)[0]!;
+    const levelZ=model.levels[level]!.z;
+    const base=frame?levelZ:levelPoint(model,height,a.line);
     const component=a.area && form.components?.find(c=>c.space===a.on && c.area===a.area);
     const candidates=(bodies.get(a.on??"")??[]).filter(b=>b.of!=="space" &&
       (b.level===level || (!b.level && room && room.level===level)) &&
       (a.face? b.kind===a.face || b.of===a.face : !room || (b.of==="slab" && (b.kind==="floor"||b.kind==="platform"))));
-    for(const [i,{origin,tangent,span,station}] of stations(model,a,areas[0],fail).entries()) {
+    for(const [i,{origin,tangent,span,station}] of stations(model,a,areas[0],frame,fail).entries()) {
+      let datum=frame?base+Number(height):base;
       const inward={x:-tangent.y,y:tangent.x};
       if(areas.length && !areaPieces(model,areas[0]!).some(p=>pointIn(origin,p))) fail("misses area "+a.area);
       const values:NonNullable<DetailHost["values"]>={};
@@ -116,6 +174,10 @@ export function placeDetails(model:Model,form:Form) {
           const [lo,hi]=surface(hit);
           if(hit.of!==first.of || hit.kind!==first.kind || Math.abs(bottom-lo)>.001 || Math.abs(top-hi)>.001)
             fail("has an ambiguous host at "+a.at);
+        }
+        if(frame) {
+          const underside=first.kind==="ceiling" || first.of==="beam" || first.of==="column" || first.of==="foundation";
+          datum=(underside?bottom:top)+Number(height);
         }
         const rings=candidates.filter(b=>b.of===first.of && b.kind===first.kind).map(b=>b.poly);
         const target={of:first.of,ref:first.ref,kind:first.kind};
@@ -138,7 +200,7 @@ export function placeDetails(model:Model,form:Form) {
       const ref="#"+a.path+(a.count?"."+(i+1):"");
       const source=srcRef(a.line,a.file);
       let d;
-      try {d=resolveDetail(def,{values,scope:"both",thickness:0});}
+      try {d=resolveDetail(def,{values,datumOffset:datum-levelZ,scope:"both",thickness:0});}
       catch(e) {
         if(e instanceof SourceError) throw new SourceError(e.line,e.raw+" on "+ref+" at "+source,e.file);
         throw e;

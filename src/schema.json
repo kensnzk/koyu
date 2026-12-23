@@ -40,7 +40,7 @@
     "bind opening": {"width":"difference-x","bottom":"point-y","top":"point-y"},
     "bind ceiling": {"height":"point-y"},
     "detail.use": {"at":"point","angle":"degrees","mirror":["x","y"]},
-    "attach": {"at":"grid-point-height|path-fraction-height|area-fraction-height","on":"reference","face":"reference","area":"reference","to":"grid-point","count":{"integer":true,"min":2,"max":10000},"angle":"degrees","span":"positive","scope":["plan","section","both","local"]},
+    "attach": {"at":"host-xyz|grid-point-height|path-fraction-height|area-fraction-height","on":"reference","face":"reference","area":"reference","to":"host-xy|grid-point","count":{"integer":true,"min":2,"max":10000},"angle":"degrees","span":"positive","scope":["plan","section","both","local"]},
     "boundary.attach": {"at":"fraction","span":"positive","scope":["plan","section","both","local"],"room":"reference","area":"reference","edge":["N","E","S","W"],"corner":["N","E","S","W"],"roof":"reference","member":"reference"},
     "stair.attach": {"at":["step","start","end","landing","rail","post","side"],"scope":["plan","section","both","local"],"on":"label","side":["left","right"]},
     "flight": {"width":"width-profile","risers":{"integer":true,"min":2,"max":10000}},

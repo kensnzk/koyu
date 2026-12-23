@@ -25,8 +25,8 @@ export const ROW_FIELDS = {
   "bind ceiling": { height: "point-y" },
   "detail.use": { at: "point", angle: "degrees", mirror: ["x","y"] },
   attach: {
-    at: "grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
-    to: "grid-point", count: { integer: true, min: 2, max: 10000 },
+    at: "host-xyz|grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
+    to: "host-xy|grid-point", count: { integer: true, min: 2, max: 10000 },
     angle: "degrees", span: "positive", scope: projections,
   },
   "boundary.attach": {
@@ -103,6 +103,12 @@ export function readFields<R extends Row>(
   // Structural objects are written in declaration order, never token order.
   return Object.fromEntries(Object.keys(rules).filter(key => Object.hasOwn(values, key))
     .map(key => [key, values[key]])) as Fields<R>;
+}
+
+// A numeric triple identifies the host frame even if the level has a numeric name.
+export function hostPoint(at:string, dimensions=3) {
+  const parts=at.split(",");
+  return parts.length===dimensions && parts.every(n=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(n) && Number.isFinite(+n));
 }
 
 export function readAttachment<R extends "attach" | "boundary.attach" | "stair.attach">(

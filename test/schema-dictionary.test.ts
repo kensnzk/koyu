@@ -210,6 +210,10 @@ test("actual building records use the documented keys without leaking source loc
   assert.deepEqual(placed.placements.row, {detail:"Trim", at:"X1+400,Y1+800,L1", on:"/L1/r", face:"floor",
     area:"strip", to:"X2-400,Y1+800", count:3, span:80, scope:"section"});
   assert.equal(placed.placements.side.angle,"90");
+  assert.equal(schema.rows.attach.at,"host-xyz|grid-point-height|path-fraction-height|area-fraction-height");
+  assert.equal(schema.rows.attach.to,"host-xy|grid-point");
+  const local=valid(read("conformance/cases/detail-host/main.muro"),"2.1.0");
+  assert.deepEqual(local.placements.clip,{detail:"Clip",on:"/girder",at:"800,50,20",span:100});
   const studio = valid(read("test/fixtures/revision/main.muro")
     .replace("A:0,4000 B:0,6000", "A:0:Left,4000:Right B:0:Low,6000:High")
     .replace("  seg w:400", "  seg edge:N w:400")

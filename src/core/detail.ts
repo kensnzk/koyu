@@ -44,6 +44,8 @@ export interface DetailHost {
   input?: {width?: number; height:number; sill:number; head:number};
   cut?: number;
   values?: Partial<Record<JointField,number>>;
+  /** A decision sets a level-relative height even when this profile starts at the host surface. */
+  datumOffset?: number;
   thickness: number;
   ceiling?: number;
   scope: "opening" | "both";
@@ -456,7 +458,9 @@ function evaluate(decl: DetailDecl, host?: DetailHost, selected?: Import):{
       fields[key]=n;
       needsHost=true;
       if(host) {
-        const actual=host.values?.[key];
+        let actual=host.values?.[key];
+        if(op==="bind" && actual!=null && (key==="floor" || key==="ceiling" || key==="roof"))
+          actual+=host.datumOffset??0;
         if(actual==null) fail("Missing host dimension "+key);
         if(Math.abs(actual-n)>EPS) fail("Host "+key+" is "+actual+" mm, expected "+n+" mm");
       }

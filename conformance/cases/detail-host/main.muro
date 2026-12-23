@@ -1,0 +1,10 @@
+muro 2.1.0
+grid X 0 4000
+grid Y 0 3000
+level L1 500 h:2800 slab:200
+space /L1/r X1..X2 Y1..Y2
+beam /girder level:L1 from:X1+500,Y1+600 to:X1+3500,Y1+600 w:400 d:300 top:-30
+detail Clip joint
+  plan line mark metal 0,0 100,0
+  section part plate metal -10,0 10,0 10,4 -10,4
+attach clip Clip on:/girder at:800,50,20 span:100

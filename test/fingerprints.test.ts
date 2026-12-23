@@ -189,13 +189,14 @@ const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>>
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
   "examples/underground-museum/main.muro": [
-    // Grid details and a reception component add placements and plan paths.
+    // Host coordinates move the museum's written placements and joint datums.
+    // All sixteen profiles keep their world positions and orientations.
     // The body and opening arrays retain their previous bytes on both runtimes.
-    "a9de3248150b3d18b9a4f604b785dbcb49f5adddc3241bdc6a9056c71fc90b7d",
+    "6d4831fe3c85fa43274708b0f0753ecf90f776049172b70b8e983bb1045b13b2",
     // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
     // starting at the curved skylight. Pin both full outputs without rounding.
-    "a3d0cb6af19baed31a0ef5c88330fd043dad3d35296cafcc6acdb3a81212c9e1",
-    "b73752aa266648e596b551a2d48b17ccbea7a119366c2fb96a9839443ded1561",
+    "4d4e0324c56b02d25061dd7b8c53f69f1abc5206d98c7590eec265fa46434244",
+    "c0f1a746d37617b5761a0aadde6585136b77bc51ba89ce6917600a2492513751",
   ],
 };
 
