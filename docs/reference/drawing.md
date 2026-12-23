@@ -427,6 +427,14 @@ centrelines are excluded. Beams and columns are tested against openings.
 Their penetrations and other intersections between unlike materials that
 need interpretation appear as warnings. A warning does not fail the check.
 
+When a [full opening cut](form/section.md#detail-replacement) keeps
+the ordinary opening because the selected detail changes with height
+or has no unique projection, the report names the drawing, cut, opening
+and detail. Compare the section line with the named part's extent.
+`details:none` and crops outside the replacement bounds suppress this
+warning. A cut wholly outside a limited part can still show the rest
+of the detail.
+
 Grid dimensions use measured intervals. The renderer offsets crowded
 labels or reports an error. Detail notes and dimensions can move on paper
 without moving the measured points. Fixed paper leaders cannot cross

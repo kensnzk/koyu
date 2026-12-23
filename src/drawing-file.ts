@@ -215,10 +215,10 @@ export function listDrawings(input:Input) {
   }))};
 }
 
-export function renderDrawings(input:Input, selected?:string) {
+export function renderDrawings(input:Input, selected?:string, onWarning?:(message:string)=>void) {
   const {model,frames,drawings,language}=readSet(input);
   if(selected!==undefined && !drawings.some(d=>d.id===selected)) throw Error("Unknown drawing "+selected);
-  return printDrawings(model,frames,drawings,language,selected);
+  return printDrawings(model,frames,drawings,language,{selected,onWarning});
 }
 export { renderDrawings as drawingFile };
 
@@ -231,7 +231,8 @@ export function checkDrawings(input:Input) {
     const form=deriveBase(model);
     const inspect=reviewProjections(model,form,{errors,warnings,checks});
     const measurements=new Map<View,Measurements>();
-    const printed=printDrawings(model,frames,drawings,language,undefined,form,errors,inspect,measurements);
+    const printed=printDrawings(model,frames,drawings,language,{onWarning:message=>warnings.push(message)},
+      form,errors,inspect,measurements);
     pages.push(...printed.keys());
     auditDrawings(model,form,drawings,printed,{errors,warnings,checks},{frames,language,measurements});
   }catch(e){errors.push((e as Error).message);}

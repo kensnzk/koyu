@@ -23,6 +23,7 @@ import {
   type LineFormSection,
   type SectionLine,
   type SectionAxis,
+  type SectionSpec,
   type SectionEntity,
   type SectionPt,
 } from "../core/section.js";
@@ -35,7 +36,7 @@ import { simplifyProjection, visibleFaces } from "./visible.js";
 import { faces } from "./contours.js";
 import { esc, Extent, memberInk, openSheet, r2, sheetPalette, subjectAttrs, type DrawingSheet, type DraftOptions } from "./sheet.js";
 
-export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
+export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions, Pick<SectionSpec, "onWarning"> {
   /** which axis the plane is named on. `"X"` means the plane `x = at` */
   axis: SectionAxis;
   /** where the plane sits, world mm */
@@ -51,7 +52,7 @@ export interface SectionOptions extends Pick<DeriveOptions, "roofSketches">, Dra
 }
 
 /** A section whose plane follows a directed line in plan. */
-export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions {
+export interface LineSectionOptions extends Pick<DeriveOptions, "roofSketches">, DraftOptions, OpeningDetailOptions, Pick<SectionSpec, "onWarning"> {
   cut: SectionLine;
   /** a caller-owned name for the cut */
   atRef?: string;
@@ -110,7 +111,7 @@ export function renderSection(
   const details = sheetInstances(form, opts);
   if ("cut" in opts) {
     const section = views.section({
-      cut: opts.cut,
+      cut: opts.cut, onWarning: opts.onWarning,
       ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     }, details, sheetJoints(form,opts));
     const where = opts.atRef ?? `(${opts.cut.x1}, ${opts.cut.y1})–(${opts.cut.x2}, ${opts.cut.y2})`;
@@ -119,7 +120,7 @@ export function renderSection(
   const look = opts.look ?? defaultLook(opts.axis);
   const section = views.section({
     axis: opts.axis,
-    at: opts.at,
+    at: opts.at, onWarning: opts.onWarning,
     ...(opts.atRef !== undefined ? { atRef: opts.atRef } : {}),
     look,
   }, details, sheetJoints(form,opts));

@@ -21,6 +21,9 @@ koyu section <entry.muro> --detail <name> [--for <opening>] [--view <view>] [-s 
 ```
 
 Choose one cutting plane or one detail. The drawing goes to a file and stdout reports the path.
+If a [full opening cut](../form/section.md#detail-replacement) cannot use
+a single detail, the command keeps the ordinary opening, writes a warning
+to standard error and still writes the SVG.
 
 ## Local detail
 

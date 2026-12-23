@@ -60,7 +60,11 @@ export function sectionPosition(model: Model, at: string, look?: string) {
 
 // The existing view renderers size labels and margins in SVG units.
 export const units = 4;
-type Renderer=ReturnType<typeof drawingsForForm> & {inspect?:InspectProjection;measurements?:Map<View,Measurements>};
+type Renderer=ReturnType<typeof drawingsForForm> & {
+  inspect?:InspectProjection;
+  measurements?:Map<View,Measurements>;
+  onWarning?:(message:string)=>void;
+};
 function views(model: Model, form: Form, render: Renderer,
   drawings:Drawing[], view:View, { width, height }: NonNullable<Frame["viewport"]>, language:Language,
   schedule: ReturnType<typeof prepareSchedule> | undefined) {
@@ -95,6 +99,7 @@ function views(model: Model, form: Form, render: Renderer,
     style.measure={contours:[],axes:[]};
     render.measurements.set(view,style.measure);
   }
+  const crop=opts.get("crop")?.split(",").map(Number) as [number,number,number,number]|undefined;
   let sheet: { svg:string; width:number; height:number };
   if(["roof","ceiling","areas","site"].includes(kind)) {
     sheet=horizontal(model,form,kind,target,scale,language,jointDetails);
@@ -105,7 +110,13 @@ function views(model: Model, form: Form, render: Renderer,
   } else if (kind === "plan") {
     sheet = renderPlan(model,form,{ ...style, language, level:target, scale, openingDetails, jointDetails, openingTags:opts.get("tags") as PlanOptions["openingTags"], componentSvgs:componentSvgFiles(model,target) },opts.get("crop"));
   } else if (kind === "section") {
-    sheet = render.sectionSheet({ ...style, language, scale, openingDetails, jointDetails, atRef:target, ...sectionPosition(model,target,opts.get("look")) });
+    sheet = render.sectionSheet({ ...style, language, scale, openingDetails, jointDetails,
+      atRef:target, ...sectionPosition(model,target,opts.get("look")),
+      onWarning(message, clip) {
+        if (crop && (clip.right<=crop[0] || clip.top<=crop[1] || clip.left>=crop[2] || clip.bottom>=crop[3])) return;
+        render.onWarning?.(message);
+      },
+    });
   } else if (kind === "elevation") {
     if (!choices.face.includes(target)) throw new Error(`Invalid face ${target}`);
     sheet = render.elevationSheet({ ...style, language, scale, openingDetails, jointDetails, face:target as Edge, frame:opts.get("frame") });
@@ -116,8 +127,8 @@ function views(model: Model, form: Form, render: Renderer,
     sheet = detailSheet(form, {name:target,opening:opts.get("for"),scale,view,language});
   }
   let box={x:0,y:0,width:sheet.width,height:sheet.height};
-  if(opts.has("crop")){
-    const [l,b,r,t]=opts.get("crop")!.split(",").map(Number) as [number,number,number,number];
+  if(crop){
+    const [l,b,r,t]=crop;
     const [a,,,d,x,y]=(sheet as DrawingSheet).modelToSheet;
     box={x:a*l+x,y:d*t+y,width:(r-l)*a,height:(b-t)*d};
     if(box.x>=sheet.width || box.y>=sheet.height || box.x+box.width<=0 || box.y+box.height<=0)
@@ -129,7 +140,7 @@ function views(model: Model, form: Form, render: Renderer,
     throw new Error(`${kind} ${target} at 1/${n} needs ${w.toFixed(2)} × ${h.toFixed(2)} mm in a ${width} × ${height} mm viewport`);
   const dx=(width-w)*(opts.get("align")==="left" ? 0 : opts.get("align")==="right" ? 1 : .5);
   const ink=sheet.svg+annotations;
-  const body=!opts.has("crop") ? ink :
+  const body=!crop ? ink :
     `<svg width="${box.width}" height="${box.height}" viewBox="${box.x} ${box.y} ${box.width} ${box.height}" overflow="hidden">${ink}</svg>`;
   return [`<g transform="translate(${dx} ${(height-h)/2}) scale(${1/units})">${body}</g>`];
 }
@@ -233,7 +244,8 @@ function prepareSchedules(model:Model, form:Form, drawings:Drawing[],frames:Map<
   return schedules;
 }
 
-export function printDrawings(model: Model, frames: Map<string,Frame>, drawings: Drawing[], language:Language="en", selected?:string,
+export function printDrawings(model: Model, frames: Map<string,Frame>, drawings: Drawing[], language:Language="en",
+    {selected,onWarning}:{selected?:string;onWarning?:(message:string)=>void}={},
     form:Form=deriveBase(model), errors?:string[],inspect?:InspectProjection,measurements?:Map<View,Measurements>) {
   const render = {...drawingsForForm(model,form,inspect),measurements,inspect};
   const schedules = prepareSchedules(model,form,drawings,frames,language,selected);
@@ -252,7 +264,8 @@ export function printDrawings(model: Model, frames: Map<string,Frame>, drawings:
         backgrounds.set(f,{svg,labels});
       }
       const background = backgrounds.get(f);
-      const content = layout(model,form,render,drawings,d,f.viewport!,language,schedules);
+      const warn = (message:string) => onWarning?.(d.id + ": " + message);
+      const content = layout(model,form,{...render,onWarning:warn},drawings,d,f.viewport!,language,schedules);
       const scales = new Set(d.views.map(v=>v.scale));
       for (const [index,body] of content.entries()) {
         const id = pageNumber(d.id,index,content.length);

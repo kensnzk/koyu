@@ -129,6 +129,9 @@ section at the station for remaining material and report overlaps.
 For a limited opening profile, check sections inside and outside its
 span. An oblique cut through a moving wall can cross the end of a
 profile with height. The building section then keeps the ordinary cut.
+Check the warning in `sheet --check` or on standard error when printing.
+Use the drawing number, cut and opening reference to locate the affected
+view. Review the named part's extent before changing the cut.
 
 ## Opening profiles in muro 2.1.0
 

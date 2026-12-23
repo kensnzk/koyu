@@ -158,11 +158,62 @@ test("D63 the cut selects the museum pane at its actual station on each wall",()
       const oblique=(x:number)=>sectionForm(f,{cut:{x1:x,y1:0,x2:x+1000,y2:2000}});
       assert.deepEqual(panes(oblique(4800)),inside);
       assert.deepEqual(panes(oblique(5700)),outside);
-      const changing=oblique(5400);
+      const warnings:string[]=[];
+      const changing=sectionForm(f,{cut:{x1:5400,y1:0,x2:6400,y2:2000},onWarning:m=>warnings.push(m)});
+      assert.equal(warnings.length,1);
+      assert.match(warnings[0]!,/\(5400,0\) to \(6400,2000\).*CourtWindow.*paneA/);
+      assert.deepEqual(changing,oblique(5400));
       assert.equal(changing.replacements?.length??0,0);
       assert.ok(changing.entities.some(e=>e.of==="opening" && e.class==="cut"));
     }
   }
+});
+
+test("D66 only the visible section that cannot insert the selected museum profile warns",()=>{
+  const building=museumWindow().replace(/  area .*Platform.*\n/,"")
+    .replace("level L1","axis D1 X1+5400,Y1 X1+6400,Y1+2000\nlevel L1")
+    .replace("  window W1","  line X1,Y1 X2,Y1 z:L1\n  line X1,Y1+600 X2,Y1+600 z:R\n  window W1")
+    .replace("  part paneB","    extend 0..1600\n  part paneB");
+  const sheets=`drawing 1.0.0
+source ./room.muro
+frame A 594,420
+  viewport 10,10 574,400
+drawing P1 A Crossing
+  section D1 1/100 details:W1
+drawing P2 A Hidden
+  section D1 1/100 details:none
+drawing P3 A Outside
+  section X1+6000 1/100
+drawing P4 A Cropped
+  section D1 1/50 crop:1800,0,4000,5000
+drawing P5 A Visible
+  section D1 1/50 crop:-1000,0,1000,5000
+drawing P6 A Reversed
+  section D1 1/100 look:right
+drawing P7 A Miss
+  section X1+1000 1/100
+`;
+  const set=loadDrawingSet("probe.muro",file=>file.endsWith("probe.muro")?sheets:building);
+  const issue="Section D1: kept the ordinary opening at Probe (/L1/room|/out@3/0). "+
+    "Could not insert CourtWindow because the cut crosses an end or a depth change of paneA as height varies.";
+  const expected=["P1","P5","P6"].map(id=>id+": "+issue);
+  const report=checkDrawings(set);
+  assert.deepEqual(report.errors,[]);
+  assert.equal(report.ok,true);
+  assert.deepEqual(report.warnings.filter(w=>w.includes("Section ")),expected);
+  const emitted:string[]=[];
+  const pages=renderDrawings(set,undefined,m=>emitted.push(m));
+  assert.deepEqual(emitted,expected);
+  assert.deepEqual(pages,renderDrawings(set));
+  assert.doesNotMatch(pages.get("P1")!,/data-detail="CourtWindow"|ordinary opening/);
+  assert.match(pages.get("P3")!,/data-detail="CourtWindow"/);
+  const selected:string[]=[];
+  renderDrawings(set,"P5",m=>selected.push(m));
+  assert.deepEqual(selected,["P5: "+issue]);
+  const full={...set,model:parse(building.replace("    extend 0..1600\n",""))};
+  const revised=checkDrawings(full);
+  assert.deepEqual([revised.errors,revised.warnings],[[],[]]);
+  assert.match(renderDrawings(full,"P1").get("P1")!,/data-detail="CourtWindow"/);
 });
 
 test("D45 wall limits and finish contacts use the actual inserted section and its cut station",()=>{

@@ -74,3 +74,4 @@ with the dictionary.
 | D63 | The first 1600 mm of a 4200 mm museum window contributes paneA at X 4700 only. A moving cut that traverses its end retains the ordinary opening. | reference/form/section.md | detail-profile | - |
 | D64 | Changing the reference at all 16 museum stations retains the receiving bodies, locations, axes, spans and world heights of profile vertices. | reference/muro/detail.md | grid-placement | - |
 | D65 | A rotated wing, moved rooflight and cubic rim, shifted joinery and revised structure put the beam clip at -13800 and the mat clip at -19750. | reference/muro/detail.md | grid-placement | - |
+| D66 | When D1 crosses the end of paneA, P1, P5 and P6 report the retained opening. Suppressing details, cropping out the insert or cutting elsewhere adds no such warning. Restoring full width clears it. | reference/drawing.md | detail-profile | - |
