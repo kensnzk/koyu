@@ -6,7 +6,8 @@ import { sectionPaths } from "../src/core/detail-projection.js";
 import { checkDiagnostics } from "../src/core/diagnose.js";
 import { semanticDiff } from "../src/core/diff.js";
 import { toCanonical } from "../src/core/model.js";
-import { parse } from "../src/core/parse.js";
+import { parse, parseFiles } from "../src/core/parse.js";
+import { detailSheet } from "../src/draw/detail.js";
 import { parseFileWith } from "../src/file-source.js";
 
 const src = readFileSync("conformance/cases/diagnostic-opn14/main.muro","utf8");
@@ -100,4 +101,83 @@ test("D43 museum N32 inherits the section height and uses its own width in both 
       assert.equal(Math.hypot(mark.b.x-mark.a.x,mark.b.y-mark.a.y),length);
     }
   }
+});
+
+const fixed = bare.replace("let width host.width","let width 1600").replace("w:1500","w:1600").replace("h:1900","h:1600");
+
+test("D42 the entry version governs earlier profiles, including imported ones",()=>{
+  const first = parse(fixed);
+  const late = parse(fixed.replace("muro 2.1.0\n","").replace("asset W","muro 2.1.0\nasset W"));
+  assert.equal(toCanonical(late),toCanonical(first));
+  assert.deepEqual(semanticDiff(first,late),semanticDiff(first,first));
+  const layer = fixed.slice(fixed.indexOf("detail Bay"),fixed.indexOf("asset W"));
+  const entry = fixed.replace(layer,"import parts\n").replace("muro 2.1.0\n","");
+  const imported = (version:string,parts=layer) => parseFiles({main:entry+"muro "+version,parts},"main");
+  for(const m of [first,late]){
+    assert.deepEqual(checkDiagnostics(m),[]);
+    const f=derive(m);
+    for(const view of ["plan","section","elevation"] as const)
+      assert.ok(detailSheet(f,{name:"Bay",opening:"N3",view}).svg.includes('data-ref="Glass"'),view);
+    assert.deepEqual(f.detailInstances![0]!.shapes,derive(first).detailInstances![0]!.shapes);
+  }
+  assert.deepEqual(derive(imported("2.1.0")).detailInstances![0]!.shapes,derive(first).detailInstances![0]!.shapes);
+  const withInput=imported("2.1.0",layer.replace("let width 1600","let width host.width"));
+  assert.equal(derive(withInput).detailInstances![0]!.opening!.width,1600);
+  const old=parse(fixed.replace("muro 2.1.0\n","").replace(" w:1600 h:1600","")+"muro 2.0.0");
+  assert.deepEqual(derive(old).detailInstances![0]!.shapes.filter(s=>s.id==="Glass").map(s=>s.view),["section"]);
+  assert.throws(()=>imported("2.1.0","muro 2.1.0\n"+layer),/only in the base layer/);
+  assert.throws(()=>parse(fixed+"muro 2.1.0"),/declared once/);
+});
+
+test("D43 selected parts and nested vertex references read only their own opening inputs",()=>{
+  const anchors=fixed.slice(fixed.indexOf("detail Bay"),fixed.indexOf("  part Glass"));
+  const stock=anchors.replace("Bay","Stock")+
+    "  plan part Pane glass 0,0 host.width,0 host.width,8 0,8\n"+
+    "  plan part Stop metal 0,0 60,0 60,8 0,8\n";
+  const middle=anchors.replace("Bay","Middle")+
+    "  use Alias Stock Pane\n  plan part Trim metal 0,10 Alias.p2 Alias.p3 0,18\n";
+  const select=(use:string)=>fixed.replace(anchors,stock+middle+anchors)
+    .replace("  part Glass glass\n    "+profile,"  use Glass "+use);
+  for(const use of ["Stock Pane","Middle Alias","Middle Trim"]){
+    const text=select(use);
+    for(const width of [1350,1600]){
+      const edited=text.replace("edge:S w:1600","edge:S w:"+width);
+      assert.deepEqual(checkDiagnostics(parse(edited)).filter(d=>d.severity==="error"),[]);
+      assert.deepEqual(pieces(edited,"plan")[0]!.map(p=>p[0]),[0,width,width,0]);
+      assert.equal(detail(edited).opening!.width,1600);
+    }
+    assert.throws(()=>parse(text.replaceAll(" w:1600","")),/Missing opening input host.width/);
+  }
+  const unused=select("Stock Stop").replaceAll(" w:1600","");
+  assert.deepEqual(pieces(unused,"plan"),[[[0,0],[60,0],[60,8],[0,8]]]);
+  assert.equal(parse(unused).details!.get("Bay")!.readsOpening,undefined);
+});
+
+test("D43 deferred annotations read placement inputs before projecting their endpoints",()=>{
+  const deferred=fixed.replace("8,500 8,2100","host.half,500 host.half,2100")
+    .replace("edge:S w:1600 h:1600","edge:S w:1450 h:1500 sill:350");
+  const withMark=(mark:string)=>deferred.replace("asset W","  plan "+mark+"\nasset W");
+  const note=withMark('note N Glass.p1 Glass.p2 "{host.width}/{host.height}/{host.sill}/{host.head}"');
+  const dim=withMark("dim D Glass.p1 Glass.p2 host.width-1500");
+  for(const text of [note,dim]) assert.deepEqual(checkDiagnostics(parse(text)).filter(d=>d.severity==="error"),[]);
+  const endpoints={a:{x:0,y:0},b:{x:1600,y:0},view:"plan"};
+  assert.deepEqual(detail(note).shapes.at(-1),{...endpoints,kind:"note",id:"N",text:"1450/1500/350/1850"});
+  assert.deepEqual(detail(dim).shapes.at(-1),{...endpoints,kind:"dim",id:"D",offset:-50});
+  assert.deepEqual(detail(withMark("dim D 0,0 host.width,0 -50")).shapes.at(-1),
+    {...endpoints,kind:"dim",id:"D",offset:-50,b:{x:1450,y:0}});
+  assert.throws(()=>parse(note.replace("w:1600 ","").replace("w:1450 ","")),/Missing opening input host.width/);
+});
+
+test("D43 the placement supplies sill and placement options in 2.1, the binding sets the final interval",()=>{
+  const base=fixed.replace("0,500\n","0,host.sill\n").replace("0,2100\n","0,host.head\n")
+    .replace("w:1600 detail:Bay","w:1600 sill:500 detail:Bay");
+  const instance=base.replace("edge:S","edge:S scope:opening sill:350");
+  assert.deepEqual(detail(instance).opening,{width:1600,sill:350,head:1950});
+  assert.deepEqual(detail(base).opening,{width:1600,sill:500,head:2100});
+  assert.deepEqual(JSON.parse(toCanonical(parse(instance))).boundaries[0].openings[0].requested,
+    {w:1600,h:1600,sill:350});
+  for(const field of ["scope:opening","insert:left"])
+    assert.throws(()=>parse(base.replace("detail:Bay","detail:Bay "+field)),/on the opening placement/);
+  assert.throws(()=>parse(base+"asset Part component detail:Bay\n"),/door or window asset/);
+  assert.throws(()=>parse(fixed.replace(profile,profile+"\n    extend local\n    extend 0..200")),/after an opening profile/);
 });

@@ -333,6 +333,20 @@ function ingest(
   // 正準JSONには見分けのつかないキーが二つ並ぶ。同一性はここで一つに決める。
   // NFKC は採らない — ㎡ や ① を書き換えてしまい、それは書かれた表記の保存に反する
   const lines = source.normalize("NFC").split(/\r?\n/);
+  // Imported layers and preceding declarations use the entry's language.
+  // Leave validation, duplicate detection and error locations to the main pass.
+  if (layer === 0) {
+    for (const [i, raw] of lines.entries()) {
+      if (!/^[mk"]/.test(raw)) continue;
+      let row: string[];
+      try { row = tokenize(raw, i + 1); } catch { break; }
+      const [word, version] = row;
+      if (word !== "muro" && word !== "koyu") continue;
+      if (row.length === 2 && version && SUPPORTED_LANGUAGE_VERSIONS.includes(version))
+        model.version = version;
+      break;
+    }
+  }
 
   for (let i = 0; i < lines.length; i++) {
     try {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
+import { checkDiagnostics } from "../src/core/diagnose.js";
 import { derive } from "../src/core/derive.js";
 import { parse } from "../src/core/parse.js";
 import { toCanonical } from "../src/core/model.js";
@@ -456,4 +457,26 @@ test("D65 one museum revision moves the selected surfaces and preserves unrelate
   const clip=(id:string)=>cut.replacements!.find(q=>q.ref==="#"+id)!.clip;
   assert.deepEqual(clip("support"),{left:36400,right:37200,bottom:-13800,top:-13550});
   assert.deepEqual(clip("raft"),{left:26520,right:27480,bottom:-19750,top:-19560});
+});
+
+test("D48 room offsets and directions follow the declared frame, even when both points lie in the room",()=>{
+  const base=room.split("space /L1/r")[0]+
+    "frame AB at:X1+3500,Y1 angle:90 A:0,2000,4000 B:0,3000\n"+
+    "space /L1/r A1..A3 B1..B2\nspace /out outside:1\nboundary /L1/r /out\n"+
+    "detail Tee joint\n  plan line mark metal 0,0 100,0\n"+
+    "attach trim Tee on:/L1/r face:ceiling at:1000,700,0";
+  const locate=(s:string)=>{
+    const m=parse(s);
+    assert.deepEqual(checkDiagnostics(m).filter(d=>d.severity==="error"),[]);
+    return derive(m).joints!.map(j=>[j.origin.x,j.origin.y,j.tangent.x,j.tangent.y].map(n=>Math.round(n)||0));
+  };
+  assert.deepEqual(locate(base),[[2800,1000,0,1]]);
+  assert.deepEqual(locate(base.replace("1000,700,0","X1+1000,Y1+700,L1")),[[1000,700,1,0]]);
+  const moved=base.replace("X1+3500,Y1","X1+10000,Y1+20000").replace("1000,700,0","500,500,0");
+  assert.deepEqual(locate(moved+" angle:90"),[[9500,20500,-1,0]]);
+  const split=moved.replace("A1..A3 B1..B2","A2..A3 B1..B2 + A1..A2 B1..B2");
+  assert.deepEqual(locate(split+" to:2500,500 count:2"),[[9500,20500,0,1],[9500,22500,0,1]]);
+  const mixed=moved.replace("A1..A3 B1..B2","A1..A3 B1..B2 + X1..X2 Y1..Y2");
+  assert.throws(()=>derive(parse(mixed)),/one grid frame/);
+  assert.deepEqual(locate(mixed.replace("500,500,0","X1+500,Y1+500,L1")),[[500,500,1,0]]);
 });

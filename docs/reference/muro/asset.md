@@ -100,14 +100,20 @@ The first opening uses the operation of `Pair`. The width and height of
 `Entry` must be 1800 and 2350 mm, with its bottom at level zero relative
 to the host. The second opening takes its width, sill and head from `Bay`.
 
-In muro 2.1.0 the selected detail can read [placement and type inputs](detail.md#opening-projections). Its binding sets the final dimensions. The following restrictions on matching dimensions apply to 2.0 and 2.0.0.
+Put `scope` and `insert` on the opening placement only. A component
+cannot take an opening detail.
+
+In muro 2.1.0 the selected detail can read [placement and type inputs](detail.md#opening-projections).
+The placement supplies each of `w`, `h` and `sill` before the type.
+The binding sets the final dimensions.
+
+The following dimension rules apply to muro 2.0 and 2.0.0.
 
 - Every `w`, `h` or `sill` stated on the type must equal the corresponding
   bound dimension. A type with only a detail can omit all three.
 - A different detail on the placement must agree with the type's default
   detail on all three dimensions. The host geometry may differ.
-- Omit all three dimensions on a detail-bound placement. Put `scope` and
-  `insert` on the placement only. A component cannot take an opening detail.
+- Omit all three dimensions on a detail-bound placement.
 
 ## Door and window attributes
 
@@ -118,8 +124,8 @@ restrictions above.
 |---|---|
 | `w` `h` `at` `edge` `hinge` `swing` | structure |
 | `style` `panels` `name` | interpreted |
-| `detail` | opening detail in muro 2.0.0 |
-| `sill` | bottom above the host level in mm in muro 2.0.0 |
+| `detail` | opening detail from muro 2.0.0 |
+| `sill` | bottom above the host level in mm from muro 2.0.0 |
 | `spec` `fire` | carried |
 
 A key outside the ledger needs a namespace containing a dot.

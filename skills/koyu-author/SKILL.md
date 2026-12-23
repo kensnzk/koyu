@@ -184,7 +184,9 @@ on `attach`. Use `scope:local` for a separate detail without `bind` or
 replacement. A single view requires the corresponding projection.
 For a fixed detail use host coordinates by default. Write an unindented
 `attach trim Trim on:/L1/room face:ceiling at:400,600,0` to follow
-the ceiling underside. Use `to` in the same local axes and `count` for
+the ceiling underside. Room offsets follow the room's grid axes. For
+a room spanning several grid frames, use a named area or a grid point.
+Use `to` in the same local axes and `count` for
 repetition. For a station fixed to the grid, use `on:/girder at:X2,Y2`
 to sample the underside. Appending `,L1` fixes the datum at L1.
 For a connection, use `on:/girder at:L1/X2/Y2` to follow a column centre

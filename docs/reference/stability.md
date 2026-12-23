@@ -43,6 +43,7 @@ Numeric triples follow the receiving element. A grid pair fixes plan
 coordinates with a sampled host height. A third level fixes the datum.
 An element reference locates a contact. The written references, side
 and displacement survive composition. Only Form holds resolved stations.
+A room's local offsets and axes follow its declared grid frame.
 Differences use `members.placements` keyed by label. Earlier sources
 omit the field and retain their existing placement semantics.
 
@@ -51,6 +52,8 @@ can add views to Form. Check single-profile blocks before changing the header.
 Use `extend local` to preserve one view. Explicit placement dimensions on
 a bound opening are retained as `requested` in canonical JSON. Derived
 projections and input defaults stay out of the source records.
+The position of the entry version line does not affect projections,
+including those of imported details.
 A [standalone detail](muro/detail.md#standalone-parts) and a `use` row
 with `at` require muro 2.1.0. Canonical format 2.0 stores their written
 rows. Changing a profile changes its definition in a model difference.

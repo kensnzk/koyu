@@ -3,7 +3,7 @@ import { contours } from "./contours.js";
 import { sharedEdges, mergeCollinear } from "./graph.js";
 import { EPS, PARALLEL_EPS } from "./tolerance.js";
 import { spline } from "./spline.js";
-import { areaOutline, areaPieces, compareCanonical, gridPoint, gridRangeOutline, memberFrame, levelPoint, SourceError, srcRef, type Area, type Model, type Placement, type Pt } from "./model.js";
+import { areaOutline, areaPieces, compareCanonical, frameGridRef, gridPoint, gridRangeOutline, memberFrame, levelPoint, SourceError, srcRef, type Area, type Model, type Placement, type Pt } from "./model.js";
 import { formBodies, type FormBody } from "./bodies.js";
 import type { Form } from "./derive.js";
 import { jointScope, resolveDetail, type DetailHost } from "./detail.js";
@@ -75,8 +75,10 @@ function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:
   }
   if(space.cell) return edge(space.level,space.cell.outline);
   if(!space.rects.length) return fail("needs a room footprint");
+  const frames=new Set(space.grids.map(g=>frameGridRef(m,g.xa)?.frame));
+  if(frames.size>1) return fail("needs one grid frame for local room coordinates on "+on);
   const range=bounds(space.rects.flatMap(r=>[{x:r.x1,y:r.y1},{x:r.x2,y:r.y2}]));
-  return edge(space.level,gridRangeOutline(m,range));
+  return edge(space.level,gridRangeOutline(m,range,frames.values().next().value));
 }
 
 function displacement(a:Placement):[number,number] {

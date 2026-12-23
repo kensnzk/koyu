@@ -143,6 +143,12 @@ are evaluated before `bind opening`. The binding sets the final opening,
 so a fixed dimension wins over either input. Differences from written
 dimensions produce [OPN14](../diagnostics/opn.md#opn14).
 
+An imported part reads the receiving opening's inputs, including inputs
+used by a referenced vertex. Unselected parts supply no input requirements.
+Notes and dimensions can read the same inputs even when their endpoints
+depend on a projected part. The entry's version applies to all details,
+including those declared or imported before the version line.
+
 - A section profile spans the opening width. The plan cuts it at the
   plan height above the level, normally 1200 mm. A cut outside the
   opening omits the insertion from the general plan. The local drawing
@@ -172,7 +178,7 @@ dimensions produce [OPN14](../diagnostics/opn.md#opn14).
 In the following grammar each instruction or projection occupies one line. The [path grammar](paths.md) supplies `Chain`. A projection belongs to the preceding `part` until the next instruction. Indentation inside a detail only separates its instructions from top-level declarations.
 
 ```text
-Part        = "part" Id Material Newline Projection { Newline Projection }
+Part        = "part" Id Material Newline Projection { Newline Projection } [ Newline Extent ]
 Projection  = View Chain
 Extent      = "extend" ( "local" | Length ".." Length )
 View        = "plan" | "section" | "elevation"
@@ -181,6 +187,8 @@ Replacement = ( "plan" | "section" ) "replace" "wall" Vertex Vertex Vertex Verte
             | "section" "replace" ( "floor" | "ceiling" ) Vertex Vertex
 Vertex      = Name | Id ".p" Index
 ```
+
+An optional `extend` ends the block. It applies only to an [opening profile](#opening-projections) with a plan or section.
 
 Use one material and at most one projection per view. For a part confined to one view use `View part Id Material Chain`. Separate single-view instructions have distinct identifiers. Repeating an identifier in two independent instructions is an error.
 
@@ -378,7 +386,7 @@ slope, x and y are horizontal distances. The profile stays vertical.
 | Beam or strip foundation | Start of the centre line, towards its end | Underside |
 | Column or pad | Centre, along its width axis | Base |
 | Mat | First outline point, towards the second | Base |
-| Room, including a ramp | Lower corner of the joint range bounds, along the lower edge. A cell uses its first canonical edge. | Finished top at the station, or underside for a ceiling |
+| Room, including a ramp | Lower corner of the combined range bounds in the room’s grid frame, along the lower edge. For ranges in different frames, use a grid position or a named area. A cell uses its first canonical edge. | Finished top at the station, or underside for a ceiling |
 | Named area | Start of its first perimeter edge, along that edge | Same as the selected room surface |
 | Roof | First edge of the outline, otherwise the first surface row or face in plan | Roof top |
 | Component without a selected face | Component centre, along its rotated width axis | Level |
