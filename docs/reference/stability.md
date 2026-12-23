@@ -140,9 +140,14 @@ Outside viewers carry their own versions and declare which muro they follow.
 
 Whether a change raises the language version depends on whether it is **meaning-preserving**. The word has a fixed meaning here.
 
-> **Meaning-preserving means the derived artefacts — canonical JSON, the graph, the tallies, the SVG — are unchanged. It does not cover the number of diagnostics.**
+> **A meaning-preserving change leaves canonical JSON, the graph, the tallies and the SVG unchanged when compared under the same output formats.** The number of diagnostics may change.
 
-So **adding a check never moves the language version.** If the derived artefacts of an unambiguous source do not change by a single byte, the change is inside the definition. Conversely, a change that makes the same text mean a different building always raises the version.
+A [canonical format revision](json/index.md) can change the serialized
+bytes without changing the building. Compare the same source under a
+common format. For the move from 2.0 to 2.1, existing records must match
+byte for byte after accounting for the `format` value alone. A change
+to the building that the same text describes requires a language version
+change. Adding a check alone does not.
 
 An older declared version is **accepted only where the meaning is preserved**. Combinations where the declared version and vocabulary disagree are stopped by the [VER diagnostics](diagnostics/ver.md).
 

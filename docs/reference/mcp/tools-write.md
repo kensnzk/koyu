@@ -35,6 +35,13 @@ entry can be submitted with its building as `file` if its `source`
 resolves to that building. Use the set as `file` for imported frames.
 Read [layers](tools-read.md#layers) to choose an existing target.
 
+The check covers the selected entry. Other entries may share a frame.
+When editing an imported drawing file, `write_layer` rejects an in-place
+upgrade from `drawings 1` or `drawing 1.0.0` to `drawing 1.1.0`, even
+with `allowErrors`. Keep the earlier header or import a separate copy.
+An entry can upgrade its own header. Check other sets separately after
+changing shared frame content.
+
 Keep building and drawing entries distinct. Submit a new building or
 set as its own entry with an existing parent directory. A missing
 import can be supplied if the entry already refers to it. The server

@@ -75,7 +75,7 @@ model_summary  →  layers  →  write_layer  →  check ──errors──→ f
 | [`geometry`](tools-read.md#geometry) | `file`, `kind`, `level`?, `ref`?, `point`?, `includeBodies`? | Heights and geometry of the selected subjects |
 | [`details`](tools-read.md#details) | `file`, `name`?, `ref`? | Detail definitions, placements and host dimensions |
 | [`drawings`](tools-ask.md#drawings) | `file`, `check`? | Drawing list and optional preflight |
-| [`sheet`](tools-ask.md#sheet) | `file`, `id`, `page`? | SVG of the numbered page |
+| [`sheet`](tools-ask.md#sheet) | `file`, `id`, `page`? | SVG of the numbered page and any rendering warnings |
 | [`diff`](tools-read.md#diff) | `file`, `after` | Building or drawing set comparison |
 | [`plan_svg`](tools-ask.md#plan_svg) | `file`, `level`, `drawingStyle`? | The plan SVG for that level, as a string |
 | [`section_svg`](tools-ask.md#section_svg) | `file`, `at`, `look`?, `drawingStyle`? | The section cut at a grid reference, as a string |

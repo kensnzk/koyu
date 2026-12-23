@@ -93,7 +93,7 @@ The whole unit convention is this one table.
 | Length (coordinates, dimensions, wall thickness, ceiling height, opening width) | mm |
 | A position along a segment | a ratio in 0..1 |
 | Reported area | m² (to the wall centerline) |
-| Angle | not writable — direction is carried by the [grid](grid.md) and the edge names (N/E/S/W) |
+| Angle | Degrees. The `angle` option on [grid frames](grid.md), [part placements](detail.md#standalone-parts) and [attachments](detail.md#host-coordinates) turns counterclockwise from the applicable reference axis. |
 
 A decimal such as `0.1` may appear in a length, but the offset in a [grid reference](positions.md) is an integer only (`X2+600.5` is rejected as an undefined grid line name).
 

@@ -248,7 +248,9 @@ With `koyu-mcp` read `layers` before `write_layer`. Work on a
 recoverable copy. Pass the set as `file` to check affected cuts before
 saving a building layer. Inspect `written` and `ok` separately. Compare
 the earlier and revised entries using `diff` with `file` and `after`.
-For a drawing pair review `model` and `affected` together.
+For a drawing pair review `model` and `affected` together. Keep a shared
+frame's earlier header when upgrading an entry. Check every set using
+the frame after editing it. MCP checks only the selected entry.
 
 ## Opening profiles in muro 2.1.0
 

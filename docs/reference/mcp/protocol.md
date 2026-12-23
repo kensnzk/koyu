@@ -73,7 +73,10 @@ The list has no continuation cursor.
 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\n \"ok\": true,\n \"spaces\": 3,\n \"boundaries\": 3,\n \"errors\": [],\n \"warnings\": [],\n \"diagnostics\": []\n}"}]}}
 ```
 
-What comes back is a `content` array with one element. No `structuredContent` is returned.
+The `content` array contains one element. When [sheet](tools-ask.md#sheet)
+reports a rendering warning, the result also includes
+`structuredContent.warnings`, an array of strings. Otherwise the server
+omits `structuredContent`.
 
 **`content[0].type` is always `"text"`.** No images, no resource links. [`plan_svg`](tools-ask.md#plan_svg) returns SVG, and that too is `text`.
 

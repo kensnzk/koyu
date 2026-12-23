@@ -232,7 +232,12 @@ to obtain an error report even if the list cannot be composed.
 Give a drawing `file` and drawing number `id`. Optional `page` selects
 a page within that number, starting at 1. The default is the first
 page. Unknown numbers and out-of-range pages fail. The result is the
-SVG source for that page. Print PDF with the [CLI](../cli/sheet.md).
+SVG source for that page in `content[0].text`. When a section retains
+the ordinary opening because a detail cannot be inserted, the result
+also carries `structuredContent.warnings` for the selected drawing.
+The SVG contains no warning text. Clients that read only text can use
+`drawings` with `check: true` to inspect the full set before printing.
+Print PDF with the [CLI](../cli/sheet.md).
 
 ```json
 {"name":"sheet","arguments":{"file":"examples/joined-library/drawings.muro","id":"A-501","page":2}}

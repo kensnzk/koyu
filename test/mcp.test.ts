@@ -353,6 +353,22 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
     const shared = "drawing 1.0.0\n" + frame;
     writeFileSync(set, "# Common frame\n" + drawing.replace(frame, "import ./frame.muro\n"));
     assert.ok((await write(set, "frame.muro", shared)).ok);
+    const older=join(dir,"older.muro");
+    const newer=readFileSync(set,"utf8");
+    const framePath=join(dir,"frame.muro");
+    for(const version of ["drawing 1.0.0","drawings 1"]){
+      writeFileSync(older,newer.replace("drawing 1.1.0",version));
+      const original="# shared\n  "+version+" # frame\n"+frame;
+      assert.ok((await write(set,"frame.muro",original)).ok);
+      const upgrade=await write(set,"frame.muro",original.replace(version,"drawing 1.1.0"),true);
+      assert.equal(upgrade.written,false);
+      assert.match(upgrade.parseError,/earlier header on a shared drawing file/);
+      assert.equal(readFileSync(framePath,"utf8"),original);
+      assert.ok(checkDrawings(older).ok);
+      assert.ok(checkDrawings(set).ok);
+      assert.ok((await write(older,"older.muro",newer)).ok);
+    }
+    assert.ok((await write(set,"frame.muro",shared)).ok);
     const refs = JSON.parse((await c.call("layers", { file: set })).text);
     assert.deepEqual(refs.map((r:{kind:string})=>r.kind).sort(), ["building","drawing","drawing"]);
     assert.equal((await write(set, "frame.muro", shared.replace("A3","A4"))).written, false);

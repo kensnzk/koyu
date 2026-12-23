@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { formBodies } from "../src/core/bodies.js";
 import { derive, deriveBase } from "../src/core/derive.js";
@@ -210,6 +213,25 @@ drawing P7 A Miss
   const selected:string[]=[];
   renderDrawings(set,"P5",m=>selected.push(m));
   assert.deepEqual(selected,["P5: "+issue]);
+  const dir=mkdtempSync(join(tmpdir(),"koyu-sheet-warning-"));
+  try {
+    const file=join(dir,"probe.muro");
+    writeFileSync(file,sheets);
+    writeFileSync(join(dir,"room.muro"),building);
+    const ids=[...pages.keys()];
+    const input=ids.map(id=>JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",
+      params:{name:"sheet",arguments:{file,id}}})).join("\n");
+    const mcp=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],
+      {input,encoding:"utf8",maxBuffer:8*1024*1024,timeout:30000});
+    assert.equal(mcp.status,0,mcp.stderr);
+    const replies=mcp.stdout.trimEnd().split("\n").map(line=>JSON.parse(line));
+    assert.deepEqual(replies.map(r=>r.id),ids);
+    for(const {id,result} of replies){
+      assert.deepEqual(result.content,[{type:"text",text:pages.get(id)}]);
+      const warning=expected.find(w=>w.startsWith(id+": "));
+      assert.deepEqual(result.structuredContent,warning?{warnings:[warning]}:undefined);
+    }
+  } finally { rmSync(dir,{recursive:true,force:true}); }
   const full={...set,model:parse(building.replace("    extend 0..1600\n",""))};
   const revised=checkDrawings(full);
   assert.deepEqual([revised.errors,revised.warnings],[[],[]]);

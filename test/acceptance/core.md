@@ -20,7 +20,7 @@ The first test file owns the named observation. The last column selects an exist
 | K14 | A drawing title revision is distinct from a building edit in the CLI comparison and checking the set resolves the source. | reference/cli/sheet.md | entry-review, cli, drawing-file | the CLI checks a drawing set |
 | K15 | MCP resolves the selected elevation, curved location and detail host without sending unrelated model records. | reference/mcp/tools-read.md | mcp, entry-review | MCP resolves elevations |
 | K16 | Selected sheets have the same bytes and revision differences over MCP as through the drawing API. | reference/mcp/tools-read.md | mcp, entry-review | MCP drawings and sheet preserve |
-| K17 | An invalid composed replacement preserves the previous layer, including on final rename failure. | reference/mcp/tools-write.md | mcp, entry-review | MCP preflights drawing imports |
+| K17 | An invalid composed replacement preserves the previous layer, including on final rename failure. A shared frame keeps its earlier header when only one entry upgrades. | reference/mcp/tools-write.md | mcp, entry-review | MCP preflights drawing imports |
 | K18 | EOF drains the final unterminated request and each preceding large reply exactly once. | reference/mcp/protocol.md | mcp | MCP drains multiple |
 | K19 | Plan and vertical SVG tools apply the requested locale, scale and opening selection consistently with CLI output. | reference/mcp/tools-read.md | mcp, cli | MCP SVG tools match |
 | K20 | The Form entry exposes the approved body reader with its published exports. Browser modules introduce no runtime package dependency. | reference/api/index.md | public-api-subpaths, public-api, package-surface | src/form.ts: the declared contract |

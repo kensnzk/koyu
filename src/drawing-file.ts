@@ -89,6 +89,14 @@ export interface DrawingSet {
 
 type Overlay=(path:string)=>string|undefined;
 
+/** The drawing reader and proposed layer edits recognize the same headers. */
+export function headerVersion(tokens: string[]) {
+  if (tokens.length !== 2) return;
+  const [command, version] = tokens;
+  if (command === "drawings" && version === legacyDrawingVersion) return previousDrawingVersion;
+  if (command === "drawing" && (version === drawingVersion || version === previousDrawingVersion)) return version;
+}
+
 /** Resolve drawing and building imports independently. An overlay never writes to disk. */
 export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
   const info:Record<string,string>={};
@@ -119,11 +127,8 @@ export function loadDrawingSet(entry:string, overlay?:Overlay):DrawingSet {
         const [command, a, b, c] = tokens as [string,string,string,string];
         const count = tokens.length;
         if (!header) {
-          const current = command === "drawing" && (a === drawingVersion || a === previousDrawingVersion);
-          const legacy = command === "drawings" && a === legacyDrawingVersion;
-          if (count !== 2 || !(current || legacy))
-            throw new Error(`Expected drawing ${previousDrawingVersion} or drawing ${drawingVersion}`);
-          header = legacy ? previousDrawingVersion : a;
+          header = headerVersion(tokens);
+          if (!header) throw new Error(`Expected drawing ${previousDrawingVersion} or drawing ${drawingVersion}`);
           checkImport(header);
           continue;
         }

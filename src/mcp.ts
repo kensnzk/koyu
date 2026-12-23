@@ -190,7 +190,7 @@ function spaceInfo(model: Model, s: Space): unknown {
 interface Tool {
   description: string;
   schema: Record<string, unknown>;
-  run(args: Record<string, unknown>): unknown;
+  run(args: Record<string, unknown>, warn: (message: string) => void): unknown;
 }
 
 const FILE_PROP = {
@@ -488,13 +488,13 @@ const TOOLS: Record<string, Tool> = {
     },
   },
   sheet: {
-    description: "Render one numbered sheet as SVG. Page is one-based within this drawing, default 1.",
+    description: "Render one numbered sheet as SVG. Page is one-based within this drawing, default 1. Check structuredContent.warnings for omitted opening details.",
     schema: { type:"object", properties:{...FILE_PROP,id:{type:"string"},page:{type:"integer",minimum:1}}, required:["file","id"] },
-    run: a => {
+    run: (a,warn) => {
       const file = str(a.file,"file"), id = str(a.id,"id");
       const page = a.page === undefined ? 1 : a.page;
       if (typeof page !== "number" || !Number.isSafeInteger(page) || page < 1) throw Error("Invalid page");
-      const sheets = renderDrawings(file,id);
+      const sheets = renderDrawings(file,id,warn);
       const svg = [...sheets.values()][page-1];
       if (!svg) throw Error(id+" has "+sheets.size+" page(s)");
       return svg;
@@ -686,9 +686,11 @@ function handle(msg: Json): void {
         for (const key of Object.keys(args)) {
           if (!Object.hasOwn(properties, key)) throw Error("Unknown argument " + key + " for " + name);
         }
-        const out = tool.run(args);
+        const warnings: string[] = [];
+        const out = tool.run(args, message => warnings.push(message));
         const text = typeof out === "string" ? out : JSON.stringify(out, null, 1);
-        result(id, { content: [{ type: "text", text }] });
+        result(id, { content: [{ type: "text", text }],
+          ...(warnings.length ? { structuredContent: { warnings } } : {}) });
       } catch (e) {
         result(id, {
           content: [{ type: "text", text: e instanceof Error ? e.message : String(e) }],
