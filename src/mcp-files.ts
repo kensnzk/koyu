@@ -25,10 +25,14 @@ function drawingEdition(content: string) {
 
 // A malformed header has no valid version to preserve. The candidate
 // still has to load and pass preflight through the selected entry.
-function storedEdition(content: string) {
-  try { return drawingEdition(content); }
+function storedEdition(target: string) {
+  try { return drawingEdition(readFileSync(target, "utf8")); }
   catch (error) {
     if (error instanceof SourceError) return undefined;
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "EACCES" || code === "EPERM")
+      throw Error(code + ": Cannot verify the shared drawing header. Restore read access before saving drawing " +
+        drawingVersion + " or supply a complete frame compatible with drawing " + previousDrawingVersion);
     throw error;
   }
 }
@@ -89,7 +93,7 @@ export function writeLayer(file: string, layer: string, content: string, allowEr
       // Their versions cannot be inferred from a successful preflight here.
       if (!editingEntry && drawing && previous && set.files.includes(target) &&
           drawingEdition(content) === drawingVersion &&
-          storedEdition(readFileSync(target, "utf8")) === previousDrawingVersion)
+          storedEdition(target) === previousDrawingVersion)
         throw Error("Keep the earlier header on a shared drawing file or import a separate copy");
       const review = checkDrawings(set);
       if (!review.ok) return { ...review, ...rejected };

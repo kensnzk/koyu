@@ -250,7 +250,8 @@ saving a building layer. Inspect `written` and `ok` separately. Compare
 the earlier and revised entries using `diff` with `file` and `after`.
 For a drawing pair review `model` and `affected` together. Keep a shared
 frame's earlier header when upgrading an entry. Check every set using
-the frame after editing it. MCP checks only the selected entry.
+the frame after editing it. MCP checks only the selected entry. Restore
+read access before replacing an imported frame with `drawing 1.1.0`.
 
 ## Opening profiles in muro 2.1.0
 

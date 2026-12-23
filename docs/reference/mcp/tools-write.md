@@ -44,6 +44,13 @@ a replacement can repair it. The proposal must still pass the selected
 entry's version and drawing checks. Check other sets separately after
 changing shared frame content.
 
+A `drawing 1.1.0` replacement for an existing imported frame requires
+read access to that file, even if its current header might already be
+`drawing 1.1.0`. If access is denied, the server cannot verify the
+version and leaves the file untouched. Restore read access or supply
+a complete compatible `drawing 1.0.0` frame from a trusted copy. The
+earlier grammar requires no version check against the stored frame.
+
 Keep building and drawing entries distinct. Submit a new building or
 set as its own entry with an existing parent directory. A missing
 import can be supplied if the entry already refers to it. The server
