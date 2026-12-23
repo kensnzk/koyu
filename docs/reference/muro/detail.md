@@ -148,8 +148,10 @@ dimensions produce [OPN14](../diagnostics/opn.md#opn14).
   opening omits the insertion from the general plan. The local drawing
   keeps its own cut at 1200 mm or, if outside, at mid-height.
 - A plan profile spans the opening height. Its representative section
-  cuts the opening at mid-width. The general straight wall section uses
-  the crossing station on the wall centre line.
+  cuts the opening at mid-width. The [building section](../form/section.md#detail-replacement)
+  uses the crossing on the wall centre line, including on curved walls.
+  If the crossing moves across a profile end or a change of depth with
+  height, the building section retains the ordinary cut.
 - Immediately after the profile, `extend 120..480` limits the span to
   local stations or heights in millimetres. Bounds accept length
   expressions and must increase. Cuts include the start and exclude the end.

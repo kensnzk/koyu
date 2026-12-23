@@ -111,6 +111,13 @@ heights from the host and opening cuts. Use `outline` for the complete
 contour, which can be concave, and `projected` for the sampled paths in
 sheet coordinates. Here `clip` is only the bounding box.
 
+For a profile that supplies another view, the cutting plane selects
+the distance along the wall centre line relative to the opening start.
+On a moving wall this distance can vary between the section seams.
+A single section must apply across the full range of distances. A
+crossing that passes a profile end or a depth change in the plan
+retains the ordinary cut. The standalone detail keeps its own cut.
+
 An insertion requires a matching opening and a projected part with area
 inside the strip between the seams. When `fullPaths` is true, draw the
 complete mapped paths. Otherwise clip the mapped paths to the given

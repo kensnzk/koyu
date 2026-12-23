@@ -71,3 +71,4 @@ with the dictionary.
 | D60 | The west edge of the inner floor gives (1000,1900). Moving 20 mm right before turning gives (980,1900). | reference/muro/detail.md | grid-placement | - |
 | D61 | The axis intersection moves from x=1500 to x=1800. Parallel axes and a crossing outside either member fail. | reference/muro/detail.md | grid-placement | - |
 | D62 | A grid pair takes its floor height of 160 mm from the host. Adding L1 sets the datum to zero and changes the written reference. | reference/muro/detail.md | grid-placement | - |
+| D63 | The first 1600 mm of a 4200 mm museum window contributes paneA at X 4700 only. A moving cut that traverses its end retains the ordinary opening. | reference/form/section.md | detail-profile | - |

@@ -97,6 +97,26 @@ export function projectParts(detail: FormDetail, origin: number, cut: number,
   };
 }
 
+// A moving wall can carry the cut across several stations. One profile
+// is valid only if its material intervals stay constant throughout.
+export function constantSection(sweeps:Sweep[], lo:number, hi:number) {
+  if (hi-lo<1e-7) return true;
+  for (const {profile,from,to} of sweeps) {
+    if (profile.view==="section") {
+      if ((lo<from && from<=hi) || (lo<to && to<=hi)) return false;
+    } else {
+      // An edge that changes depth within the range changes a cut interval.
+      const ring=projectStroke(profile,p=>p).points;
+      let a=ring.at(-1)!;
+      for(const b of ring) {
+        if(a.y!==b.y && Math.max(a.x,b.x)>lo && Math.min(a.x,b.x)<=hi) return false;
+        a=b;
+      }
+    }
+  }
+  return true;
+}
+
 export function sectionPaths(d:FormDetail, station:number) {
   const paths = d.shapes.filter((s):s is Path=>s.view==="section" && "segments" in s);
   if (!d.sweeps) return paths;

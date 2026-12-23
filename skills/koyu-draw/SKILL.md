@@ -126,6 +126,9 @@ moves with the host, a grid pair retains the grid intersection and a
 contact follows the named centre, crossing or shared edge. Use `details` and the same XY `crop` on plans, reflected ceiling
 plans and roof plans. Retain the floor plan orientation. Check the
 section at the station for remaining material and report overlaps.
+For a limited opening profile, check sections inside and outside its
+span. An oblique cut through a moving wall can cross the end of a
+profile with height. The building section then keeps the ordinary cut.
 
 ## Opening profiles in muro 2.1.0
 

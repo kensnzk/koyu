@@ -1,4 +1,4 @@
-import { sectionPaths } from "./detail-projection.js";
+import { constantSection, sectionPaths } from "./detail-projection.js";
 import { applyJointSections, claim, type Claim } from "./joints.js";
 import { facePoint, partCells, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
 // koyu — the section and the elevation (ADR-0064)
@@ -555,7 +555,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
     const floor = z0 - d.opening!.sill;
     const bottom = floor + d.replace[0].y, top = floor + d.replace[2].y;
     const station = (d.planOrigin ?? d.elevationOrigin ?? 0) + w/2;
-    let paths = sectionPaths(d,station);
+    let paths:SectionReplacement["paths"];
     const apply = (wall: Pt[][], project: (p: Pt) => Pt, projected: ReturnType<typeof projectStroke>[])
         : Pick<SectionReplacement, "fullPaths" | "joins"> => {
       claim(used, {ref:d.ref, source:d.source ?? d.name, target:{of:"boundary", ref:d.boundaryRef}, clip:wall});
@@ -624,7 +624,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       const hole = trace.openings.find((h) => h.ref === d.ref)!;
       // A cut must cross both faces at every change of wall direction.
       // A grazing or ambiguous crossing keeps the ordinary cut intact.
-      function crossingAt(z: number, y: number) {
+      function crossingAt(z: number, y: number, takeStation=false) {
         let found: number | undefined;
         for (let i = 1; i < trace!.line.length; i++) {
           if (trace!.distances[i - 1]! < hole.from - 1e-5 || trace!.distances[i]! > hole.to + 1e-5) continue;
@@ -638,7 +638,9 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
           }
           const u = x / (x - v);
           if (u < -1e-8 || u > 1 + 1e-8) continue;
-          const at = frame.u(a) + u * (frame.u(b) - frame.u(a));
+          const at = takeStation
+            ? trace!.distances[i-1]! + u*(trace!.distances[i]!-trace!.distances[i-1]!)
+            : frame.u(a) + u * (frame.u(b) - frame.u(a));
           if (found !== undefined && Math.abs(at - found) > 1e-5) return;
           found = at;
         }
@@ -646,7 +648,8 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       }
       const heights = (trace.rows ?? []).map(r => r.z);
       const rows: [Pt, Pt][] = [];
-      for (const y of [bottom, ...heights.filter(y => y > bottom && y < top), top]) {
+      const levels=[bottom, ...heights.filter(y => y > bottom && y < top), top];
+      for (const y of levels) {
         const a = crossingAt(y, -t / 2), b = crossingAt(y, t / 2);
         if (a == null || b == null || a === b || (rows.length && (b-a)*(rows[0]![1].x-rows[0]![0].x) <= 0)) {
           rows.length = 0;
@@ -655,6 +658,25 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
         rows.push([{x:a,y}, {x:b,y}]);
       }
       if (!rows.length) continue;
+      if (d.sweeps) {
+        // On one chord between height rows the crossing parameter is
+        // a ratio of affine functions of z. Extrema occur on a row or
+        // where the cutting plane passes through a chord endpoint.
+        const stations=levels.map(z=>crossingAt(z,0,true)).filter(s=>s!==undefined);
+        if (stations.length!==levels.length) continue;
+        let lo=Math.min(...stations),hi=Math.max(...stations);
+        for (const [i,s] of trace.distances.entries()) {
+          if (s<hole.from || s>hole.to) continue;
+          const sides=levels.map(z=>frame.behind(facePoint(trace,i,z,0)));
+          if (Math.min(...sides)<=0 && Math.max(...sides)>=0) {
+            lo=Math.min(lo,s);
+            hi=Math.max(hi,s);
+          }
+        }
+        const origin=(d.planOrigin ?? d.elevationOrigin ?? 0)-hole.from;
+        if (!constantSection(d.sweeps,origin+lo,origin+hi)) continue;
+        paths=sectionPaths(d,origin+(lo+hi)/2);
+      } else paths=sectionPaths(d,station);
       const [a,b] = rows[0]!, [c,e] = rows.at(-1)!;
       const centre = (a.x + b.x) / 2,
         across = ((d.insert === "left" ? 1 : -1) * (b.x - a.x)) / t;
@@ -715,7 +737,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       right = Math.max(u0, u1);
     }
     if (Math.abs((right - left) * Math.abs(cosine) - t) > EPS) continue;
-    if (d.sweeps) paths = sectionPaths(d,station + frame.behind({x:cx,y:cy}) / cosine);
+    paths = sectionPaths(d,station + frame.behind({x:cx,y:cy}) / cosine);
     const across = (d.insert === "left" ? 1 : -1) / cosine;
     const clip = { left, right, bottom, top };
     const cover = [

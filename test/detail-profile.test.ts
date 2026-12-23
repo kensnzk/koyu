@@ -114,10 +114,10 @@ detail Copy
     assert.throws(()=>parse(s.replace("at:A angle:-90 mirror:x",field)),/option|requires at/);
 });
 
-test("D45 wall limits and finish contacts use the actual inserted section and its cut station",()=>{
+function museumWindow() {
   const library=read(museum+"sash/profiles.muro");
   const details=read(museum+"details.muro");
-  const s=`muro 2.1.0
+  return `muro 2.1.0
 grid X 0 12000
 grid Y 0 9000
 level L1 0 h:4800 slab:550
@@ -133,6 +133,40 @@ boundary /L1/room /out edge:N
 boundary /L1/room /out edge:E
 boundary /L1/room /out edge:W
 `;
+}
+test("D63 the cut selects the museum pane at its actual station on each wall",()=>{
+  const source=museumWindow().replace(/  area .*Platform.*\n/,"");
+  const tilt="X1,Y1 X2,Y1 z:L1\n  line X1,Y1+600 X2,Y1+600 z:R";
+  const cubic="X1,Y1 cubic 4000,-1000 8000,-1000 X2,Y1";
+  const panes=(cut:Pick<ReturnType<typeof sectionForm>,"replacements">)=>cut.replacements?.[0]?.paths
+    .filter(p=>p.id.startsWith("pane")).map(p=>p.id).sort();
+  const inside=["paneA","paneB"],outside=["paneB"];
+  for(const profile of ["section -16,base -8,base -8,H.y -16,H.y\n    extend 0..1600",
+    "plan 0,-16 1600,-16 1600,-8 0,-8"]){
+    const s=source.replace("section -16,base -8,base -8,H.y -16,H.y",profile);
+    for(const line of ["","X1,Y1 arc X1+6000,Y1-900 X2,Y1",cubic,tilt,tilt.replace("X1,Y1 X2,Y1",cubic)]){
+      const f=derive(parse(line?s.replace("  window W1","  line "+line+"\n  window W1"):s));
+      for(const look of ["E","W"] as const){
+        for(const at of [4700,6000,7300]){
+          const cut=sectionForm(f,{axis:"X",at,look});
+          assert.deepEqual(panes(cut),at===4700?inside:outside,line+" "+at+" "+look);
+        }
+      }
+      if(line!==tilt) continue;
+      // The centre line moves 0.1 mm per mm of rise. At x=5400+y/2
+      // the crossing passes x=5500, the end of paneA, at z=2000.
+      const oblique=(x:number)=>sectionForm(f,{cut:{x1:x,y1:0,x2:x+1000,y2:2000}});
+      assert.deepEqual(panes(oblique(4800)),inside);
+      assert.deepEqual(panes(oblique(5700)),outside);
+      const changing=oblique(5400);
+      assert.equal(changing.replacements?.length??0,0);
+      assert.ok(changing.entities.some(e=>e.of==="opening" && e.class==="cut"));
+    }
+  }
+});
+
+test("D45 wall limits and finish contacts use the actual inserted section and its cut station",()=>{
+  const s=museumWindow();
   const contacts=(text:string,at:number)=>{
     const f=derive(parse(text));
     return sectionContacts(f,sectionForm(f,{axis:"X",at,look:"W"}));
