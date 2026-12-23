@@ -107,7 +107,7 @@ test("every variable canonical root field, record and attribute owner has a sour
   const cases = edits.flatMap(([, rows]) => rows);
   const records = {...fields.records, ...fields.nested};
   const doc = JSON.parse(toCanonical(checked(source)));
-  assert.equal(doc.format, "koyu-canonical/2.0");
+  assert.equal(doc.format, "koyu-canonical/2.1");
   assert.equal(doc.unit, "mm");
   const roots = cases.map(([, leaf]) => leaf.split(".")[0]!);
   assert.deepEqual([...new Set(["format", "unit", ...roots])].sort(), [...fields.records.root!].sort());

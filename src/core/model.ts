@@ -222,8 +222,8 @@ export const DEFAULT_LANGUAGE_VERSION = "1.1";
 /**
  * The canonical spelling version is independent of the language and package versions.
  * A format bump changes every document's bytes, including unchanged older sources.
- * The optional `mode` key is gated by an explicit Muro 1.6 declaration and spatial opt-in;
- * it keeps format 2.0 so building documents retain their existing canonical bytes.
+ * Format 2.1 adds the placements map and requested opening dimensions.
+ * The optional mode key still requires an explicit spatial opt-in.
  * Consumers must understand the declared language and mode before interpreting a document.
  *
  * The format keeps the name `koyu` because it is the implementation's output spelling — the
@@ -236,7 +236,7 @@ export const DEFAULT_LANGUAGE_VERSION = "1.1";
  * found no language version in it, which is the silent misread the format version exists to
  * prevent.
  */
-export const CANONICAL_FORMAT = "koyu-canonical/2.0";
+export const CANONICAL_FORMAT = "koyu-canonical/2.1";
 
 /** 方位。edge指定は「最初に書いた空間」の矩形から見た辺。N=+Y, S=-Y, E=+X, W=-X */
 export type Edge = "N" | "E" | "S" | "W";

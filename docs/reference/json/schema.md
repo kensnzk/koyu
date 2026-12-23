@@ -19,7 +19,7 @@ The key order is fixed.
 
 | Key | Present | Content |
 |---|---|---|
-| `format` | **always** | the version of this format itself; currently `"koyu-canonical/2.0"` |
+| `format` | **always** | the version of this format itself; currently `"koyu-canonical/2.1"` |
 | `muro` | only with a version declaration | [the language version](../muro/version.md), passed through. **Spelled `muro` whatever word the source used** — a file written `koyu 1.1` still says `"muro": "1.1"`, because the key names the thing being versioned |
 | `mode` | only with `mode spatial` | `"spatial"`; absence means the building reading. Consumers must not infer walls for a spatial model |
 | `name` | if `name` was written | the name of the building |
@@ -131,7 +131,7 @@ A rotated orthogonal grid adds one entry per declaration in `frames`. The frame 
 
 ## roofs, beams and foundations
 
-These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written height. In muro 2.0.0 a `surface` contains ordered rows of grid-point strings with heights. The `cover:partial` setting adds `partial: true`. A `trim` carries its side, curve path and signed offset in `dy` for every side. The rows retain the controls of the [bicubic surface](../muro/roof.md#bicubic-surfaces). The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.0 must also support the declared Muro edition before interpreting these fields.
+These optional Muro 1.7 records use paths in collation order. Roof dimensions use `eaveZ`, `highZ`, `slope`, `rise`, `ridgeAxis` and `thickness`. An `outline` is an ordered ring of grid-point strings. A roof's `holes` and `faces` hold nested rings. A face vertex includes the written height. In muro 2.0.0 a `surface` contains ordered rows of grid-point strings with heights. The `cover:partial` setting adds `partial: true`. A `trim` carries its side, curve path and signed offset in `dy` for every side. The rows retain the controls of the [bicubic surface](../muro/roof.md#bicubic-surfaces). The canonical record carries the authored driving parameters. Sketch defaults, derived absolute elevations, solid vertices and quantities are available in Form. A reader of canonical format 2.1 must also support the declared Muro edition before interpreting these fields.
 
 ## zones
 

@@ -16,7 +16,7 @@ Each version identifies a separate contract.
 | **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.1.0** |
 | **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.1.0` |
 | **The koyu version** | **the implementation.** "This implementation's surfaces will not break." It declares which muro it implements — `koyu --version`, `package.json`'s `muro` field, and the MCP `serverInfo` all say so, from one ledger | The package version |
-| **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.0` |
+| **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.1` |
 | **The assessment context version** | **the input `koyu validate` takes** — the effective date and the external values a judgement is made against | `koyu-context/1` |
 
 A building file declares only [the language version](muro/version.md). It announces semantics, not the maturity of a processor.
@@ -34,11 +34,13 @@ muro 2.1.0
 The spellings [`muro 2.0` and `muro 2.0.0`](muro/version.md) select the same
 building rules. Canonical JSON keeps the written version. A change between
 these spellings affects only the version in the model difference.
-Canonical format 2.0 covers multiple language versions. Check the building
-version before interpreting its records.
+Canonical format 2.1 covers all supported language versions. The format
+identifier changes even for buildings without the new records. Compare
+canonical bytes only within one format. Check the building version and
+mode before interpreting its records.
 
 An unindented [attachment](muro/detail.md#host-coordinates) requires
-muro 2.1.0. Canonical format 2.0 includes the optional `placements` map.
+muro 2.1.0. Canonical format 2.1 includes the optional `placements` map.
 Numeric triples follow the receiving element. A grid pair fixes plan
 coordinates with a sampled host height. A third level fixes the datum.
 An element reference locates a contact. The written references, side
@@ -55,7 +57,7 @@ projections and input defaults stay out of the source records.
 The position of the entry version line does not affect projections,
 including those of imported details.
 A [standalone detail](muro/detail.md#standalone-parts) and a `use` row
-with `at` require muro 2.1.0. Canonical format 2.0 stores their written
+with `at` require muro 2.1.0. Canonical format 2.1 stores their written
 rows. Changing a profile changes its definition in a model difference.
 Changing an anchor changes the receiving definition. The earlier
 unanchored `use` syntax retains its meaning.
@@ -146,9 +148,9 @@ An older declared version is **accepted only where the meaning is preserved**. C
 
 **Spatial mode is an explicit opt-in in muro 1.6.** Its unwritten faces stay unresolved; omitting the mode preserves the building reading. See [mode](muro/mode.md).
 
-Its optional canonical `mode` field is gated by that opt-in and keeps format 2.0.
-Existing building sources produce the same canonical bytes; support for format 2.0
-alone does not imply support for spatial mode. See [JSON compatibility](json/index.md).
+The optional canonical `mode` field requires that opt-in. Support for the
+JSON format alone does not imply support for spatial mode.
+See [JSON compatibility](json/index.md).
 
 **One building-reading rule is exempt, and says so on its own page.** The rule that makes a face onto the outside a wall reaches every accepted version rather than being gated by the version line ([the version line](muro/version.md)). It is the only such exemption, and [BND08](diagnostics/bnd.md#bnd08) reports every file it reaches.
 

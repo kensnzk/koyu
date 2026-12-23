@@ -4,7 +4,7 @@ The first test file owns the named observation. The last column selects an exist
 
 | ID | Required result | Source in docs | Test files | Existing test |
 | --- | --- | --- | --- | --- |
-| K01 | Both 2.0 headers keep their spelling. Only the version differs in a header edit. Named flights and local floor elevations give identical geometry. The JSON format stays koyu-canonical/2.0, the unit is mm and implicit building mode adds no mode field. | reference/muro/version.md | core-contract, release, conformance, flight-arrivals | - |
+| K01 | Both 2.0 headers keep their spelling. Only the version differs in a header edit. Named flights and local floor elevations give identical geometry. The JSON format is koyu-canonical/2.1, the unit is mm and implicit building mode adds no mode field. | reference/muro/version.md | core-contract, release, conformance, flight-arrivals | - |
 | K02 | A later override adds a zero-valued attribute and replaces a name. It keeps the layer order, equals direct input byte for byte and reports easting 1 to 0 and 0 to 1. | reference/muro/composition.md | core-contract, compose, composition, identity, core-meaning | - |
 | K03 | Editing either control by 100 normal to a 6 m cubic changes that step in both directions and adds 0.15 m² per floor. | reference/muro/paths.md | core-contract, curved-measurements, geometry-properties | - |
 | K04 | Editing an interior floor or ceiling point preserves all other knots in canonical data and in both profile differences. | reference/muro/paths.md | core-contract, surfaces | - |
