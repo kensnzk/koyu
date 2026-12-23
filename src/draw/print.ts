@@ -40,7 +40,7 @@ export function detailSelection(model: Model, value = "all") {
   const names = new Set(value.split(","));
   for (const name of names) {
     const asset = model.assets.get(name);
-    if ((!asset || asset.kind === "component") && !model.details?.get(name)?.joint) throw new Error(`Unknown opening asset ${name}`);
+    if ((!asset || asset.kind === "component") && !model.details?.get(name)?.joint && !model.placements?.some(p=>p.detail===name)) throw new Error(`Unknown opening asset ${name}`);
   }
   return (o: Readonly<FormOpening>) => !!o.asset && names.has(o.asset);
 }
@@ -97,18 +97,18 @@ function views(model: Model, form: Form, render: Renderer,
   }
   let sheet: { svg:string; width:number; height:number };
   if(["roof","ceiling","areas","site"].includes(kind)) {
-    sheet=horizontal(model,form,kind,target,scale,language);
+    sheet=horizontal(model,form,kind,target,scale,language,jointDetails);
   } else if(kind==="stair") {
     sheet=stairDetail(form,target,scale,language,opts,style.measure,render.inspect);
   } else if(kind==="interior") {
-    sheet=interior(model,form,target,opts.get("face"),scale,language,openingDetails);
+    sheet=interior(model,form,target,opts.get("face"),scale,language,openingDetails,jointDetails);
   } else if (kind === "plan") {
     sheet = renderPlan(model,form,{ ...style, language, level:target, scale, openingDetails, jointDetails, openingTags:opts.get("tags") as PlanOptions["openingTags"], componentSvgs:componentSvgFiles(model,target) },opts.get("crop"));
   } else if (kind === "section") {
     sheet = render.sectionSheet({ ...style, language, scale, openingDetails, jointDetails, atRef:target, ...sectionPosition(model,target,opts.get("look")) });
   } else if (kind === "elevation") {
     if (!choices.face.includes(target)) throw new Error(`Invalid face ${target}`);
-    sheet = render.elevationSheet({ ...style, language, scale, openingDetails, face:target as Edge, frame:opts.get("frame") });
+    sheet = render.elevationSheet({ ...style, language, scale, openingDetails, jointDetails, face:target as Edge, frame:opts.get("frame") });
   } else {
     const selected = opts.get("view");
     const view = choices.detailView.find(v => v === selected);

@@ -37,6 +37,11 @@ these spellings affects only the version in the model difference.
 Canonical format 2.0 covers multiple language versions. Check the building
 version before interpreting its records.
 
+An unindented [grid attachment](muro/detail.md#grid-placements) requires
+muro 2.1.0. Canonical format 2.0 includes the optional `placements` map.
+Differences use `members.placements` keyed by label. Earlier sources
+omit the field and retain their existing placement semantics.
+
 In muro 2.1.0 a single [opening profile](muro/detail.md#opening-projections)
 can add views to Form. Check single-profile blocks before changing the header.
 Use `extend local` to preserve one view. Explicit placement dimensions on

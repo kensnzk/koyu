@@ -729,6 +729,37 @@ function ingest(
         });
         break;
       }
+      case "attach": {
+        const fail = (msg:string):never => { throw new SourceError(ln,msg,file); };
+        if (model.version !== openingProjection.version) fail("Grid placement requires muro " + openingProjection.version);
+        const {label, detail:name, fields} = readAttachment("attach",rest,ln,fail);
+        if (model.placements?.some(p=>p.path===label)) fail("Duplicate attachment " + label);
+        if ((fields.area || fields.face) && !fields.on) fail("area or face requires on");
+        const coords=fields.at.split(",");
+        const perimeter=coords.length===2 && !!fields.area;
+        const route=coords.length===3 && coords[0]!.startsWith("/");
+        if (fields.count && !fields.to && !perimeter && !route) fail("count requires to or a path");
+        if ((perimeter || route) && fields.to) fail("A path station cannot take to");
+        if (fields.to && fields.angle !== undefined) fail("Choose to or angle");
+        if (fields.to && !fields.count && fields.span) fail("A continuous segment already sets its span");
+        if (!perimeter && coords.length!==3) fail("Expected at:grid,grid,level");
+        const height=coords.pop()!;
+        levelPoint(model,height,ln);
+        if(perimeter || route) {
+          const fraction=coords.at(-1)!;
+          if(!/^\d+(\.\d+)?$/.test(fraction) || Number(fraction)>1) fail("Expected a path fraction from 0 to 1");
+          coords[coords.length-1]=String(Number(fraction));
+        }
+        fields.at=(perimeter||route ? coords.join(",") : memberRef(model,coords.join(","),ln))+","+height.replace(/[+-]0+$/,"");
+        if(fields.to) fields.to=memberRef(model,fields.to,ln);
+        if(fields.angle!==undefined) {
+          const a=Number(fields.angle)%360;
+          if(!a) delete fields.angle;
+          else fields.angle=String(a<0?a+360:a);
+        }
+        (model.placements??=[]).push({path:label,detail:name,...fields,line:ln,file});
+        break;
+      }
       case "detail":
         detail = declareDetail(model, rest, ln, file);
         if (model.version === openingProjection.version && !detail.joint) detail.projectOpenings = true;
@@ -2471,6 +2502,13 @@ function applyTypedPatch(item: Area | Opening | Seg, patch: Attrs, ln: number): 
  *   drop column <名>          柱の宣言
  */
 function applyDrop(model: Model, rest: string[], ln: number): void {
+  if(rest[0]==="attach" && model.version===openingProjection.version) {
+    const i=model.placements?.findIndex(p=>p.path===rest[1])??-1;
+    if(rest.length!==2 || i<0) throw new SourceError(ln,"Expected drop attach <existing label>");
+    model.placements!.splice(i,1);
+    if(!model.placements!.length) delete model.placements;
+    return;
+  }
   if (rest[0] === "beam" || rest[0] === "foundation") {
     const members = rest[0] === "beam" ? model.beams : model.foundations;
     const index = members?.findIndex(m => m.path === rest[1]) ?? -1;

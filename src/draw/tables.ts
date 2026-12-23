@@ -95,7 +95,7 @@ function scheduleData(model:Model,form:Form,w:number,v:View,lang:Language) {
     return d ? [{...d,ref:s.path,level:s.level}] : [];
   });
   for(const d of [...ceilings,...form.joints??[],...form.detailInstances??[]]){
-    const level="room" in d ? placed.get(d.ref)??model.spaces.get(d.room as string)?.level:d.level;
+    const level="level" in d ? d.level : placed.get(d.ref)??model.spaces.get(d.room)?.level;
     if(!include(level)) continue;
     const seen=new Set<string>();
     for(const p of d.shapes){

@@ -1,0 +1,11 @@
+muro 2.1.0
+grid X 0 4000
+grid Y 0 3000
+level L1 0 h:2700 slab:200
+space /L1/r X1..X2 Y1..Y2
+  area X1..X2 Y1..Y2 name:strip
+detail Trim joint
+  let z host.floor
+  section part trim metal -10,z 10,z 10,z+4 -10,z+4
+attach row Trim at:X1+400,Y1+800,L1 on:/L1/r face:floor area:strip to:X2-400,Y1+800 count:3 span:80 scope:section
+attach side Trim at:X1+600,Y1+1800,L1 on:/L1/r angle:90

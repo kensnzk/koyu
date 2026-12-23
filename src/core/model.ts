@@ -733,7 +733,11 @@ export interface RoofDecl {
 }
 
 export type Curve = import("./chain.js").Chain<string> & { path: string; line: number; file?: string };
+export type Placement = import("./row-fields.js").Fields<"attach"> & {
+  path: string; detail: string; line: number; file?: string;
+};
 export interface Model {
+  placements?: Placement[];
   /** A geometric failure reported by the surface check after composition. */
   curveIssue?: SourceError;
   paths?: Curve[];
@@ -1645,7 +1649,7 @@ export function normalizeRegionOrder(model: Model): void {
 }
 
 /** Source facts shared by canonical JSON and the semantic diff. */
-export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl | DetailDecl | Curve): Record<string, unknown> {
+export function canonicalMemberDefinition(member: RoofDecl | BeamDecl | FoundationDecl | DetailDecl | Curve | Placement): Record<string, unknown> {
   if ("steps" in member) return {start:member.start,steps:member.steps};
   if ("rows" in member) return { ...(member.joint ? {joint:true} : {}), rows: member.rows.map(({tokens}) =>
     tokens[0]==="bind" && tokens[1]==="opening"
@@ -1775,6 +1779,9 @@ export function toCanonical(model: Model): string {
     ),
     ...(model.roofs?.length ? {
       roofs: sortObj(Object.fromEntries(model.roofs.map(roof => [roof.path, canonicalMemberDefinition(roof)]))),
+    } : {}),
+    ...(model.placements?.length ? {
+      placements: sortObj(Object.fromEntries(model.placements.map(p => [p.path, canonicalMemberDefinition(p)]))),
     } : {}),
     ...(model.details?.size ? {
       details: sortObj(Object.fromEntries([...model.details].map(([id, d]) => [id, canonicalMemberDefinition(d)]))),

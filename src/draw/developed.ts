@@ -10,6 +10,7 @@ import { stairView } from "./stair.js";
 import { runPoint } from "../core/vertical.js";
 import { plot } from "./plot.js";
 import { visibleFaces } from "./visible.js";
+import { jointMarks } from "../core/placed-details.js";
 import { detailPath } from "./detail.js";
 import { wording,type Language } from "./language.js";
 import { r2,subjectAttrs } from "./sheet.js";
@@ -58,7 +59,7 @@ function sectionStrip(a:Pt,b:Pt,u:number,v:number,room:ReturnType<typeof station
 }
 
 export function interior(m:Model,f:Form,target:string,face:string|undefined,scale:number,lang:Language,
-  show:(o:FormOpening)=>boolean) {
+  show:(o:FormOpening)=>boolean, showJoint:(d:{name:string})=>boolean=()=>true) {
   const t=wording(lang),source=m.spaces.get(target);
   const room=stationCells(f,target);
   if(!source || !room.length) throw Error("Missing room volume "+target);
@@ -110,6 +111,11 @@ export function interior(m:Model,f:Form,target:string,face:string|undefined,scal
   const g=plot(strips.flatMap(s=>s.rings.flat()),scale,lang,t("INTERIOR")+"   "+displayName(source),80);
   for(const {rings,station,b,side,spec,openings,len} of strips) {
     g.shape("wall",b.ref,rings,"#f5f7f7",`data-length="${len}" stroke-width="1.5"`);
+    for(const d of f.joints??[]) {
+      if(!showJoint(d) || d.boundaryRef!==b.ref || d.room!==target) continue;
+      for(const mark of jointMarks(d,"elevation",p=>({x:station(d.station+p.x),y:p.y+d.datum})))
+        g.shape("joint",d.ref,[mark.points],"none",'stroke-width=".85"',mark.kind==="part");
+    }
     const lo=rings.flat().reduce((z,p)=>Math.min(z,p.y),Infinity);
     const finish=spec?.["finish.wall"]??source.attrs["finish.wall"]??spec?.spec;
     g.label({x:station(len/2),y:lo},[t(side??"WALL")+"   "+r2(len)+" mm",...finish?[String(finish)]:[]],10,0,32);

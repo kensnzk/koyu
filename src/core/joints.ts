@@ -35,7 +35,7 @@ export interface JointInstance extends FormDetail {
   source:string;
 }
 
-function namedArea(s:Space,a:Attachment) {
+function namedArea(s:Space,a:Pick<Attachment,"area"|"line">) {
   const areas=s.areas.filter(r=>r.attrs.name===a.area);
   if(areas.length!==1) throw new SourceError(a.line,"Select one named area "+a.area+" in "+s.path,s.file);
   return areas[0]!;
@@ -45,35 +45,35 @@ function namedArea(s:Space,a:Attachment) {
  * continue to read only what the author declared. */
 const resolved = new WeakSet<Model>();
 export function jointModel(source:Model):Model {
-  if(resolved.has(source) || !source.boundaries.some(b=>b.attachments)) return source;
+  if(resolved.has(source)) return source;
+  const placed=source.placements?.filter(p=>source.details?.get(p.detail)?.bindings.decisions)??[];
+  if(!placed.length && !source.boundaries.some(b=>b.attachments)) return source;
   const m:Model={...source,spaces:new Map(source.spaces),
     levels:Object.fromEntries(Object.entries(source.levels).map(([k,v])=>[k,{...v}])),
     roofs:source.roofs?.map(r=>({...r})),
     boundaries:source.boundaries.map(b=>b.attachments ? {...b,limits:{...b.limits}} : b)};
   const owners=new Map<string,string>();
-  for(const [i,b] of m.boundaries.entries()) for(const a of b.attachments??[]) {
+  type Binding=Pick<Attachment,"detail"|"room"|"area"|"roof"|"label"|"line"|"scope">;
+  function apply(a:Binding,levelName:string,file?:string,b?:Boundary,i?:number) {
     const def=m.details?.get(a.detail);
-    if(!def?.joint) throw new SourceError(a.line,"Unknown joint detail "+a.detail,b.file);
+    if(!def?.joint) throw new SourceError(a.line,"Unknown joint detail "+a.detail,file);
     if (a.scope === "local" && def.bindings.decisions)
-      throw new SourceError(a.line, "A local detail cannot bind a dimension", b.file);
-    const raw=source.spaces.get(a.room);
-    if(!raw?.level || ![b.a,b.b].includes(a.room) || isOutside(raw))
-      throw new SourceError(a.line,"Select an adjacent room on "+a.label,b.file);
-    const level=m.levels[raw.level]!;
-    const s=m.spaces.get(a.room)!;
-    const room={...s,attrs:{...s.attrs},areas:s.areas.map(q=>({...q,attrs:{...q.attrs}}))};
-    m.spaces.set(s.path,room);
-    const patch=a.area ? namedArea(room,a) : undefined;
-    const roof=m.roofs?.find(r=>r.path===a.roof && r.level===raw.level);
-    if(a.roof && !roof) throw new SourceError(a.line,"No roof "+a.roof+" at "+raw.level,b.file);
+      throw new SourceError(a.line,"A local detail cannot bind a dimension",file);
+    const level=m.levels[levelName]!;
+    const s=m.spaces.get(a.room);
+    const room=s && {...s,attrs:{...s.attrs},areas:s.areas.map(q=>({...q,attrs:{...q.attrs}}))};
+    if(room) m.spaces.set(room.path,room);
+    const patch=a.area && room ? namedArea(room,a) : undefined;
+    const roof=m.roofs?.find(r=>r.path===a.roof && r.level===levelName);
+    if(a.roof && !roof) throw new SourceError(a.line,"No roof "+a.roof+" at "+levelName,file);
     for(const [key,n] of Object.entries(def.bindings.decisions??{})) {
       const line=def.rows.find(r=>r.tokens[0]==="bind" && r.tokens[1]===key)!.line;
       const target=key==="slab" ? level.name : key.startsWith("roof") ? a.roof :
         key==="floor" || key==="ceiling" ? [a.room,a.area] : i;
       const id=JSON.stringify([target,key]);
-      const origin=srcRef(line,def.file)+" via "+a.label+" at "+srcRef(a.line,b.file);
+      const origin=srcRef(line,def.file)+" via "+a.label+" at "+srcRef(a.line,file);
       const conflict=(other:string):never=>{
-        throw new SourceError(a.line,"Competing "+key+" decisions at "+origin+" and "+other,b.file);
+        throw new SourceError(a.line,"Competing "+key+" decisions at "+origin+" and "+other,file);
       };
       if(owners.has(id)) conflict(owners.get(id)!);
       owners.set(id,origin);
@@ -93,12 +93,15 @@ export function jointModel(source:Model):Model {
           roof.eaveZ=n;
         }
       }else if(key==="t"){
+        if(!b) throw new SourceError(line,"Bind t on a boundary",def.file);
         if(b.t!=null) conflict(location(b));
         b.t=n;
       }else if(key==="top" || key==="bottom"){
-        if(b.limits?.[key]) conflict(srcRef(b.limits[key]!.line,b.file));
+        if(!b) throw new SourceError(line,"Bind wall limits on a boundary",def.file);
+        if(b.limits?.[key]) conflict(srcRef(b.limits[key]!.line,file));
         (b.limits??={})[key]={height:offset(level.name,n),line};
       }else if(key==="floor" || key==="ceiling"){
+        if(!s || !room) throw new SourceError(line,"Missing room for "+key,def.file);
         const attr=key+"-z";
         if(patch){
           if(key==="floor" && s.jointFloor)
@@ -119,11 +122,26 @@ export function jointModel(source:Model):Model {
           }
           // A complete room includes every fitted strip, even beyond a curved
           // wall's chord. A synthetic area cannot know the later jamb stations.
-          room.jointFloor={z:level.z+n,name:a.label,line:a.line,file:b.file};
+          room.jointFloor={z:level.z+n,name:a.label,line:a.line,file:file};
         }
       }
     }
+  }
+  for(const [i,b] of m.boundaries.entries()) for(const a of b.attachments??[]) {
+    const raw=source.spaces.get(a.room);
+    if(!raw?.level || ![b.a,b.b].includes(a.room) || isOutside(raw))
+      throw new SourceError(a.line,"Select an adjacent room on "+a.label,b.file);
+    apply(a,raw.level,b.file,b,i);
     if(!b.limits?.bottom && !b.limits?.top) delete b.limits;
+  }
+  for(const p of placed) {
+    const level=p.at.split(",").at(-1)!;
+    const room=p.on && m.spaces.get(p.on);
+    const roof=p.on && m.roofs?.find(r=>r.path===p.on);
+    if(!m.levels[level] || !(room && room.level===level || roof && roof.level===level))
+      throw new SourceError(p.line,"Bind at the level of a room or roof without an offset",p.file);
+    apply({detail:p.detail,label:p.path,line:p.line,scope:p.scope??"both",room:room?room.path:"",
+      area:p.area,roof:roof?roof.path:undefined},level,p.file);
   }
   resolved.add(m);
   return m;

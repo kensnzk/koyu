@@ -1,0 +1,9 @@
+{
+  "/joints/0/ref": "#row.1",
+  "/joints/0/origin": {"x":400,"y":800},
+  "/joints/1/origin": {"x":2000,"y":800},
+  "/joints/2/origin": {"x":3600,"y":800},
+  "/joints/2/span": 80,
+  "/joints/1/shapes/0/segments/1/end": {"x":10,"y":4},
+  "/joints/3/tangent/y": 1
+}

@@ -38,7 +38,7 @@ function view(tokens: string[]): View {
   if(kind==="stair"){
     const projection=opts.get("view");
     if(!projection && opts.has("crop") || projection && !choices.stairView.includes(projection) ||
-       (opts.has("flight") || opts.has("details")) && !["longitudinal","cross"].includes(projection??"") ||
+       opts.has("flight") && !["longitudinal","cross"].includes(projection??"") || (opts.has("details") && !projection) ||
        opts.has("side") && (projection!=="longitudinal" || !choices.stairSide.includes(opts.get("side")!)) ||
        opts.has("step") && (projection!=="cross" || !/^[1-9]\d*$/.test(opts.get("step")!)))
       throw Error("Invalid stair projection or selector");

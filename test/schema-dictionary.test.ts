@@ -134,6 +134,7 @@ test("nested canonical fields agree with the reference and the structural option
     ["flight", "flight", ["name", "kind", "path"]],
     ["landing", "landing", ["name", "kind", "path"]],
     ["stair.attachments", "stair.attach", ["label", "detail"]],
+    ["placements", "attach", ["detail"]],
     ["boundaries.attachments", "boundary.attach", ["label", "detail"]],
   ] as const) assert.deepEqual(fields[record], [...fixed, ...Object.keys(ROW_FIELDS[row])].sort(), record);
 });
@@ -163,7 +164,7 @@ test("actual building records use the documented keys without leaking source loc
     check("root", doc);
     for (const k of ["grid", "origin"]) if (doc[k]) check(k, doc[k]);
     for (const [name, frame] of Object.entries<object>(doc.frames ?? {})) check("frames", frame, name);
-    for (const k of ["levels", "columns", "spaces", "boundaries", "zones", "assets", "details", "roofs", "beams", "foundations"])
+    for (const k of ["levels", "columns", "spaces", "boundaries", "zones", "assets", "details", "roofs", "beams", "foundations", "placements"])
       for (const item of Object.values<object>(doc[k] ?? {})) check(k, item);
     for (const col of doc.columns ?? []) for (const s of col.sections ?? []) check("columns.sections", s);
     for (const id in doc.paths) checkPath(doc.paths[id]);
@@ -205,6 +206,10 @@ test("actual building records use the documented keys without leaking source loc
     assert.equal(doc.muro, version);
     return doc;
   }
+  const placed = valid(read("conformance/cases/detail-grid/main.muro"),"2.1.0");
+  assert.deepEqual(placed.placements.row, {detail:"Trim", at:"X1+400,Y1+800,L1", on:"/L1/r", face:"floor",
+    area:"strip", to:"X2-400,Y1+800", count:3, span:80, scope:"section"});
+  assert.equal(placed.placements.side.angle,"90");
   const studio = valid(read("test/fixtures/revision/main.muro")
     .replace("A:0,4000 B:0,6000", "A:0:Left,4000:Right B:0:Low,6000:High")
     .replace("  seg w:400", "  seg edge:N w:400")

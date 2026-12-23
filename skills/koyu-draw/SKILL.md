@@ -118,6 +118,13 @@ Use `sheet` with the same entry, `id: "A-501"` and `page: 1` for
 one SVG. Use `plan_svg` on the building for a standalone view.
 Its `scale` is SVG units per millimetre. Paper scales belong in the set.
 
+## Grid placements
+
+Select a placement by label or quoted instance reference on a detail
+sheet. Use `details` and the same XY `crop` on plans, reflected ceiling
+plans and roof plans. Retain the floor plan orientation. Check the
+section at the station for remaining material and report overlaps.
+
 ## Opening profiles in muro 2.1.0
 
 Print a standalone detail with `detail Bead 1/1 view:section` without `for`. Verify the receiving plan and section separately. An anchored `use West Bead P at:A` places the section at a named point in the receiving view and keeps the source annotations on the part sheet.

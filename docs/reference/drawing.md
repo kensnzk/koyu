@@ -185,6 +185,14 @@ and a scale `1/N` with a positive integer denominator.
 | `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Omit `for` for a [standalone part](muro/detail.md#standalone-parts). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
 | `schedule untyped 1/125 columns:4 rows:2` | Select `all`, `typed`, `untyped`, `door` or `window`. Optional `details`. Columns default to 3 and rows to 1, each in 1–99. |
 
+Ceiling and roof plans accept `details` and `crop` in the same XY coordinates
+as a floor plan. Increasing X goes right and increasing Y goes up, including
+on a reflected ceiling plan. The visible surface changes. The plan axes
+do not. A visible host includes the edge of a hole. A selected connection
+supplies plan paths on that surface. Elevation paths are clipped to the
+visible host face. An interior view uses the station on its boundary.
+A stair plan can include plan paths at the selected stair.
+
 `details:all` (default) includes eligible local replacements or opening
 fronts. `details:none` retains ordinary cuts or opening outlines.
 `details:D,WBay` selects named door or window types. Joint names also select the corresponding inserts. This setting

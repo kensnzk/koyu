@@ -182,6 +182,11 @@ Use `use Local Earlier Name` for a part or a host-independent `let` in
 an earlier detail. A wall and a stair accept the same projection choices
 on `attach`. Use `scope:local` for a separate detail without `bind` or
 replacement. A single view requires the corresponding projection.
+For a location independent of a wall or stair, write an unindented
+`attach trim Trim at:X1,Y2,L1 on:/L1/room face:ceiling`. Select an
+existing surface or omit the host for independent geometry. Use `to`
+for a segment and `count` for equally spaced placements. Inspect the
+cut at the placement as well as the model checks.
 An unresolved attachment needs the correct
 wall segment and station. A failed `match` requires comparing the two
 dimensions with their design sources. Keep unresolved values explicit.

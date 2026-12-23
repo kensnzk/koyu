@@ -516,7 +516,7 @@ drawing A-206 A2 "B3 to B2 ramp - Longitudinal sections"
 The main stair has 40 rises of 150 mm per storey. The attachment
 places the same tread detail on each step.
 
-[west.muro](west.muro#L16-L20)
+[west.muro](west.muro#L18-L22)
 
 ```muro
 space /B3..B2/mainStair stair X3..X4 Y5..Y6 stair:N form:return entry:4150 landing:4170 riser:150 flights:X3+200..X3+3840,X4-3840..X4-200 name:"Main stair"
@@ -706,6 +706,46 @@ projects 45 mm past the wall.
 
 The detailed parts appear in the drawings. The 3D view uses the
 opening and frame solids derived from the building.
+
+## Connections in the building sections
+
+The [connection definitions](connections.muro) are imported by the building.
+The [connection sheets](connections-drawings.muro) use the same building
+as the general set. Each sheet pairs a dimensioned section on the left
+with the actual building cut above its plan on the right. A-610C uses
+the floor plan coordinates for the reflected ceiling. A-610R shows both
+openings in the roof.
+
+```sh
+koyu sheet examples/underground-museum/connections-drawings.muro --check
+koyu sheet examples/underground-museum/connections-drawings.muro --pdf connections.pdf
+```
+
+| Sheet | Placement | Section grid | Plan view |
+| --- | --- | --- | --- |
+| A-601 | `light` · Rooflight curb and glass edge | `Y8-3000` | B1 roof |
+| A-602 | `rim` · Court opening - Roof edge | `X6` | B1 roof |
+| A-603 | `gravel` · Court paving - Gravel stop | `Y5+7200` | B3 plan |
+| A-604 | `lobby` · Entry - Suspended ceiling step | `X1+2200` | B1 ceiling |
+| A-605 | `fold` · Print gallery - Inclined ceiling | `Y3+4950` | B1 ceiling |
+| A-606 | `ramp` · Ramp - Movement joint | `Y3+5850` | B3 plan |
+| A-607 | `walk` · Upper walk - Edge of void | `X6` | B2 plan |
+| A-608 | `support` · North girder - Column connection | `X6` | B2 plan |
+| A-609 | `raft` · Mat foundation - Waterproofing | `X6` | B3 plan |
+| A-610 | `link` · Link - Junction of the two grids | `Y5+1800` | B1 plan |
+| A-611 | `reading` · Library - Raised reading floor | `X2+4200` | B1 plan |
+| A-612 | `base` · Column base - Stone lining | `X6` | B3 plan |
+| A-613 | `desk` · Reception - Fixed counter | `X2+3500` | B1 plan |
+| A-614 | `slot` · West approach - Drainage slot | `Y5+7200` | B1 plan |
+| A-615 | `stairlight` · Main stair rooflight | `Y5+7200` | B1 roof |
+| A-616 | `pit` · Sculpture hall recessed mat | `A3` | B2 plan |
+
+For the reception counter, `area:Reception` supplies the footprint.
+The profile supplies the heights. The column base uses the depth of
+the column at X6/Y8. The reading floor selects the raised surface
+explicitly. The slot takes its length and axis from two grid points.
+The span controls which building cuts include a profile. A plan line
+describes a separate seam or outline. The inserts do not add solids.
 
 ## Drawing frame, detail views and schedule
 

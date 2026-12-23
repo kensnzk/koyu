@@ -36,6 +36,11 @@ function checked(text: string) {
 // and names the affected record. A change to an unrelated field cannot satisfy it.
 type Edit = [record: string, leaf: string, from: string, to: string, before: unknown, after: unknown];
 const edits: [string, Edit[]][] = [
+  [read("conformance/cases/detail-grid/main.muro")+"space /out outside:1\nboundary /L1/r /out t:160\n", [
+    ["placements", "placements.row.count", "count:3", "count:5", 3, 5],
+    ["placements", "placements.row.span", "span:80", "span:60", 80, 60],
+    ["placements", "placements.side.angle", "angle:90", "angle:45", "90", "45"],
+  ]],
   [source, [
     ["root", "muro", "2.0.0", "2.0", "2.0.0", "2.0"],
     ["root", "mode", "name Studio", "mode spatial\nname Studio", undefined, "spatial"],
@@ -142,7 +147,7 @@ function assertEdit(d: ModelDiff, path: string[], from: unknown, to: unknown) {
     };
     return assert.deepEqual([area("from"),area("to")], [from,to]);
   }
-  if (root === "roofs" || root === "paths" || root === "details" || root === "beams" || root === "foundations"
+  if (root === "placements" || root === "roofs" || root === "paths" || root === "details" || root === "beams" || root === "foundations"
     || key === "stair" || key === "profiles" || key === "attachments") {
     const field = changed.fields.find(f => f.field === key);
     assert.ok(field);

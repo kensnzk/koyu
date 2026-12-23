@@ -120,20 +120,28 @@ export interface SectionReplacement {
 export function sectionContacts(form:Form, section:FormSection|LineFormSection) {
   const contacts=new Map<string,boolean>();
   for(const r of section.replacements??[]) {
-    if(r.joint || !r.fullPaths) continue;
-    const opening=form.openings.find(o=>o.ref===r.ref);
-    if(!opening) continue;
-    const slabs=section.entities.filter(e=>e.class==="cut" && e.of==="slab" &&
-      (e.ref===opening.a || e.ref===opening.b) && ["floor","platform","ceiling"].includes(e.kind??""));
+    if(!r.fullPaths) continue;
+    const grid=r.joint && r.ref.startsWith("#");
+    const opening=!r.joint && form.openings.find(o=>o.ref===r.ref);
+    if(!grid && !opening) continue;
+    const solids=section.entities.filter(e=>e.class==="cut" && e.polygon.length>=3 &&
+      (grid ? e.of!=="space" && e.of!=="opening" : opening && e.of==="slab" &&
+       (e.ref===opening.a || e.ref===opening.b) && ["floor","platform","ceiling"].includes(e.kind??"")));
     const paths=r.projected??r.paths.map(s=>projectStroke(s,p=>({x:r.centre+r.across*p.x,y:r.floor+p.y})));
     for(const p of paths) {
       if(p.kind!=="part") continue;
       const low=Math.min(...p.points.map(q=>q.y)), high=Math.max(...p.points.map(q=>q.y));
       let cells:Pt[][]|undefined;
-      for(const e of slabs) {
+      for(const e of solids) {
         if(e.polygon.every(q=>q.z<=low+EPS) || e.polygon.every(q=>q.z>=high-EPS)) continue;
         cells??=partCells(p.id,p.points,msg=>{throw Error(msg);});
         if(!overlaps(cells,[e.polygon.map(q=>({x:q.u,y:q.z}))])) continue;
+        if(grid) {
+          // A section does not establish the full extent of a fitting.
+          // Report residual material for review without guessing a 3D clash.
+          contacts.set(r.ref+" "+r.detail+"."+p.id+" overlaps "+(e.kind??e.of)+" of "+e.ref+" in section",true);
+          continue;
+        }
         const ceiling=e.kind==="ceiling";
         const face=ceiling?"ceiling":"floor";
         const message=r.ref+" "+r.detail+"."+p.id+" overlaps "+face+" of "+e.ref+" in section";
@@ -316,6 +324,10 @@ function lineFrame(spec: LineSectionSpec): SectionFrame {
     return cutOf(body, crossing(local, "X", 0));
   }
   return { u, behind, cut };
+}
+
+export function projectedStation(section: FormSection | LineFormSection) {
+  return ("axis" in section ? axisFrame(section) : lineFrame(section)).u;
 }
 
 /** Project a local front along the same stations and vertical drift as its host.

@@ -137,6 +137,7 @@ function canonical() {
     foundations: keys(...members.filter(t => t.getProperty("t"))),
     roofs: keys(roof), "roofs.trim": keys(field(roof, "trim")), "roofs.lining": keys(field(roof, "lining")),
     paths: keys(path), "paths.steps": keys(rows(path, "steps")),
+    placements: keys(...members.filter(t => t.getProperty("detail") && t.getProperty("at"))),
     details: keys(...members.filter(t => t.getProperty("rows"))),
     "spaces.areas": keys(rows(space, "areas")), "spaces.profiles": profiles,
     "boundaries.attachments": keys(rows(boundary, "attachments")),

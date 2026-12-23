@@ -5,7 +5,9 @@ boundary /site/cut /out edge:N t:420
   top GL
 boundary /site/cut /out edge:S t:420
   top GL
+asset ReceptionDesk component w:2800 d:840 plan-svg:./counter.svg
 space /B1/entry lobby X1..X3 Y5..Y6 name:Reception floor:Granite
+  area X2+2100..X2+4900 Y5+7380..Y5+8220 name:Reception asset:ReceptionDesk
   area X1+1000..X1+3900 Y5+1500..Y6-1500 name:"Entry soffit" ceiling-z:B1+4050
 space /B2/entry lobby X1..X3 Y5..Y6 name:"Gallery lobby" floor:"White stone" ceiling:0
 space /B3/entry lobby X1..X3 Y5..Y6 name:"Lower hall" floor:Granite ceiling:0

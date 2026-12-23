@@ -31,6 +31,7 @@ The key order is fixed.
 | `axes` | if an `axis` is declared | axis name → pair of primary grid-point references |
 | `levels` | **always** | name → `{ z, h?, slab?, underground? }`; keys in collation order |
 | `roofs` | if declared | path → level, roof parameters, grid-relative outline, holes and panels |
+| `placements` | if declared | Grid placement label to written placement in collation order. The angle is a decimal string reduced to [0, 360). Zero is omitted. Derived stations are absent. |
 | `details` | if declared | name → `{ rows }` or `{ joint: true, rows }` in collation order. Each row is an array of tokens after quote and comment processing. Row order preserves expression dependencies and drawing order. Standalone parts use the same records. An anchored `use` row retains the alias, source, part and `at:Point` token. Placement options are sorted by token. An explicit `angle` retains its signed remainder in degrees after division by 360, including zero. `mirror` retains the coordinate name. The transformed coordinates belong to Form. |
 | `assets` | if declared | name → `{ kind, attrs? }`; keys in collation order |
 | `paths` | if declared | path → `{ start, steps }`. Each step preserves its kind, control points and end reference. |
@@ -307,6 +308,7 @@ on an arc, and `c1` and `c2` only on a cubic.
 | `details` | `rows` `joint` |
 | `spaces.areas` | `at` `cell` `path` `attrs` |
 | `spaces.profiles` | `floor` `ceiling` |
+| `placements` | `detail` `at` `on` `face` `area` `to` `count` `angle` `span` `scope` |
 | `boundaries.attachments` | `label` `detail` `room` `at` `span` `scope` `edge` `area` `roof` `member` `corner` |
 | `spaces.stair` | `parts` `build` `attachments` |
 | `openings.requested` | `w` `h` `sill` |

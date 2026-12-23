@@ -339,6 +339,78 @@ remain effective on every sheet.
 
 [Section output](../cli/section.md) with `--detail Bay --for One` draws the resolved views. Local paths add no solids. A plan cut only intersects openings at its cut height. Wall paths, floor steps and roof surfaces come from the building declarations. No rule infers fit between profiles or correspondence between unbound marks. The IFC exporter does not preserve these local drawings.
 
+## Grid placements
+
+In muro 2.1.0 an unindented `attach` places a standalone part or a joint
+after the building bodies have been derived. Use the indented form for
+a [boundary](#wall-connections) or a [stair](#stair-connections) that
+supplies the direction and station itself.
+
+```text
+attach label Detail at:grid,grid,level [on:reference] [face:kind] [area:name]
+       [angle:degrees | to:grid,grid [count:N]] [span:mm] [scope:plan|section|both|local]
+```
+
+Write the options on one line. A label is unique among grid placements.
+Use `drop attach label` before replacing one. The level may include a
+vertical offset. The two grid references accept offsets and rotated grids.
+Plan x follows the axis, initially +X. Positive angles turn counterclockwise
+in the model. Plan y and section x point to the left of that axis. Section y
+measures height above the placement datum. Elevation x follows the axis.
+
+- A single station uses `at` as its origin. The section span is centred
+  there and defaults to 1 mm. It selects cuts, without stretching the paths.
+- With `to`, the endpoints define the axis, the origin is the midpoint
+  and the length supplies the span. Omit `angle` and `span`.
+- With `to` and `count` (2 through 10000), the first and last origins are
+  the endpoints. Intermediate origins divide the interval equally. Each
+  uses its own `span` and samples its own host.
+- To follow a [path](paths.md), write `at:/path,0.5,L1` for the
+  half-length station. Use `at:0.5,L1` with `on` and `area` for the
+  perimeter of a named region. The fraction ranges from 0 to 1.
+  Local x follows the tangent. `angle:90` turns it to the left normal.
+  A count on an open path includes the starting station and the end.
+  A closed path or perimeter divides one circuit without duplicating
+  its start. This places rigid details at stations. It does not bend
+  the paths of a part between stations.
+- Without `on`, use local dimensions only. With `on`, use the room path
+  or the body's Form reference at the selected level. A room selects a
+  floor or platform. Use `face` to select a body kind explicitly, including
+  `floor`, `platform`, `ceiling` or `ramp`. A room's `area` restricts
+  the station to the named region. A component area without `face`
+  supplies only the footprint dimensions.
+- Each origin must meet the selected surface. Different heights at the
+  same point require a more specific selection. A joint reads
+  `host.memberWidth` and `host.memberDepth` from the projected extents,
+  `host.memberBase` and `host.memberTop` at the origin, and the applicable
+  floor, ceiling or roof heights. Use `match` to check a dimension. At an unshifted level a room
+  can supply a `bind floor`, `bind ceiling` or `bind slab` decision.
+  A roof accepts `bind roof` and `bind roofT` under the same rules as
+  a wall attachment. Competing decisions are errors. A binding applies
+  once to the named owner, including for a repeated placement. Use `replace member` or the corresponding surface target
+  for an actual cut. An absent host or a replacement missing its target
+  is an error. A part overlapping remaining cut material produces a review
+  warning on the section sheet. This check only compares the selected cut.
+
+```muro
+muro 2.1.0
+grid X 0 4000
+grid Y 0 3000
+level L1 0 h:2700 slab:200
+space /L1/r X1..X2 Y1..Y2
+  area X1..X2 Y1..Y2 name:strip
+detail Trim joint
+  let z host.floor
+  section part trim metal -10,z 10,z 10,z+4 -10,z+4
+attach row Trim at:X1+400,Y1+800,L1 on:/L1/r face:floor area:strip to:X2-400,Y1+800 count:3 span:80 scope:section
+attach side Trim at:X1+600,Y1+1800,L1 on:/L1/r angle:90
+```
+
+The row places three strips at x = 400, 2000 and 3600 mm. Their tops
+are 4 mm above the floor. The second placement turns the axis 90 degrees.
+The Form references are `#row.1`, `#row.2`, `#row.3` and `#side`.
+Use a quoted reference such as `for:"#row.2"` in a drawing.
+
 ## Stair connections
 
 A [stair space](vertical-circulation.md#optional-stair-construction)

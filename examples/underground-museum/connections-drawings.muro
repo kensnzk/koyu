@@ -1,0 +1,92 @@
+drawing 1.0.0
+source ./main.muro
+language en
+revision C 2026-12-23 "Local details and building cuts"
+import ./frames.muro
+
+drawing A-600 A2 "Connection details - Sheet index"
+  index all 1/1
+drawing A-610R A2 "Roof plan - Both openings"
+  roof all 1/300 details:Rooflight,CourtRim
+drawing A-610C A2 "B1 reflected ceiling plan"
+  ceiling B1 1/400 details:LobbyDrop,GalleryFold
+
+drawing A-601 A2 "Rooflight curb and glass edge"
+  detail Rooflight 1/3 for:light view:section box:0,0,278,362 caption:"Rooflight   /   Section detail"
+  section Y8-3000 1/6 crop:702,-636,2298,456 details:Rooflight levels:none box:286,0,280,200 caption:"Building section   /   Y8-3000"
+  roof B1 1/6 crop:702,32598,2298,33402 details:Rooflight box:286,208,280,154 caption:"B1   /   Roof plan"
+
+drawing A-602 A2 "Court opening - Roof edge"
+  detail CourtRim 1/4 for:rim view:section box:0,0,278,362 caption:"CourtRim   /   Section detail"
+  section X6 1/8 crop:15936,-1038,18064,418 details:CourtRim levels:none box:286,0,280,200 caption:"Building section   /   X6"
+  roof B1 1/5 crop:23335,16665,24665,17335 details:CourtRim box:286,208,280,154 caption:"B1   /   Roof plan"
+
+drawing A-603 A2 "Court paving - Gravel stop"
+  detail GravelStop 1/3 for:gravel view:section box:0,0,278,362 caption:"GravelStop   /   Section detail"
+  section Y5+7200 1/6 crop:14802,-18621,16398,-17529 details:GravelStop levels:none box:286,0,280,200 caption:"Building section   /   Y5+7200"
+  plan B3 1/11 crop:14137,6463,17063,7937 details:GravelStop box:286,208,280,154 caption:"B3   /   Plan"
+
+drawing A-604 A2 "Entry - Suspended ceiling step"
+  detail LobbyDrop 1/4 for:lobby view:section box:0,0,278,362 caption:"LobbyDrop   /   Section detail"
+  section X1+2200 1/9 crop:304,-2394,2698,-756 details:LobbyDrop levels:none box:286,0,280,200 caption:"Building section   /   X1+2200"
+  ceiling B1 1/6 crop:-23798,1099,-22202,1903 details:LobbyDrop box:286,208,280,154 caption:"B1   /   Reflected ceiling plan"
+
+drawing A-605 A2 "Print gallery - Inclined ceiling"
+  detail GalleryFold 1/3 for:fold view:section box:0,0,278,362 caption:"GalleryFold   /   Section detail"
+  section Y3+4950 1/5 crop:4435,-2065,5765,-1155 details:GalleryFold levels:none box:286,0,280,200 caption:"Building section   /   Y3+4950"
+  ceiling B1 1/11 crop:3637,-14237,6563,-12763 details:GalleryFold box:286,208,280,154 caption:"B1   /   Reflected ceiling plan"
+
+drawing A-606 A2 "Ramp - Movement joint"
+  detail RampBreak 1/3 for:ramp view:section box:0,0,278,362 caption:"RampBreak   /   Section detail"
+  section Y3+5850 1/6 crop:22902,-17091,24498,-15999 details:RampBreak levels:none box:286,0,280,200 caption:"Building section   /   Y3+5850"
+  plan B3 1/27 crop:20109,-14409,27291,-10791 details:RampBreak box:286,208,280,154 caption:"B3   /   Plan"
+
+drawing A-607 A2 "Upper walk - Edge of void"
+  detail WalkEdge 1/3 for:walk view:section box:0,0,278,362 caption:"WalkEdge   /   Section detail"
+  section X6 1/6 crop:16762,-12596,18358,-11504 details:WalkEdge levels:none box:286,0,280,200 caption:"Building section   /   X6"
+  plan B2 1/4 crop:23468,17292,24532,17828 details:WalkEdge box:286,208,280,154 caption:"B2   /   Plan"
+
+drawing A-608 A2 "North girder - Column connection"
+  detail Bearing 1/6 for:support view:section box:0,0,278,362 caption:"Bearing   /   Section detail"
+  section X6 1/9 crop:35603,-14499,37997,-12861 details:Bearing levels:none box:286,0,280,200 caption:"Building section   /   X6"
+  plan B2 1/6 crop:23202,36398,24798,37202 details:Bearing box:286,208,280,154 caption:"B2   /   Plan"
+
+drawing A-609 A2 "Mat foundation - Waterproofing"
+  detail Raft 1/6 for:raft view:section box:0,0,278,362 caption:"Raft   /   Section detail"
+  section X6 1/10 crop:25670,-20570,28330,-18750 details:Raft levels:none box:286,0,280,200 caption:"Building section   /   X6"
+  plan B3 1/6 crop:23202,26598,24798,27402 details:Raft box:286,208,280,154 caption:"B3   /   Plan"
+
+drawing A-610 A2 "Link - Junction of the two grids"
+  detail LinkJoint 1/3 for:link view:section box:0,0,278,362 caption:"LinkJoint   /   Section detail"
+  section Y5+1800 1/6 crop:74254,-6596,75850,-5504 details:LinkJoint levels:none box:286,0,280,200 caption:"Building section   /   Y5+1800"
+  plan B1 1/14 crop:73190,862,76914,2738 details:LinkJoint box:286,208,280,154 caption:"B1   /   Plan"
+
+drawing A-611 A2 "Library - Raised reading floor"
+  detail ReadingStep 1/3 for:reading view:section box:0,0,278,362 caption:"ReadingStep   /   Section detail"
+  section X2+4200 1/6 crop:35203,-6471,36799,-5379 details:ReadingStep levels:none box:286,0,280,200 caption:"Building section   /   X2+4200"
+  plan B1 1/7 crop:-13531,35532,-11669,36470 details:ReadingStep box:286,208,280,154 caption:"B1   /   Plan"
+
+drawing A-612 A2 "Column base - Stone lining"
+  detail BaseCollar 1/3 for:base view:section box:0,0,278,362 caption:"BaseCollar   /   Section detail"
+  section X6 1/6 crop:35602,-18466,37198,-17374 details:BaseCollar levels:none box:286,0,280,200 caption:"Building section   /   X6"
+  plan B3 1/6 crop:23202,35998,24798,36802 details:BaseCollar box:286,208,280,154 caption:"B3   /   Plan"
+
+drawing A-613 A2 "Reception - Fixed counter"
+  detail Desk 1/6 for:desk view:section box:0,0,278,362 caption:"Desk   /   Section detail"
+  section X2+3500 1/12 crop:6204,-6622,9396,-4438 details:Desk levels:none box:286,0,280,200 caption:"Building section   /   X2+3500"
+  plan B1 1/14 crop:-15162,6862,-11438,8738 details:Desk box:286,208,280,154 caption:"B1   /   Plan"
+
+drawing A-614 A2 "West approach - Drainage slot"
+  detail Slot 1/3 for:slot view:section box:0,0,278,362 caption:"Slot   /   Section detail"
+  section Y5+7200 1/6 crop:-29198,-6626,-27602,-5534 details:Slot levels:none box:286,0,280,200 caption:"Building section   /   Y5+7200"
+  plan B1 1/20 crop:-31060,5860,-25740,8540 details:Slot box:286,208,280,154 caption:"B1   /   Plan"
+
+drawing A-615 A2 "Main stair - Rooflight curb"
+  detail Rooflight 1/3 for:stairlight view:section box:0,0,278,362 caption:"Rooflight   /   Section detail"
+  section Y5+7200 1/6 crop:-7898,-636,-6302,456 details:Rooflight levels:none box:286,0,280,200 caption:"Building section   /   Y5+7200"
+  roof B1 1/6 crop:-7898,6798,-6302,7602 details:Rooflight box:286,208,280,154 caption:"B1   /   Roof plan"
+
+drawing A-616 A2 "Sculpture hall - Recessed mat"
+  detail Raft 1/6 for:pit view:section box:0,0,278,362 caption:"Raft   /   Section detail"
+  section A3 1/10 crop:18070,-14800,20730,-12980 details:Raft levels:none box:286,0,280,200 caption:"Building section   /   A3"
+  plan B2 1/6 crop:96427,1371,98023,2175 details:Raft box:286,208,280,154 caption:"B2   /   Plan"

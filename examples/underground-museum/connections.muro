@@ -1,0 +1,265 @@
+# Local x in section points to the left of the directed plan axis.
+# Structural dimensions and surface heights come from the receiving bodies.
+detail Rooflight joint
+  let z host.roof
+  section part curb concrete -240,z-190 0,z-190 0,z-125 -96,z-125 -96,z-36 -240,z-36
+  section part insulation insulation -240,z-36 -112,z-36 -112,z-6 -240,z-6
+  section part membrane rubber -240,z-6 -112,z-6 -112,z-36 -108,z-36 -108,z -240,z
+  section part sill metal -96,z-125 0,z-125 0,z-115 -86,z-115 -86,z-58 -96,z-58
+  section part block rubber -70,z-115 -14,z-115 -14,z-100 -70,z-100
+  section part glassEdge glass -70,z-100 0,z-100 0,z-80 -70,z-80
+  section part seal rubber -70,z-80 -30,z-80 -30,z-72 -70,z-72
+  section part cover metal -96,z-58 -86,z-58 -23,z-72 -23,z-66 -96,z-52
+  section replace roof -240,z-190 0,z
+  section dim width curb.p1 curb.p2 -48
+  section dim depth curb.p1 membrane.p6 60
+  section note a cover.p4 52,z+38 "Pressure cap"
+  section note labelB block.p2 70,z-124 "Setting block"
+  section note c membrane.p6 -282,z+40 "Roof membrane"
+  plan line curbEdge metal -400,-96 400,-96
+  plan line glassLine glass -400,0 400,0
+  plan line splice metal -90,-96 -90,0
+attach light Rooflight on:/roof/north at:X4+1500,Y8-3000,B1 angle:270 span:800
+
+attach stairlight Rooflight on:/roof/west at:X3+1300,Y5+7200,B1 angle:270 span:800
+
+detail CourtRim joint
+  let z host.roof
+  let b host.roofBase
+  section part edge concrete -25,b 205,b 205,z-68 -25,z-68
+  section part foam insulation -25,z-68 205,z-68 205,z-8 -25,z-8
+  section part wrap rubber -33,b+30 -25,b+30 -25,z-8 205,z-8 205,z -33,z
+  section part fascia metal -53,b-18 -47,b-18 -47,z+8 48,z+8 48,z+14 -53,z+14
+  section part clip metal -47,b+32 -33,b+32 -33,b+42 -47,b+42
+  section part cleat metal -47,z-48 -33,z-48 -33,z-38 -47,z-38
+  section replace roof -25,b 205,z
+  section dim depth edge.p2 wrap.p5 -65
+  section dim width fascia.p6 fascia.p5 55
+  section note a fascia.p1 -140,b-78 "Drip edge"
+  section note labelB cleat.p3 -125,z-112 "Retaining cleat"
+  section note c foam.p2 250,z+46 "Insulation 60"
+  plan line nose metal -300,-55 -100,-53 100,-53 300,-55
+  plan line edgeLine rubber -300,46 0,48 300,46
+attach rim CourtRim on:/roof/north at:X6,Y6+2600,B1 span:80
+
+detail GravelStop joint
+  let z host.floor
+  section part base mortar -300,z-150 0,z-150 0,z-100 -300,z-100
+  section part paving stone -300,z-100 -138,z-100 -138,z -300,z
+  section part upstand stone -128,z-100 -8,z-100 -8,z -128,z
+  section part seal rubber -138,z-20 -128,z-20 -128,z-2 -138,z-2
+  section part stop metal -8,z-100 0,z-100 0,z -8,z
+  section replace floor -300,z-150 0,z
+  section dim border upstand.p4 upstand.p3 64
+  section dim pavingDepth base.p1 paving.p4 60
+  section note a stop.p3 66,z+36 "Edge angle"
+  section note labelB base.p2 64,z-180 "Bedding 50"
+  section note c seal.p4 -204,z+104 "Seal 10"
+  plan line kerb stone -600,-138 600,-138
+  plan line arris metal -600,0 600,0
+  plan line joint stone -250,-138 -250,0
+attach gravel GravelStop on:/B3/court at:X6-8400,Y5+7200,B3 angle:270 span:1200
+
+detail LobbyDrop joint
+  let z host.ceiling
+  let high host.ceilingTop
+  section part face board -1,z 13,z 13,high -1,high
+  section part soffit board 13,z 309,z 309,z+15 13,z+15
+  section part track metal 13,z+15 113,z+15 113,z+20 18,z+20 18,z+100 13,z+100
+  section part topTrack metal 13,high-80 18,high-80 18,high-5 113,high-5 113,high 13,high
+  section part stud metal 18,z+20 30,z+20 30,high-5 18,high-5
+  section part hanger metal 245,z+15 253,z+15 253,high 245,high
+  section replace ceiling -1,z 309,high
+  section dim height face.p1 face.p4 88
+  section dim width soffit.p1 soffit.p2 -62
+  section note a hanger.p3 330,high+40 "Suspension rod"
+  section note labelB stud.p3 114,high-130 "Edge stud"
+  section note c track.p3 152,z+118 "Perimeter track"
+  plan line reveal metal -450,-1 450,-1
+  plan line runner metal -450,13 450,13 450,113
+  plan line tee metal -195,13 -195,309
+attach lobby LobbyDrop on:/B1/entry face:ceiling at:X1+2200,Y5+1501,B1 span:900
+
+detail GalleryFold joint
+  let z host.ceiling
+  section part left board -204,z-7 -12,z-0.412 -12,z+14.588 -204,z+8
+  section part right board 12,z+0.412 204,z+7 204,z+22 12,z+15.412
+  section part channel metal -12,z-0.412 -9,z-0.309 -9,z+24 9,z+24 9,z+0.309 12,z+0.412 12,z+27 -12,z+27
+  section part batten metal -204,z+8 -12,z+14.588 -12,z+29.588 -204,z+23
+  section part rail metal 12,z+15.412 204,z+22 204,z+37 12,z+30.412
+  section replace ceiling -204,z-7 204,z+37
+  section dim width left.p2 right.p1 -52
+  section dim board left.p1 left.p4 48
+  section note a channel.p4 55,z+88 "Recessed track"
+  section note labelB rail.p3 242,z+70 "Carrier"
+  section note c left.p1 -240,z-64 "Board 15"
+  plan line leftEdge metal -600,-12 600,-12
+  plan line rightEdge metal -600,12 600,12
+  plan line endCap metal 480,-12 480,12
+attach fold GalleryFold on:/B1/prints face:ceiling at:X4+5100,Y3+4950,B1 angle:270 span:1200
+
+# A movement joint across the first inclined run.
+detail RampBreak joint
+  let z host.memberTop
+  section part lower mortar -210,z-85 210,z-85 210,z-35 -210,z-65
+  section part west stone -210,z-65 -20,z-51.429 -20,z-1.429 -210,z-15
+  section part east stone 20,z-48.571 210,z-35 210,z+15 20,z+1.429
+  section part railA metal -20,z-51.429 -14,z-51 -14,z-1 -20,z-1.429
+  section part railB metal 14,z-49 20,z-48.571 20,z+1.429 14,z+1
+  section part strip rubber -14,z-18 14,z-16 14,z+1 -14,z-1
+  section replace member -210,z-85 210,z+15
+  section dim gap west.p3 east.p4 58
+  section dim depth lower.p1 west.p4 55
+  section note a strip.p4 -94,z+106 "Elastic insert"
+  section note b lower.p2 250,z-122 "Graded bed"
+  section note c east.p3 256,z+72 "Stone 50"
+  plan line grooveA metal -1700,-20 1700,-20
+  plan line grooveB metal -1700,20 1700,20
+attach ramp RampBreak on:/B3/ramp face:ramp at:X6-300,Y3+5850,B3 angle:270 span:3400
+
+detail WalkEdge joint
+  let z host.floor
+  section part screed mortar -26,z-100 348,z-100 348,z-40 -26,z-40
+  section part paving stone 64,z-40 348,z-40 348,z 64,z
+  section part border stone -26,z-40 42,z-40 42,z -26,z
+  section part channel metal 42,z 42,z-40 64,z-40 64,z 60,z 60,z-36 46,z-36 46,z
+  section part filler rubber 46,z-16 60,z-16 60,z-3 46,z-3
+  section replace floor -26,z-100 348,z
+  section dim width border.p4 border.p3 48
+  section dim thickness screed.p2 paving.p3 -44
+  section note a channel.p4 146,z+90 "Shadow channel"
+  section note b paving.p3 376,z+54 "Stone 40"
+  section note c screed.p1 -98,z-126 "Bedding"
+  plan line margin metal -200,41 0,42 200,41
+  plan line reveal metal -200,63 0,64 200,63
+attach walk WalkEdge on:/B2/north at:X6,Y6+3160,B2 span:30
+
+# Beam seat beside the column at X6 / Y8.
+detail Bearing joint
+  let b host.memberBase
+  section part grout mortar -400,b 400,b 400,b+30 -400,b+30
+  section part plate metal -400,b+30 400,b+30 400,b+60 -400,b+60
+  section part fill concrete -400,b+60 -260,b+60 -260,b+250 -400,b+250
+  section part web concrete -240,b+60 240,b+60 240,b+250 -240,b+250
+  section part end concrete 260,b+60 400,b+60 400,b+250 260,b+250
+  section part studL metal -260,b+60 -240,b+60 -240,b+250 -260,b+250
+  section part studR metal 240,b+60 260,b+60 260,b+250 240,b+250
+  section part angleSeat metal -400,b-320 -378,b-320 -378,b-22 -40,b-22 -40,b -400,b
+  section part rib metal -378,b-290 -80,b-22 -378,b-22
+  section replace member -400,b 400,b+250
+  section dim centres studL.p4 studR.p4 80
+  section dim width grout.p1 grout.p2 -84
+  section note a plate.p2 478,b+66 "Bearing plate 30"
+  section note labelB studR.p3 470,b+286 "Anchor 20"
+  section note c angleSeat.p1 -501,b-369 "Column bracket"
+  plan line bolts metal -250,-250 250,-250 250,250 -250,250 -250,-250
+  plan line axis metal -490,0 490,0
+attach support Bearing on:/north/baseAxis at:X6,Y8+800,B2 span:800
+
+detail Raft joint
+  let b host.memberBase
+  section part concreteCover concrete -480,b+12 480,b+12 480,b+82 -480,b+82
+  section part barrier rubber -480,b+6 480,b+6 480,b+12 -480,b+12
+  section part layer mortar -480,b 480,b 480,b+6 -480,b+6
+  section part slab concrete -480,b+82 480,b+82 480,b+190 -480,b+190
+  section part blinding concrete -480,b-60 480,b-60 480,b -480,b
+  section part subbase aggregate -480,b-210 480,b-210 480,b-60 -480,b-60
+  section replace member -480,b 480,b+190
+  section dim base blinding.p1 blinding.p4 92
+  section dim depth subbase.p2 subbase.p3 -64
+  section note a barrier.p4 -560,b+96 "Waterproof layer"
+  section note labelB concreteCover.p3 555,b+145 "Concrete cover"
+  section note c subbase.p1 -565,b-258 "Granular base"
+  plan line seam rubber -460,-32 460,-32
+  plan line lap rubber -460,32 460,32
+attach raft Raft on:/main/east at:X6,Y7+1800,B3 span:900
+
+attach pit Raft on:/wing/pit at:A3,B2+5000,B2 angle:23 span:900
+
+# The grid A1 is the actual junction between the two wings.
+detail LinkJoint joint
+  let z host.floor
+  section part bed mortar -360,z-100 -72,z-100 -72,z-40 -360,z-40
+  section part finish stone -360,z-40 -72,z-40 -72,z -360,z
+  section part angle metal -72,z-100 -62,z-100 -62,z-10 -22,z-10 -22,z -72,z
+  section part gasket rubber -22,z -22,z-10 -8,z-42 0,z-42 0,z-30 -14,z
+  section part backing insulation -62,z-100 0,z-100 0,z-60 -62,z-60
+  section replace floor -360,z-100 0,z
+  section dim flange angle.p6 angle.p5 60
+  section dim thickness bed.p1 finish.p4 62
+  section note a gasket.p4 88,z-72 "Flexible seal"
+  section note b angle.p5 104,z+66 "Retainer"
+  section note c backing.p2 73,z-152 "Compressible infill"
+  plan line axis metal -800,0 800,0
+  plan line back metal -800,-72 800,-72
+  plan line breakLine rubber -800,-22 800,-22
+attach link LinkJoint on:/B1/link at:A1,Y5+1800,B1 angle:293 span:1600
+
+detail ReadingStep joint
+  let z host.floor
+  let b host.floorBase
+  section part riser wood -1,b 19,b 19,z-20 -1,z-20
+  section part edge wood -11,z-20 89,z-20 89,z -11,z
+  section part deck wood 93,z-20 319,z-20 319,z 93,z
+  section part jointStrip rubber 89,z-19 93,z-19 93,z-2 89,z-2
+  section part joist wood 19,b 69,b 69,z-20 19,z-20
+  section part support wood 259,b 309,b 309,z-20 259,z-20
+  section replace floor -1,b 319,z
+  section dim rise riser.p1 edge.p4 65
+  section dim nose edge.p4 edge.p3 49
+  section note top deck.p3 370,z+55 "Oak flooring"
+  section note base support.p2 340,b-55 "Timber support"
+  plan line nosing wood -600,-11 600,-11
+  plan line seam rubber -600,89 600,89
+attach reading ReadingStep on:/B1/book area:Reading face:platform at:X2+4200,Y8+1,B1 span:1200
+
+detail BaseCollar joint
+  let b host.memberBase
+  let w host.memberDepth
+  section part anchor metal w-98,b+36 w+12,b+36 w+12,b+46 w-98,b+46
+  section part lining stone w+12,b+5 w+38,b+5 w+38,b+155 w+12,b+155
+  section part backing mortar w,b+46 w+12,b+46 w+12,b+155 w,b+155
+  section part seal rubber w+12,b w+38,b w+38,b+5 w+12,b+5
+  section part cap metal w,b+155 w+38,b+155 w+38,b+160 w,b+160
+  section replace member w-98,b+36 w,b+46
+  section dim height seal.p2 cap.p3 -45
+  section note top cap.p3 w+78,b+216 "Metal return"
+  section note pin anchor.p1 w-152,b-12 "Anchor"
+  plan line plinth stone -438,w+38 438,w+38 438,w
+  plan line anchorLine metal -15,w-98 -15,w+12 15,w+12 15,w-98
+attach base BaseCollar on:B3/X6/Y8 at:X6,Y8-400,B3 span:30
+
+detail Desk joint
+  let d host.memberDepth
+  let w host.memberWidth-1400
+  section part top wood 0,900 d,900 d,938 0,938
+  section part apron wood d-38,80 d-14,80 d-14,900 d-38,900
+  section part foot metal d-98,0 d-38,0 d-38,900 d-98,900
+  section part leg metal 20,0 80,0 80,900 20,900
+  section part shelf wood 80,610 d-98,610 d-98,632 80,632
+  section dim height leg.p1 top.p4 100
+  section dim depth top.p4 top.p3 76
+  section note t top.p3 d+96,998 "Countertop 38"
+  section note a apron.p2 d+98,144 "Front panel"
+  plan line trim wood -1400,d-14 w,d-14
+  plan line hatch metal -1300,20 -1300,80 -1200,80 -1200,20
+attach desk Desk at:X2+3500,Y5+7380,B1 on:/B1/entry area:Reception
+
+detail Slot joint
+  let z host.floor
+  section part bed concrete -140,z-168 140,z-168 140,z-128 -140,z-128
+  section part drain metal -65,z -65,z-128 65,z-128 65,z 60,z 60,z-123 -60,z-123 -60,z
+  section part left stone -140,z-128 -65,z-128 -65,z -140,z
+  section part right stone 65,z-128 140,z-128 140,z 65,z
+  section part coverL metal -60,z-10 -8,z-10 -8,z -60,z
+  section part coverR metal 8,z-10 60,z-10 60,z 8,z
+  section replace floor -140,z-168 140,z
+  section dim slot coverL.p3 coverR.p4 44
+  section dim depth bed.p2 right.p3 -51
+  section note a drain.p3 160,z-202 "Drain body"
+  section note b coverR.p3 150,z+69 "Removable cover"
+  plan line rimL metal -1200,-65 1200,-65
+  plan line rimR metal -1200,65 1200,65
+  plan line slotL metal -1200,-8 1200,-8
+  plan line slotR metal -1200,8 1200,8
+attach slot Slot on:/site/cut at:X1-3200,Y5+8400,B1 to:X1-3200,Y5+6000

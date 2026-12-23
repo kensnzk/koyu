@@ -55,3 +55,10 @@ with the dictionary.
 | D44 | A standalone part prints with its own dimensions and no host, openings or bodies. Earlier headers still require a binding. | reference/muro/detail.md | detail-profile | - |
 | D45 | Named points, angles and reflections place section profiles in receiving views and joints, including arc direction, cubic controls and nested aliases. The written anchor survives canonical comparison and both differences. | reference/muro/detail.md | detail-profile | - |
 | D46 | Changing the bead from 3 to 4 mm moves its inner corners on both jambs, sill and head of N31 and N32. The rest of the printed cuts stay identical. | reference/drawing.md | detail-profile | - |
+| D47 | Three stations include endpoints and keep independent spans. Grid edits retain both difference directions. | reference/muro/detail.md | grid-placement | - |
+| D48 | The ceiling and plan project an asymmetric quarter turn with positive X right and positive Y up. | reference/drawing.md | grid-placement | - |
+| D49 | A residual overlap warrants review. Replacing the cut removes the overlap. A second claim fails. | reference/muro/detail.md | grid-placement | - |
+| D50 | Museum details select the same reference for the building section and its plan and sample actual surface heights. | reference/drawing.md | grid-placement | - |
+| D51 | A semicircle and a closed perimeter place oriented stations without a duplicated endpoint. | reference/muro/detail.md | grid-placement | - |
+| D52 | A grid attachment can set a missing height or check a dimension without rewriting the source. | reference/muro/detail.md | grid-placement | - |
+| D53 | Elevations, developed faces and stair plans select inserted marks independently. | reference/drawing.md | grid-placement | - |

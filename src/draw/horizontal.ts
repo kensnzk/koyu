@@ -2,7 +2,8 @@ import { type Form } from "../core/derive.js";
 import { type Model,type Pt,displayName,roundAreaM2 } from "../core/model.js";
 import { formBodies,type FormBody } from "../core/bodies.js";
 import { roomCells } from "../core/room-cells.js";
-import { area,areaOf,gradient,pointIn,bounds,splitByConvex } from "../core/poly.js";
+import { area,areaOf,gradient,pointIn,onEdge,bounds,splitByConvex } from "../core/poly.js";
+import { jointMarks } from "../core/placed-details.js";
 import { areaSchedule } from "../core/area-schedule.js";
 import { plane } from "../core/plenum.js";
 import type { SectionEntity } from "../core/section.js";
@@ -42,7 +43,8 @@ function outline(p:Pt[][]) {
   return contours(p)??p;
 }
 
-export function horizontal(model:Model,form:Form,kind:string,target:string,scale:number,lang:Language) {
+export function horizontal(model:Model,form:Form,kind:string,target:string,scale:number,lang:Language,
+  show:(d:{name:string})=>boolean=()=>true) {
   const t=wording(lang),site=kind==="site",areas=kind==="areas",ceiling=kind==="ceiling";
   const level=site ? form.levels.find(l=>form.spaces.some(r=>r.indoor&&r.level===l.name))?.name : target;
   const rooms=form.spaces.filter(s=>s.level===level && s.outline.length);
@@ -192,6 +194,14 @@ export function horizontal(model:Model,form:Form,kind:string,target:string,scale
       g.out.push(`<path data-fall="${fall}" d="M-18 0H18 M11 -4L18 0L11 4" transform="translate(${v.x} ${v.y}) rotate(${Math.atan2(slope.y,-slope.x)*180/Math.PI})" stroke="#203c4a" stroke-width="1.5" fill="none"/>`);
     }
     g.label(c,values,10,0,values.length>2?36:0);
+  }
+  if(!site) for(const d of form.joints??[]) {
+    if(!show(d) || (target!=="all" && d.level!==target)) continue;
+    const host=ceiling?d.hosts.ceiling:d.hosts.roof;
+    if(!host || !visible.some(([f,rings])=>f.ref===host.ref &&
+      (rings.some(r=>onEdge(d.origin,r)) || rings.filter(r=>pointIn(d.origin,r)).length%2===1))) continue;
+    for(const s of jointMarks(d,"plan"))
+      g.shape("joint",d.ref,[s.points],s.kind==="part"?"white":"none",'stroke-width=".9"',s.kind==="part");
   }
   return g.sheet();
 }

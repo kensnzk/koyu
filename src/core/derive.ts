@@ -54,6 +54,7 @@ import {
   isNewerVersion, usesMuro2,
 } from "./model.js";
 import { finishStairs } from "./stair-placements.js";
+import { placeDetails } from "./placed-details.js";
 import { applyJointPlans, jointModel, resolveJoints, type JointInstance } from "./joints.js";
 import { resolveDetail, resolveInstance, type DetailInstance, type FormDetail } from "./detail.js";
 import { memberPlanEntities } from "./member-plans.js";
@@ -962,6 +963,7 @@ export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
   else if(usesMuro2(model)) flatStairArrivals(model,derived,orderedBoundaries);
   resolveJoints(model,derived,orderedBoundaries);
   finishStairs(model,derived);
+  placeDetails(model,derived);
   return derived;
 }
 

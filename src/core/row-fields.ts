@@ -24,6 +24,11 @@ export const ROW_FIELDS = {
   "bind opening": { width: "difference-x", bottom: "point-y", top: "point-y" },
   "bind ceiling": { height: "point-y" },
   "detail.use": { at: "point", angle: "degrees", mirror: ["x","y"] },
+  attach: {
+    at: "grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
+    to: "grid-point", count: { integer: true, min: 2, max: 10000 },
+    angle: "degrees", span: "positive", scope: projections,
+  },
   "boundary.attach": {
     at: "fraction", span: "positive", scope: projections, room: "reference",
     area: "reference", edge: directions, corner: directions, roof: "reference", member: "reference",
@@ -44,6 +49,7 @@ type Row = keyof typeof ROW_FIELDS;
 export const requiredFields = {
   "bind opening": ["width", "bottom", "top"],
   "bind ceiling": ["height"],
+  attach: ["at"],
   "stair.attach": ["at"],
   flight: ["width", "risers"],
 } as const satisfies { [R in Row]?: readonly (keyof typeof ROW_FIELDS[R])[] };
@@ -99,7 +105,7 @@ export function readFields<R extends Row>(
     .map(key => [key, values[key]])) as Fields<R>;
 }
 
-export function readAttachment<R extends "boundary.attach" | "stair.attach">(
+export function readAttachment<R extends "attach" | "boundary.attach" | "stair.attach">(
   row: R, args: string[], line: number, fail: (message: string) => never,
 ) {
   const [label, detail, ...tokens] = args;

@@ -189,13 +189,13 @@ const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>>
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
   "examples/underground-museum/main.muro": [
-    // The imported profile rows replace eight paths. The only Form additions
-    // are two standalone definitions. Both placed windows retain their cuts.
-    "e9587c5f639e56ff265e16546309a288622e5613ba3288d4ce3eb1aab71ce55f",
+    // Grid details and a reception component add placements and plan paths.
+    // The body and opening arrays retain their previous bytes on both runtimes.
+    "a9de3248150b3d18b9a4f604b785dbcb49f5adddc3241bdc6a9056c71fc90b7d",
     // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
     // starting at the curved skylight. Pin both full outputs without rounding.
-    "e0a959c1d3b819e43200daeeba2183676ffc6b9d281ee2e6be7dd33277171468",
-    "56155571eab4d6f8399fa4443db0c1dd98349d5dea51e936f20301faff9947a4",
+    "a3d0cb6af19baed31a0ef5c88330fd043dad3d35296cafcc6acdb3a81212c9e1",
+    "b73752aa266648e596b551a2d48b17ccbea7a119366c2fb96a9839443ded1561",
   ],
 };
 

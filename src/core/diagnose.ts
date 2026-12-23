@@ -388,7 +388,7 @@ function checkSurfaces(ctx: Ctx): void {
   );
   const exposed = new Set(rooms.map((s) => s.path));
   const host =
-    model.boundaries.find(b=>b.attachments?.length) ??
+    model.placements?.[0] ?? model.boundaries.find(b=>b.attachments?.length) ??
     model.boundaries.find(
       (b) =>
         b.route ||

@@ -174,7 +174,7 @@
     },
     "keyword-directive": {
       "comment": "行頭に書く語 — src/core/parse.ts の switch (head)",
-      "match": "^(foundation|boundary|azimuth|polygon|column|detail|import|origin|asset|frame|level|space|stack|axis|band|beam|drop|grid|koyu|mode|muro|name|over|path|roof|unit|zone)\\b",
+      "match": "^(foundation|boundary|azimuth|polygon|attach|column|detail|import|origin|asset|frame|level|space|stack|axis|band|beam|drop|grid|koyu|mode|muro|name|over|path|roof|unit|zone)\\b",
       "captures": { "1": { "name": "keyword.control.directive.muro" } }
     },
     "path": {
@@ -184,7 +184,7 @@
     },
     "attr-ledger": {
       "comment": "The ledger keys that are not carrier-tier — the attributes the tools act on. ATTR_LEDGER in src/core/vocabulary.ts is the contract; free k:v gets a different colour",
-      "match": "\\b(underground|arrival-at|from-start|ridge-axis|ceiling-z|clearance|elevation|escalator|daylight|from-end|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|floor-z|landing|outside|bottom|corner|detail|eave-z|height|high-z|insert|member|mirror|panels|risers|rotate|angle|asset|cover|entry|frame|hinge|level|pitch|riser|scope|slope|stair|style|swing|tread|waist|width|area|cell|curb|edge|epsg|form|from|lane|lift|name|path|post|rail|ramp|rise|road|roof|room|side|sill|site|slab|span|turn|type|void|wall|air|top|uid|use|at|on|to|d|h|t|w|x|y|z)(:)",
+      "match": "\\b(underground|arrival-at|from-start|ridge-axis|ceiling-z|clearance|elevation|escalator|daylight|from-end|northing|offset-x|offset-y|plan-svg|vertical|align-x|align-y|ceiling|easting|flights|floor-z|landing|outside|bottom|corner|detail|eave-z|height|high-z|insert|member|mirror|panels|risers|rotate|angle|asset|count|cover|entry|frame|hinge|level|pitch|riser|scope|slope|stair|style|swing|tread|waist|width|area|cell|curb|edge|epsg|face|form|from|lane|lift|name|path|post|rail|ramp|rise|road|roof|room|side|sill|site|slab|span|turn|type|void|wall|air|top|uid|use|at|on|to|d|h|t|w|x|y|z)(:)",
       "captures": {
         "1": { "name": "entity.other.attribute-name.muro" },
         "2": { "name": "punctuation.separator.key-value.muro" }
