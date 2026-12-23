@@ -11,7 +11,7 @@ from the east at B3.
 
 ![Cutaway of the galleries, court and sculpture wing](figures/museum.jpg)
 
-The [building](main.muro) uses muro 2.0.0. The [drawing set](drawings.muro)
+The [building](main.muro) uses muro 2.1.0. The [drawing set](drawings.muro)
 uses drawing 1.0.0. Each excerpt links to its lines in the complete
 example. Keep the files together so that imports resolve.
 
@@ -532,7 +532,7 @@ The detail reads the going and rise from the step. The tread has
 a 34 mm wide recess for a 4 mm rubber strip. A-302 selects the
 third step of the lower flight.
 
-[details.muro](details.muro#L164-L174)
+[details.muro](details.muro#L161-L171)
 
 ```muro
 detail Tread joint
@@ -564,15 +564,15 @@ the opening width, sill and head. A-400 and A-401 show N31.
 [openings.muro](openings.muro#L8-L8)
 
 ```muro
-asset W1 window detail:CourtWindow
+asset W1 window w:4200 sill:450 detail:CourtWindow
 ```
 
 [details.muro](details.muro#L2-L12)
 
 ```muro
 detail CourtWindow
-  let width 4200
-  let base 450
+  let width host.width
+  let base host.sill
   let half host.half
   let outer -half-45
   let inside half+40
@@ -585,25 +585,22 @@ detail CourtWindow
 
 ![A-403. Head, sill and west jamb at the north walk](figures/A-403.png)
 
-The two panes share their depths between plan and section. The edge
+Each pane has one section profile. Its plan spans the opening width supplied by W1. The two panes have the same front outline. The edge
 seal and spacer close the 16 mm cavity between the 8 mm panes.
 
-[details.muro](details.muro#L15-L21)
+[details.muro](details.muro#L15-L18)
 
 ```muro
   part paneA glass
-    plan 0,-16 width,-16 width,-8 0,-8
     section -16,base -8,base -8,H.y -16,H.y
   part paneB glass
-    plan 0,8 width,8 width,16 0,16
     section 8,base 16,base 16,H.y 8,H.y
-    elevation 0,base width,base width,H.y 0,H.y
 ```
 
 The plan replacement ends at the outside edges of the two concrete
 jambs. Each recess receives an anchor. The wall faces set the depth.
 
-[details.muro](details.muro#L32-L37)
+[details.muro](details.muro#L29-L34)
 
 ```muro
   plan point A -280,-half
@@ -618,7 +615,7 @@ The section replacement spans the head and sill. The head clip fixes
 the frame to the concrete. A folded lining returns over the plywood
 and stops 10 mm short of the plaster.
 
-[details.muro](details.muro#L87-L89)
+[details.muro](details.muro#L84-L86)
 
 ```muro
   section part lower substrate -half,base-260 half,base-260 half,base-90 -half,base-90
@@ -626,14 +623,14 @@ and stops 10 mm short of the plaster.
   section replace wall lower.p1 lower.p2 upper.p8 upper.p7
 ```
 
-[details.muro](details.muro#L127-L128)
+[details.muro](details.muro#L124-L125)
 
 ```muro
   section part clipH steel 37,H.y+90 37,H.y+84 46,H.y+84 46,H.y+60 52,H.y+60 52,H.y+90
   section part pinH steel 29,H.y+160 29,H.y+84 25,H.y+84 25,H.y+77 41,H.y+77 41,H.y+84 37,H.y+84 37,H.y+160
 ```
 
-[details.muro](details.muro#L137-L143)
+[details.muro](details.muro#L134-L140)
 
 ```muro
   section part plyH plywood 63,H.y+44 inside-2,H.y+44 inside-2,H.y+56 63,H.y+56
@@ -649,7 +646,7 @@ The setting block supports the sealed unit. The outer profile leaves
 an 8 mm drainage slot above the sloping flashing. The folded edge
 projects 45 mm past the wall.
 
-[details.muro](details.muro#L92-L94)
+[details.muro](details.muro#L89-L91)
 
 ```muro
   section part shoe metal -60,base-60 -24,base-60 -24,base-17 -27,base-17 -27,base-57 -57,base-57 -57,base-21 -60,base-21
@@ -657,14 +654,14 @@ projects 45 mm past the wall.
   section part nose metal -60,base-10 -24,base-6 -24,base+20 -60,base+20 -60,base+17 -27,base+17 -27,base-3 -57,base-6 -60,base-6
 ```
 
-[details.muro](details.muro#L99-L100)
+[details.muro](details.muro#L96-L97)
 
 ```muro
   section part bridgeS polyamide -24,base-22 24,base-22 24,base-17 -24,base-17
   section part setting rubber -19,base-17 19,base-17 19,base -19,base
 ```
 
-[details.muro](details.muro#L106-L108)
+[details.muro](details.muro#L103-L105)
 
 ```muro
   section part cleat steel -half+5.2,base-87 -half+10.2,base-87 -half+10.2,base-52 -half-16.4,base-55 -half-16.4,base-60 -half+5.2,base-57

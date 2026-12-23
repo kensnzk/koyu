@@ -66,6 +66,7 @@ export const MURO_SUPPORT: readonly { muro: string; since: string; until: string
   { muro: "1.9", since: "0.33.0", until: null },
   { muro: "2.0", since: "0.35.0", until: null },
   { muro: "2.0.0", since: "0.35.0", until: null },
+  { muro: "2.1.0", since: "0.36.0", until: null },
 ];
 
 /** The word a version line is written with from 1.2 on. */
@@ -92,7 +93,7 @@ export const LAST_KOYU_SPELLED_VERSION = "1.1";
  * `since` column is written in this vocabulary, and every surface that answers "which muro
  * does this build speak" needs both halves at once.
  */
-export const KOYU_VERSION = "0.35.0";
+export const KOYU_VERSION = "0.36.0";
 
 /**
  * Whether `a` names a later language version than `b`.
@@ -578,6 +579,8 @@ export type BoundaryKind = "wall" | "open" | "stair" | "shaft" | "void";
 interface WallGap { end: "start" | "end"; mm: number }
 
 export interface Opening {
+  /** Written dimensions before the detail resolves the placement. */
+  requested?: Partial<Record<"w" | "h" | "sill", number>>;
   detail?: string;
   scope?: "opening" | "both";
   insert?: "left" | "right";
@@ -1494,6 +1497,7 @@ export function bandPosition(b: Opening | Seg): number | string {
 export function canonicalOpeningEntry(o: Opening): Record<string, unknown> {
   return {
     kind: o.kind,
+    ...(o.requested ? { requested: sortObj(o.requested) } : {}),
     ...(o.ref ? { ref: o.ref } : {}),
     ...(o.detail ? { detail: o.detail } : {}),
     w: o.w,

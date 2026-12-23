@@ -5,10 +5,10 @@ mode: reference
 
 # Local details and shared dimensions
 
-In muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
+From muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4800
 grid Y 0 3600
 level L1 100 h:3000 slab:200
@@ -36,6 +36,57 @@ boundary /L1/r /out edge:W
 boundary /L1/r /out edge:E
 ```
 
+## Opening projections
+
+In muro 2.1.0 a `part` block in an opening with plan and section anchors
+can supply one profile. The effective width runs between the two bound
+plan stations. The bound sill and head set the height.
+
+```text
+  let width host.width
+  let base host.sill
+  plan point L 0,0
+  plan point R width,0
+  section point S 0,base
+  section point H 0,base+3350
+  bind opening width:R.x-L.x bottom:S.y top:H.y
+  plan line axis metal L R
+  section line edge metal S H
+  part pane glass
+    section -16,base -8,base -8,H.y -16,H.y
+  plan dim span pane.p1 pane.p2 -80
+```
+
+For `w`, `h` and `sill`, the placement supplies each input before
+the asset. The usual height and sill defaults apply to missing values.
+`host.width` requires a written width. `host.height`, `host.sill` and
+`host.head` read the input height, bottom and their sum. These inputs
+are evaluated before `bind opening`. The binding sets the final opening,
+so a fixed dimension wins over either input. Differences from written
+dimensions produce [OPN14](../diagnostics/opn.md#opn14).
+
+- A section profile spans the opening width. The plan cuts it at the
+  plan height above the level, normally 1200 mm. A cut outside the
+  opening omits the insertion from the general plan. The local drawing
+  keeps its own cut at 1200 mm or, if outside, at mid-height.
+- A plan profile spans the opening height. Its representative section
+  cuts the opening at mid-width. The general straight wall section uses
+  the crossing station on the wall centre line.
+- Immediately after the profile, `extend 120..480` limits the span to
+  local stations or heights in millimetres. Bounds accept length
+  expressions and must increase. Cuts include the start and exclude the end.
+  `extend local` keeps just the supplied view. Inline `plan part` and
+  `section part` stay local, as do ceiling and joint details.
+- The opposite cut uses each material interval separately. Curves use
+  the insertion chords. A dimension or note can reference the generated
+  rectangle vertices when the cut produces one interval. The first point
+  is the lower left, followed by the lower right, upper right and upper left.
+- The front shows the profile extent across the span. Identical generated
+  fronts of the same material share one outline. There is no depth sorting.
+  Explicit plan and section pairs retain their written views. An explicit
+  elevation supplies the span before the opening defaults. An explicit
+  range must agree with it.
+
 ## Parts and projections
 
 In the following grammar each instruction or projection occupies one line. The [path grammar](paths.md) supplies `Chain`. A projection belongs to the preceding `part` until the next instruction. Indentation inside a detail only separates its instructions from top-level declarations.
@@ -43,6 +94,7 @@ In the following grammar each instruction or projection occupies one line. The [
 ```text
 Part        = "part" Id Material Newline Projection { Newline Projection }
 Projection  = View Chain
+Extent      = "extend" ( "local" | Length ".." Length )
 View        = "plan" | "section" | "elevation"
 Point       = Name | Id ".p" Index | Length "," Length
 Replacement = ( "plan" | "section" ) "replace" "wall" Vertex Vertex Vertex Vertex
@@ -50,7 +102,7 @@ Replacement = ( "plan" | "section" ) "replace" "wall" Vertex Vertex Vertex Verte
 Vertex      = Name | Id ".p" Index
 ```
 
-Use one material and at most one projection per view. A single-view part can also use the short form `View part Id Material Chain`. Separate single-view instructions have distinct identifiers. Repeating an identifier in two independent instructions is an error.
+Use one material and at most one projection per view. For a part confined to one view use `View part Id Material Chain`. Separate single-view instructions have distinct identifiers. Repeating an identifier in two independent instructions is an error.
 
 ```text
   let span 1200
@@ -124,10 +176,10 @@ Declare or import the definition before a `window detail:A` or `door detail:A` i
 
 ## Dimensions at each opening
 
-The opening still takes its width, sill and head from the point ordinates. Those values must be independent of the host. In other expressions, `host.t` is the actual wall thickness including its default, and `host.half` is half that value. The centre line is at plan y and section x equal to zero. With `match wall.faces A B`, the two plan vertices must have equal x and y coordinates of minus and plus half the thickness respectively. Use these same vertices on the dimension line. A two-view part also checks its own transverse interval.
+The opening still takes its width, sill and head from the point ordinates. In 2.0.0 those values must be independent of the host. In 2.1.0 they can use the opening inputs below. In other expressions, `host.t` is the actual wall thickness including its default, and `host.half` is half that value. The centre line is at plan y and section x equal to zero. With `match wall.faces A B`, the two plan vertices must have equal x and y coordinates of minus and plus half the thickness respectively. Use these same vertices on the dimension line. A two-view part also checks its own transverse interval.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4200
 grid Y 0 3600
 level L1 0 h:2800 slab:150
@@ -282,7 +334,7 @@ and y points into the room. In section x points into the room and y
 measures height from the level. Both systems start on the wall axis.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4800
 grid Y 0 3600
 level L1 100 h:3000 slab:200

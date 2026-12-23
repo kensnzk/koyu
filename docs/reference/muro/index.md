@@ -34,7 +34,7 @@ A line that starts flush is a declaration in its own right.
 | [`path /front X1,Y1 cubic 2000,-800 4000,-800 X2,Y1`](paths.md) | a grid-anchored path shared by boundaries, areas, roof trims and stairs |
 | [`detail A`](detail.md) | local views, bindings and checks |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
-| [`muro 2.0.0`](version.md) | the language version this file is read under. Base layer only, once |
+| [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
 | [`name 街角の複合ビル`](name.md) | the name of the building. The rest of the line is the value. Once |
 | [`unit mm`](name.md) | the unit of length. v0 is mm only |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
@@ -65,6 +65,7 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 | Line | Parent | What it declares |
 |---|---|---|
 | [`let`, `part`, `use`, `plan`, `section`, `elevation`, `bind`, `match`, `group`, `replace`, `plan replace`](detail.md) | `detail` | local dimensions, paths, marks and shared point references |
+| [`extend`](detail.md#opening-projections) | opening part | profile range or local view only |
 | [`flight F /run width:1200 risers:10`, `landing M /pad`](vertical-circulation.md) | `space` with `stair:path` | an ordered flight or landing on a shared path |
 | [`construction waist:180 rail:900`](vertical-circulation.md) | stair `space` | optional construction dimensions |
 | [`attach finish Tread at:step`](detail.md#stair-connections) | stair `space` | the same attachment instruction at a stair location |

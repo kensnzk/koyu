@@ -20,7 +20,7 @@ With coordinates alone, each family uses its letter and a one-based ordinal in a
 In muro 1.9 a family may instead pair each coordinate with its drawing name.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0:01 3000:1 6000:2
 grid Y 0:Y1 13000:Y3 14800:Y3′ 19300:Y4
 level L1 0 h:2800 slab:200
@@ -39,7 +39,7 @@ The same syntax applies independently to the two lists of a frame, for example `
 When a second building or wing has its own orthogonal grid at an angle to the first, keep the first on X/Y and add a `frame` for the second. Each grid retains its right angles. The frame angle records the rotation between the grids. Give the two family letters, the origin of the local coordinates, the angle and both lists of stations in millimetres.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 1000 7000
 grid Y 2000 6000
 frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000
@@ -71,7 +71,7 @@ The listed Y dimensions are northings measured on the first X line. At any other
 From muro 1.8, `axis <name> <first point> <second point>` adds a straight, infinite reference line. Give each point as a primary X,Y grid pair, with optional integer offsets. The line can cross any number of storeys. Its name stays the same when a defining point moves.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 6000 12000
 grid Y 0 4000 8000
 axis D1 X1,Y1 X3,Y1+2400

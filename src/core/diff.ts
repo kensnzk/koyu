@@ -415,6 +415,8 @@ function openingFields(mb: Model, oa: Opening, ob: Opening): FieldChange[] {
   sub("detail", oa.detail, ob.detail);
   sub("scope", oa.scope, ob.scope);
   sub("insert", oa.insert, ob.insert);
+  for (const key of ["w", "h", "sill"] as const)
+    sub("requested." + key, oa.requested?.[key], ob.requested?.[key]);
   sub("w", oa.w, ob.w);
   sub("h", oa.h, ob.h);
   sub("hinge", oa.hinge, ob.hinge);

@@ -67,6 +67,9 @@ const edits: [string, Edit[]][] = [
     ["paths", "paths./arch.start", "arch X1,Y1", "arch X1,Y1+10", "X1,Y1", "X1,Y1+10"],
     ["paths.steps", "paths./arch.steps.0.via", "X1-200", "X1-220", "X1-200,Y1+3000", "X1-220,Y1+3000"],
   ]],
+  [read("conformance/cases/diagnostic-opn14/main.muro").replace(" w:1500","").replace(" h:1900",""), [
+    ["openings.requested", "boundaries.0.openings.0.requested.w", "w:1600", "w:1700", 1600, 1700],
+  ]],
   [ceiling, [
     ["spaces.areas", "spaces./L1/r.areas.0.attrs.ceiling-z", "L1+2700", "L1+2800", "L1+2700", "L1+2800"],
   ]],
@@ -122,6 +125,10 @@ function assertEdit(d: ModelDiff, path: string[], from: unknown, to: unknown) {
   if (root === "polygons") {
     const area = (x: unknown) => x === -1000 ? "48.00 m2" : "48.80 m2";
     return assert.deepEqual(d.polygons.changed, [{path:id,fields:[{field:"area",from:area(from),to:area(to)}]}]);
+  }
+  if (key === "openings" && tail[1] === "requested") {
+    return assert.deepEqual(d.boundaries.changed, [{between:["/L1/a","/out"],
+      fields:["window N3 requested.w","window N3 w"].map(field=>({field,from:String(from),to:String(to)}))}]);
   }
   const changed = root === "boundaries" ? d.boundaries.changed.find(b => b.edge === ["E","N","S","W"][Number(id)])
     : root === "levels" || root === "assets" || root === "spaces" || root === "zones" || root === "frames" || root === "axes"

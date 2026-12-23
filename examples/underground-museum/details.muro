@@ -1,7 +1,7 @@
 # N31 and N32. Positive depth faces the gallery. All dimensions are in mm.
 detail CourtWindow
-  let width 4200
-  let base 450
+  let width host.width
+  let base host.sill
   let half host.half
   let outer -half-45
   let inside half+40
@@ -13,12 +13,9 @@ detail CourtWindow
 
   # Sealed unit. The glass edges define the nominal opening in all three views.
   part paneA glass
-    plan 0,-16 width,-16 width,-8 0,-8
     section -16,base -8,base -8,H.y -16,H.y
   part paneB glass
-    plan 0,8 width,8 width,16 0,16
     section 8,base 16,base 16,H.y 8,H.y
-    elevation 0,base width,base width,H.y 0,H.y
   plan part edgeL sealant L 0,-8 5,-8 5,8 0,8
   plan part edgeR sealant R width,8 width-5,8 width-5,-8 width,-8
   plan part spacerL spacer 5,-8 12,-8 12,8 5,8

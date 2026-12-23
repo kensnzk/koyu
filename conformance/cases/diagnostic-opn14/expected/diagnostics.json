@@ -1,0 +1,4 @@
+[
+  {"code":"OPN14","severity":"warning","file":"main.muro","line":21,"path":["/L1/a","/out"],"related":[{"file":"main.muro","line":7},{"file":"main.muro","line":19}]},
+  {"code":"OPN14","severity":"warning","file":"main.muro","line":21,"path":["/L1/a","/out"],"related":[{"file":"main.muro","line":7}]}
+]

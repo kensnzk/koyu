@@ -203,7 +203,7 @@ landing = "landing" name path ["z:" level-reference]
 ```
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 6000
 grid Y 0 6000
 level L1 0 h:2900 slab:200
@@ -257,7 +257,7 @@ an upper slab and an explicit `clearance`. The [arrival floor](../form/vertical-
 must remain under the exit. The upper turn must clear the lower treads.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 4000 8000 12000
 grid Y 0 4000 8000 12000
 level L1 0 h:3100 slab:220
@@ -351,7 +351,7 @@ In three dimensions a stair flight of k risers carries **k−1 treads** (the top
 ## A complete example
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name 階段室のある小さなコア
 unit mm
 

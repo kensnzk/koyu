@@ -6,16 +6,16 @@ mode: reference
 # muro — the version line
 
 ```muro-part
-muro 2.0.0
+muro 2.1.0
 ```
 
 **One line declaring which version of the semantics this file is read under.** These are the accepted versions, and the order is the order of old to new.
 
 ```text
-0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9   2.0   2.0.0
+0.1   0.2   0.3   0.4   0.5   1.0   1.1   1.2   1.3   1.4   1.5   1.6   1.7   1.8   1.9   2.0   2.0.0   2.1.0
 ```
 
-Write `muro 2.0.0` for a new building. The earlier `muro 2.0` spelling has the same building semantics. Canonical JSON records the exact declaration. Changing only the header changes only the version field in the [model difference](../cli/diff.md). Both spellings accept [named flights](vertical-circulation.md#named-flights-and-landings) and derive the same stair rise, riser count and floor openings from the finished floors. A missing patch compares as zero for ordering. Only listed spellings are accepted.
+Write `muro 2.1.0` to use [opening projections](detail.md#opening-projections). `muro 2.0.0` keeps its explicit projections. The earlier `muro 2.0` spelling has the same building semantics. Canonical JSON records the exact declaration. Changing only the header changes only the version field in the [model difference](../cli/diff.md). Both spellings accept [named flights](vertical-circulation.md#named-flights-and-landings) and derive the same stair rise, riser count and floor openings from the finished floors. A missing patch compares as zero for ordering. Only listed spellings are accepted.
 
 **Omitted, the file is read as `1.1` — and always will be.** The reading of an undeclared file is frozen; it does not follow the newest version.
 
@@ -79,9 +79,9 @@ Exactly two tokens: the word and the version.
 | Written | Result |
 |---|---|
 | `muro 1.2` | accepted |
-| `muro` | `muro takes a version: muro 2.0.0` |
+| `muro` | `muro takes a version: muro 2.1.0` |
 | `muro 1.2 latest` | `Extra tokens on the muro version declaration: latest` |
-| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0)` |
+| `muro 0.6` | `Unsupported muro version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)` |
 
 **It is declared in the base layer only, and only once.**
 

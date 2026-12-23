@@ -120,34 +120,36 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 // In 2.0, a rail joins only within its own height. This splits the
 // affected returns in complex, house (both), mansion, office, tower
 // and twin. The canonical column is unchanged.
+// In 2.1.0 the version headers change. Only the museum Form adds opening inputs
+// and part spans. The placed shapes, marks and building bodies are unchanged.
 const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>> = {
-  "examples/spatial/main.muro": ["eb3ab13826cdc7e0f1b31cf8424447011ffd3f0c9e3941d56b03148e6c417826", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
+  "examples/spatial/main.muro": ["d53ca1f51d76e8112301d9c70f43db3162de44016e0af02668098a1de70a05c6", "c09bd2c29d6f3e1c5d00e19f87cdf3c44966e0317aaac0cce912445577376f02"],
   "examples/basement/main.muro": [
-    "b5f3bdac9e41e3b7e055563290cf507e9a083dbc98f9ee7d48972b8a24eb8c0b",
+    "e2826a74129b1ef64d87ab9ca6e7e735d39f21efa2df58ad174995468ad49c20",
     "05be7957b394b4812f183667fe72de0c76f613aa3c6bb5d28a3e0af84cbd8c96",
   ],
   "examples/complex/main.muro": [
-    "6b07da392498438671ed3a7d0dd4cf29c0369b5b24b3ecb1b8ee6c671ca42603",
+    "68a435a1efe5fc0d26f22cfef85b8417d31f992b74ab9f697957954db98f26a0",
     "d303e4d2221299488b0e2a569e0fd3f9e2355951b4434ce0628cf335c743af40",
   ],
   "examples/house.muro": [
-    "2cb8c1e1059311cf7b4deec6c702bd3214edcf7dbefe7dbc8f8e9d74a974de86",
+    "ff30a39265851839e3681bb782951af7cf6e160b12145a2b95f70cb6f9119ae1",
     "cc9ecb27892575d7cb6bc4feff956876473233ce963214e17f052160a09a3478",
   ],
   "examples/house/main.muro": [
-    "64830139b2308b002c72e861803bace61b73e02064997d1cdda2c91b04b6696b",
+    "8d9ce0912c065f258d5ad269bcb469660544c207e1bac4e165beaafd4ae16fce",
     "18940ae96d5b965a8ddab362cf2d2cd04209da0e23cb35d5db57f1fc51632566",
   ],
   "examples/joined-library/main.muro": [
-    "14297efad5c0a5e54b04fa9e41ba2eab631225b8261eb487c8568edb5e7f0275",
+    "57cfe235c694c22e5c3d21eb04e34583517dd7e874218e484591182244a4d7fc",
     "4b85477bb99850358cf84c741cb6a592a35679b3a28b9874568f26a0184089b0",
   ],
   "examples/mansion.muro": [
-    "bfc860659abc6d8f084c4caf63f3ad9bd902acb61e580aefbb607763dd58df33",
+    "6028ac0cdd92e4b1aeb7c52195d1e0beafcd44ea96700d0927f2e5c383119616",
     "b1cd5c58e04b11964cee4bd5da93a7b95239d03ddac1d8cef7b553f91d6eee99",
   ],
   "examples/office.muro": [
-    "f2d626bec8a93ced1eba9a4532f4028535ec53579b1fa26c98185ea0f9fd24da",
+    "3a2c95e5b8675d05b3299ab671ca158266e96c3e136aaf4630f7033be16605a4",
     "fab2b6277ba3539e943b8596a16532dd514f832b9b78ad82b0bf332953e7c0ca",
   ],
   "examples/steps/01-one-room.muro": [
@@ -171,27 +173,27 @@ const BASELINE: Readonly<Record<string, readonly [string, string, ...string[]]>>
     "d4c0a82880f05d127f92948247121b3df1a1a599527690240f7b0ca24c91aace",
   ],
   "examples/steps/06-finished.muro": [
-    "fa6688981384dfe2a3ff4b5fd64ca034840e2e41f62b5a3bc197a1a10d206c4a",
+    "df86001519a941a42d376dfb6ff993b699bc35e0b973e6ad87dcca52b4b0ea84",
     "433b74d5b0ccffb19bce6cc415375236f8e33ecfa9b4139d328a64138e41adc6",
   ],
   "examples/tower/main.muro": [
-    "5e863e763ecc6b09d6bbe0989536c0ca74f1a5ca38c29458ea31bc4f5947e35a",
+    "a2f04aea92d0e6c25f109a7252f72b278e1595f7d624c78d8c07db9627e7caf3",
     "407c13ba39bdb4893e521b9dc09fff753fd7143ef0ac406e9e98c6a834673cb7",
   ],
   "examples/twin/main.muro": [
-    "41d8a73c2ea73e37a78286f22ad69d97f836d3a04943387d0f09bbdc75d36208",
+    "a2f7987f425f9a008f05f733225520fc4c124cb66f5088380b161e7df8de8cdf",
     "40eb79a688785cad16fc2389030bd14c60b985e6cf682969f02e5ac824ab8483",
   ],
   "examples/two-rooms.muro": [
-    "5cc43c9e53f5c232fd94042d0ceca1ca8d8461101ead77971029bbfc8ee539d9",
+    "bec72180c69754a6db3f049dc77f345c127657dd091069696f48c1c0f520beeb",
     "642a6ecea5c4b05f14b14c9a38a6dc44a2b2e808a468b6867eb57471566aa08a",
   ],
   "examples/underground-museum/main.muro": [
-    "c61c975419776aa574cfb6a599c34e2bdb7ac13010081d1f6fb29f2cf1bbdb2c",
+    "1246e64733f0f0627e354c632f62fbe302124f94aecc489b4058661c5365e4c7",
     // Node 22 and Node 24/26 differ by at most 3e-11 in the derived numbers,
     // starting at the curved skylight. Pin both full outputs without rounding.
-    "a8712e27519a4dfd065cde6ea3bc8851082ed657f7b7da09bc100173c99a904e",
-    "367c843cb9712f94db2e1ffb7fb7df311831867891277e04484e1a40a23b805f",
+    "40f41ee4ac1fe1607210809e1099beddf7416a30fa185ef5ce376f8e82d5dba5",
+    "4891cf0dabb7e157a6ad8e2497b6b79f61e6b6d1156b70dd2e1bb61de2f16bf7",
   ],
 };
 

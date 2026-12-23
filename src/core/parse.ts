@@ -4,6 +4,7 @@ import { includesKey, placements, readAttachment, readFields } from "./row-field
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
 // 分担して書き、合成時のコンフリクト (パス・アセット・グリッドの重複) は言葉のエラーになる。
 
+import { openingInput, WALL_T } from "./derive.js";
 import { stairRow } from "./stair-spec.js";
 import { verticalRun } from "./vertical.js";
 import { deriveCurvedRegions } from "./curved-regions.js";
@@ -48,7 +49,7 @@ import {
 } from "./model.js";
 import { bounds, convexPieces, signedArea } from "./poly.js";
 import { matOutline, memberRef, type BeamDecl, type FoundationDecl } from "./members.js";
-import { declareDetail, finishDetail, type DetailDecl } from "./detail.js";
+import { openingProjection, declareDetail, finishDetail, resolveDetail, type DetailDecl } from "./detail.js";
 import { readRoofGeometry,roofOffset } from "./roof.js";
 import { deriveDefaultBoundaries, derivePieces } from "./graph.js";
 
@@ -111,7 +112,12 @@ function checkModeVersion(model: Model): void {
       if (!usesMuro2(model) || asset.kind === "component") {
         throw new SourceError(asset.line, "A detail requires a muro 2.0.0 door or window asset", asset.file);
       }
-      checkTypeDimensions(model, asset, String(asset.attrs.detail), asset.line, asset.file);
+      if (model.version === openingProjection.version) {
+        const decl = model.details?.get(String(asset.attrs.detail));
+        if (!decl?.bindings.opening && !decl?.readsOpening)
+          throw new SourceError(asset.line, "Unknown opening detail: " + asset.attrs.detail, asset.file);
+        dimensions(asset.attrs, asset.line, asset.file);
+      } else checkTypeDimensions(model, asset, String(asset.attrs.detail), asset.line, asset.file);
     }
   }
   if (!isNewerVersion(model.version, "1.8")) {
@@ -347,6 +353,7 @@ function ingest(
           head === "use" ||
           head === "let" ||
           head === "part" ||
+          head === "extend" ||
           head === "group" ||
           head === "match" ||
           head === "replace"
@@ -724,6 +731,7 @@ function ingest(
       }
       case "detail":
         detail = declareDetail(model, rest, ln, file);
+        if (model.version === openingProjection.version && !detail.joint) detail.projectOpenings = true;
         break;
       case "path": {
         const name=rest[0];
@@ -1939,8 +1947,8 @@ function resolveOpeningTypes(model: Model, state: Composition): void {
     boundary.openings = rows.map(({ kind, attrs, asset, line, file, legacy }) => {
       if (!usesMuro2(model) && legacy) return legacy;
       try {
-        const resolved = readOpening(kind, attrs, line, model, asset);
-        if (asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
+        const resolved = readOpening(kind, attrs, line, model, asset, boundary.t);
+        if (model.version !== openingProjection.version && asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
           checkTypeDimensions(model, asset, resolved.detail, line, file);
         }
         return resolved;
@@ -1978,7 +1986,19 @@ function checkTypeDimensions(model: Model, asset: Asset, detail: string, line: n
   }
 }
 
-function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: Model, asset?: Asset): Opening {
+function dimensions(input: Attrs, line: number, file?: string) {
+  const out: NonNullable<Opening["requested"]> = {};
+  for (const key of openingProjection.dimensions) {
+    const n = input[key];
+    if (n === undefined) continue;
+    if (typeof n !== "number" || !Number.isFinite(n) || (key === "sill" ? n < 0 : n <= 0))
+      throw new SourceError(line, "Invalid opening " + key, file);
+    out[key] = n;
+  }
+  return out;
+}
+
+function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: Model, asset?: Asset, thickness?: number): Opening {
   const ref = asset?.name;
   const attrs = { ...asset?.attrs };
   mergeOpeningAttrs(attrs, instance);
@@ -1989,7 +2009,22 @@ function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: 
   if ((scope || insert) && !detail) throw new SourceError(ln, "scope and insert require a detail on the opening");
   if (scope !== undefined && !includesKey(placements.opening.scope, scope)) throw new SourceError(ln, "Expected scope:opening or scope:both");
   if (insert !== undefined && !includesKey(placements.opening.insert, insert)) throw new SourceError(ln, "Expected insert:left or insert:right");
-  if (detail !== undefined) {
+  let requested: Opening["requested"];
+  if (detail !== undefined && model.version === openingProjection.version) {
+    const decl = model.details?.get(detail);
+    if (!decl?.bindings.opening && !decl?.readsOpening) throw new SourceError(ln, "Unknown opening detail: " + detail);
+    const written = dimensions(instance, ln);
+    if (Object.keys(written).length) requested = written;
+    const input = { ...dimensions(asset?.attrs ?? {}, asset?.line ?? ln, asset?.file), ...written };
+    const size = decl.readsOpening
+      ? resolveDetail(decl, { scope: "opening", thickness: thickness ?? WALL_T,
+          input: openingInput(input, kind) }).opening!
+      : decl.bindings.opening!;
+    if (kind === "door" && size.sill !== 0) throw new SourceError(ln, "A door detail must start at floor level");
+    attrs.w = size.width;
+    attrs.h = size.head - size.sill;
+    if (decl.readsOpening || attrs.sill !== undefined) attrs.sill = size.sill;
+  } else if (detail !== undefined) {
     if (instance.w !== undefined || instance.h !== undefined || instance.sill !== undefined) {
       throw new SourceError(ln, "A detail supplies both opening dimensions. Omit w, h and sill on the placement");
     }
@@ -2019,6 +2054,7 @@ function readOpening(kind: Opening["kind"], instance: Attrs, ln: number, model: 
     kind,
     ...(ref ? { ref } : {}),
     ...(detail ? { detail } : {}),
+    ...(requested ? { requested } : {}),
     ...(scope ? { scope } : {}),
     ...(insert ? { insert } : {}),
     w,

@@ -16,6 +16,13 @@ G44 muro.children construction
 G43 muro.children flight landing
 D09 muro.children door window
 D05 muro.children elevation part plan section
+D42 muro.children extend
+D42 muro.openingProjection version
+D42 muro.openingProjection.extension local start..end
+D42 muro.openingProjection.defaults section plan
+D43 muro.openingProjection.dimensions w h sill
+D43 muro.openingProjection.reads host.width host.height host.sill host.head
+D43 canonical.records.openings requested
 D08 muro.children match
 G31 muro.children face
 D14 muro.children group
@@ -183,3 +190,4 @@ D27 canonical.nested.stair.attachments at detail label on scope side
 K07 canonical.nested.flight kind name path risers width
 K07 canonical.nested.flight.width mm riser
 K07 canonical.nested.landing kind name path z
+D43 canonical.nested.openings.requested w h sill

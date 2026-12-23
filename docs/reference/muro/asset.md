@@ -49,7 +49,7 @@ at 900 mm. Through muro 1.9 a placement keeps the defaults in effect when
 the reader reaches it.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 unit mm
 grid X 0 3600 7200
 grid Y 0 4500
@@ -99,6 +99,8 @@ boundary /L3/mid /out edge:N t:340
 The first opening uses the operation of `Pair`. The width and height of
 `Entry` must be 1800 and 2350 mm, with its bottom at level zero relative
 to the host. The second opening takes its width, sill and head from `Bay`.
+
+In muro 2.1.0 the selected detail can read [placement and type inputs](detail.md#opening-projections). Its binding sets the final dimensions. The following restrictions on matching dimensions apply to 2.0 and 2.0.0.
 
 - Every `w`, `h` or `sill` stated on the type must equal the corresponding
   bound dimension. A type with only a detail can omit all three.
@@ -193,7 +195,7 @@ the package data subpath `@kensnzk/koyu/assets/*`.
 The `name` in `asset W1 window … name:掃き出し窓` is **the name of a type of leaf**, not of an individual. So hanging the same asset twice on one wall does not collide.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 unit mm
 grid X 0 7200
 grid Y 0 4500

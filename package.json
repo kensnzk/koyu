@@ -1,6 +1,6 @@
 {
   "name": "@kensnzk/koyu",
-  "version": "0.35.0",
+  "version": "0.36.0",
   "muro": {
     "reads": [
       "0.1",
@@ -19,9 +19,10 @@
       "1.8",
       "1.9",
       "2.0",
-      "2.0.0"
+      "2.0.0",
+      "2.1.0"
     ],
-    "newest": "2.0.0",
+    "newest": "2.1.0",
     "undeclared": "1.1"
   },
   "description": "A text-native architectural notation with space as the primary element",
@@ -105,7 +106,7 @@
     "prepare": "npm run build",
     "test": "node --import tsx --test test/*.test.ts",
     "schema:update": "node --import tsx scripts/schema.ts --write",
-    "gate:core": "node --import tsx --test test/core-meaning.test.ts test/canonical-property.test.ts test/compose.test.ts test/composition.test.ts test/identity.test.ts test/diff.test.ts test/guarantees.test.ts test/diagnostics.test.ts test/conformance.test.ts test/core-contract.test.ts test/acceptance.test.ts test/source-contract.test.ts",
+    "gate:core": "node --import tsx --test test/core-meaning.test.ts test/detail-extent.test.ts test/canonical-property.test.ts test/compose.test.ts test/composition.test.ts test/identity.test.ts test/diff.test.ts test/guarantees.test.ts test/diagnostics.test.ts test/conformance.test.ts test/core-contract.test.ts test/acceptance.test.ts test/source-contract.test.ts",
     "gate:schema": "node --import tsx --test test/schema-dictionary.test.ts test/grammar.test.ts test/restatements.test.ts test/package-surface.test.ts",
     "gate:quality": "KOYU_REQUIRE_PDF=1 node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./test/helpers/quality.ts --test-reporter-destination=stdout --test-reporter=./scripts/acceptance-report.ts --test-reporter-destination=stdout test/*.test.ts",
     "typecheck": "tsc --noEmit",

@@ -13,7 +13,7 @@ Each version identifies a separate contract.
 
 | Version | What it attaches to | Currently |
 |---|---|---|
-| **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.0.0** |
+| **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.1.0** |
 | **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.0.0` |
 | **The koyu version** | **the implementation.** "This implementation's surfaces will not break." It declares which muro it implements — `koyu --version`, `package.json`'s `muro` field, and the MCP `serverInfo` all say so, from one ledger | The package version |
 | **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.0` |
@@ -24,7 +24,7 @@ A building file declares only [the language version](muro/version.md). It announ
 **A version is carried where something checks it, and nowhere else.** `koyu-context/1` is on this list because `validate` reads the string on arrival and refuses an input that does not match it. The shapes `validate` *returns* — `koyu-assessment`, `koyu-analysis` — carry no version at all: nothing reads them back, and judgement is [the face that does not freeze](../why/three-domains.md), so a version on it would announce a stability nobody intends to keep.
 
 ```muro-part
-muro 2.0.0
+muro 2.1.0
 ```
 
 **A separate format version is needed because the same semantics can be respelled with different keys.** Adding the `a` key, which preserves the written direction of a boundary, changed the spelling without changing one word of the language. The converse also happens: a language version can rise without the spelling moving.
@@ -36,6 +36,12 @@ building rules. Canonical JSON keeps the written version. A change between
 these spellings affects only the version in the model difference.
 Canonical format 2.0 covers multiple language versions. Check the building
 version before interpreting its records.
+
+In muro 2.1.0 a single [opening profile](muro/detail.md#opening-projections)
+can add views to Form. Check single-profile blocks before changing the header.
+Use `extend local` to preserve one view. Explicit placement dimensions on
+a bound opening are retained as `requested` in canonical JSON. Derived
+projections and input defaults stay out of the source records.
 
 - [Paths](muro/paths.md) retain references and inline chains at each wall
   station. [Areas](muro/area.md#canonical-json) may use `cell` or `path`
@@ -103,7 +109,7 @@ and PDF effects depend on the renderer.
 
 ## The two lines need not arrive together
 
-As things stand, **muro has reached 2.0.0 and koyu is still 0.x.**
+As things stand, **muro has reached 2.1.0 and koyu is still 0.x.**
 
 That is not a lag; it is what having two promises means. muro 1.0 says "what could be read at this version stays readable with the same meaning"; koyu 1.0 would say "this implementation's surfaces will not break". **The language is settled and the implementation has promised no freeze at all** — the first can settle first, and it did.
 

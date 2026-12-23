@@ -32,7 +32,7 @@ A single point continues straight from the previous endpoint. An arc consumes a 
 Declare the path before its uses. The first and last points are grid intersections. The next grid endpoint completes a chord. In a cubic, control points and intermediate numeric endpoints use millimetres in that chord's frame. Its origin is the first grid intersection, positive x points towards the last intersection and positive y points left. A numeric knot keeps the current frame. Each grid endpoint starts the next frame. The source retains those coordinates and the named reference.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 6000
 grid Y 0 4000
 level L1 0 h:2600 slab:200
@@ -119,7 +119,7 @@ clearance. In the canonical profile the grid field retains both names,
 separated by a comma. Use the same syntax in a quoted area value.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 3000
 grid Y 0 4000
 level L1 0 h:3100 slab:150
@@ -142,7 +142,7 @@ span the area in the chosen direction. Its footprint limits the width. A room-wi
 would also change the floor at openings outside that width.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 2000 6000 8000
 grid Y 0 1000 3000 4000
 level L1 12800 h:2600 slab:170
@@ -175,7 +175,7 @@ at each occupied level. The [plan](../form/plan.md) and
 room surfaces.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 grid X 0 6000
 grid Y 0 4000
 frame AB at:X2,Y1 angle:30 A:0,3000,6000 B:0,2000,4000,8000

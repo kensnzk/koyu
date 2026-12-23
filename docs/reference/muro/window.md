@@ -26,7 +26,7 @@ Use `window detail:A` with a [local detail](detail.md) to bind the width and ver
 Without `w`, parse stops. Without `h`, `check` still comes back green — but the window **drops out of the daylight count entirely**, because window area is the sum of `w × h` over the windows that have an `h`.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name 窓の書き方
 unit mm
 
@@ -77,6 +77,8 @@ Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 The 900mm sill on the first line is written nowhere. **It is what 2000 − 1100 leaves.** And as the second line shows, take `h` above the lintel height and the bottom of the opening falls below the floor. If you want a full-height window, choose `h` knowing that the difference from the lintel height is what does the work.
 
 In muro 2.0.0 an explicit `sill` sets the bottom above the level in mm. The top is the bottom plus the height. Omit the sill for the default head alignment. In muro 1.9 and earlier the sill is carried. A [typed detail](asset.md#local-details-on-a-type-or-placement) must match a sill written on the type. Omit the sill on the detail-bound placement.
+
+In muro 2.1.0 a detail-bound placement may supply dimensions as [inputs to the binding](detail.md#opening-projections). A bound door still starts at floor level.
 
 ## style — the window plan presentation
 

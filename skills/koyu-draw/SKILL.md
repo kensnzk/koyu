@@ -5,7 +5,7 @@ description: Compose, check and print drawing sets from a muro building. Use for
 
 # Draw from a building
 
-Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use Node.js 22 or later and check `koyu --version` for muro 2.1.0.
 Use the local executable. In a checkout, build with `npm run build`
 and substitute `node dist/cli.js` for `koyu` from that directory.
 
@@ -18,7 +18,7 @@ for shared frames, and in the building for building layers.
 Save this building as `main.muro` in a working directory.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name ReadingRoom
 grid X 0 3000 6000
 grid Y 0 4500
@@ -117,3 +117,7 @@ With `koyu-mcp` call `drawings` with the set `file` and `check: true`.
 Use `sheet` with the same entry, `id: "A-501"` and `page: 1` for
 one SVG. Use `plan_svg` on the building for a standalone view.
 Its `scale` is SVG units per millimetre. Paper scales belong in the set.
+
+## Opening profiles in muro 2.1.0
+
+For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

@@ -23,12 +23,12 @@ Boundaries may name spaces declared later.
 ## The version line
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 ```
 
 Optional. If you write it, it goes in the ENTRY layer only, exactly once — never
-in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0.
-Write `muro 2.0.0`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
+in an imported layer. Accepted versions: 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0 2.1.0.
+Write `muro 2.1.0`. The word belongs to the version: `muro` from 1.2, `koyu` at 1.1
 and earlier. A file with no version line is read as 1.1 and stays there.
 
 ## grid — the reference lines
@@ -314,7 +314,7 @@ zone above it supplies the value.
 
 ```muro-part
 # main.muro — the entry
-muro 2.0.0
+muro 2.1.0
 name Corner building
 unit mm
 grid X 0 6400 12800
@@ -367,3 +367,7 @@ brief does not turn on the site, leave all of this out — the building alone
 checks green.
 
 For muro 2.0.0 use the same path sequence in building paths and detail marks. Start with a point, then append a point for a straight segment, `arc via end` or `cubic c1 c2 end`. A building cubic starts and ends on grid intersections. Enter controls in local millimetres along the chord and to its left. Use `line /path` on the matching boundary. The chord can be vertical or diagonal in plan. A roof accepts rows of `surface` points in a rectangular bicubic control net. See the paths and roof references for supported combinations. Inside a detail use `bind opening width:R.x-L.x bottom:S.y top:H.y`, `bind ceiling height:C.y` or `match wall.faces A B` with earlier points. A host ceiling read needs no ceiling binding. Omit an explicit sill on a bound window. On an ordinary window or door in muro 2.0.0 the sill sets the opening bottom. The full frame must clear the adjacent finished faces. Write wall stations in order of increasing height. A bare upper chord translates the base. An upper chain or named path supplies its own shape. Opening and seg widths refer to the base length. Keep intermediate bends between the local finishes. The optional roof child `tolerance` sets the surface residual limit in millimetres.
+
+## Opening profiles in muro 2.1.0
+
+For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

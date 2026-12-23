@@ -115,6 +115,7 @@ export const DIAGNOSTIC_CODES = {
   OPN10: "error", // curtain-wall panel layout is not applicable or not a whole count
   OPN11: "error", // An explicit vertical interval exceeds its host wall.
   OPN12: "error", // A detail is inconsistent at this opening.
+  OPN14: "warning", // A more specific opening dimension overrides another written value.
   OPN13: "error", // An opening intersects a floor or ceiling finish.
   CMP01: "error", // component asset declaration or area reference cannot be resolved
   CMP02: "error", // transformed component footprint extends outside its host area
@@ -1304,7 +1305,9 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
       });
     }
     if (o.detail) {
-      const opening = model.details?.get(o.detail)?.bindings.opening;
+      const decl = model.details?.get(o.detail);
+      const [sill,head] = openingInterval(model,o);
+      const opening = decl?.projectOpenings ? {sill,head} : decl?.bindings.opening;
       const level = boundaryRoom(model, b)?.level;
       const pitch = level && levelPitch(model, level, ctx.levels);
       if (!opening || !pitch || b.kind !== "wall" || b.air || opening.sill < 0 || opening.head > pitch) {
@@ -1314,6 +1317,22 @@ function checkOpenings(ctx: Ctx, b: Boundary): void {
       } else {
         try {
           openingDetail(model, b, o, pitch);
+          if (decl?.projectOpenings) {
+            const asset = o.ref ? model.assets.get(o.ref) : undefined;
+            for (const key of ["w","h","sill"] as const) {
+              const final = key === "sill" ? sill : o[key];
+              const request = o.requested?.[key];
+              const type = asset?.attrs[key];
+              if ((request !== undefined && request !== final) || (type !== undefined && type !== final)) {
+                const inputs = [type !== undefined ? "type " + type : "", request !== undefined ? "placement " + request : ""];
+                emit("OPN14", (o.attrs.name ?? o.kind) + " resolves " + key + " to " + final + " mm in " +
+                  o.detail + " (" + inputs.filter(Boolean).join(", ") + ")", {
+                    line:o.line,file:b.file,path:[b.a,b.b],related:[loc(decl.line,decl.file),
+                      ...(asset && type !== undefined ? [loc(asset.line,asset.file)] : [])],
+                  });
+              }
+            }
+          }
         } catch (e) {
           if (!(e instanceof SourceError)) throw e;
           emit("OPN12", e.raw, { line: o.line, file: b.file, path: [b.a, b.b] });

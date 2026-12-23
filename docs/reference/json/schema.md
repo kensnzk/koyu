@@ -250,6 +250,7 @@ effective detail name whether inherited or written at the placement.
 | Key | Present | Content |
 |---|---|---|
 | `kind` | **always** | `door` / `window` |
+| `requested` | explicit detail placement dimensions in 2.1.0 | Original placement width, height and sill before binding. |
 | `scope` | if written | apply the opening alone or check the ceiling as well |
 | `insert` | if written | orientation of the placed replacement in general views |
 | `ref` | when an asset is used | the asset name |
@@ -308,6 +309,7 @@ on an arc, and `c1` and `c2` only on a cubic.
 | `spaces.profiles` | `floor` `ceiling` |
 | `boundaries.attachments` | `label` `detail` `room` `at` `span` `scope` `edge` `area` `roof` `member` `corner` |
 | `spaces.stair` | `parts` `build` `attachments` |
+| `openings.requested` | `w` `h` `sill` |
 | `stair.build` | `waist` `rail` `post` `wall` `curb` `clearance` `side` |
 | `stair.attachments` | `label` `detail` `at` `scope` `side` `on` |
 | `flight` | `kind` `name` `path` `width` `risers` |

@@ -29,7 +29,7 @@ under `origin` and `azimuth`.
 
 ## Revising a shared detail
 
-Use Node.js 22 or later and check `koyu --version` for muro 2.0.0.
+Use Node.js 22 or later and check `koyu --version` for muro 2.1.0.
 Use the local executable. In a checkout, build with `npm run build`
 and substitute `node dist/cli.js` for `koyu` from that directory.
 
@@ -37,7 +37,7 @@ Save as `main.muro`. Copy to `next.muro` and change the point `H`
 from `1000,2200` to `1100,2200` there. Keep the asset reference.
 
 ```muro
-muro 2.0.0
+muro 2.1.0
 name ReadingRoom
 grid X 0 3000 6000
 grid Y 0 4500
@@ -249,3 +249,7 @@ recoverable copy. Pass the set as `file` to check affected cuts before
 saving a building layer. Inspect `written` and `ok` separately. Compare
 the earlier and revised entries using `diff` with `file` and `after`.
 For a drawing pair review `model` and `affected` together.
+
+## Opening profiles in muro 2.1.0
+
+For an opening bound in plan and section, write a single `section` inside a `part` block to span the width, or `plan` to span the height. Limit the span with `extend 120..480` or keep the view with `extend local`. Inline parts stay local. Read `host.width`, `host.height`, `host.sill` and `host.head` from placement inputs or type defaults before binding. Supply a width when reading it. Check OPN14 for overridden dimensions and compare the cuts and dimensions after any change.

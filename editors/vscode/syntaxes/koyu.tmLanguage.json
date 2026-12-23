@@ -160,7 +160,7 @@
     },
     "keyword-child": {
       "comment": "字下げして書く語 — src/core/parse.ts の indented 分岐。+ / - / = は over の下の集合編集 (ADR-0035)",
-      "match": "^[ \\t]+(construction|elevation|tolerance|ceiling|landing|outline|replace|section|surface|attach|bottom|flight|lining|window|floor|group|match|space|area|bind|door|face|hole|line|part|plan|trim|let|seg|top|use)\\b",
+      "match": "^[ \\t]+(construction|elevation|tolerance|ceiling|landing|outline|replace|section|surface|attach|bottom|extend|flight|lining|window|floor|group|match|space|area|bind|door|face|hole|line|part|plan|trim|let|seg|top|use)\\b",
       "captures": { "1": { "name": "keyword.other.child.muro" } }
     },
     "keyword-edit": {

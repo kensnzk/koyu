@@ -1,3 +1,4 @@
+import { sectionPaths } from "./detail-projection.js";
 import { applyJointSections, claim, type Claim } from "./joints.js";
 import { facePoint, openingMaterial, openingRun, openingPoint, projectStroke, replacementHost, requireMaterial } from "./placements.js";
 // koyu — the section and the elevation (ADR-0064)
@@ -488,9 +489,8 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
     const {segment:s, t, z0, w, cx, cy} = opening;
     const floor = z0 - d.opening!.sill;
     const bottom = floor + d.replace[0].y, top = floor + d.replace[2].y;
-    const paths = d.shapes.filter(
-      (p): p is SectionReplacement["paths"][number] => p.view === "section" && "segments" in p,
-    );
+    const station = (d.planOrigin ?? d.elevationOrigin ?? 0) + w/2;
+    let paths = sectionPaths(d,station);
     const apply = (wall: Pt[][], project: (p: Pt) => Pt, projected: ReturnType<typeof projectStroke>[])
         : Pick<SectionReplacement, "fullPaths" | "joins"> => {
       claim(used, {ref:d.ref, source:d.source ?? d.name, target:{of:"boundary", ref:d.boundaryRef}, clip:wall});
@@ -650,6 +650,7 @@ function sectionCuts(form: Form, projection: Projection, frame: SectionFrame) {
       right = Math.max(u0, u1);
     }
     if (Math.abs((right - left) * Math.abs(cosine) - t) > EPS) continue;
+    if (d.sweeps) paths = sectionPaths(d,station + frame.behind({x:cx,y:cy}) / cosine);
     const across = (d.insert === "left" ? 1 : -1) / cosine;
     const clip = { left, right, bottom, top };
     const cover = [

@@ -50,3 +50,5 @@ with the dictionary.
 | D39 | Seams may end at the host limit or at the next opening. Crossing either limit by 1 mm fails. | reference/form/plan.md | joint-selection | - |
 | D40 | Thickness dimensions resolve to 220 and 300. Invalid group order, incomplete seams, isolated anchors and a 190 seam across a 200 wall fail. | reference/muro/detail.md | joint-selection | - |
 | D41 | A TypeError inside joint evaluation propagates unchanged through structural diagnostics. | reference/diagnostics/geo.md | joint-selection | - |
+| D42 | A section spans 1600 by default, or 120 to 480 explicitly. The plan cut retains a channel void. Plan profiles extend between 500 and 2100. Local paths stay in one view. | reference/muro/detail.md | detail-extent | - |
+| D43 | Placement width 1600 overrides 1500. The detail binds height 1600 despite 1900 requested. Both warnings and both difference directions preserve the written dimensions. | reference/diagnostics/opn.md | detail-extent | - |
