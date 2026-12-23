@@ -4,7 +4,7 @@ import { attachmentBasis, hostPoint, includesKey, placements, readAttachment, re
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
 // 分担して書き、合成時のコンフリクト (パス・アセット・グリッドの重複) は言葉のエラーになる。
 
-import { openingInput, WALL_T } from "./derive.js";
+import { openingInput, wallThickness, WALL_T } from "./derive.js";
 import { stairRow } from "./stair-spec.js";
 import { verticalRun } from "./vertical.js";
 import { deriveCurvedRegions } from "./curved-regions.js";
@@ -2006,10 +2006,11 @@ function resolveOpeningTypes(model: Model, state: Composition): void {
   for (const boundary of model.boundaries) {
     const rows = state.placements.get(boundary);
     if (!rows) continue;
+    const thickness = wallThickness(model, boundary);
     boundary.openings = rows.map(({ kind, attrs, asset, line, file, legacy }) => {
       if (!usesMuro2(model) && legacy) return legacy;
       try {
-        const resolved = readOpening(kind, attrs, line, model, asset, boundary.t);
+        const resolved = readOpening(kind, attrs, line, model, asset, thickness);
         if (model.version !== openingProjection.version && asset && resolved.detail && resolved.detail !== asset.attrs.detail) {
           checkTypeDimensions(model, asset, resolved.detail, line, file);
         }

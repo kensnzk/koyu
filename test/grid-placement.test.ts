@@ -532,3 +532,29 @@ for(const [kind,count] of [["path",18],["spiral",24]] as const)
       checkMarkBounds(sheet(),0);
     }
   });
+
+test("D60 a shared edge locates a room with ranges in different grid frames on either side",()=>{
+  const mixed=`muro 2.1.0
+grid X 0 2000 4000 6000
+grid Y 0 3000
+frame AB at:X3,Y1 angle:90 A:0,3000 B:0,2000
+level L1 0 h:2700 slab:200
+space /L1/r X1..X2 Y1..Y2 + A1..A2 B1..B2
+space /L1/i X3..X4 Y1..Y2
+space /out outside:1
+boundary /L1/r /L1/i type:open
+boundary /L1/r /out t:160
+detail Strip joint
+  section part p metal -5,0 5,0 5,5 -5,5
+attach trim Strip on:/L1/r at:/L1/i`;
+  for(const [s,sign] of [[mixed,-1],[mixed.replace("/r at:/L1/i","/i at:/L1/r"),1]] as const){
+    const m=parse(s);
+    assert.deepEqual(checkDiagnostics(m).filter(d=>d.severity==="error"),[]);
+    assert.deepEqual(derive(m).joints![0]!.origin,{x:4000,y:1500});
+    const j=derive(parse(s+" offset:100,0")).joints![0]!;
+    assert.deepEqual(j.origin,{x:4000,y:1500+sign*100});
+    assert.equal(j.tangent.y,sign);
+    assert.throws(()=>derive(parse(s+" edge:N")),/found 0/);
+  }
+  assert.throws(()=>derive(parse(mixed.replace("at:/L1/i","at:100,200,0"))),/one grid frame/);
+});

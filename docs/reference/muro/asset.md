@@ -96,9 +96,12 @@ boundary /L3/mid /out edge:N t:340
   window W name:N3 insert:right
 ```
 
-The first opening uses the operation of `Pair`. The width and height of
-`Entry` must be 1800 and 2350 mm, with its bottom at level zero relative
-to the host. The second opening takes its width, sill and head from `Bay`.
+The first opening uses the operation of `Pair`. In muro 2.0 and 2.0.0,
+`Entry` must match the type's width of 1800 mm and height of 2350 mm.
+In muro 2.1.0, `Entry` sets the final dimensions. A difference from the
+type produces [OPN14](../diagnostics/opn.md#opn14). A door starts at
+floor level in all three versions. The second opening takes its width,
+sill and head from `Bay`.
 
 Put `scope` and `insert` on the opening placement only. A component
 cannot take an opening detail.

@@ -32,12 +32,16 @@ function extent(rings:Pt[][], axis:Pt) {
 }
 
 type HostFrame={ origin:Pt; axis:Pt; level:string; anchor?:"centre"|"axis" };
+// A shared edge supplies its own axis. Resolve the room axes only for
+// local coordinates or a point contact oriented by the first room.
+type Host = HostFrame | {level:string; anchor:"room"; local:()=>HostFrame};
+const localFrame=(host:Host)=>host.anchor==="room" ? host.local() : host;
 type Fail=(message:string)=>never;
 const east={x:1,y:0};
 
 // Use the declared axes. Reordering the fitted triangles or cutting a hole
 // must not change the origin, direction or handedness of the placement.
-function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:string)=>never):HostFrame {
+function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:string)=>never):Host {
   const on=a.on!;
   const space=m.spaces.get(on),column=f.columns.find(c=>c.ref===on);
   const beam=m.beams?.find(b=>b.path===on),foundation=m.foundations?.find(b=>b.path===on);
@@ -75,10 +79,13 @@ function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:
   }
   if(space.cell) return edge(space.level,space.cell.outline);
   if(!space.rects.length) return fail("needs a room footprint");
-  const frames=new Set(space.grids.map(g=>frameGridRef(m,g.xa)?.frame));
-  if(frames.size>1) return fail("needs one grid frame for local room coordinates on "+on);
-  const range=bounds(space.rects.flatMap(r=>[{x:r.x1,y:r.y1},{x:r.x2,y:r.y2}]));
-  return edge(space.level,gridRangeOutline(m,range,frames.values().next().value));
+  const level=space.level;
+  return {level,anchor:"room",local:()=>{
+    const frames=new Set(space.grids.map(g=>frameGridRef(m,g.xa)?.frame));
+    if(frames.size>1) return fail("needs one grid frame for local room coordinates on "+on);
+    const range=bounds(space.rects.flatMap(r=>[{x:r.x1,y:r.y1},{x:r.x2,y:r.y2}]));
+    return edge(level,gridRangeOutline(m,range,frames.values().next().value));
+  }};
 }
 
 function displacement(a:Placement):[number,number] {
@@ -100,20 +107,24 @@ function outline(parts:FormBody[]) {
 
 // A plan crossing alone is insufficient. Check both heights at the
 // selected station on the seam before moving the profile off it.
-function contactFrame(a:Placement,host:HostFrame,peer:HostFrame,parts:FormBody[],others:FormBody[],fail:Fail):HostFrame {
-  const p=host.origin,q=peer.origin,u=host.axis,v=peer.axis;
-  let axis=u,origin:Pt;
+function contactFrame(a:Placement,host:Host,peer:Host,parts:FormBody[],others:FormBody[],fail:Fail):HostFrame {
+  let axis:Pt,origin:Pt;
   let [shift,left]=displacement(a);
   if(!parts.length || !others.length) return fail("missing contact surface for "+a.at);
   if(host.anchor==="centre" || peer.anchor==="centre") {
-    origin=peer.anchor==="centre"?q:p;
-    for(const frame of [host,peer]) {
+    const first=localFrame(host);
+    axis=first.axis;
+    origin=peer.anchor==="centre"?peer.origin:first.origin;
+    for(const frame of [first,peer]) {
+      if(frame.anchor==="room") continue;
       const dx=origin.x-frame.origin.x,dy=origin.y-frame.origin.y;
       if(frame.anchor==="axis" && Math.abs(dx*frame.axis.y-dy*frame.axis.x)>EPS)
         fail("centre misses the axis at "+a.at);
       if(frame.anchor==="centre" && Math.hypot(dx,dy)>EPS) fail("centres differ at "+a.at);
     }
   } else if(host.anchor==="axis" && peer.anchor==="axis") {
+    const p=host.origin,q=peer.origin,u=host.axis,v=peer.axis;
+    axis=u;
     const det=u.x*v.y-u.y*v.x;
     if(Math.abs(det)<PARALLEL_EPS) return fail("no unique axis crossing at "+a.at);
     const t=((q.x-p.x)*v.y-(q.y-p.y)*v.x)/det;
@@ -222,28 +233,29 @@ export function placeDetails(model:Model,form:Form) {
     const areas=room && a.area ? room.areas.filter(r=>r.attrs.name===a.area) : [];
     if(a.area && areas.length!==1) fail("needs one named area on "+a.on);
     const basis=attachmentBasis(a.at);
-    let frame=basis==="host"||basis==="contact"?hostFrame(model,form,a,areas[0],fail):undefined;
+    const host=basis==="host"||basis==="contact"?hostFrame(model,form,a,areas[0],fail):undefined;
+    let frame=host && basis==="host"?localFrame(host):undefined;
     if(basis==="grid") {
       const levels=new Set((bodies.get(a.on!)??[]).map(b=>b.level).filter(Boolean));
       const name=room&&room.level || (levels.size===1?[...levels][0]:undefined);
       if(!name) fail("needs one level on "+a.on);
       frame={origin:{x:0,y:0},axis:east,level:name!};
     }
-    const level=frame?.level??height.split(/[+-]/)[0]!;
+    const level=host?.level??frame?.level??height.split(/[+-]/)[0]!;
     const levelZ=model.levels[level]!.z;
-    const base=frame?levelZ:levelPoint(model,height,a.line);
+    const base=host||frame?levelZ:levelPoint(model,height,a.line);
     const dz=basis==="host"?Number(height):0;
     const component=a.area && form.components?.find(c=>c.space===a.on && c.area===a.area);
     const candidates=(bodies.get(a.on??"")??[]).filter(b=>b.of!=="space" &&
       (b.level===level || (!b.level && room && room.level===level)) &&
       (a.face? b.kind===a.face || b.of===a.face : !room || (b.of==="slab" && (b.kind==="floor"||b.kind==="platform"))));
-    if(basis==="contact" && frame) {
+    if(basis==="contact" && host) {
       if(component&&!a.face) fail("component footprints have no contact height");
       const peer=hostFrame(model,form,{...a,on:a.at,area:undefined},undefined,fail);
       const otherRoom=model.spaces.has(a.at);
       const others=(bodies.get(a.at)??[]).filter(b=>b.of!=="space" && b.level===peer.level &&
         (!otherRoom || (b.of==="slab" && (a.face==="ceiling"?b.kind==="ceiling":b.kind==="floor"||b.kind==="platform"))));
-      frame=contactFrame(a,frame,peer,candidates,others,fail);
+      frame=contactFrame(a,host,peer,candidates,others,fail);
     }
     for(const [i,{origin,tangent,span,station}] of stations(model,a,areas[0],frame,fail).entries()) {
       let datum=base+dz;

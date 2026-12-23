@@ -460,6 +460,21 @@ export function boundaryRoom(model: Model, b: Boundary): Space | undefined {
   return sa ?? sb;
 }
 
+// Parsing resolves opening dimensions before jointModel builds its private
+// view. Read an unambiguous bind here without making it a written boundary
+// attribute. jointModel still checks ownership, scope and conflicts.
+export function wallThickness(model: Model, b: Boundary): number {
+  if (b.t !== undefined) return b.t;
+  let bound: number | undefined;
+  for (const a of b.attachments ?? []) {
+    const t = model.details?.get(a.detail)?.bindings.decisions?.t;
+    if (t === undefined) continue;
+    if (bound !== undefined || a.scope === "local" || !(t > 0)) return WALL_T;
+    bound = t;
+  }
+  return bound ?? WALL_T;
+}
+
 /** Use the same room and wall as the body builder. The opening may be
  * on either side of a boundary written in either order. */
 export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: number, cut = CUT_HEIGHT) {
@@ -475,7 +490,7 @@ export function openingDetail(model: Model, b: Boundary, o: Opening, pitch: numb
     const inputs = decl.readsOpening ? { cut, input: openingInput({
       ...(o.ref ? model.assets.get(o.ref)?.attrs : {}), ...o.requested
     },o.kind) } : decl.projectOpenings && cut !== CUT_HEIGHT ? {cut} : {};
-    const host = { ...inputs, thickness: b.t ?? WALL_T, scope, ...(ceiling !== undefined ? { ceiling } : {}) } as const;
+    const host = { ...inputs, thickness: wallThickness(model, b), scope, ...(ceiling !== undefined ? { ceiling } : {}) } as const;
     const detail = resolveInstance(decl, host, pitch, insert !== undefined);
     return { ...detail, room: room.path, host, insert } as const;
   } catch (e) {
@@ -807,7 +822,7 @@ export function deriveBase(model: Model, opts: DeriveOptions = {}): Form {
     }
 
     const bands = canonicalSegOrder(b).map(g => ({ g, p: placeBand(model, b, g, "seg", wallSegs) }));
-    const t = b.air ? Math.min(b.t ?? RAIL_T, RAIL_T_MAX) : (b.t ?? WALL_T);
+    const t = b.air ? Math.min(b.t ?? RAIL_T, RAIL_T_MAX) : wallThickness(model, b);
     let top: number | undefined;
     if (z0 !== undefined) {
       if (b.air) {

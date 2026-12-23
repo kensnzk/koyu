@@ -143,6 +143,11 @@ are evaluated before `bind opening`. The binding sets the final opening,
 so a fixed dimension wins over either input. Differences from written
 dimensions produce [OPN14](../diagnostics/opn.md#opn14).
 
+When a dimension combines an opening input with `host.t` or `host.half`,
+the opening and its detail use the same wall thickness. A joint's
+`bind t` supplies it before the opening is evaluated. A competing
+boundary thickness remains an error.
+
 An imported part reads the receiving opening's inputs, including inputs
 used by a referenced vertex. Unselected parts supply no input requirements.
 Notes and dimensions can read the same inputs even when their endpoints
@@ -429,7 +434,9 @@ supply no contact height.
   west side of the **second** element, including along a hole in the
   first. The tangent keeps the second element on the left. For diagonal
   edges the larger normal component selects the side, with Y winning a tie.
-  The selection must give exactly one edge. Omit `edge` for point contacts.
+  The selection must give exactly one edge. Either room may span several
+  grid frames because the common edge supplies the origin and direction.
+  Omit `edge` for point contacts.
 - A contact requires both footprints and touching or overlapping height
   intervals at the selected station. An offset along a shared edge
   moves this check along the edge and must stay within its ends.

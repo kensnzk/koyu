@@ -181,3 +181,55 @@ test("D43 the placement supplies sill and placement options in 2.1, the binding 
   assert.throws(()=>parse(base+"asset Part component detail:Bay\n"),/door or window asset/);
   assert.throws(()=>parse(fixed.replace(profile,profile+"\n    extend local\n    extend 0..200")),/after an opening profile/);
 });
+
+test("D43 a joint sets the same wall thickness for the opening, its plan cut and its detail",()=>{
+  const source=fixed.replace("let width 1600","let width host.width+host.t")
+    .replace("S 0,500","S 0,500+host.half").replace("H 0,2100","H 0,2100+host.t")
+    .replace("boundary /L1/a /out","boundary /L1/a /out edge:S");
+  const placement="  attach base J at:0.1 span:100";
+  const joint="detail J joint\n  bind t 200\n  section part Cap steel 0,0 0,10 10,10 10,0\n";
+  const bound=source+placement+"\n"+joint;
+  const model=parse(bound);
+  const canonical=toCanonical(model);
+  assert.equal(canonical,toCanonical(parse(bound.replace("at:0.1 span:100","span:100 at:0.1"))));
+  const b=JSON.parse(canonical).boundaries[0];
+  assert.equal("t" in b,false);
+  const o=b.openings[0];
+  assert.deepEqual([o.w,o.h,o.attrs.sill,o.requested],[1800,1700,600,{w:1600,h:1600}]);
+  for(const s of [bound,source.replace("edge:S\n","edge:S t:200\n")]){
+    const m=parse(s);
+    assert.deepEqual(checkDiagnostics(m).filter(d=>d.severity==="error"),[]);
+    const f=derive(m), opening=f.openings[0]!;
+    assert.deepEqual([opening.t,opening.w,opening.z0,opening.z1],[200,1800,700,2400]);
+    assert.deepEqual(f.detailInstances![0]!.opening,{width:1800,sill:600,head:2300});
+    const cut=f.plans[0]!.entities.find(e=>e.ref===f.detailInstances![0]!.boundaryRef && e.class==="below");
+    assert.deepEqual(cut?.polygon?.map(p=>p.x),[2100,3900,3900,2100]);
+    assert.deepEqual(pieces(s,"plan"),[[[0,0],[1800,0],[1800,8],[0,8]]]);
+  }
+  assert.equal(derive(parse(source)).openings[0]!.w,1700);
+  const changed=parse(bound.replace("bind t 200","bind t 240"));
+  for(const [left,right,from,to] of [[model,changed,[1800,1700,600],[1840,1720,620]],
+      [changed,model,[1840,1720,620],[1800,1700,600]]] as const){
+    assert.deepEqual(semanticDiff(left,right).boundaries.changed[0]!.fields,
+      ["w","h","sill"].map((key,i)=>({field:"window N3 "+key,from:String(from[i]),to:String(to[i])})));
+  }
+  for(const conflict of ["edge:S t:200","edge:S\n"+placement.replace("base","other")]){
+    const invalid=parse(bound.replace("edge:S\n",conflict+"\n"));
+    assert.ok(checkDiagnostics(invalid).some(d=>d.code==="GEO03" && d.severity==="error" && /Competing t/.test(d.message)));
+  }
+});
+
+test("D43 a door binding sets the dimensions in 2.1 and must match its type in 2.0",()=>{
+  const entry=fixed.replace("W window w:1600 detail:Bay","Pair door w:1800 h:2350")
+    .replace("window W name:N3 edge:S w:1600 h:1600","door Pair name:E3 edge:S detail:Bay")
+    .replace("S 0,500","S 0,0");
+  const m=parse(entry);
+  assert.deepEqual(checkDiagnostics(m).map(d=>[d.severity,d.code]),[["warning","OPN14"],["warning","OPN14"]]);
+  assert.deepEqual(detail(entry).opening,{width:1600,sill:0,head:2100});
+  for(const version of ["2.0","2.0.0"]){
+    const old=entry.replace("2.1.0",version);
+    assert.throws(()=>parse(old),/Asset Pair requires w:1800/);
+    assert.deepEqual(detail(old.replace("1800 h:2350","1600 h:2100")).opening,{width:1600,sill:0,head:2100});
+  }
+  assert.throws(()=>parse(entry.replace("S 0,0","S 0,1")),/must start at floor level/);
+});
