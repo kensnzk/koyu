@@ -7,7 +7,7 @@ import { bounds, overlaps, pointIn, rectToPoly, splitByRegion } from "./poly.js"
 import { plane } from "./plenum.js";
 import { facePoint, openingPoint, partCells, projectStroke, requireMaterial, type PlanReplacement } from "./placements.js";
 import type { SectionEntity, SectionReplacement } from "./section.js";
-import { hostPoint } from "./row-fields.js";
+import { attachmentBasis } from "./row-fields.js";
 import { EPS } from "./tolerance.js";
 
 type Location={line:number;file?:string};
@@ -138,7 +138,9 @@ export function jointModel(source:Model):Model {
   for(const p of placed) {
     const room=p.on && m.spaces.get(p.on);
     const roof=p.on && m.roofs?.find(r=>r.path===p.on);
-    const level=hostPoint(p.at) ? (room && room.level || roof && roof.level) : p.at.split(",").at(-1);
+    const basis=attachmentBasis(p.at);
+    const level=basis==="host"||basis==="grid"||basis==="contact"
+      ? (room && room.level || roof && roof.level) : p.at.split(",").at(-1);
     if(!level || !m.levels[level] || !(room && room.level===level || roof && roof.level===level))
       throw new SourceError(p.line,"Bind at the level of a room or roof without an offset",p.file);
     apply({detail:p.detail,label:p.path,line:p.line,scope:p.scope??"both",room:room?room.path:"",

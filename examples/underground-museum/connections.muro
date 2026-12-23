@@ -19,9 +19,9 @@ detail Rooflight joint
   plan line curbEdge metal -400,-96 400,-96
   plan line glassLine glass -400,0 400,0
   plan line splice metal -90,-96 -90,0
-attach light Rooflight on:/roof/north at:2000,19150,0 angle:270 span:800
+attach light Rooflight on:/roof/north at:/glass/band edge:W offset:150,0 span:800
 
-attach stairlight Rooflight on:/roof/west at:18380,36500,0 angle:270 span:800
+attach stairlight Rooflight on:/roof/west at:/glass/stair edge:W span:800
 
 detail CourtRim joint
   let z host.roof
@@ -40,7 +40,7 @@ detail CourtRim joint
   section note c foam.p2 250,z+46 "Insulation 60"
   plan line nose metal -300,-55 -100,-53 100,-53 300,-55
   plan line edgeLine rubber -300,46 0,48 300,46
-attach rim CourtRim on:/roof/north at:24500,3150,0 span:80
+attach rim CourtRim on:/roof/north at:/rimN,0.5,B1 offset:0,25 span:80
 
 detail GravelStop joint
   let z host.floor
@@ -58,7 +58,7 @@ detail GravelStop joint
   plan line kerb stone -600,-138 600,-138
   plan line arris metal -600,0 600,0
   plan line joint stone -250,-138 -250,0
-attach gravel GravelStop on:/B3/court at:11400,12000,0 angle:270 span:1200
+attach gravel GravelStop on:/B3/court at:/B3/gravel edge:W span:1200
 
 detail LobbyDrop joint
   let z host.ceiling
@@ -78,7 +78,7 @@ detail LobbyDrop joint
   plan line reveal metal -450,-1 450,-1
   plan line runner metal -450,13 450,13 450,113
   plan line tee metal -195,13 -195,309
-attach lobby LobbyDrop on:/B1/entry face:ceiling at:2200,1501,0 span:900
+attach lobby LobbyDrop on:/B1/entry face:ceiling area:"Entry soffit" at:1200,1,0 span:900
 
 detail GalleryFold joint
   let z host.ceiling
@@ -132,7 +132,7 @@ detail WalkEdge joint
   section note c screed.p1 -98,z-126 "Bedding"
   plan line margin metal -200,41 0,42 200,41
   plan line reveal metal -200,63 0,64 200,63
-attach walk WalkEdge on:/B2/north at:24000,3160,0 span:30
+attach walk WalkEdge on:/B2/north at:/north,0.5,B2 offset:0,178 span:30
 
 # Beam seat beside the column at X6 / Y8.
 detail Bearing joint
@@ -154,7 +154,7 @@ detail Bearing joint
   section note c angleSeat.p1 -501,b-369 "Column bracket"
   plan line bolts metal -250,-250 250,-250 250,250 -250,250 -250,-250
   plan line axis metal -490,0 490,0
-attach support Bearing on:/north/baseAxis at:11600,0,0 angle:270 span:800
+attach support Bearing on:/north/baseAxis at:B3/X6/Y8 offset:800,0 angle:270 span:800
 
 detail Raft joint
   let b host.memberBase
@@ -172,7 +172,7 @@ detail Raft joint
   section note c subbase.p1 -565,b-258 "Granular base"
   plan line seam rubber -460,-32 460,-32
   plan line lap rubber -460,32 460,32
-attach raft Raft on:/main/east at:-8400,21300,0 span:900
+attach raft Raft on:/main/east at:X6,Y7+1800 span:900
 
 attach pit Raft on:/wing/pit at:6000,2300,0 span:900
 
@@ -193,7 +193,7 @@ detail LinkJoint joint
   plan line axis metal -800,0 800,0
   plan line back metal -800,-72 800,-72
   plan line breakLine rubber -800,-22 800,-22
-attach link LinkJoint on:/B1/link at:-2037.4791178061,4800,0 angle:113 span:1600
+attach link LinkJoint on:/B1/link at:/B1/bridge span:1600
 
 detail ReadingStep joint
   let z host.floor
@@ -262,4 +262,4 @@ detail Slot joint
   plan line rimR metal -1200,65 1200,65
   plan line slotL metal -1200,-8 1200,-8
   plan line slotR metal -1200,8 1200,8
-attach slot Slot on:/site/cut at:32800,6900,0 to:32800,4500
+attach slot Slot on:/site/cut at:X1-3200,Y5+8400 to:X1-3200,Y5+6000

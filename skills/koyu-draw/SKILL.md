@@ -121,8 +121,9 @@ Its `scale` is SVG units per millimetre. Paper scales belong in the set.
 ## Host coordinates
 
 Select a placement by label or quoted instance reference on a detail
-sheet. When the host moves, check that the cut and crop still include
-its local placement. Use `details` and the same XY `crop` on plans, reflected ceiling
+sheet. Check the cut and crop after moving an element. A local point
+moves with the host, a grid pair retains the grid intersection and a
+contact follows the named centre, crossing or shared edge. Use `details` and the same XY `crop` on plans, reflected ceiling
 plans and roof plans. Retain the floor plan orientation. Check the
 section at the station for remaining material and report overlaps.
 

@@ -6,8 +6,10 @@ K01 muro.declarations koyu muro
 D01 muro.declarations detail
 D47 muro.declarations attach
 D47 rows.attach at on face area to count angle span scope
+D60 rows.attach edge offset
 D47 requiredFields.attach at
 D47 canonical.records.root placements
+D60 canonical.nested.placements edge offset
 D47 canonical.nested.placements detail at on face area to count angle span scope
 G09 muro.declarations boundary
 G03 muro.declarations path

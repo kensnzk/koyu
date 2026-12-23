@@ -185,8 +185,12 @@ replacement. A single view requires the corresponding projection.
 For a fixed detail use host coordinates by default. Write an unindented
 `attach trim Trim on:/L1/room face:ceiling at:400,600,0` to follow
 the ceiling underside. Use `to` in the same local axes and `count` for
-repetition. Reserve a grid position for geometry that must stay on the
-grid when the host moves. Loose furniture needs no attachment.
+repetition. For a station fixed to the grid, use `on:/girder at:X2,Y2`
+to sample the underside. Appending `,L1` fixes the datum at L1.
+For a connection, use `on:/girder at:L1/X2/Y2` to follow a column centre
+or `on:/roof at:/glass edge:W` to follow the west edge of the glass.
+Use `offset:800,0` for 800 mm along the contact axis before rotation.
+Loose furniture needs no attachment.
 Check the cut after moving the host.
 An unresolved attachment needs the correct
 wall segment and station. A failed `match` requires comparing the two

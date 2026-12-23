@@ -33,7 +33,7 @@ A line that starts flush is a declaration in its own right.
 | [`mode spatial`](mode.md) | leaves unwritten boundaries unresolved. Base layer only, once; requires muro 1.6 |
 | [`path /front X1,Y1 cubic 2000,-800 4000,-800 X2,Y1`](paths.md) | a grid-anchored path shared by boundaries, areas, roof trims and stairs |
 | [`detail A`](detail.md) | local views, [standalone parts](detail.md#standalone-parts), bindings and checks |
-| [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to its host or along a segment |
+| [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to an element, on the grid or at a contact between elements |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
 | [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
 | [`name 街角の複合ビル`](name.md) | the name of the building. The rest of the line is the value. Once |

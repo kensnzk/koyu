@@ -36,6 +36,10 @@ function checked(text: string) {
 // and names the affected record. A change to an unrelated field cannot satisfy it.
 type Edit = [record: string, leaf: string, from: string, to: string, before: unknown, after: unknown];
 const edits: [string, Edit[]][] = [
+  [read("conformance/cases/detail-contact/main.muro"), [
+    ["placements", "placements.trim.edge", "edge:W", "edge:E", "W", "E"],
+    ["placements", "placements.trim.offset", "offset:100,0", "offset:200,0", "100,0", "200,0"],
+  ]],
   [read("conformance/cases/detail-grid/main.muro")+"space /out outside:1\nboundary /L1/r /out t:160\n", [
     ["placements", "placements.row.count", "count:3", "count:5", 3, 5],
     ["placements", "placements.row.span", "span:80", "span:60", 80, 60],

@@ -1,11 +1,14 @@
-import { hostPoint } from "./row-fields.js";
+import { attachmentBasis } from "./row-fields.js";
+import { contours } from "./contours.js";
+import { sharedEdges, mergeCollinear } from "./graph.js";
+import { EPS, PARALLEL_EPS } from "./tolerance.js";
 import { spline } from "./spline.js";
 import { areaOutline, areaPieces, compareCanonical, gridPoint, gridRangeOutline, memberFrame, levelPoint, SourceError, srcRef, type Area, type Model, type Placement, type Pt } from "./model.js";
 import { formBodies, type FormBody } from "./bodies.js";
 import type { Form } from "./derive.js";
 import { jointScope, resolveDetail, type DetailHost } from "./detail.js";
 import type { JointInstance } from "./joints.js";
-import { bounds, pointIn } from "./poly.js";
+import { bounds, pointIn, signedArea } from "./poly.js";
 import { projectStroke } from "./placements.js";
 import { plane } from "./plenum.js";
 
@@ -28,7 +31,8 @@ function extent(rings:Pt[][], axis:Pt) {
   return hi-lo;
 }
 
-type HostFrame={ origin:Pt; axis:Pt; level:string };
+type HostFrame={ origin:Pt; axis:Pt; level:string; anchor?:"centre"|"axis" };
+type Fail=(message:string)=>never;
 const east={x:1,y:0};
 
 // Use the declared axes. Reordering the fitted triangles or cutting a hole
@@ -48,10 +52,10 @@ function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:
     return {level,origin:p,axis:{x:dx/len,y:dy/len}};
   }
   const point=(ref:string)=>gridPoint(m,ref.split(",").slice(0,2).join(","),a.line);
-  if(column) return {level:column.level,origin:{x:column.x,y:column.y},axis:column.basis?.[0]??east};
+  if(column) return {anchor:"centre",level:column.level,origin:{x:column.x,y:column.y},axis:column.basis?.[0]??east};
   if(member) {
-    if("from" in member) return edge(member.level,[point(member.from),point(member.to)]);
-    if("at" in member) return {level:member.level,origin:point(member.at),
+    if("from" in member) return {anchor:"axis",...edge(member.level,[point(member.from),point(member.to)])};
+    if("at" in member) return {anchor:"centre",level:member.level,origin:point(member.at),
       axis:memberFrame(m,member.at,member.frame)?.basis[0]??east};
     return edge(member.level,member.outline.slice(0,2).map(point));
   }
@@ -75,14 +79,83 @@ function hostFrame(m:Model,f:Form,a:Placement,area:Area|undefined,fail:(message:
   return edge(space.level,gridRangeOutline(m,range));
 }
 
+function displacement(a:Placement):[number,number] {
+  return a.offset ? a.offset.split(",").map(Number) as [number,number] : [0,0];
+}
+
+function offset(p:Pt,u:Pt,x:number,y:number):Pt {
+  return {x:p.x+u.x*x-u.y*y,y:p.y+u.y*x+u.x*y};
+}
+
+function surface(b:FormBody,p:Pt) {
+  return [plane(b.poly,b.bottom).at(p),plane(b.cap??b.poly,b.top).at(p)] as const;
+}
+
+function outline(parts:FormBody[]) {
+  const rings=parts.map(b=>signedArea(b.poly)<0?[...b.poly].reverse():b.poly);
+  return contours(rings)??rings;
+}
+
+// A plan crossing alone is insufficient. Check both heights at the
+// selected station on the seam before moving the profile off it.
+function contactFrame(a:Placement,host:HostFrame,peer:HostFrame,parts:FormBody[],others:FormBody[],fail:Fail):HostFrame {
+  const p=host.origin,q=peer.origin,u=host.axis,v=peer.axis;
+  let axis=u,origin:Pt;
+  let [shift,left]=displacement(a);
+  if(!parts.length || !others.length) return fail("missing contact surface for "+a.at);
+  if(host.anchor==="centre" || peer.anchor==="centre") {
+    origin=peer.anchor==="centre"?q:p;
+    for(const frame of [host,peer]) {
+      const dx=origin.x-frame.origin.x,dy=origin.y-frame.origin.y;
+      if(frame.anchor==="axis" && Math.abs(dx*frame.axis.y-dy*frame.axis.x)>EPS)
+        fail("centre misses the axis at "+a.at);
+      if(frame.anchor==="centre" && Math.hypot(dx,dy)>EPS) fail("centres differ at "+a.at);
+    }
+  } else if(host.anchor==="axis" && peer.anchor==="axis") {
+    const det=u.x*v.y-u.y*v.x;
+    if(Math.abs(det)<PARALLEL_EPS) return fail("no unique axis crossing at "+a.at);
+    const t=((q.x-p.x)*v.y-(q.y-p.y)*v.x)/det;
+    origin={x:p.x+t*u.x,y:p.y+t*u.y};
+  } else {
+    const edges=mergeCollinear(sharedEdges(outline(others),outline(parts)))
+      .filter(s=>!a.edge || s.edgeOfA===a.edge);
+    if(edges.length!==1) return fail("expected one shared edge with "+a.at+", found "+edges.length);
+    const e=edges[0]!,dx=e.x2-e.x1,dy=e.y2-e.y1;
+    const forward=Math.abs(dx)>=Math.abs(dy)?(dx>0?"S":"N"):(dy>0?"E":"W");
+    const len=Math.hypot(dx,dy)*(forward===e.edgeOfA?1:-1);
+    axis={x:dx/len,y:dy/len};
+    if(Math.abs(shift)>Math.abs(len)/2+EPS) fail("offset exceeds the shared edge");
+    origin={x:(e.x1+e.x2)/2+shift*axis.x,y:(e.y1+e.y2)/2+shift*axis.y};
+    shift=0;
+  }
+  if(a.edge && (host.anchor==="centre"||peer.anchor==="centre"||host.anchor==="axis"&&peer.anchor==="axis"))
+    fail("edge requires a shared edge");
+  const at=(b:FormBody)=>pointIn(origin,b.poly,1e-5);
+  const adjacent=others.filter(at);
+  if(!parts.filter(at).some(b=>{
+    const [low,high]=surface(b,origin);
+    return adjacent.some(other=>{
+      const [lo,hi]=surface(other,origin);
+      return Math.max(lo,low)<=Math.min(hi,high)+EPS;
+    });
+  })) fail("no contact with "+a.at+" at the selected position and height");
+  return {level:host.level,origin:offset(origin,axis,shift,left),axis};
+}
+
 // A path supplies a tangent at each station. A closed perimeter has
 // one copy of its seam. Each instance keeps a local, rigid frame.
 function stations(m:Model,a:Placement,area:Area|undefined,frame:HostFrame|undefined,fail:(message:string)=>never) {
-  const ref=a.at.slice(0,a.at.lastIndexOf(","));
+  const basis=attachmentBasis(a.at);
+  const ref=basis==="grid"?a.at:a.at.slice(0,a.at.lastIndexOf(","));
   const count=a.count??1;
   const angle=Number(a.angle??0)*Math.PI/180;
   const c=Math.cos(angle),s=Math.sin(angle);
-  if(ref.startsWith("/") || !ref.includes(",")) {
+  if(basis==="contact" && frame) {
+    const u=frame.axis;
+    return [{origin:frame.origin,station:0,tangent:{x:u.x*c-u.y*s,y:u.y*c+u.x*s},span:a.span??1}];
+  }
+  if(basis==="path" || basis==="perimeter") {
+    const delta=displacement(a);
     const name=ref.split(",")[0]!;
     const fraction=Number(ref.split(",").at(-1));
     const route=ref.startsWith("/") ? m.paths?.find(p=>p.path===name)??fail("unknown path "+name) : undefined;
@@ -107,12 +180,12 @@ function stations(m:Model,a:Placement,area:Area|undefined,frame:HostFrame|undefi
     return Array.from({length:count},(_,i)=>{
       const t=closed?(fraction+i/count)%1:count===1?fraction:fraction+(1-fraction)*i/(count-1);
       const station=t*length, {x,y,nx,ny}=point(station),norm=Math.hypot(nx,ny);
-      return {origin:{x,y},station,tangent:{x:(ny*c+nx*s)/norm,y:(ny*s-nx*c)/norm},span:a.span??1};
+      return {origin:offset({x,y},{x:ny/norm,y:-nx/norm},...delta),station,tangent:{x:(ny*c+nx*s)/norm,y:(ny*s-nx*c)/norm},span:a.span??1};
     });
   }
   const axis=frame?.axis??east;
   const point=(token:string)=>{
-    if(!frame) return gridPoint(m,token,a.line);
+    if(basis!=="host" || !frame) return gridPoint(m,token,a.line);
     const [u,v]=token.split(",").map(Number) as [number,number];
     return {x:frame.origin.x+axis.x*u-axis.y*v,y:frame.origin.y+axis.y*u+axis.x*v};
   };
@@ -146,16 +219,32 @@ export function placeDetails(model:Model,form:Form) {
     const room=a.on && model.spaces.get(a.on);
     const areas=room && a.area ? room.areas.filter(r=>r.attrs.name===a.area) : [];
     if(a.area && areas.length!==1) fail("needs one named area on "+a.on);
-    const frame=hostPoint(a.at)?hostFrame(model,form,a,areas[0],fail):undefined;
+    const basis=attachmentBasis(a.at);
+    let frame=basis==="host"||basis==="contact"?hostFrame(model,form,a,areas[0],fail):undefined;
+    if(basis==="grid") {
+      const levels=new Set((bodies.get(a.on!)??[]).map(b=>b.level).filter(Boolean));
+      const name=room&&room.level || (levels.size===1?[...levels][0]:undefined);
+      if(!name) fail("needs one level on "+a.on);
+      frame={origin:{x:0,y:0},axis:east,level:name!};
+    }
     const level=frame?.level??height.split(/[+-]/)[0]!;
     const levelZ=model.levels[level]!.z;
     const base=frame?levelZ:levelPoint(model,height,a.line);
+    const dz=basis==="host"?Number(height):0;
     const component=a.area && form.components?.find(c=>c.space===a.on && c.area===a.area);
     const candidates=(bodies.get(a.on??"")??[]).filter(b=>b.of!=="space" &&
       (b.level===level || (!b.level && room && room.level===level)) &&
       (a.face? b.kind===a.face || b.of===a.face : !room || (b.of==="slab" && (b.kind==="floor"||b.kind==="platform"))));
+    if(basis==="contact" && frame) {
+      if(component&&!a.face) fail("component footprints have no contact height");
+      const peer=hostFrame(model,form,{...a,on:a.at,area:undefined},undefined,fail);
+      const otherRoom=model.spaces.has(a.at);
+      const others=(bodies.get(a.at)??[]).filter(b=>b.of!=="space" && b.level===peer.level &&
+        (!otherRoom || (b.of==="slab" && (a.face==="ceiling"?b.kind==="ceiling":b.kind==="floor"||b.kind==="platform"))));
+      frame=contactFrame(a,frame,peer,candidates,others,fail);
+    }
     for(const [i,{origin,tangent,span,station}] of stations(model,a,areas[0],frame,fail).entries()) {
-      let datum=frame?base+Number(height):base;
+      let datum=base+dz;
       const inward={x:-tangent.y,y:tangent.x};
       if(areas.length && !areaPieces(model,areas[0]!).some(p=>pointIn(origin,p))) fail("misses area "+a.area);
       const values:NonNullable<DetailHost["values"]>={};
@@ -168,16 +257,15 @@ export function placeDetails(model:Model,form:Form) {
         const hits=candidates.filter(b=>pointIn(origin,b.poly,1e-5));
         if(!hits.length) fail("misses "+a.on+" at station "+station);
         const first=hits[0]!;
-        const surface=(b:FormBody)=>[plane(b.poly,b.bottom).at(origin),plane(b.cap??b.poly,b.top).at(origin)] as const;
-        const [bottom,top]=surface(first);
+        const [bottom,top]=surface(first,origin);
         for(const hit of hits.slice(1)) {
-          const [lo,hi]=surface(hit);
+          const [lo,hi]=surface(hit,origin);
           if(hit.of!==first.of || hit.kind!==first.kind || Math.abs(bottom-lo)>.001 || Math.abs(top-hi)>.001)
             fail("has an ambiguous host at "+a.at);
         }
         if(frame) {
           const underside=first.kind==="ceiling" || first.of==="beam" || first.of==="column" || first.of==="foundation";
-          datum=(underside?bottom:top)+Number(height);
+          datum=(underside?bottom:top)+dz;
         }
         const rings=candidates.filter(b=>b.of===first.of && b.kind===first.kind).map(b=>b.poly);
         const target={of:first.of,ref:first.ref,kind:first.kind};

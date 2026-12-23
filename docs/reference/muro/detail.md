@@ -342,14 +342,27 @@ remain effective on every sheet.
 ## Host coordinates
 
 In muro 2.1.0 an unindented `attach` places a standalone part or a joint.
-For a detail fixed to a building element, name it with `on` and write
-`at:x,y,z` in millimetres in its local frame. Moving the host moves
-the attachment. The [boundary](#wall-connections) and [stair](#stair-connections)
+Use `on` for the element that receives the detail and supplies its
+dimensions. Choose `at` according to which change should move the detail.
+A beam can use any of the three forms.
+
+| Basis | Example on the same beam | Effect of moving the beam start along its axis |
+|---|---|---|
+| Element | `attach clip Clip on:/girder at:800,50,20` | The clip stays 800 mm from the start. |
+| Grid | `attach clip Clip on:/girder at:X2,Y2` | The clip stays at the intersection of X2 and Y2. |
+| Contact | `attach clip Clip on:/girder at:L1/X2/Y2` | The clip stays at the column centre while the beam reaches it. |
+
+The [boundary](#wall-connections) and [stair](#stair-connections)
 forms keep their own stations.
 
 ```text
-attach label Detail on:reference at:x,y,z [face:kind] [area:name]
-       [angle:degrees | to:x,y [count:N]] [span:mm] [scope:plan|section|both|local]
+attach label Detail on:reference at:location [face:kind] [area:name]
+       [edge:N|E|S|W] [offset:along,left] [angle:degrees | to:point]
+       [count:N] [span:mm] [scope:plan|section|both|local]
+
+location = x,y,z | path,fraction,level | fraction,level
+         | grid,grid[,level] | reference
+point    = x,y | grid,grid
 ```
 
 Write the options on one line. A label is unique among top-level
@@ -382,11 +395,46 @@ axis. Section y is height from the origin. Elevation x follows the axis.
 Height readings such as `host.memberBase` and `match` use the origin as
 zero. A `bind` decision still sets a dimension relative to the level.
 
-Use grid coordinates `at:grid,grid,level` only for a position that must
-stay on the building grid. Grid offsets and rotated grids are allowed.
-With this explicit form, `on` checks the host at that fixed position.
-The initial axis is world +X and the height datum is the given level
-with any written offset. An independent placement can omit `on`.
+### Grid positions
+
+A grid pair `at:X2,Y2` uses the receiving height in the table above.
+It requires `on`. A triple `at:X2,Y2,L1` uses the written level with
+any offset and can stand alone. With either spelling the initial axis
+is world +X, including on a rotated grid. A grid segment takes its
+direction from the endpoints. A grid station that misses its host fails.
+
+### Contacts between elements
+
+With `at:reference`, name a second, distinct element by its Form
+reference. The first element supplies the receiving height and any
+replacement target. A second room contributes its floor or platform,
+or its ceiling when selecting a ceiling. Component footprints alone
+supply no contact height.
+
+- A column or pad selects its centre. Two centres must coincide.
+  With a beam or strip the centre must lie on its axis. Two such axes
+  must cross once within both members. Use the first element's direction.
+- Otherwise use the midpoint of the shared straight edge in plan.
+  Collinear adjoining pieces form one edge. Use `edge:W` to select the
+  west side of the **second** element, including along a hole in the
+  first. The tangent keeps the second element on the left. For diagonal
+  edges the larger normal component selects the side, with Y winning a tie.
+  The selection must give exactly one edge. Omit `edge` for point contacts.
+- A contact requires both footprints and touching or overlapping height
+  intervals at the selected station. An offset along a shared edge
+  moves this check along the edge and must stay within its ends.
+  For a point contact the check stays at the centre or crossing.
+  The final origin must still meet the first element. A contact takes
+  neither `to` nor `count`.
+
+For a contact or a path station, `offset:along,left` shifts the origin
+in millimetres along the initial direction and to its left **before**
+`angle` turns the detail. For example, `on:/girder at:L1/X2/Y2
+offset:800,0 angle:270` measures 800 mm from the column along the
+girder, then turns the detail clockwise by a quarter turn.
+A zero offset is equivalent to omitting it.
+
+### Segments, paths and host selection
 
 - A single station uses `at` as its origin. The section span is centred
   there and defaults to 1 mm. It selects cuts, without stretching the paths.
@@ -399,7 +447,7 @@ with any written offset. An independent placement can omit `on`.
 - To follow a [path](paths.md), write `at:/path,0.5,L1` for the
   half-length station. Use `at:0.5,L1` with `on` and `area` for the
   perimeter of a named region. The fraction ranges from 0 to 1.
-  Local x follows the tangent. `angle:90` turns it to the left normal.
+  Height uses the written level and any level offset. Local x follows the tangent. `angle:90` turns it to the left normal.
   A count on an open path includes the starting station and the end.
   A closed path or perimeter divides one circuit without duplicating
   its start. This places rigid details at stations. It does not bend

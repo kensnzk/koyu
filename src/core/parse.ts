@@ -1,4 +1,4 @@
-import { hostPoint, includesKey, placements, readAttachment, readFields } from "./row-fields.js";
+import { attachmentBasis, hostPoint, includesKey, placements, readAttachment, readFields } from "./row-fields.js";
 // koyu v0 — 記法パーサ
 // 一行が一文。図面が数百年運んできた抽象度を、そのままテキストにする。
 // import による合成 (ADR-0010): ファイル群を重ねて一つの模型にする。
@@ -731,33 +731,42 @@ function ingest(
       }
       case "attach": {
         const fail = (msg:string):never => { throw new SourceError(ln,msg,file); };
-        if (model.version !== openingProjection.version) fail("Grid placement requires muro " + openingProjection.version);
+        if (model.version !== openingProjection.version) fail("Detail placement requires muro " + openingProjection.version);
         const {label, detail:name, fields} = readAttachment("attach",rest,ln,fail);
         if (model.placements?.some(p=>p.path===label)) fail("Duplicate attachment " + label);
         if ((fields.area || fields.face) && !fields.on) fail("area or face requires on");
         const coords=fields.at.split(",");
-        const local=hostPoint(fields.at);
-        if(local && !fields.on) fail("Local coordinates require on");
+        const basis=attachmentBasis(fields.at);
+        const local=basis==="host",contact=basis==="contact",path=basis==="path"||basis==="perimeter";
+        if(!fields.on && (local||contact||basis==="grid")) fail("Placements without a level require on");
+        if(contact && (!fields.at.includes("/")||fields.at===fields.on)) fail("Expected a second element reference");
+        if(fields.edge && !contact) fail("edge requires a shared edge");
+        if(fields.offset!==undefined) {
+          if(!contact&&!path) fail("offset requires a contact or a path");
+          if(!hostPoint(fields.offset,2)) fail("Expected offset:x,y in mm");
+          fields.offset=fields.offset.split(",").map(Number).join(",");
+          if(fields.offset==="0,0") delete fields.offset;
+        }
+        if(contact && (fields.to||fields.count)) fail("A contact selects one station");
         if(fields.to && local!==hostPoint(fields.to,2)) fail("Use the same coordinate system for at and to");
-        const perimeter=coords.length===2 && !!fields.area;
-        const route=coords.length===3 && coords[0]!.startsWith("/");
-        if (fields.count && !fields.to && !perimeter && !route) fail("count requires to or a path");
-        if ((perimeter || route) && fields.to) fail("A path station cannot take to");
+        if(basis==="perimeter"&&!fields.area) fail("A perimeter station requires area");
+        if (fields.count && !fields.to && !path) fail("count requires to or a path");
+        if (path && fields.to) fail("A path station cannot take to");
         if (fields.to && fields.angle !== undefined) fail("Choose to or angle");
         if (fields.to && !fields.count && fields.span) fail("A continuous segment already sets its span");
-        if (!perimeter && coords.length!==3) fail("Expected at:x,y,z on a host or at:grid,grid,level");
         if(local) {
           fields.at=coords.map(Number).join(",");
           if(fields.to) fields.to=fields.to.split(",").map(Number).join(",");
-        } else {
-          const height=coords.pop()!;
-          levelPoint(model,height,ln);
-          if(perimeter || route) {
+        } else if(!contact) {
+          const height=basis==="grid" ? undefined : coords.pop()!;
+          if(height!==undefined) levelPoint(model,height,ln);
+          if(path) {
             const fraction=coords.at(-1)!;
             if(!/^\d+(\.\d+)?$/.test(fraction) || Number(fraction)>1) fail("Expected a path fraction from 0 to 1");
             coords[coords.length-1]=String(Number(fraction));
           }
-          fields.at=(perimeter||route ? coords.join(",") : memberRef(model,coords.join(","),ln))+","+height.replace(/[+-]0+$/,"");
+          fields.at=(path ? coords.join(",") : memberRef(model,coords.join(","),ln))+
+            (height===undefined?"":","+height.replace(/[+-]0+$/,""));
           if(fields.to) fields.to=memberRef(model,fields.to,ln);
         }
         if(fields.angle!==undefined) {

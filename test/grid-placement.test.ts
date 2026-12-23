@@ -100,7 +100,21 @@ test("D50 museum sheets carry each selected insert in the building cut and the m
   const actual=Object.fromEntries(f.joints!.map(j=>[j.label,j]));
   const ceiling=actual.lobby!;
   assert.equal(set.model.placements!.length,16);
-  assert.ok(set.model.placements!.every(a=>a.on && a.at.split(",").length===3 && a.at.split(",").every(n=>Number.isFinite(+n))));
+  assert.deepEqual(Object.fromEntries(set.model.placements!.map(a=>[a.path,a.at])),{
+    light:"/glass/band",stairlight:"/glass/stair",gravel:"/B3/gravel",link:"/B1/bridge",support:"B3/X6/Y8",
+    rim:"/rimN,0.5,B1",walk:"/north,0.5,B2",slot:"X1-3200,Y5+8400",raft:"X6,Y7+1800",
+    lobby:"1200,1,0",fold:"5100,4500,0",ramp:"23700,5400,0",reading:"4200,1,0",
+    desk:"0,-420,0",base:"0,-400,0",pit:"6000,2300,0",
+  });
+  assert.deepEqual(actual.light!.origin,{x:1500,y:33000});
+  assert.deepEqual(actual.stairlight!.origin,{x:-7100,y:7200});
+  assert.deepEqual(actual.gravel!.origin,{x:15600,y:7200});
+  assert.deepEqual(actual.raft!.origin,{x:24000,y:27000});
+  assert.deepEqual(actual.slot!.origin,{x:-28400,y:7200});
+  assert.deepEqual(actual.walk!.origin,{x:24000,y:17560.3375});
+  assert.deepEqual(actual.rim!.origin,{x:24000,y:17000.044});
+  assert.ok(Math.abs(actual.link!.tangent.x-Math.sin(23*Math.PI/180))<1e-9);
+  assert.ok(Math.abs(actual.link!.tangent.y+Math.cos(23*Math.PI/180))<1e-9);
   assert.deepEqual([ceiling.origin,ceiling.datum,ceiling.values.ceiling,ceiling.values.ceilingTop],[{x:-23000,y:1501},-1950,0,750]);
   assert.equal(actual.fold!.datum,-1625);
   assert.equal(actual.reading!.datum,-5850);
@@ -276,4 +290,89 @@ attach strip Trim on:/strip at:200,50,0
   assert.deepEqual(joints.map(j=>[Math.round(j.origin.x),Math.round(j.origin.y),j.datum]),
     [[950,1200,-600],[3950,200,-300]]);
   assert.ok(joints.every(j=>Math.abs(j.tangent.x)<1e-10 && j.tangent.y===1));
+});
+
+const girder=`muro 2.1.0
+grid X 0 1500 4000
+grid Y 0 1200 3000
+level L1 500 h:2800 slab:200
+space /L1/r X1..X3 Y1..Y3
+column 400 L1 at:X2,Y2
+beam /girder level:L1 from:X1+500,Y2 to:X3-500,Y2 w:400 d:300 top:0
+detail Clip joint
+  plan line mark metal 0,0 100,0
+  section part plate metal -10,0 10,0 10,4 -10,4
+`;
+
+test("D59 a grid station, an end distance and a column contact respond to different edits",()=>{
+  function locate(text:string,at:string){
+    const j=derive(parse(text+"attach clip Clip on:/girder at:"+at)).joints![0]!;
+    return [j.origin.x,j.origin.y,j.datum];
+  }
+  const shortened=girder.replace("from:X1+500","from:X1+700");
+  const moved=shortened.replace("at:X2,Y2","at:X2+100,Y2");
+  for(const at of ["X2,Y2","1000,0,0","L1/X2/Y2"]) assert.deepEqual(locate(girder,at),[1500,1200,200]);
+  assert.deepEqual(locate(shortened,"1000,0,0"),[1700,1200,200]);
+  assert.deepEqual(locate(shortened,"L1/X2/Y2"),[1500,1200,200]);
+  assert.deepEqual(locate(moved,"X2,Y2"),[1500,1200,200]);
+  assert.deepEqual(locate(moved,"L1/X2+100/Y2 offset:50,10 angle:90"),[1650,1210,200]);
+  assert.deepEqual(locate(girder,"X2,Y2,L1"),[1500,1200,500]);
+  assert.throws(()=>locate(moved,"L1/X2/Y2"),/host frame/);
+  assert.throws(()=>locate(girder.replace("top:0","top:-1"),"L1/X2/Y2"),/no contact/);
+  assert.throws(()=>locate(girder.replace("at:X2,Y2","at:X2,Y2+1"),"L1/X2/Y2+1"),/misses the axis/);
+  assert.throws(()=>locate(girder,"L1/X2/Y2 offset:0,201"),/misses/);
+});
+
+const contact=readFileSync("conformance/cases/detail-contact/main.muro","utf8");
+
+test("D60 the named side belongs to the second floor and the offset precedes rotation",()=>{
+  const locate=(s:string)=>derive(parse(s)).joints![0]!;
+  for(const [edge,x,y] of [["W",1000,1900],["E",3000,2100],["N",1900,3000],["S",2100,1000]] as const){
+    assert.deepEqual(locate(contact.replace("edge:W","edge:"+edge)).origin,{x,y});
+  }
+  const j=locate(contact.replace("100,0","100,-20 angle:90"));
+  assert.deepEqual(j.origin,{x:980,y:1900});
+  assert.ok(Math.abs(j.tangent.x-1)<1e-12);
+  assert.deepEqual(locate(contact.replace("X 0 1000","X 0 1100")).origin,{x:1100,y:1900});
+  assert.throws(()=>locate(contact.replace("edge:W","")),/found 4/);
+  assert.throws(()=>locate(contact.replace("100,0","1001,0")),/exceeds the shared edge/);
+  assert.throws(()=>locate(contact.replace("i X2..","i X2+1..")),/found 0/);
+  assert.throws(()=>locate(contact.replace("100,0","100,10")),/misses/);
+  assert.equal(toCanonical(parse(contact)),toCanonical(parse(contact.replace("100,0","+0100.00,-0"))));
+  assert.equal(toCanonical(parse(contact.replace("offset:100,0",""))),toCanonical(parse(contact.replace("100,0","0,0"))));
+});
+
+test("D61 axis contacts require a single crossing on both members",()=>{
+  const cross=girder+`beam /cross level:L1 from:X2,Y1 to:X2,Y3 w:200 d:350 top:0
+attach clip Clip on:/girder at:/cross`;
+  const locate=(s:string)=>derive(parse(s)).joints![0]!;
+  assert.deepEqual(locate(cross).origin,{x:1500,y:1200});
+  assert.deepEqual(locate(cross.replace("from:X2,Y1","from:X2+500,Y1")).origin,{x:1800,y:1200});
+  assert.throws(()=>locate(cross.replace("X2,Y1 to:X2,Y3","X1,Y2 to:X3,Y2")),/no unique axis/);
+  assert.throws(()=>locate(cross.replace("from:X2,Y1","from:X2,Y2+200")),/no contact/);
+  assert.throws(()=>locate(cross+" edge:N"),/edge requires/);
+  for(const extra of [" to:X2,Y2"," count:2"," offset:0"," offset:NaN,0"])
+    assert.throws(()=>parse(cross+extra),/one station|Expected offset/);
+  assert.throws(()=>parse(cross.replace("at:/cross","at:/girder")),/second element/);
+});
+
+test("D62 the grid pair follows the selected finish and retains its own reference",()=>{
+  const src=room+`detail Rail joint
+  bind floor 160
+  section part p metal -5,0 5,0 5,5 -5,5
+attach bar Rail on:/L1/r at:X1+400,Y1+800`;
+  const m=parse(src);
+  const j=derive(m).joints![0]!;
+  assert.deepEqual([j.datum,j.values.floor],[160,0]);
+  const explicit=parse(src+",L1");
+  assert.equal(derive(explicit).joints![0]!.datum,0);
+  const from="X1+400,Y1+800",to=from+",L1";
+  for(const [a,b,start,end] of [[m,explicit,from,to],[explicit,m,to,from]] as const){
+    assert.equal(JSON.parse(toCanonical(a)).placements.bar.at,start);
+    assert.deepEqual(semanticDiff(a,b).members!.placements!.changed,[{path:"bar",fields:[{field:"at",from:JSON.stringify(start),to:JSON.stringify(end)}]}]);
+  }
+  assert.throws(()=>parse(src.replace("on:/L1/r ","")),/require on/);
+  assert.throws(()=>parse(src+" edge:N"),/edge requires/);
+  assert.throws(()=>parse(src+" offset:10,0"),/offset requires/);
+  assert.throws(()=>parse(src.replace("on:/L1/r at:X1+400,Y1+800","at:/L1/r")),/require on/);
 });

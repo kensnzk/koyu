@@ -25,8 +25,8 @@ export const ROW_FIELDS = {
   "bind ceiling": { height: "point-y" },
   "detail.use": { at: "point", angle: "degrees", mirror: ["x","y"] },
   attach: {
-    at: "host-xyz|grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
-    to: "host-xy|grid-point", count: { integer: true, min: 2, max: 10000 },
+    at: "host-xyz|grid-point|contact-reference|grid-point-height|path-fraction-height|area-fraction-height", on: "reference", face: "reference", area: "reference",
+    edge: directions, offset: "local-xy", to: "host-xy|grid-point", count: { integer: true, min: 2, max: 10000 },
     angle: "degrees", span: "positive", scope: projections,
   },
   "boundary.attach": {
@@ -109,6 +109,16 @@ export function readFields<R extends Row>(
 export function hostPoint(at:string, dimensions=3) {
   const parts=at.split(",");
   return parts.length===dimensions && parts.every(n=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(n) && Number.isFinite(+n));
+}
+
+// The parser and both placement passes must agree about the source of
+// the level. An area station starts with a number, a grid pair with a line.
+export function attachmentBasis(at:string) {
+  const coords=at.split(",");
+  if(coords.length===1) return "contact";
+  if(coords.length===2) return hostPoint(coords[0]!,1)?"perimeter":"grid";
+  if(hostPoint(at)) return "host";
+  return at.startsWith("/")?"path":"level";
 }
 
 export function readAttachment<R extends "attach" | "boundary.attach" | "stair.attach">(

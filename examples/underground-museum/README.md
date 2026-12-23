@@ -721,40 +721,45 @@ koyu sheet examples/underground-museum/connections-drawings.muro --check
 koyu sheet examples/underground-museum/connections-drawings.muro --pdf connections.pdf
 ```
 
-| Sheet | Placement | Section grid | Plan view |
-| --- | --- | --- | --- |
-| A-601 | `light` · Rooflight curb and glass edge | `Y8-3000` | B1 roof |
-| A-602 | `rim` · Court opening - Roof edge | `X6` | B1 roof |
-| A-603 | `gravel` · Court paving - Gravel stop | `Y5+7200` | B3 plan |
-| A-604 | `lobby` · Entry - Suspended ceiling step | `X1+2200` | B1 ceiling |
-| A-605 | `fold` · Print gallery - Inclined ceiling | `Y3+4950` | B1 ceiling |
-| A-606 | `ramp` · Ramp - Movement joint | `Y3+5850` | B3 plan |
-| A-607 | `walk` · Upper walk - Edge of void | `X6` | B2 plan |
-| A-608 | `support` · North girder - Column connection | `X6` | B2 plan |
-| A-609 | `raft` · Mat foundation - Waterproofing | `X6` | B3 plan |
-| A-610 | `link` · Link - Junction of the two grids | `Y5+1800` | B1 plan |
-| A-611 | `reading` · Library - Raised reading floor | `X2+4200` | B1 plan |
-| A-612 | `base` · Column base - Stone lining | `X6` | B3 plan |
-| A-613 | `desk` · Reception - Fixed counter | `X2+3500` | B1 plan |
-| A-614 | `slot` · West approach - Drainage slot | `Y5+7200` | B1 plan |
-| A-615 | `stairlight` · Main stair rooflight | `Y5+7200` | B1 roof |
-| A-616 | `pit` · Sculpture hall recessed mat | `A3` | B2 plan |
+| Sheet | Placement | Section grid | Plan view | Placement basis |
+| --- | --- | --- | --- | --- |
+| A-601 | `light` · Rooflight curb and glass edge | `Y8-3000` | B1 roof | Contact · West edge of the rooflight band, 150 mm along the joint |
+| A-602 | `rim` · Court opening - Roof edge | `X6` | B1 roof | Element · Midpoint of the court curve, 25 mm left of the tangent |
+| A-603 | `gravel` · Court paving - Gravel stop | `Y5+7200` | B3 plan | Contact · West edge of the gravel bed shared with the court |
+| A-604 | `lobby` · Entry - Suspended ceiling step | `X1+2200` | B1 ceiling | Element · Lowered ceiling region inside the entrance |
+| A-605 | `fold` · Print gallery - Inclined ceiling | `Y3+4950` | B1 ceiling | Element · Inclined ceiling of the print gallery |
+| A-606 | `ramp` · Ramp - Movement joint | `Y3+5850` | B3 plan | Element · Ramp surface at the joint |
+| A-607 | `walk` · Upper walk - Edge of void | `X6` | B2 plan | Element · Midpoint of the walk curve, 178 mm left of the tangent |
+| A-608 | `support` · North girder - Column connection | `X6` | B2 plan | Contact · Column centre plus 800 mm along the north girder |
+| A-609 | `raft` · Mat foundation - Waterproofing | `X6` | B3 plan | Grid · Fixed cut at X6 and Y7+1800 through the main mat |
+| A-610 | `link` · Link - Junction of the two grids | `Y5+1800` | B1 plan | Contact · Shared floor edge at the rotated wing |
+| A-611 | `reading` · Library - Raised reading floor | `X2+4200` | B1 plan | Element · Edge of the raised reading area |
+| A-612 | `base` · Column base - Stone lining | `X6` | B3 plan | Element · Column centre and width axis |
+| A-613 | `desk` · Reception - Fixed counter | `X2+3500` | B1 plan | Element · Centre and rotation of the fixed counter |
+| A-614 | `slot` · West approach - Drainage slot | `Y5+7200` | B1 plan | Grid · Two grid points on the west approach |
+| A-615 | `stairlight` · Main stair rooflight | `Y5+7200` | B1 roof | Contact · West edge shared by the roof and stair glazing |
+| A-616 | `pit` · Sculpture hall recessed mat | `A3` | B2 plan | Element · First edge of the rotated mat |
 
-The placements in this set use [host coordinates](../../docs/reference/muro/detail.md#host-coordinates).
-For example, the girder connection is 11600 mm from the start of the
-beam. Its section runs along the beam. The two foundation sections use
-the same profile. The pit takes its direction from the mat without
-repeating the angle of the wing.
+The [placement basis](../../docs/reference/muro/detail.md#host-coordinates)
+controls which edits move each profile. The beam starts at Y7, but the
+bearing follows the column at Y8. Moving the beam start along the axis
+does not change the distance from the column. The link follows the line
+where the two floors meet. Its angle comes from the shared edge.
+
+The two foundation details reuse the same section. The main mat uses a
+fixed grid position. The pit follows its own rotated outline.
 
 ```muro
-attach support Bearing on:/north/baseAxis at:11600,0,0 angle:270 span:800
+attach support Bearing on:/north/baseAxis at:B3/X6/Y8 offset:800,0 angle:270 span:800
+attach link LinkJoint on:/B1/link at:/B1/bridge span:1600
+attach raft Raft on:/main/east at:X6,Y7+1800 span:900
 attach pit Raft on:/wing/pit at:6000,2300,0 span:900
 ```
 
 For the reception counter, `area:Reception` supplies the footprint.
 The profile supplies the heights. The column base uses the depth of
 the column at X6/Y8. The reading floor selects the raised surface
-explicitly. The slot takes its length and axis from two points relative to the approach.
+explicitly. The slot takes its length and axis from two grid points on the approach.
 The span controls which building cuts include a profile. A plan line
 describes a separate seam or outline. The inserts do not add solids.
 

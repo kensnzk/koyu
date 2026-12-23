@@ -67,3 +67,7 @@ with the dictionary.
 | D56 | Shifting a named area and raising its ceiling moves a profile from (600,500,2390) to (800,500,2490). | reference/muro/detail.md | grid-placement | - |
 | D57 | An explicitly attached part follows a rotated desk to (2150,1700). The component alone creates no joint. | reference/muro/detail.md | grid-placement | - |
 | D58 | The same offset from a turned pad centre and a strip start gives (950,1200,-600) and (3950,200,-300). | reference/muro/detail.md | grid-placement | - |
+| D59 | Shortening a beam moves its end-relative detail by 200 mm. A grid station and the column contact stay at x=1500. | reference/muro/detail.md | grid-placement | - |
+| D60 | The west edge of the inner floor gives (1000,1900). Moving 20 mm right before turning gives (980,1900). | reference/muro/detail.md | grid-placement | - |
+| D61 | The axis intersection moves from x=1500 to x=1800. Parallel axes and a crossing outside either member fail. | reference/muro/detail.md | grid-placement | - |
+| D62 | A grid pair takes its floor height of 160 mm from the host. Adding L1 sets the datum to zero and changes the written reference. | reference/muro/detail.md | grid-placement | - |

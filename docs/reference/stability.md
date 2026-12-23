@@ -39,7 +39,10 @@ version before interpreting its records.
 
 An unindented [attachment](muro/detail.md#host-coordinates) requires
 muro 2.1.0. Canonical format 2.0 includes the optional `placements` map.
-Numeric triples follow the receiving element. An explicit grid reference stays fixed to the grid.
+Numeric triples follow the receiving element. A grid pair fixes plan
+coordinates with a sampled host height. A third level fixes the datum.
+An element reference locates a contact. The written references, side
+and displacement survive composition. Only Form holds resolved stations.
 Differences use `members.placements` keyed by label. Earlier sources
 omit the field and retain their existing placement semantics.
 
