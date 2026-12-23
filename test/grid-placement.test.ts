@@ -376,3 +376,84 @@ attach bar Rail on:/L1/r at:X1+400,Y1+800`;
   assert.throws(()=>parse(src+" offset:10,0"),/offset requires/);
   assert.throws(()=>parse(src.replace("on:/L1/r at:X1+400,Y1+800","at:/L1/r")),/require on/);
 });
+
+const museumSet="examples/underground-museum/connections-drawings.muro";
+
+test("D64 another basis at each museum connection locates the same building detail",()=>{
+  // Each alternative changes the reference while holding the intended
+  // station fixed. A grid pair samples height from the receiving element.
+  const alternatives:Record<string,string>={
+    light:"X4+1500,Y8-3000 angle:270",rim:"24500,3150.044,0",
+    gravel:"11400,12000,0 angle:270",lobby:"X1+2200,Y5+1501",
+    fold:"X4+5100,Y3+4950 angle:270",ramp:"X6-300,Y3+5850 angle:270",
+    walk:"24000,3160.3375,0",support:"11600,0,0 angle:270",
+    raft:"-8400,21300,0",link:"A1,Y5+1800 angle:293",
+    reading:"X2+4200,Y8+1",base:"X6,Y8-400",desk:"X2+3500,Y5+7380",
+    slot:"32800,6900,0 to:32800,4500",stairlight:"18380,36500,0 angle:270",pit:"A3,B2+5000 angle:23",
+  };
+  const alt=loadDrawingSet(museumSet,file=>file.endsWith("/connections.muro")
+    ? readFileSync(file,"utf8").replace(/^attach (\w+) (.*) at:[^\n]*?(?= span:|$)/gm,
+      (_,id:string,host:string)=>"attach "+id+" "+host+" at:"+alternatives[id])
+    : undefined);
+  const baseSet=loadDrawingSet(museumSet);
+  const ids=Object.keys(alternatives).sort();
+  assert.deepEqual(semanticDiff(baseSet.model,alt.model).members!.placements!.changed.map(p=>p.path).sort(),ids);
+  const original=derive(baseSet.model), other=derive(alt.model);
+  for(const id of ids){
+    const find=(f:typeof original)=>f.joints!.find(j=>j.ref==="#"+id)!;
+    const a=find(original),b=find(other);
+    assert.deepEqual(b.hosts,a.hosts,id);
+    assert.equal(b.span,a.span,id);
+    assert.ok(Math.hypot(a.origin.x-b.origin.x,a.origin.y-b.origin.y)<1e-6,id);
+    assert.ok(Math.hypot(a.tangent.x-b.tangent.x,a.tangent.y-b.tangent.y)<1e-9,id);
+    // An explicit level and a sampled host can have different local zeros.
+    const vertices=(j:typeof a)=>j.shapes.flatMap(s=>"segments" in s
+      ? [s.start,...s.segments.map(t=>t.end)].map(p=>[s.view,s.id,p.x,p.y+(s.view==="section"?j.datum:0)])
+      : []);
+    assert.deepEqual(vertices(b),vertices(a),id);
+  }
+});
+
+test("D65 one museum revision moves the selected surfaces and preserves unrelated stations",()=>{
+  const edit=(file:string)=>{
+    if(file.endsWith("/main.muro"))return readFileSync(file,"utf8").replace("angle:23","angle:24");
+    if(file.endsWith("/structure.muro"))return readFileSync(file,"utf8")
+      .replace("from:X6,Y7 to:X6,Y9 w:900 d:1620 top:-80","from:X6,Y7+200 to:X6,Y9 w:900 d:1620 top:-180")
+      .replace("/main/east level:B3 type:mat top:-550 t:1100","/main/east level:B3 type:mat top:-550 t:1200");
+    if(file.endsWith("/west.muro"))return readFileSync(file,"utf8")
+      .replace("X2+2100..X2+4900","X2+2200..X2+5000")
+      .replace("X1+1000..X1+3900","X1+1100..X1+4000")
+      .replace("ceiling-z:B1+4050","ceiling-z:B1+4150")
+      .replace("floor-z:B1+150","floor-z:B1+200");
+    if(file.endsWith("/south.muro"))return readFileSync(file,"utf8").replace("X6-3600,B1+4900","X6-3600,B1+4700");
+    if(file.endsWith("/roofs.muro"))return readFileSync(file,"utf8")
+      .replaceAll("X4+1500,Y8-","X4+1600,Y8-")
+      .replace("3817.392 17511.564,3817.392","3857.392 17511.564,3857.392");
+  };
+  const set=loadDrawingSet(museumSet,edit),f=derive(set.model);
+  const joint=(id:string)=>f.joints!.find(j=>j.ref==="#"+id)!;
+  const check=(id:string,x:number,y:number,z:number)=>{
+    const j=joint(id);
+    assert.ok(Math.hypot(j.origin.x-x,j.origin.y-y,j.datum-z)<1e-5,id);
+  };
+  check("support",24000,36800,-13800);
+  check("raft",24000,27000,-19750);
+  check("base",24000,35600,-18000);
+  check("lobby",-22900,1501,-1850);
+  check("desk",-13200,7380,-6000);
+  check("reading",-12600,36001,-5800);
+  check("fold",5100,-13500,-6000+4200+(4700-4200)/4);
+  check("ramp",23700,-12600,-16500);
+  check("light",1600,33000,0);
+  check("stairlight",-7100,7200,0);
+  // At t=1/2 each control point of the symmetric cubic has weight 3/8.
+  check("rim",24000,17000.044+40*3/4,-6000);
+  const r=24*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
+  check("link",80400-12600*Math.tan(r),1800,-6000);
+  check("pit",80400+20400*c-5000*s,-10800+20400*s+5000*c,-13890);
+  assert.ok(Math.hypot(joint("link").tangent.x-s,joint("link").tangent.y+c)<1e-9);
+  const cut=sectionForm(f,{axis:"X",at:24000,look:"W"});
+  const clip=(id:string)=>cut.replacements!.find(q=>q.ref==="#"+id)!.clip;
+  assert.deepEqual(clip("support"),{left:36400,right:37200,bottom:-13800,top:-13550});
+  assert.deepEqual(clip("raft"),{left:26520,right:27480,bottom:-19750,top:-19560});
+});
