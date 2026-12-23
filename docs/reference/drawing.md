@@ -192,6 +192,9 @@ do not. A visible host includes the edge of a hole. A selected connection
 supplies plan paths on that surface. Elevation paths are clipped to the
 visible host face. An interior view uses the station on its boundary.
 A stair plan can include plan paths at the selected stair.
+Ceiling and roof plans, interior views and stair plans include the full
+visible connection paths in the drawing bounds before an explicit crop.
+Hidden connections do not enlarge the drawing.
 
 `details:all` (default) includes eligible local replacements or opening
 fronts. `details:none` retains ordinary cuts or opening outlines.

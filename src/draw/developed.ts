@@ -106,16 +106,19 @@ export function interior(m:Model,f:Form,target:string,face:string|undefined,scal
       end=Math.max(end,b);
     }
     if(side.len-end>.01) throw Error("Incomplete wall "+side.b.ref);
-    return {...side,rings,station};
+    const marks=(f.joints??[]).flatMap(d=>{
+      if(d.boundaryRef!==side.b.ref || d.room!==target || !showJoint(d)) return [];
+      return jointMarks(d,"elevation",p=>({x:station(d.station+p.x),y:p.y+d.datum}))
+        .map(mark=>({...mark,ref:d.ref}));
+    });
+    return {...side,rings,station,marks};
   });
-  const g=plot(strips.flatMap(s=>s.rings.flat()),scale,lang,t("INTERIOR")+"   "+displayName(source),80);
-  for(const {rings,station,b,side,spec,openings,len} of strips) {
+  const points=strips.flatMap(s=>[...s.rings,...s.marks.map(m=>m.points)]).flat();
+  const g=plot(points,scale,lang,t("INTERIOR")+"   "+displayName(source),80);
+  for(const {rings,station,b,side,spec,openings,len,marks} of strips) {
     g.shape("wall",b.ref,rings,"#f5f7f7",`data-length="${len}" stroke-width="1.5"`);
-    for(const d of f.joints??[]) {
-      if(!showJoint(d) || d.boundaryRef!==b.ref || d.room!==target) continue;
-      for(const mark of jointMarks(d,"elevation",p=>({x:station(d.station+p.x),y:p.y+d.datum})))
-        g.shape("joint",d.ref,[mark.points],"none",'stroke-width=".85"',mark.kind==="part");
-    }
+    for(const mark of marks)
+      g.shape("joint",mark.ref,[mark.points],"none",'stroke-width=".85"',mark.kind==="part");
     const lo=rings.flat().reduce((z,p)=>Math.min(z,p.y),Infinity);
     const finish=spec?.["finish.wall"]??source.attrs["finish.wall"]??spec?.spec;
     g.label({x:station(len/2),y:lo},[t(side??"WALL")+"   "+r2(len)+" mm",...finish?[String(finish)]:[]],10,0,32);

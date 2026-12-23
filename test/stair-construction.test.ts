@@ -109,9 +109,15 @@ space /L1`).replace("width:1200","width:1=900,4=1500,10=1200")
   assert.ok(grip.kind==="part");
   assert.deepEqual([grip.start,...grip.segments.map(q=>q.end)],[{x:18,y:-4},{x:52,y:-4},{x:52,y:0},{x:18,y:0}]);
   const opts=new Map([["view","cross"],["flight","G"],["step","1"]]);
-  assert.match(stairDetail(f,"/L1/s",.04,"en",opts).svg,/data-of="stair-cut" data-ref="stair"/);
+  const adjacent="/L1/s#finish.F.4";
+  let refs:string[]|undefined;
+  const cross=stairDetail(f,"/L1/s",.04,"en",opts,undefined,section=>{
+    refs=(section.replacements??[]).map(r=>r.ref);
+  });
+  assert.match(cross.svg,/data-of="stair-cut" data-ref="stair"/);
+  assert.ok(refs && !refs.includes(adjacent));
   const section=sectionForm(f,{axis:"X",at:1200,look:"W"});
-  assert.ok(section.replacements?.some(r=>r.ref==="/L1/s#finish.F.4"));
+  assert.ok(section.replacements?.some(r=>r.ref===adjacent));
 });
 
 test("a semicircular winder uses walking-line arc length, varying normals and a curved plan arrow",()=>{

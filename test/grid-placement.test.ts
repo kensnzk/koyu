@@ -480,3 +480,55 @@ test("D48 room offsets and directions follow the declared frame, even when both 
   assert.throws(()=>derive(parse(mixed)),/one grid frame/);
   assert.deepEqual(locate(mixed.replace("500,500,0","X1+500,Y1+500,L1")),[[500,500,1,0]]);
 });
+
+function checkMarkBounds(sheet:ReturnType<typeof horizontal>, expected:number) {
+  const paths=[...sheet.svg.matchAll(/<path data-of="(?:stair-)?joint" [^>]*? d="([^"]+)"/g)];
+  assert.equal(paths.length,expected);
+  for(const [,d] of paths){
+    const points=[...d!.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)];
+    assert.ok(points.length>=2);
+    for(const [,x,y] of points)
+      assert.ok(+x!>0 && +x!<sheet.width && +y!>0 && +y!<sheet.height,
+        `Joint point (${x},${y}) outside ${sheet.width} by ${sheet.height}`);
+  }
+}
+
+for(const face of ["ceiling","roof"]) test("D48 "+face+" fits visible joint paths in the viewport",()=>{
+  const roof=face==="roof";
+  const m=parse(room+(roof?"roof /cover level:L1 type:flat\n  outline X1,Y1 X2,Y1 X2,Y2 X1,Y2\n":"")+
+    "detail Tee joint\n  plan line mark metal 0,0 1000,0\n"+
+    "attach trim Tee on:"+(roof?"/cover":"/L1/r face:ceiling")+" at:3900,700,0");
+  const f=derive(m);
+  const sheet=(visible:boolean)=>horizontal(m,f,face,"L1",.2,"en",()=>visible);
+  const on=sheet(true),off=sheet(false);
+  checkMarkBounds(on,1);
+  checkMarkBounds(off,0);
+  assert.equal(on.width-off.width,900*.2);
+  assert.deepEqual(on.modelToSheet!.slice(0,4),[.2,0,0,-.2]);
+});
+
+test("D53 developed wall bounds include the visible elevation marks",()=>{
+  const m=parse(room+"detail Trim joint\n  elevation line mark metal 0,300 0,3900\n"+
+    "space /out outside:1\nboundary /L1/r /out edge:S t:200\n  attach rail Trim at:0.5 span:800");
+  const f=derive(m);
+  const sheet=(show:boolean)=>interior(m,f,"/L1/r","S",.2,"en",()=>false,()=>show);
+  checkMarkBounds(sheet(true),1);
+  checkMarkBounds(sheet(false),0);
+  assert.ok(sheet(true).height>sheet(false).height);
+});
+
+for(const [kind,count] of [["path",18],["spiral",24]] as const)
+  test("D53 "+kind+" stair plans include the translated tread marks in their bounds",()=>{
+    const src=readFileSync("conformance/cases/stair-"+kind+"/main.muro","utf8")
+      .replace("muro 2.0.0","muro 2.1.0\ndetail Band joint\n  plan line strip metal -4000,0 4000,0")
+      .replace("clearance:2100","clearance:2100\n  attach band Band at:step");
+    const f=derive(parse(src));
+    for(const compact of [false,true]){
+      const opts=new Map<string,string>();
+      if(!compact) opts.set("view","plan");
+      const sheet=()=>stairView(f,f.runs[0]!,.1,"en",opts);
+      checkMarkBounds(sheet(),count);
+      opts.set("details","none");
+      checkMarkBounds(sheet(),0);
+    }
+  });
