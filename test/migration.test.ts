@@ -44,7 +44,7 @@ test("a late type change, explicit exception and invalid head remain visible dur
 
 import { migration } from "../src/migrate.js";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join,resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { parseFile } from "../src/parse-file.js";
@@ -84,6 +84,27 @@ drawing C P "Schedule"
   assert.equal(apply.status,0,apply.stderr);
   assert.equal(readFileSync(file,"utf8"),src.replace("1.9","2.0.0").replace("sill:700","legacy.sill:700").replace("sill:40","legacy.sill:40"));
   assert.deepEqual(derive(parseFile(file)).openings.map(o=>[o.z0,o.z1]),[[150,2050],[750,2150],[750,2150]]);
+});
+
+test("a rejected patch and a comparison without movement preserve entry and layer bytes", t => {
+  const root = mkdtempSync(join(tmpdir(),"koyu-migrate-read-"));
+  t.after(() => rmSync(root,{recursive:true,force:true}));
+  const files = ["main.muro","late"].map(f => join(root,f));
+  const bytes = () => files.map(f => readFileSync(f));
+  writeFileSync(files[0]!,entry.split("boundary /L1/a /out edge:N")[0]!.replaceAll("\n","\r\n")+"import late\r\n");
+  for (const reject of [true,false]) {
+    writeFileSync(files[1]!,reject ? "over asset W w:1800 sill:1700\r\n" : "# No change\r\n");
+    const original = bytes();
+    const result = spawnSync(process.execPath,["--import",resolve("node_modules/tsx/dist/loader.mjs"),
+      resolve("src/cli.ts"),"migrate","main.muro","--keep-positions",reject ? "--patch" : "--json"],
+      {cwd:root,encoding:"utf8"});
+    assert.deepEqual(bytes(),original);
+    assert.equal(result.status,reject ? 1 : 0,result.stderr);
+    if (reject) {
+      assert.equal(result.stdout,"");
+      assert.match(result.stderr,/changed placements/);
+    } else assert.equal(JSON.parse(result.stdout)[0].changed,0);
+  }
 });
 
 test("preservation detects a late asset width, layer patches and legacy key conflicts",()=>{

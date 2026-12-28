@@ -7,7 +7,7 @@ mode: reference
 
 Runs the judgements that belong to architecture — daylight, reachability, envelope continuity, stair proportions, the site numbers. **It says, under a different name and a different type, what `koyu check` does not guarantee.**
 
-## Arguments
+## koyu validate arguments {#arguments}
 
 ```text
 koyu validate <entry.muro> --profile <id> --as-of <YYYY-MM-DD> [--json]
@@ -17,7 +17,7 @@ Takes one entry path. **The profile and the date are required.** Neither is infe
 
 koyu ships one profile, `koyu.profile.schematic-screen`. It is design lint, not code compliance — see [the validation reference](../validate/index.md).
 
-## Flags
+## koyu validate flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -25,9 +25,9 @@ koyu ships one profile, `koyu.profile.schematic-screen`. It is design lint, not 
 | `--as-of <YYYY-MM-DD>` | **Required.** The effective date the judgement is made against |
 | `--json` | Writes the whole `AssessmentReport` to stdout as JSON |
 
-## Output
+## koyu validate output {#output}
 
-When nothing is caught, one line comes out.
+When no finding is reported, read the accounting line before accepting the result.
 
 ```sh
 npx tsx src/cli.ts validate examples/house/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -35,6 +35,7 @@ npx tsx src/cli.ts validate examples/house/main.muro --profile koyu.profile.sche
 
 ```text
 ✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
+  koyu.profile.schematic-screen@1 — 8 evaluated / 9 not applicable / 0 indeterminate / 0 error
 ```
 
 The second line is the accounting. **A rule that never applied and a rule that could not run are not passes**, so they are counted separately rather than folded into the silence.
@@ -46,79 +47,127 @@ npx tsx src/cli.ts validate sealed.muro --profile koyu.profile.schematic-screen 
 ```
 
 ```text
-✖ [koyu.schematic.daylight.ratio] <absolute path>/sealed.muro:line 6: Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)
-✖ [koyu.schematic.access.unreachable] <absolute path>/sealed.muro:line 6: Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)
-✖ [koyu.schematic.access.unreachable] <absolute path>/sealed.muro:line 7: Cannot reach the exterior: /L1/b (no passable boundary leads out — write a door)
+✖ [koyu.schematic.daylight.ratio] <absolute path>/sealed.muro:line 7: Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)
+✖ [koyu.schematic.access.unreachable] <absolute path>/sealed.muro:line 7: Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)
+✖ [koyu.schematic.access.unreachable] <absolute path>/sealed.muro:line 8: Cannot reach the exterior: /L1/b (no passable boundary leads out — write a door)
 Validation — 3 violations / 0 cautions
+  koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-That `sealed.muro` is a file [`koyu check`](check.md) returns green for. The two commands look at different things.
+The [sealed.muro input](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) is a file [`koyu check`](check.md) returns green for. The two commands look at different things.
 
 Inside the square brackets is the rule name; what follows, `<resolved absolute path>:line <n>:`, is the provenance. Findings without a position carry no prefix.
 
 ## The shape of --json
 
-`--json` writes the whole `AssessmentReport`, not a bare list. The report names the profile and every rule set it applied, keeps one entry per rule with its state, and projects the failures into `findings`.
+`--json` writes the whole `AssessmentReport`, not a bare list. This excerpt uses `caution.muro` below and the same profile and date. The ellipses replace the analysis records, rules and evidence. The report names the profile and every rule set it applied, keeps one entry per rule with its state, and projects the failures into `findings`.
 
 ```json
 {
- "schema": "koyu-assessment",
- "profile": { "id": "koyu.profile.schematic-screen", "revision": "1" },
- "ruleSets": [ { "id": "koyu.ruleset.schematic-screen", "revision": "1" } ],
- "model": { "languageVersion": "koyu 1.1", "state": "consistent", "diagnostics": [] },
- "context": { "schema": "koyu-context/1", "asOf": "2026-08-03", "values": {} },
- "analyses": [ "…" ],
- "rules": [ "…" ],
+ "analyses": [
+  "…"
+ ],
+ "context": {
+  "asOf": "2026-08-03",
+  "schema": "koyu-context/1",
+  "values": {}
+ },
  "findings": [
   {
-   "rule": { "id": "koyu.schematic.daylight.unknown", "revision": "1" },
-   "ruleSet": { "id": "koyu.ruleset.schematic-screen", "revision": "1" },
    "level": "caution",
    "outcome": {
+    "evidence": [
+     "…"
+    ],
     "id": "/L1/a",
-    "status": "fail",
-    "subjects": [ { "kind": "space", "ref": "/L1/a" } ],
     "message": "Window area is not fully counted: /L1/a has a window without h: (write h: on it)",
-    "evidence": [ "…" ]
+    "status": "fail",
+    "subjects": [
+     {
+      "kind": "space",
+      "ref": "/L1/a"
+     }
+    ]
+   },
+   "rule": {
+    "id": "koyu.schematic.daylight.unknown",
+    "revision": "1"
+   },
+   "ruleSet": {
+    "id": "koyu.ruleset.schematic-screen",
+    "revision": "1"
    }
   }
  ],
+ "model": {
+  "diagnostics": [],
+  "languageVersion": "1.5",
+  "state": "consistent"
+ },
+ "profile": {
+  "id": "koyu.profile.schematic-screen",
+  "revision": "1"
+ },
+ "ruleSets": [
+  {
+   "id": "koyu.ruleset.schematic-screen",
+   "revision": "1"
+  }
+ ],
+ "rules": [
+  "…"
+ ],
+ "schema": "koyu-assessment",
  "summary": {
-  "state": "complete",
-  "rules": { "evaluated": 5, "notApplicable": 10, "indeterminate": 0, "error": 0 },
-  "outcomes": { "pass": 3, "fail": 1, "indeterminate": 0 }
+  "outcomes": {
+   "fail": 1,
+   "indeterminate": 0,
+   "pass": 4
+  },
+  "rules": {
+   "error": 0,
+   "evaluated": 5,
+   "indeterminate": 0,
+   "notApplicable": 12
+  },
+  "state": "complete"
  }
 }
 ```
 
-Every outcome carries the evidence it rests on, and that evidence names the analysis that produced it and the source line it came from — so a verdict can always be walked back to the declaration that caused it.
+Read `rules[].state` before counting individual outcomes. A rule with
+no relevant subjects is `not-applicable`. An evaluated rule can have
+several outcomes. A failed outcome produces a finding with the rule's
+level. A caution alone permits exit 0. A violation causes exit 1.
+
+For example, the [spatial entry](../../howto/try-spatial-model.md) has
+a consistent model but no architectural evaluation. The same command
+returns exit 1, even with no findings.
+
+```sh
+koyu validate examples/spatial/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+```
+
+```text
+Spatial model — architectural assessment is not evaluated
+  koyu.profile.schematic-screen@1 — 0 evaluated / 0 not applicable / 17 indeterminate / 0 error
+  Incomplete — something could not be judged, which is not the same as passing
+```
+
+Use the finding's `outcome.evidence` to identify inputs and their
+sources. Check `summary.state` and `model.state` as well as `findings`.
+A complete assessment with no applicable subjects gives no evidence
+about those absent subjects.
 
 **`level` is an invariant property of the rule.** The same rule is never a violation one time and a caution another.
 
 ## The rules
 
-| Rule | Level | What it says |
-|---|---|---|
-| `koyu.schematic.daylight.ratio` | violation | Effective window area is below one seventh of the floor |
-| `koyu.schematic.daylight.unknown` | caution | A window has no `h`, so the window area was not fully counted |
-| `koyu.schematic.stair.proportion` | caution | The derived steps are cramped (tread under 240mm, or 2R+T outside 550–700) |
-| `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` | caution | The derived slope is steeper than declared, or outside normal use |
-| `koyu.schematic.run.disconnected` | caution | A vertical run exists in form, but no vertical boundary joins the two levels |
-| `koyu.schematic.access.unreachable` | violation | A room with a region cannot reach the exterior |
-| `koyu.schematic.access.voidonly` | violation | The only doors open onto a void, where there is no floor |
-| `koyu.schematic.access.throughtenant` | caution | Escape from a stair core passes through a leased tenancy |
-| `koyu.schematic.access.parking` | violation | A car cannot get out of the parking |
-| `koyu.schematic.access.backofhouse` | caution | A vertical run is unreachable from the public corridor without crossing back-of-house |
-| `koyu.schematic.column.blocksdoor` | violation | A derived column overlaps a derived door |
-| `koyu.schematic.site.escape` | violation | The building leaves the site polygon |
-| `koyu.schematic.site.area` | caution | The declared and derived site areas disagree |
-| `koyu.schematic.site.frontage` | violation | Road frontage is under 2m |
-
-A rule id is `koyu.schematic.` plus a chapter (`envelope` / `daylight` / `stair` / `ramp` / `escalator` / `run` / `access` / `column` / `site`) and a name inside it. The chapter is a subject, not a jurisdiction, and the namespace is there so nobody reads a design-lint result as a statement about the law.
+See [validation rules](../validate/index.md) for the current rule identifiers, levels, conditions and examples, including [sliding leaf storage](../validate/openings.md).
 
 Findings come out in rule-set declaration order, and within a rule in scan order.
 
-## Exit codes
+## koyu validate exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -141,7 +190,7 @@ validate needs an explicit profile: --profile <id>
 
 A file that could not be read exits 1, with a single `✖` on stderr. `--json` does not produce valid JSON on that path — the `SYN01` trick that `check --json` uses does not exist in `validate`.
 
-Here is the cautions-only exit code for real.
+Save this example as `caution.muro`. The east window has no height on the placement, type or detail. The profile reports one caution and the command exits 0.
 
 ```muro-caution
 muro 1.5
@@ -163,6 +212,7 @@ npx tsx src/cli.ts validate caution.muro --profile koyu.profile.schematic-screen
 ```text
 ⚠ [koyu.schematic.daylight.unknown] <absolute path>/caution.muro:line 5: Window area is not fully counted: /L1/a has a window without h: (write h: on it)
 Validation — 0 violations / 1 caution
+  koyu.profile.schematic-screen@1 — 5 evaluated / 12 not applicable / 0 indeterminate / 0 error
 ```
 
 The exit code is 0. **To fail CI on cautions too, read `--json` and count them yourself.** There is no `validate` equivalent of `check --strict`.

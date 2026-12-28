@@ -5,6 +5,8 @@ mode: explanation
 
 # twin — a twin-tower redevelopment
 
+The excerpts omit the grids, levels and imported layers. Use the [complete building entry](../../examples/twin/main.muro) to reproduce the example.
+
 `examples/twin/`. 1,220 lines / 11 files / 1,808 spaces / 5,973 boundaries / 141,448.56 m² of interior floor area / 6,534.08 m² semi-outdoor. Two basement levels and thirty-four above; thirty-nine levels declared. **One building that splits into two towers while sharing its levels** — the largest example in this notation.
 
 ![twin L1](../img/twin-L1.svg)

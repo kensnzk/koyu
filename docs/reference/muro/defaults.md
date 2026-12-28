@@ -82,7 +82,7 @@ boundary /L1/a /out
 
 ## boundary
 
-**The default between touching spaces is a wall.**
+In building mode a shared edge on one level defaults to a wall. [Spatial mode](mode.md#unwritten-boundaries) keeps unwritten contacts unresolved. The table describes building mode.
 
 | Written nothing | What happens |
 |---|---|

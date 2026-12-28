@@ -5,6 +5,8 @@ mode: howto
 
 # Survive a rename (uid and name)
 
+The fragments omit part of the input. See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
+
 Paths change. Rename, restructure, split or merge, and every sensor, BMS point or register keyed on the old path is orphaned. **Add identity only where a reference has to outlive the path.**
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
@@ -81,7 +83,7 @@ An attribute value shaped like a number becomes a number, and the token you type
 The same thing is on the public API (`newUids` on the [TypeScript API](../reference/api/index.md)).
 
 ```ts
-import { newUids } from "@kensnzk/koyu";
+import { newUids } from "@kensnzk/koyu/model";
 import { parseFile } from "@kensnzk/koyu/node";
 
 const model = parseFile("main.muro");

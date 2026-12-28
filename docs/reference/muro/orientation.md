@@ -5,6 +5,8 @@ mode: reference
 
 # Orientation and the a side
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-orientation-example/main.muro) for the declarations referenced by the orientation examples.
+
 **`N`, `E`, `S` and `W` are words about axes.**
 
 | Word | Axis | Direction when +Y is north |
@@ -14,9 +16,9 @@ mode: reference
 | `E` | +X | east |
 | `W` | −X | west |
 
-They are not a compass needle. If the building is not oriented to true north, these four words still mean +X / −X / +Y / −Y in the coordinate system that `grid X` and `grid Y` set up. How coordinates are spelled is in [positions and regions](positions.md).
+These directions refer to the model axes on the primary grid. See [positions and regions](positions.md) for grid references.
 
-**Which way the model actually faces is one line of its own.** [`azimuth`](azimuth.md) gives the true bearing of the +Y axis, and it is the only place in koyu that holds a compass direction. It changes nothing on this page — `edge:N` picks the +Y face at any bearing. Given `azimuth Y a`, the true bearings of the four faces are *a*, *a*+90, *a*+180 and *a*+270 for `N`, `E`, `S` and `W`.
+[`azimuth`](azimuth.md) gives the true bearing of the +Y axis. It does not change which face `edge:` selects. Given `azimuth Y a`, the true bearings of axis-aligned faces are *a*, *a*+90, *a*+180 and *a*+270 for `N`, `E`, `S` and `W`.
 
 ```muro
 muro 2.1.0
@@ -43,7 +45,7 @@ The room above is a single rectangle `X1..X2 Y1..Y2`, so its boundary with the e
 
 The outline of a derived region runs counter-clockwise. Walking that vertex list and reading only the axis-parallel edges, **an edge running +x is the `S` face, −x is `N`, +y is `E`, and −y is `W`.** So `N` names the +Y face, `S` the −Y face, `E` the +X face and `W` the −X face.
 
-**A diagonal edge has no compass direction.** Writing `edge:` on a boundary realised by a `line` narrows nothing — the segments of a boundary that carries a drawn line are not filtered by `edge:` at all.
+For a diagonal edge of a [grid cell](space.md#grid-intersection-cells), `edge:` selects the dominant direction of the outward normal in model coordinates. A tie uses north or south. A [drawn two-point cut](line.md) supplies its own segment, so the boundary's `edge:` does not filter that cut.
 
 ## What `edge:` selects
 
@@ -96,7 +98,9 @@ their retraction or orientation side. Hinged door and window styles use the same
 
 ## The axis of `at:` follows the face
 
-**On a horizontal segment (`N` / `S`) an absolute position is an X grid reference; on a vertical one (`E` / `W`) it is a Y reference.**
+From muro 1.9, place an opening or a `seg` with a centre ratio such as `at:0.3` or a gap in millimetres such as `from-start:150` or `from-end:150`. See [positions along a segment](door.md#at--where-along-the-segment).
+
+Through muro 1.8, `at:` also accepts a grid reference. On the primary grid, use X along a horizontal segment and Y along a vertical one.
 
 ```text
 The door position X1+1000 is on the wrong axis: a vertical segment takes a Y grid line
@@ -106,10 +110,10 @@ That is `OPN07` / `SEG07`. A ratio (`at:0.3`) works on either.
 
 ## Vertical circulation uses the same four words
 
-The value of `stair:`, `ramp:` and `escalator:` is **the direction of travel going up**, spelled with the same four words.
+For a directional stair, ramp or escalator, the direction of ascent follows the enclosure's grid.
 
 ```muro-part
 space /B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 stair:N form:return
 ```
 
-`stair:N` means "rises toward +Y". Riser count, tread depth and slope are never written — they are derived from the region and the storey height. A lift has no direction, so it is written `lift:1`. A value that is none of the four is `RUN02`.
+`stair:N` rises toward +Y here and toward +B on a [rotated AB frame](grid.md#rotated-orthogonal-frames). With `stair:path`, each [named flight](vertical-circulation.md#named-flights-and-landings) follows its centre line uphill and carries its own riser count. A lift takes `lift:1`.

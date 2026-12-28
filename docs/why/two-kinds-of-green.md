@@ -15,13 +15,13 @@ koyu splits "correct" in two.
 | Weight | `error` / `warning` | `violation` / `caution` |
 | Population | The diagnostic ledger | The validation rule ledger |
 | Version | **freezes** | does not freeze; grows |
-| What it says | what is written does not contradict itself as data | this is (probably) architecturally sound |
+| What it says | what is written does not contradict itself as data | outcomes for the named profile, date and applicable subjects |
 
 **They are spelled differently on purpose.** No reader will confuse `SIT03` with `koyu.schematic.site.escape`.
 
 ## Even the types are separate
 
-Add `--json` and the fact that these two are not the same shape is visible directly.
+Use the [corner contact](../reference/diagnostics/reading.md#getting-the-code) for `b1.muro` and the [warning example](../reference/cli/validate.md#exit-codes) for `caution.muro`. The JSON excerpts omit directory prefixes and unrelated fields.
 
 ```sh
 npx tsx src/cli.ts check b1.muro --json
@@ -64,7 +64,7 @@ npx tsx src/cli.ts validate caution.muro --profile koyu.profile.schematic-screen
  ],
  "summary": {
   "state": "complete",
-  "rules": { "evaluated": 5, "notApplicable": 10, "indeterminate": 0, "error": 0 },
+  "rules": { "evaluated": 5, "notApplicable": 12, "indeterminate": 0, "error": 0 },
   "outcomes": { "pass": 4, "fail": 1, "indeterminate": 0 }
  }
 }

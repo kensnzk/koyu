@@ -5,6 +5,8 @@ mode: howto
 
 # Subdivide a dwelling into rooms
 
+The fragments omit part of the input. See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+
 Break a dwelling written as one space into living room, bedrooms and wet block — without breaking the area figure for the dwelling as a whole.
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
@@ -138,11 +140,11 @@ boundary /L3/corridor /out
 
 ```text
 $ npx tsx src/cli.ts check unit.muro
-✔ Consistent — 6 spaces / 10 boundaries
+✔ Consistent — 7 spaces / 15 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Five boundaries are declared; ten are reported. **The other five are default walls, derived for the pairs that touch and were never written about.**
+The exterior counts as a space. The model has ten declared boundaries, including the five exterior relations. The five other boundaries are [default walls](../reference/muro/defaults.md#boundary) between touching spaces.
 
 [`koyu stats`](../reference/cli/stats.md) still speaks in the language of the dwelling after the subdivision.
 

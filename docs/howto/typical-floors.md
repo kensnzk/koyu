@@ -5,6 +5,8 @@ mode: howto
 
 # Write a typical floor once
 
+The fragments omit part of the input. See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+
 When the same plan repeats up a building, write the levels, the spaces and the boundaries **once**. Exceptional floors go on top as a difference.
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.

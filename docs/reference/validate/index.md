@@ -63,7 +63,7 @@ The field names differ, so the two arrays cannot be confused; concatenate them a
 
 **`level` is an invariant property of the rule.** The same rule is never a `violation` in one model and a `caution` in another. Changing the weight means minting a new rule identity.
 
-## Silence is not a pass
+## Assessment states for rules and subjects {#silence-is-not-a-pass}
 
 A bare list of failures cannot tell you whether a rule passed, never applied, or could not run at all. The report keeps them apart, and so does the exit code.
 
@@ -79,6 +79,8 @@ A bare list of failures cannot tell you whether a rule passed, never applied, or
 | `pass` | this subject meets the rule |
 | `fail` | it does not — this is what becomes a finding |
 | `indeterminate` | this subject could not be decided |
+
+In the [CLI examples](../cli/validate.md#output), the house has both evaluated and inapplicable rules. For an evaluated rule, read each subject's `status`. A caution can coexist with passes for other subjects. An empty `findings` array can also accompany an incomplete report, as in [spatial mode](../muro/mode.md#questions-and-assessment). The client decides whether to block a change on a caution. See [the CI example](../cli/ci.md).
 
 ## Levels and exit codes
 
@@ -98,7 +100,7 @@ The rows follow the order the rule set declares them in. **That is not the order
 | rule | level | what it says |
 |---|---|---|
 | [`koyu.schematic.daylight.ratio`](daylight.md#daylight-ratio) | violation | effective window area is below one seventh of the floor area |
-| [`koyu.schematic.daylight.unknown`](daylight.md#daylight-unknown) | caution | a window without `h:` means the window area is not fully counted |
+| [`koyu.schematic.daylight.unknown`](daylight.md#daylight-unknown) | caution | a window without a resolved height means the window area is not fully counted |
 | [`koyu.schematic.stair.proportion`](runs.md#stair-proportion) | caution | the derived step is cramped (going under 240mm, or 2×riser+going outside 550–700mm) |
 | [`koyu.schematic.ramp.declared-slope`](runs.md#ramp-declared-slope) | caution | the derived slope is steeper than the ramp's own declared `slope:` |
 | [`koyu.schematic.escalator.usual-slope`](runs.md#escalator-usual-slope) | caution | the derived escalator pitch is outside the usual band |
@@ -125,7 +127,7 @@ A rule never reads the model. It reads an **analysis** — a versioned computati
 
 | analysis | what it observes |
 |---|---|
-| `koyu.analysis.daylight@1` | floor area, effective window area, windows with no `h:` |
+| `koyu.analysis.daylight@1` | floor area, effective window area, windows with no resolved height |
 | `koyu.analysis.vertical-runs@1` | derived rise, run, tread, riser, slope, and whether a vertical boundary links the levels |
 | `koyu.analysis.access@1` | which spaces reach the exterior, and by what route |
 | `koyu.analysis.door-column-collisions@1` | derived door and column geometry, and where they intersect |

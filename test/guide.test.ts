@@ -12,7 +12,7 @@
 //   (3b) ```muro-fail / ```muro-caution produce a verdict from the validation surface. **Not a core
 //       diagnostic** — core errors must be zero, and at least one Finding of the named level appears
 //   (4) every diagnostic family page carries an example producing exactly its own code, and every
-//       validation rule page an example producing exactly its own rule (each page promises this)
+//       validation rule section demonstrates its own rule. Printed totals cover the full profile.
 //   (5) relative links resolve
 //   (6) the CLI invocations shown are real subcommands (the list comes from src/cli.ts)
 //
@@ -22,19 +22,20 @@
 
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { test } from "node:test";
+import { isInternal } from "../website/scripts/publication.mjs";
 import { fileURLToPath } from "node:url";
 import { checkDiagnostics, DIAGNOSTIC_CODES, type Diagnostic } from "../src/core/diagnose.js";
 import { SourceError } from "../src/core/model.js";
 import { parse } from "../src/core/parse.js";
 import { SCHEMATIC_RULES } from "../src/validate/builtin/index.js";
-import { caught, type Caught } from "./helpers/schematic.js";
+import { assessSchematic, caught, type Caught } from "./helpers/schematic.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 /** The published tree. The unpublished parts of docs/ (ADRs, logs, reviews, loose material) are out */
 const DOCS = join(root, "docs");
-const PUBLISHED = ["start", "why", "howto", "reference", "examples", "glossary", "index.md", "glossary.md", "roadmap.md"];
+
 
 /**
  * The ledger of info strings the documentation may use.
@@ -135,11 +136,7 @@ const ROOT_PAGES = ["README.md", "README.ja.md"].map((f) => join(root, f)).filte
 const SKILL_PAGES = markdownFiles(join(root, "skills"));
 
 const FILES = [
-  ...PUBLISHED.flatMap((entry) => {
-    const p = join(DOCS, entry);
-    if (!existsSync(p)) return [];
-    return statSync(p).isDirectory() ? markdownFiles(p) : [p];
-  }),
+  ...markdownFiles(DOCS).filter(file => !isInternal(relative(root, file).split(sep).join("/"))),
   ...ROOT_PAGES,
   ...SKILL_PAGES,
 ];
@@ -443,7 +440,7 @@ function ruleSectionsOf(path: string): Array<{ rule: string; line: number; block
   return out;
 }
 
-test("ledger: each section of the validation reference carries an example that produces exactly one finding — its own rule", () => {
+test("ledger: each validation section produces one finding for the rule it describes", () => {
   const sections = validationSections();
   assert.equal(
     sections.length,
@@ -466,6 +463,50 @@ test("ledger: each section of the validation reference carries an example that p
       `${where(b)}: the ${s.rule} section's example does not produce exactly one ${s.rule} — actually [${r.findings.map(renderF).join(" / ")}]\n${b.body}`,
     );
   }
+});
+
+test("guide: check counts composed relations, including the exterior, before segment expansion", () => {
+  let checked = 0;
+  for (const { blocks } of SCANNED) for (const [i, source] of blocks.entries()) {
+    if (!["muro", "muro-warn"].includes(source.tag)) continue;
+    const next = blocks[i + 1];
+    if (next?.tag !== "text") continue;
+    const summary = next.body.match(/^✔ Consistent — (\d+) spaces? \/ (\d+) boundar(?:y|ies)(?: \((\d+) warnings?\))?$/m);
+    if (!summary) continue;
+    const model = parse(source.body);
+    const warnings = checkDiagnostics(model).filter(d => d.severity === "warning");
+    assert.deepEqual([Number(summary[1]),Number(summary[2]),Number(summary[3] ?? 0)],
+      [model.spaces.size,model.boundaries.length,warnings.length],where(source));
+    checked++;
+  }
+  assert.ok(checked > 0);
+});
+
+test("guide: validation summaries include every finding in the schematic profile", () => {
+  const mismatches: string[] = [];
+  for (const { file, blocks } of SCANNED) {
+    if (dirname(file) !== join("docs", "reference", "validate")) continue;
+    for (const [i, source] of blocks.entries()) {
+      if (!["muro", "muro-fail", "muro-caution"].includes(source.tag)) continue;
+      const output = blocks[i + 1];
+      const summary = output?.tag === "text"
+        ? output.body.split("\n").find((line) => /^(Validation — |✔ Nothing caught by validation)/.test(line))
+        : undefined;
+      // Plain building examples can show other commands or have no transcript.
+      if (source.tag === "muro" && !summary) continue;
+      assert.ok(summary, `${where(source)} needs a validation summary`);
+      const report = assessSchematic(parse(source.body));
+      assert.equal(report.model.state, "consistent", where(source));
+      assert.equal(report.summary.state, "complete", where(source));
+      const violations = report.findings.filter((f) => f.level === "violation").length;
+      const cautions = report.findings.length - violations;
+      const expected = report.findings.length === 0
+        ? "✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)"
+        : `Validation — ${violations} violation${violations === 1 ? "" : "s"} / ${cautions} caution${cautions === 1 ? "" : "s"}`;
+      if (summary !== expected) mismatches.push(`${file}:${source.line} printed "${summary}", expected "${expected}"`);
+    }
+  }
+  assert.deepEqual(mismatches, []);
 });
 
 // ---- (5) 相対リンク ----

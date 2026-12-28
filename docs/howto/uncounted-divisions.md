@@ -5,6 +5,8 @@ mode: howto
 
 # Counted and uncounted divisions
 
+The fragments omit part of the input. See [a complete example](../../examples/office.muro) for the office grid and the spaces on each level.
+
 The first 2m of the office, at the entrance, is a hard-floored threshold in mortar. **Is that one room or two?**
 
 koyu treats this as a design decision and lets you write it either way. But **the consequences differ.** This page writes both and settles how to choose.
@@ -56,7 +58,7 @@ boundary /L1/office /out edge:W
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 2 spaces / 4 boundaries
 ```
 
 The area schedule is one row.
@@ -111,7 +113,7 @@ boundary /L1/office/floor /out edge:N
 ```
 
 ```text
-✔ Consistent — 3 spaces / 3 boundaries
+✔ Consistent — 3 spaces / 7 boundaries
 ```
 
 The area schedule becomes two rows with a zone subtotal.

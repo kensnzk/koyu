@@ -5,6 +5,8 @@ mode: reference
 
 # Positions and regions
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-positions-example/main.muro) for the declarations referenced by the positions examples.
+
 Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](seg.md), measure along the selected boundary segment.
 
 This page covers grid references, offsets, ranges, regions and points. Compass words (`N` `E` `S` `W`) are in [orientation and the a side](orientation.md); how a line is tokenised is in [how a line is read](lines.md).
@@ -135,15 +137,15 @@ boundary /L1/b /out
 
 A derived cut is spelled as **an offset from the largest grid line at or below that coordinate** (the floor rule). The cut at 2000 above becomes `X1+2000`, never `X3-3400`. The two ends of the band, and both ends across it, keep the spelling that was written.
 
-**`column` writes no position at all.** A column stands at each grid intersection that has floor on that level; `x:` and `y:` only narrow which intersections by grid name.
+A column array uses eligible grid intersections. Use `x:` and `y:` to select grid lines. For a single centre on each specified level, use [`at:`](column.md#explicit-continuous-centre) instead.
 
-## The one place raw coordinates are allowed
+## Site polygon coordinates {#the-one-place-raw-coordinates-are-allowed}
 
 ```muro-part
 polygon /site -2600,-7000 38000,-7000 38000,19600 2000,21000 -2600,15000
 ```
 
-**`polygon` is the only line that writes a shape from free vertices off the grid.** A site outline is given by survey, not produced by design, so it is admitted as an exception. Three or more `x,y` vertices in millimetres, in the same coordinate system as the grid.
+A site `polygon` takes three or more `x,y` vertices in millimetres in the model coordinate system. A [detail](detail.md) uses its own local coordinates.
 
 ## Positions on a wall
 

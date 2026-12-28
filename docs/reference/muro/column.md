@@ -5,6 +5,8 @@ mode: reference
 
 # column — grid arrays and explicit centres
 
+The `column` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-column-example/main.muro).
+
 ```text
 column <size mm> <level range|level name> [d:depth] [x:grid,…] [y:grid,…] [attributes…]
 ```
@@ -70,10 +72,12 @@ The terrace meets the outside across an `open` boundary, so it is semi-outdoor, 
 
 ```ts
 import { parseFile } from "@kensnzk/koyu/node";
-import { columnsFor } from "@kensnzk/koyu";
+import { derive } from "@kensnzk/koyu/form";
 
 const model = parseFile("col.muro");
-for (const c of columnsFor(model, "L1")) console.log(c.grid, c.w, c.d);
+for (const c of derive(model).columns) {
+  if (c.level === "L1") console.log(c.grid, c.w, c.d);
+}
 ```
 
 ```text

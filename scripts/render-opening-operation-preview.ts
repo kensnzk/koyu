@@ -17,7 +17,6 @@ if (!sourceArg || !levelArg || !outputArg) {
 }
 
 const source = resolve(sourceArg);
-const output = resolve(outputArg);
 const scale = 0.05;
 const margin = 84;
 const model = parseFile(source);
@@ -43,7 +42,9 @@ const sy = (y: number) => (maxY - y) * scale + margin;
 
 const overlays = operationOverlay(artifact.value, levelArg, sx, sy);
 const svg = svgPlan(model, { level: levelArg, scale });
-writeFileSync(output, svg.replace("</svg>", `${overlays}\n</svg>`));
+const preview = svg.replace("</svg>", `${overlays}\n</svg>`);
+if (outputArg === "-") process.stdout.write(preview);
+else writeFileSync(resolve(outputArg), preview);
 
 function operationOverlay(
   value: OpeningOperationsAnalysisValue,

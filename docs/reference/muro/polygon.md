@@ -5,6 +5,8 @@ mode: reference
 
 # polygon — the shape of the site
 
+The `polygon` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-polygon-site-1/main.muro).
+
 ```text
 polygon /zone-path x,y x,y x,y …
 ```

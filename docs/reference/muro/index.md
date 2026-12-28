@@ -102,6 +102,14 @@ Six rules apply to every line alike.
 | [What happens when you write nothing](defaults.md) | the one table of defaults |
 | [muro — the version line](version.md) | which versions are accepted, how the line is spelled, and when an older version is |
 
+## Reading a building entry {#reading-a-building-entry}
+
+1. Use the entry's [version](version.md) and [mode](mode.md) for the whole composition. An omitted version selects 1.1. An omitted mode selects building behavior. Keep [drawing entries](../drawing.md) separate.
+2. Declare grids and levels before their first use. Lengths use millimetres unless a field specifies another unit. For example, [origin](origin.md) uses metres for survey coordinates. A boundary can refer to spaces declared later.
+3. Follow [import strength](composition.md) and [override restrictions](over-drop.md). A stronger layer can replace an allowed field. Repeating an ordinary definition is an error.
+4. Resolve [attribute values](attributes.md) and [defaults](defaults.md) before comparing [form](../form/index.md), [routes](../cli/doors.md) or [model differences](../cli/diff.md). Keep [identity](../identity.md) when renaming a space. The [canonical data](../json/index.md) records the composed model.
+5. Read [structural diagnostics](../diagnostics/reading.md) in scan order. A [profile assessment](../validate/index.md) has separate subjects and outcomes.
+
 ## Order of declaration
 
 **Most lines may refer forward, but three must be declared before use.**

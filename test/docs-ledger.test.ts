@@ -130,6 +130,3 @@ test("retired codes are not documented as live diagnostics", { skip: !canonical 
 // The default and accepted-language-version checks moved to restatements.test.ts. The former
 // check copied a default version literal and stayed green after the source constant moved. Its
 // replacement reads the constant directly.
-
-// This file also used to copy the unpublished-path inventory without consuming it. The source is
-// now only INTERNAL / INTERNAL_FILES in prepare-content.mjs; no duplicate inventory remains here.

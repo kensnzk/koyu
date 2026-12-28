@@ -49,14 +49,14 @@ space /L1/ldk ldk X1..X2 Y1..Y2
 
 Here is what the four lines say.
 
-- `grid X 0 3600 5400` — declares the **grid lines** of the X axis. They are named `X1`, `X2`, `X3` automatically, left to right. Position is always written in the language of these grid lines — apart from the shape of a site, there is no line in this notation that writes a coordinate directly.
+- `grid X 0 3600 5400` — declares the **grid lines** of the X axis. They are named `X1`, `X2`, `X3` automatically, left to right. In this example the room refers to grid lines by name.
 - `grid Y 0 4000` — the same for the Y axis. `Y1` and `Y2` come into being.
 - `level L1 0 h:2400 slab:150` — puts a level called `L1` at height 0 mm. `h:` is its nominal ceiling height, `slab:` the thickness of its floor construction.
 - `space /L1/ldk ldk X1..X2 Y1..Y2` — puts down one space. `/L1/ldk` is this space's **path** (its identity itself), the `ldk` that follows is its **type**, and the rest is its region.
 
-The type is the second positional argument and **cannot be omitted**. Because the path begins with `L1`, this space belongs to level `L1`.
+The type is optional from language version 1.1. This file has no version line, so it uses 1.1. Because the path begins with `L1`, this space belongs to level `L1`.
 
-Write `grid` and `level` before any line that uses them. This is the only place where line order carries meaning — a `boundary`, for instance, may refer to a space that has not been written yet.
+Write `grid` and `level` before any line that uses them. A `boundary` may refer to a space declared later.
 
 Check it.
 
@@ -130,12 +130,12 @@ npx tsx src/cli.ts plan out/house.muro
 One line has appeared inside the SVG.
 
 ```text
-<path d="M 261.5 284 L 261.5 84 L 266.5 84 L 266.5 284 Z" fill="#1f1f1f"/>
+<path d="M 261.5 281.5 L 261.5 86.5 L 266.5 86.5 L 266.5 281.5 Z" fill="#101619"/>
 ```
 
 That is the new wall — the one between the rooms. The only line you added was one `space`.
 
-Stop here for a moment. **There is no operation in this notation that draws a wall.** A wall is the boundary between two spaces, derived from how the spaces are laid out. Where a pair of touching spaces carries no boundary declaration at all, that means "wall" rather than "undefined". Vertically the rule is its mirror image: you do not write floors, and the default is floor.
+This example uses building mode. A shared edge without a boundary declaration gives a wall. A floor needs a slab thickness. In [spatial mode](../reference/muro/mode.md), an undeclared contact remains unresolved. See [the defaults](../reference/muro/defaults.md).
 
 What the defaults are is in [Default boundaries](../reference/muro/defaults.md); how a wall centreline segment is raised from a shared edge is in [The form of boundaries](../reference/form/boundaries.md).
 
@@ -539,8 +539,6 @@ From 30 lines of text came a two-storey house, its plan drawings, and the answer
 
 ## The words you have used
 
-There are only 16 words that can begin a line in this notation, and 9 kinds of line that can sit indented. What you have used so far is `grid`, `level`, `space`, `boundary`, the indented `door` and `window`, plus `koyu` and `name` — that is enough for one house.
-
-The rest — `unit`, `zone`, `band`, `stack`, `asset`, `polygon`, `column`, `import`, `over`, `drop`, the indented `seg`, `line` and `area`, the `space` that sits indented as a band member, and the `+` `-` `=` that sit under `over` — are the words for when the scale grows and when a building is split across files. The full list is in [Every construct in .muro](../reference/muro/index.md).
+This house uses `grid`, `level`, `space`, `boundary` and the indented `door` and `window`. See [Every construct in .muro](../reference/muro/index.md) for the complete syntax.
 
 Where to go next is laid out one page per reader in [What to read next](next.md).

@@ -61,14 +61,14 @@ model_summary  →  layers  →  write_layer  →  check ──errors──→ f
 
 | Tool | Arguments | What comes back |
 |---|---|---|
-| [`model_summary`](tools-read.md#model_summary) | `file` | Name, unit, layers, levels, zones, assets, areas, `check` counts |
-| [`layers`](tools-read.md#layers) | `file` | `{file, source}` for every composed layer |
+| [`model_summary`](tools-read.md#model_summary) | `file`, `by`? | Name, unit, layers, levels, zones, assets, areas, `check` counts |
+| [`layers`](tools-read.md#layers) | `file` | Building layers with `file` and `source`. Drawing entries also include drawing files and a `kind` on each row |
 | [`spaces`](tools-read.md#spaces) | `file`, `level`? | The spaces — path, type, name, level, area, semi-outdoor flag, originating layer |
 | [`canonical_json`](tools-read.md#canonical_json) | `file` | The canonical JSON (one composed model) |
-| [`write_layer`](tools-write.md#write_layer) | `file`, `layer`, `content` | Checks a candidate and returns `written`. See `allowErrors` for staged building edits. |
+| [`write_layer`](tools-write.md#write_layer) | `file`, `layer`, `content`, `allowErrors`? | Checks a candidate and returns `written`. See `allowErrors` for staged building edits. |
 | [`new_uids`](tools-write.md#new_uids) | `file`, `count`? | Fresh persistent identity tokens |
 | [`check`](tools-verify.md#check) | `file` | Building consistency with diagnostics, or drawing preflight |
-| [`validate`](tools-verify.md#validate) | `file` `profile` `asOf` | Architectural verdicts under a named profile — a full `AssessmentReport` |
+| [`validate`](tools-verify.md#validate) | `file`, `profile`, `asOf` | Architectural verdicts under a named profile — a full `AssessmentReport` |
 | [`doors`](tools-ask.md#doors) | `file`, `from`, `to` | The fewest-doors route, or `{unreachable: true}` |
 | [`light`](tools-ask.md#light) | `file` | Floor area and effective window area for every space written `daylight:1` |
 | [`site`](tools-ask.md#site) | `file` | Site area, road frontage, coverage ratio, floor-area ratio |
@@ -77,9 +77,9 @@ model_summary  →  layers  →  write_layer  →  check ──errors──→ f
 | [`drawings`](tools-ask.md#drawings) | `file`, `check`? | Drawing list and optional preflight |
 | [`sheet`](tools-ask.md#sheet) | `file`, `id`, `page`? | SVG of the numbered page and any rendering warnings |
 | [`diff`](tools-read.md#diff) | `file`, `after` | Building or drawing set comparison |
-| [`plan_svg`](tools-ask.md#plan_svg) | `file`, `level`, `drawingStyle`? | The plan SVG for that level, as a string |
-| [`section_svg`](tools-ask.md#section_svg) | `file`, `at`, `look`?, `drawingStyle`? | The section cut at a grid reference, as a string |
-| [`elevation_svg`](tools-ask.md#elevation_svg) | `file`, `face`, `frame`?, `drawingStyle`? | The elevation of one face, as a string |
+| [`plan_svg`](tools-ask.md#plan_svg) | `file`, `level`, `drawingStyle`?, `language`?, `scale`?, `openingDetails`?, `jointDetails`? | The plan SVG for that level, as a string |
+| [`section_svg`](tools-ask.md#section_svg) | `file`, `at`, `look`?, `drawingStyle`?, `language`?, `scale`?, `openingDetails`?, `jointDetails`? | The section cut at a grid reference, as a string |
+| [`elevation_svg`](tools-ask.md#elevation_svg) | `file`, `face`, `frame`?, `drawingStyle`?, `language`?, `scale`?, `openingDetails`? | The elevation of one face, as a string |
 
 `?` marks an optional argument. See [standalone SVG options](tools-ask.md#standalone-svg-options) for language, scale and selection. The JSON-RPC surface — what `initialize` announces, the shape of a `tools/call` result, how errors come back — is on [The protocol](protocol.md).
 

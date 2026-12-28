@@ -64,9 +64,9 @@ The output of koyu and the bundled examples use **terms from Japanese architectu
 
 | Term | Definition | How koyu treats it |
 |---|---|---|
-| 蹴上 riser | The height of one step | Never written. Derived from the level difference and the usual range; `runs` prints `risers of 176mm` |
-| 踏面 tread | The depth of one step | Never written. Derived |
-| 踊り場 landing | The flat part along a stair | Never written. It appears on the form side as the remainder of the step division |
+| 蹴上 riser | The height of one step | A directional stair uses `riser:` as a height limit. A [named flight](../reference/muro/vertical-circulation.md#named-flights-and-landings) uses `risers:` for the exact count. Koyu derives the height from the rise and count. |
+| 踏面 tread | The depth of one step | Koyu divides the flight length into goings. On a return stair, `tread:` sets a target for sizing the landing. |
+| 踊り場 landing | The flat part along a stair | A return stair uses the specified `landing:` depth or derives it. A named route uses a `landing` with a closed path. |
 | 折返し階段 return stair | A stair that turns through 180° | `form:return` on the space |
 | 直進階段 straight stair | A stair rising in one direction | Write no `form:` (the default) |
 | 斜路 ramp | A sloped route, such as for vehicles | `ramp:E form:return slope:6` on the space. `slope:` **declares a limit**; the actual slope comes from the level difference over the derived going |

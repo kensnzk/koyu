@@ -17,9 +17,10 @@ for the information needed to reproduce a sheet outside an editor.
 
 **Space is the primary element.** A wall is not a thing; it is the boundary relation between two spaces. An opening is a connection cut into that boundary. The source describes spaces, boundaries and the dimensions of building elements. Core uses these declarations to derive plans, areas and circulation.
 
-One room is written like this. Four lines, and it is a complete file.
+Save this room and its exterior as `first.muro`.
 
 ```muro
+muro 2.1.0
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -32,13 +33,16 @@ boundary /L1/a /out
 koyu plan first.muro -o first.svg
 ```
 
-![Plan of a single room: grid lines X1 X2 Y1 Y2 and one pale rectangle. Not one wall is drawn](img/start-index-one-room.svg)
+![Plan of room a enclosed by four walls along X1, X2, Y1 and Y2](img/start-index-one-room.svg)
 
-**Not one wall is drawn.** There is a space, but not one boundary.
+The room `/L1/a` and the exterior `/out` are two spaces. Their single
+boundary follows all four sides of the room, so the plan shows four walls.
 
-Add one more `space` line. Change nothing else.
+Extend the X grid to 5400 mm, add room `/L1/b` between X2 and X3,
+and declare its boundary with `/out`. Save the result as `second.muro`.
 
 ```muro
+muro 2.1.0
 grid X 0 3600 5400
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -49,9 +53,16 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-![Plan of two rooms, with a black band standing on grid line X2 between them](img/start-index-two-rooms.svg)
+```sh
+koyu plan second.muro -o second.svg
+```
 
-**A wall appears. There is no operation anywhere in this notation that draws a wall.** A wall is the boundary relation between two spaces, derived from how those spaces are laid out. Where a pair of touching spaces carries no declaration at all, that means "wall" rather than "undefined".
+![Plan of rooms a and b with a shared wall along X2](img/start-index-two-rooms.svg)
+
+The two rooms share an edge along X2. In building mode, koyu derives a
+[wall](reference/muro/defaults.md) along that edge when the rooms have
+no declared boundary between them. In [spatial mode](reference/muro/mode.md)
+the edge stays unresolved.
 
 The resolution is schematic-design level. A [roof or canopy](reference/muro/roof.md) can start with an outline. [Columns](reference/muro/column.md), [beams and foundations](reference/muro/members.md) can be positioned from the grid and measured in the same model. A whole building fits in a few hundred lines of text, which puts architecture on the same ground as git and LLMs.
 

@@ -5,6 +5,8 @@ mode: reference
 
 # How a line is read
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-lines-example/main.muro) for the declarations referenced by the lines examples.
+
 **One line, one statement.** A line of `.muro` has the shape
 
 ```text

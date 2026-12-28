@@ -39,11 +39,11 @@
 <path d="M 789.5 769.5 L 789.5 478.5 L 798.5 478.5 L 798.5 769.5 Z" fill="#101619"/>
 <path d="M 218.5 469.5 L 481.5 469.5 L 481.5 478.5 L 218.5 478.5 Z" fill="#101619"/>
 <path d="M 526.5 469.5 L 798.5 469.5 L 798.5 478.5 L 526.5 478.5 Z" fill="#101619"/>
-<path d="M 209.5 502 L 209.5 469.5 L 218.5 469.5 L 218.5 502 Z" fill="#101619"/>
+<path d="M 209.5 504 L 209.5 469.5 L 218.5 469.5 L 218.5 504 Z" fill="#101619"/>
 <path d="M 218.5 769.5 L 294 769.5 L 294 778.5 L 218.5 778.5 Z" fill="#101619"/>
 <path d="M 424 769.5 L 584 769.5 L 584 778.5 L 424 778.5 Z" fill="#101619"/>
 <path d="M 714 769.5 L 798.5 769.5 L 798.5 778.5 L 714 778.5 Z" fill="#101619"/>
-<path d="M 209.5 778.5 L 209.5 502 L 218.5 502 L 218.5 778.5 Z" fill="#101619"/>
+<path d="M 209.5 778.5 L 209.5 504 L 218.5 504 L 218.5 778.5 Z" fill="#101619"/>
 <path d="M 798.5 469.5 L 916.5 469.5 L 916.5 478.5 L 798.5 478.5 Z" fill="#101619"/>
 <path d="M 961.5 469.5 L 1088.5 469.5 L 1088.5 478.5 L 961.5 478.5 Z" fill="#101619"/>
 <path d="M 798.5 769.5 L 874 769.5 L 874 778.5 L 798.5 778.5 Z" fill="#101619"/>
@@ -143,7 +143,7 @@
 <text x="569" y="182" text-anchor="middle" font-size="10" fill="#4c585e">shaft · 8.84 m2</text>
 <text x="569" y="196" text-anchor="middle" font-size="8.5" fill="#747c80">/L10/ps</text>
 <text x="149" y="440" text-anchor="middle" font-size="14" fill="#101619">屋外階段</text>
-<text x="149" y="457" text-anchor="middle" font-size="10" fill="#4c585e">stair · 6.24 m2 · semi-outdoor</text>
+<text x="149" y="457" textLength="120" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">stair · 6.24 m2 · semi-outdoor</text>
 <text x="149" y="471" text-anchor="middle" font-size="8.5" fill="#747c80">/L10/stair</text>
 <text x="359" y="230" text-anchor="middle" font-size="14" fill="#101619">ルーフテラス</text>
 <text x="359" y="247" text-anchor="middle" font-size="10" fill="#4c585e">terrace · 34.8 m2 · semi-outdoor</text>

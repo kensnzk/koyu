@@ -10,6 +10,22 @@ import { parse, parseFiles } from "../src/core/parse.js";
 import { detailSheet } from "../src/draw/detail.js";
 import { parseFileWith } from "../src/file-source.js";
 
+test("D43 the OPN14 reference compares every written value once per dimension", () => {
+  const section = readFileSync("docs/reference/diagnostics/opn.md","utf8").split("## OPN14 ")[1]!;
+  const sample = section.split("```muro-warn\n")[1]!.split("\n```")[0]!;
+  const messages = section.split("```text\n")[1]!.split("\n```")[0]!.split("\n");
+  function warnings(source:string) {
+    return checkDiagnostics(parse(source)).map(d => {
+      assert.deepEqual([d.code,d.severity],["OPN14","warning"]);
+      return d.message;
+    });
+  }
+  assert.deepEqual(warnings(sample), messages);
+  assert.deepEqual(warnings(sample.replace("w:1500","w:1600")), messages.slice(1));
+  assert.deepEqual(warnings(sample.replace("let width host.width","let width 1700")),
+    ["N3 resolves w to 1700 mm in Bay (type 1500, placement 1600)",messages[1]]);
+});
+
 const src = readFileSync("conformance/cases/diagnostic-opn14/main.muro","utf8");
 const profile = "section 0,500 8,500 8,2100 0,2100";
 const bare = src.replace(/  plan dim .+\n/, "");

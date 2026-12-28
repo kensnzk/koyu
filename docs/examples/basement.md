@@ -5,6 +5,8 @@ mode: explanation
 
 # basement — the minimal example of vertical circulation
 
+The excerpts omit the level heights and the spaces linked by each run. Use the [complete building entry](../../examples/basement/main.muro) to reproduce the example.
+
 `examples/basement/main.muro`. 86 lines / 1 file / 15 spaces / 49 boundaries / 1,242.08 m² of interior floor area. Two basement levels and a car ramp. **It is not even a building** — it exists to settle how vertical circulation is written. In the spirit of two-rooms-one-door, it contains nothing but two basement levels, parking, one scissor ramp, a stair, a lift and an exit to grade.
 
 ![basement B1](../img/basement-B1.svg)
@@ -12,9 +14,8 @@ mode: explanation
 ## What it shows first
 
 - **[Vertical circulation](../reference/muro/vertical-circulation.md) is a space.** A ramp and a stair have area, can be walked, and form part of an escape route. Reduce them to connections and they fall out of the aggregation.
-- **Riser count, tread and slope are never written.** What is written is where, how large, and which way up — the rules produce the form.
-- **`slope:` declares a limit, not a value.** The actual slope is the level difference divided by the derived going, and the declaration is used for checking.
-- **Spirals are not written.** They are written as a sequence of returns (`form:return`). No curves are introduced.
+- **The stair and ramp both use `form:return`.** Koyu derives the stair's riser count and tread from the finished rise, enclosure and direction. A [spiral stair](../reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs) uses `stair:path` and an explicit riser count on the flight.
+- **`slope:` declares a limit.** Validation compares it with the actual ramp slope.
 - **Underground is a declaration.** `level B2 -7400 … underground:1`. It is never inferred from a negative z.
 - **Earth-retaining walls live in the `spec` vocabulary.** `spec:RC土圧壁`. No new boundary kind — the name of a thing is what `spec` carries.
 - **[`column`](../reference/muro/column.md)** — one line, `column 800 B2..L1`. The positions of the columns appear nowhere.
@@ -41,7 +42,7 @@ space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 lease.category:
 space /B2..B1/ev shaft X3+2600..X3+5200 Y2..Y2+5400 name:EV lease.category:common lift:1
 ```
 
-`ramp:E` is "a ramp rising east", `stair:N` is "a stair rising north", `lift:1` is "a lift". `form:return` makes it a scissor arrangement. **Those four words are the whole of vertical circulation in this notation.**
+The first flight of the ramp rises east (`ramp:E`) and the first flight of the stair rises north (`stair:N`). Each turns back at a landing. The lift takes `lift:1`.
 
 The vertical relations are three lines.
 
@@ -89,7 +90,7 @@ B1→L1	stair	避難階段	rise 3700mm	return	21 risers of 176mm, tread 300mm	go
 L1→R	lift	EV	/L1/ev
 ```
 
-`21 risers of 176mm` is the level difference of 3700 mm divided into the usual range, and `slope 1/7.2` is 3700 over 26800. The going of 26800 mm is the derived run length of a return ramp fitted into a space 9000 mm wide by 7000 mm deep. **All of it comes out of three written facts: the z of the levels, the rectangle of the space, and `form:return`.**
+The 3700 mm rise and the default 180 mm riser limit give 21 risers of about 176 mm each. The ramp spans 18,000 mm from X3 to X5 and 7000 mm from Y1 to Y2. Its two flights have a combined going of 26,800 mm, giving a slope of about 1/7.2.
 
 `slope:6` declares "do not make this steeper than 1/6". The derived 1/7.2 is shallower, so [`validate`](../reference/cli/validate.md) says nothing.
 

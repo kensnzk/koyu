@@ -5,25 +5,29 @@ mode: reference
 
 # window — the opening that brings in light
 
+The `window` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-window-w-h/main.muro).
+
 ```text
 boundary /pathA /pathB …
-  window [AssetName] w:1650 h:1100 [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [panels:…] [name:…] [sill:…]
+  window [AssetName] [w:1650] [h:1100] [detail:A] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [panels:…] [name:…] [sill:…]
 ```
 
 A `window` is written **one level of indentation** under a [boundary](boundary.md). How its position is written — a centre ratio or a gap from one end, choosing a side with `edge` — follows exactly the same rules as a [door](door.md).
 
-Two things differ. **A window is not passable**, so it adds no edge to the graph `koyu doors` walks; a wall with nothing but windows is still a wall you cannot get through. And **a window counts toward daylight**.
+A window adds no passage to the route graph. Its resolved dimensions
+determine whether it contributes to [daylight](../cli/light.md).
 
-Use `window detail:A` with a [local detail](detail.md) to bind the width and vertical extent directly. The following defaults apply to openings without a detail.
+## Window width and height {#write-both-w-and-h}
 
-## Write both w and h
+| Source of dimensions | Effect |
+|---|---|
+| Ordinary placement | Supply `w` in millimetres on the window or its [type](asset.md). Missing width stops parsing. |
+| No height on the window or its type, no detail | `window w:1650` passes the dimension check. The form uses 1200 mm for height. The daylight calculation omits this window. |
+| [Detail binding](detail.md#opening-projections) | `window detail:A` uses the bound width, sill and head. In muro 2.1.0 you can supply `w`, `h` and `sill` as inputs on the placement. Each overrides the corresponding type input. The binding determines the final dimensions. For a projected opening, [OPN14](../diagnostics/opn.md#opn14) warns once per dimension whose final value differs from a written type or placement value. |
 
-| Attribute | Required | Meaning |
-|---|---|---|
-| `w` | **yes** | width in mm along the segment. A referenced [asset](asset.md) may supply it |
-| `h` | optional for form / **required** for daylight | height in mm |
-
-Without `w`, parse stops. Without `h`, `check` still comes back green — but the window **drops out of the daylight count entirely**, because window area is the sum of `w × h` over the windows that have an `h`.
+For a window without a detail, supply `h` on the placement or its type
+to include the window in a daylight calculation. In muro 2.0 and 2.0.0,
+omit dimension inputs on a detail-bound placement.
 
 ```muro
 muro 2.1.0
@@ -66,7 +70,7 @@ Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 
 ## Default sill height
 
-**The head of an opening sits at the lintel height of 2000mm.** A door rises from the floor to meet it; every other opening drops from it by its own height.
+Without an explicit sill or a detail binding, a window has a head height of 2000 mm above the level. Subtract the height to find the sill.
 
 | Written | z range of the opening (above FL) |
 |---|---|
@@ -80,12 +84,9 @@ From muro 2.0.0 an explicit `sill` sets the bottom above the level in mm.
 The top is the bottom plus the height. Omit the sill for the default
 head alignment. In muro 1.9 and earlier the sill is carried.
 
-- In muro 2.0 and 2.0.0 a [typed detail](asset.md#local-details-on-a-type-or-placement)
-  must match a sill written on the type. Omit `sill` on a detail-bound placement.
-- In muro 2.1.0 a detail-bound placement can supply `w`, `h` and `sill` as
-  [inputs to the binding](detail.md#opening-projections). The placement
-  takes precedence over the type for each input. The binding sets the
-  final sill and head. A bound door still starts at floor level.
+For a [typed detail](asset.md#local-details-on-a-type-or-placement),
+see [window width and height](#write-both-w-and-h) for the placement
+rules and [opening projections](detail.md#opening-projections) for binding inputs.
 
 ## style — the window plan presentation
 
@@ -163,9 +164,9 @@ A key outside the ledger needs a namespace containing a dot (`acme.glazing:low-e
 
 ## Diagnostics
 
-The diagnostics are shared with the door: OPN01 through OPN10, VRT05, UID04. OPN03 (an opening on an `open` boundary) says the same thing it says for a door — no effect on passage — which for a window was never in question.
-
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+See [opening diagnostics](../diagnostics/opn.md) for position, clearance and
+binding errors and warnings. A window on an `open` boundary triggers
+[OPN03](../diagnostics/opn.md#opn03).
 
 ## Neighbouring pages
 

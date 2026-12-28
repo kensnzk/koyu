@@ -5,9 +5,11 @@ mode: reference
 
 # koyu layers
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+
 Lists the layers that took part in composition, weakest first, and with `--attrs` says which layer gave each final attribute value. **It exists so you can see, with your eyes, that no resolution anywhere is implicit.**
 
-## Arguments
+## koyu layers arguments {#arguments}
 
 ```text
 koyu layers <entry.muro> [--attrs]
@@ -15,13 +17,13 @@ koyu layers <entry.muro> [--attrs]
 
 Takes one entry path.
 
-## Flags
+## koyu layers flags {#flags}
 
 | Flag | Effect |
 |---|---|
 | `--attrs` | Lists the provenance of each attribute's final value, by layer index and file |
 
-## Output
+## koyu layers output {#output}
 
 The layers come out in the order of the `import` lines, flattened depth-first. **The entry is index 0 and the weakest; later layers are stronger.**
 
@@ -57,10 +59,10 @@ Layers (weakest first — later layers are stronger):
 
 ## --attrs — where a value came from
 
-After the layer list, `--attrs` lists **the attributes whose provenance moved because of an override.**
+Use the [grid, level and plan layer](../../why/composition-is-for-time.md#doing-it) with the overrides below. `--attrs` lists each attribute whose provenance moved after an override.
 
 ```muro-part
-# main.muro — the base layer
+# main.muro — after the header, grid and level declarations
 import ./plan.muro        # layer 1
 import ./as-built.muro    # layer 2 — the stronger of the two
 ```
@@ -118,7 +120,7 @@ A state in which the strength order does not settle stops before the model is bu
 
 The same goes for an `over` whose target does not exist, a `drop` whose target does not exist, and duplicated space paths or asset names: all of them stop ahead of composition.
 
-## Exit codes
+## koyu layers exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

@@ -5,6 +5,8 @@ mode: reference
 
 # Beams and foundations
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/grid-relative-members/main.muro) for the declarations referenced by the members examples.
+
 A beam spans two grid-relative points. Its top elevation is measured in millimetres from the named level. Omitting `top:` aligns its top with the level datum. `w:` measures across the span, and `d:` measures down from the top. The ends are square to the span, including a diagonal span.
 
 ```muro-part

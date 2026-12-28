@@ -5,6 +5,8 @@ mode: reference
 
 # origin — where the model sits on the earth
 
+The `origin` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-origin-azimuth/main.muro).
+
 ```text
 origin epsg:<code> easting:<metres> northing:<metres> [elevation:<metres> vertical:<code>]
 ```
@@ -35,9 +37,7 @@ origin carries eastign:, which is not in the ledger (origin reads epsg / easting
 
 ## Metres, not millimetres
 
-Everywhere else in koyu a number is millimetres. Here it is metres, and the exception is deliberate: **`origin` is not a length inside the model, it is a point inside a foreign frame, and a foreign frame brings its own numbers.**
-
-The practical reason is transcription. A Japanese survey result reads `-8000.123`, and that is what goes on the line, character for character. Written in millimetres the same value is `-8000123`, and the error that follows is not the loud one — a value that is out by a thousand is absurd on sight. The quiet one is a missing zero: `-8000.12` becomes `-800012`, a displacement of 7.2 m, entirely plausible and entirely silent.
+Model lengths use millimetres. Copy survey coordinates in metres directly into `origin`. For example, an easting of −8000.123 m is written `easting:-8000.123`. The absolute limits are 10,000,000 m for easting and northing and 10,000 m for elevation.
 
 ## The X column is the northing
 
@@ -60,9 +60,7 @@ A single EPSG code carries the datum, the projection, the zone, the axis order a
 | 6669–6687 | JGD2011 plane rectangular systems I–XIX (6677 is system IX) |
 | 6695 | JGD2011 vertical height — the usual value for `vertical` in Japan |
 
-**A compound code is not accepted.** `epsg` is always the horizontal system and `vertical` is always the vertical one: one slot, one meaning. Allowing a compound code would make the meaning of `epsg` depend on a code koyu has promised not to read.
-
-**Geographic coordinates are not accepted either.** A latitude and a longitude pin a location, but they do not pin a *frame* — with no metric axes there is no bearing and no metre-for-metre placement.
+Use a projected horizontal code in `epsg` and a separate vertical code in `vertical` when giving a height. A compound code or a latitude and longitude cannot supply the required projected coordinates. Check the code and units against the survey because koyu cannot detect a wrong choice of system.
 
 ## A height needs the datum it is measured from
 
@@ -96,7 +94,9 @@ rotation from the model frame to the CRS grid = azimuth − γ(origin)
 Duplicate origin: a model has one frame (first seen in site-geometry.muro at line 4)
 ```
 
-**A model has one frame.** Two buildings on one site facing different ways cannot be written — that follows from having one grid of axis-parallel rectangles, not from this line.
+**Two buildings can share one survey origin and use different grids.** Put the first on `grid X` and `grid Y`. For a second building turned 30° counterclockwise, add a [rotated frame](grid.md#rotated-orthogonal-frames) at an existing grid intersection, for example `frame AB at:X3,Y1 angle:30 A:0,3000 B:0,4000`. Use `A1..A2 B1..B2` for a room in the second building.
+
+The local frame sets directions within the model. [`azimuth Y`](azimuth.md) gives the true bearing of the model's +Y axis for both buildings.
 
 The standard practice is the same as for the site shape: put the survey givens in their own file and stack it with `import`, so what came from a surveyor stays visibly apart from what was decided.
 
@@ -104,7 +104,7 @@ The standard practice is the same as for the site shape: put the survey givens i
 import ./site-geometry.muro
 ```
 
-It is neither overridable nor removable. To study the same design at two positions, write two entry files that import the same design layer.
+Layers cannot override or remove `origin`. To compare alternative survey positions for one design, write two entry files that import the same design layer.
 
 ## Write the bearing beside it
 

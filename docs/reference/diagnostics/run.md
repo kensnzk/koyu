@@ -5,6 +5,8 @@ mode: reference
 
 # RUN — vertical circulation
 
+The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+
 The live RUN entries are listed below. RUN04, RUN06, RUN07 and RUN08 are **retired numbers**.
 
 | Code | Severity | What it says |
@@ -16,18 +18,17 @@ The live RUN entries are listed below. RUN04, RUN06, RUN07 and RUN08 are **retir
 | RUN05 | error | `form` is invalid, or the shape cannot be settled |
 | RUN06 RUN07 RUN08 | — | **retired** |
 
-A stair, a ramp, an escalator and a lift are one relation — "you can pass between levels" — differing only in the device. The notation keeps two things apart.
+A vertical [boundary](../muro/stack.md) connects spaces on different levels. Use `type:stair` for a passable connection and `type:shaft` for a lift shaft. The space declares the device and determines its shape.
 
-- **Topology** — which level connects to which. Carried by a vertical boundary (`stack` / `boundary type:stair`).
-- **Shape** — flights, landings, slope. **Derived** from the space's declaration. Step counts, treads and slopes are never written.
-
-The declaration is one attribute. **The key names the device; the value gives the direction of rise.**
+For a directional stair, ramp or escalator, give the direction of ascent in the enclosure's grid (`N`, `E`, `S` or `W`). A lift takes `lift:1`. For the stair below, koyu derives the riser count from the finished rise and the riser limit.
 
 ```muro-part
 space /L1/s stair X1..X2 Y1..Y2 stair:N
 ```
 
-The four keys are `stair:`, `ramp:`, `escalator:` and `lift:`. The value is a compass direction (N=+Y, S=-Y, E=+X, W=-X); only `lift:`, which has no direction, takes `1`. A stair with [named flights](../muro/vertical-circulation.md#named-flights-and-landings) takes `path` and follows their centre lines.
+**To specify an exact riser count on a curved stair**, use [named flights](../muro/vertical-circulation.md#named-flights-and-landings) from muro 2.0 onward. First declare a centre-line path such as `/curve` with an arc or cubic curve. Write `stair:path` on the rectangular stair space and indent `flight F /curve width:1200 risers:18` beneath it. The 18 risers divide the path into 17 equal goings.
+
+A [spiral](../muro/vertical-circulation.md#variable-width-and-spiral-stairs) that closes or passes above itself requires a single flight, an upper slab and explicit clearance.
 
 RUN asks only whether **a unique shape follows from the declaration**. Whether the resulting shape is comfortable to climb is an architectural judgement, and `koyu validate` says that separately.
 
@@ -85,7 +86,7 @@ The value of stair is the direction it rises, N/E/S/W: stair:up
 The value of lift is 1: lift:N
 ```
 
-**Fix** — write one compass letter (`stair:N`). A lift takes `lift:1`.
+**Fix** — use a direction such as `stair:N`, or `stair:path` with named flights. A lift takes `lift:1`.
 
 ## RUN03 — the run needs a rectangular frame {#run03}
 
@@ -164,7 +165,7 @@ The form of the vertical circulation is undetermined: /L1/s (check that the land
 
 The written values do not fit together and no shape comes out. Nearly always `landing:` (the depth of an intermediate landing) or `entry:` (the depth of the boarding floor) has eaten the whole length of the run.
 
-For [`arrival-at:`](../muro/vertical-circulation.md#an-independent-arrival-line), declare muro 1.8 and a stair with `form:return`. Use the longitudinal grid of that stair and place the arrival line inside the enclosure, strictly before the intermediate landing.
+For [`arrival-at:`](../muro/vertical-circulation.md#an-independent-arrival-line), use muro 1.8 or later and a stair with `form:return`. Use the longitudinal grid of that stair and place the arrival line inside the enclosure, strictly before the intermediate landing.
 
 **Fix** — use `form:return`, or stack the turns across several levels. If the run is short, lengthen the enclosure or shorten the landing.
 
@@ -192,7 +193,7 @@ koyu runs ramp.muro
 L1→L2	ramp	r	rise 3000mm	straight	slope 1/3.3	going 9800mm	/L1/r
 ```
 
-Neither the step count nor the slope was written, and both come out. That is derivation.
+The ramp rises 3000 mm over a going of 9800 mm. The resulting slope is steeper than the limit of 1/12 set by `slope:12`.
 
 ## The four retired numbers
 
@@ -213,22 +214,28 @@ koyu validate ramp.muro --profile koyu.profile.schematic-screen --as-of 2026-08-
 ```
 
 ```text
-⚠ [koyu.schematic.run.disconnected] <absolute path>/ramp.muro:line 5: /L1/r has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
 ⚠ [koyu.schematic.ramp.declared-slope] <absolute path>/ramp.muro:line 5: Derived slope 1/3.3 is steeper than the declared 1/12: /L1/r (lengthen the run or lower the storey height)
-Validation — 0 violations / 2 cautions
+⚠ [koyu.schematic.run.disconnected] <absolute path>/ramp.muro:line 5: /L1/r has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
+✖ [koyu.schematic.access.unreachable] <absolute path>/ramp.muro:line 5: Cannot reach the exterior: /L1/r (no passable boundary leads out — write a door)
+✖ [koyu.schematic.access.unreachable] <absolute path>/ramp.muro:line 6: Cannot reach the exterior: /L2/r (no passable boundary leads out — write a door)
+✖ [koyu.schematic.access.parking] <absolute path>/ramp.muro:line 5: No vehicle route to the exterior: /L1/r (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
+✖ [koyu.schematic.access.parking] <absolute path>/ramp.muro:line 6: No vehicle route to the exterior: /L2/r (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
+Validation — 4 violations / 2 cautions
+  koyu.profile.schematic-screen@1 — 4 evaluated / 13 not applicable / 0 indeterminate / 0 error
 ```
 
 The file above is green under `check`. **`slope:` is not the slope you are writing; it is the steepest slope you will accept**, and it exists only to be checked against. `koyu.schematic.run.disconnected` names the hardest mismatch to notice — a stair drawn on the plan that circulation cannot pass through — which is what you get when the shape declaration (`ramp:N`) is written and the topology declaration (`stack` / `boundary type:stair`) is forgotten.
 
-Cramped steps work the same way.
+The ramp has no route to the exterior. The profile also reports access violations, so this command exits 1. Save the [cramped stair example](../validate/runs.md) as `tight.muro`. The caution alone permits exit 0.
 
 ```sh
 koyu validate tight.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ```
 
 ```text
-⚠ [koyu.schematic.stair.proportion] <absolute path>/tight.muro:line 5: Cramped step: /L1/s — derived tread 13mm, 2×riser+tread 365mm (wants tread ≥ 240mm and pace 550–700mm; deepen the shaft along travel, fold it with form:return, or raise riser:)
+⚠ [koyu.schematic.stair.proportion] <absolute path>/tight.muro:line 6: Cramped step: /L1/s — derived tread 150mm, 2×riser+tread 502mm (wants tread ≥ 240mm and pace 550–700mm; deepen the shaft along travel, fold it with form:return, or raise riser:)
 Validation — 0 violations / 1 caution
+  koyu.profile.schematic-screen@1 — 6 evaluated / 11 not applicable / 0 indeterminate / 0 error
 ```
 
 ## Related

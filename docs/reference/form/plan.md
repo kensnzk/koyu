@@ -28,7 +28,7 @@ Their plan SVG remains presentation and is joined to the footprint only by the d
 
 ## Entities
 
-```ts
+```text
 interface PlanEntity {
   class: "cut" | "below" | "above" | "swing" | "anchor" | "footprint";
   of: "space" | "boundary" | "opening" | "column" | "run" | "roof" | "beam" | "foundation";

@@ -116,6 +116,9 @@
     "plan:examples": "tsx src/cli.ts plan examples/two-rooms.muro -o out/two-rooms.svg",
     "conformance": "node --import tsx --test test/conformance.test.ts",
     "gate:docs": "npm --prefix website run prepare:content && npm --prefix website run gate:canonical && npm --prefix website run check:navigation",
+    "gate:docs:changes": "node --import tsx scripts/documentation-changes.ts",
+    "gate:docs:examples": "npm run build && node scripts/documentation-examples.mjs",
+    "docs:inventory": "node scripts/documentation-audit.mjs",
     "acceptance": "npm run gate:quality"
   },
   "devDependencies": {

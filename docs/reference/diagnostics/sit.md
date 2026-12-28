@@ -194,7 +194,7 @@ koyu check bad.muro --strict
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 2 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -203,9 +203,12 @@ koyu validate bad.muro --profile koyu.profile.schematic-screen --as-of 2026-08-0
 ```
 
 ```text
-⚠ [koyu.schematic.site.area] <absolute path>/bad.muro:line 4: Declared and derived site areas disagree: declared 120 m2 / derived 100.00 m2 (/site)
+✖ [koyu.schematic.access.unreachable] <absolute path>/bad.muro:line 7: Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)
+✖ [koyu.schematic.access.unreachable] <absolute path>/bad.muro:line 6: Cannot reach the exterior: /site/yard (no passable boundary leads out — write a door)
 ✖ [koyu.schematic.site.escape] <absolute path>/bad.muro:line 7: /L1/a escapes the site shape (near 12000,0)
-Validation — 1 violation / 1 caution
+⚠ [koyu.schematic.site.area] <absolute path>/bad.muro:line 4: Declared and derived site areas disagree: declared 120 m2 / derived 100.00 m2 (/site)
+Validation — 3 violations / 1 caution
+  koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
 The area comparison tolerates **±0.05 m²**. The containment test looks at the **derived region** rather than the allocation, so an outline cut to follow the site passes as written. Spaces beneath the site zone (`/site/…`) are excluded from the test — a yard or a path is part of the site.

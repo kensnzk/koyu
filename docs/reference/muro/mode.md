@@ -16,7 +16,7 @@ space /L1/b room X2..X3 Y1..Y2 uid:space-b
 ```
 
 `mode spatial` makes space allocation a complete structural model before walls and openings
-are decided. It requires muro 1.6. An omitted mode retains the building reading, including
+are decided. It requires muro 1.6 or later. An omitted mode retains the building reading, including
 its default walls. `mode building` is not a declaration; remove `mode spatial` to select that reading.
 
 ## Declaration and composition
@@ -85,5 +85,5 @@ implement this mode before accepting it.
 Add the boundaries and openings you know, retaining the same paths and uids. When ready for
 the building reading, remove `mode spatial`. At that point omitted boundaries become default
 walls, and height and slab sufficiency checks apply. `diff` reports the mode change as well as
-its boundary consequences. Run `check` and `validate` again; a previously consistent spatial
+its boundary consequences. A [uid](../identity.md) identifies a space or zone across a rename. Compare the [model difference](../cli/diff.md) as well as the [canonical fields](../json/schema.md). Run `check` and `validate` again; a previously consistent spatial
 model is not evidence that the building passes either check.

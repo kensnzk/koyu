@@ -5,7 +5,7 @@ mode: reference
 
 # Glossary
 
-A table for looking up the words of koyu. **The sentence written here is the definition of the word.** When you need more than a sentence, follow the link on the right.
+Use these terms to find the defining [muro rules](reference/muro/index.md), [derived geometry](reference/form/index.md) and [processor contracts](reference/index.md).
 
 The terms fall into six groups — the skeleton, the elements, attributes, derived properties, files and versions, and checking and questions — followed by the words that live outside koyu. The Japanese term is given alongside each English one, because the bundled examples are written in Japanese.
 

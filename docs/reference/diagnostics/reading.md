@@ -17,8 +17,8 @@ grid Y 0 4000 8000
 level L1 0 h:2400 slab:150
 space /L1/a room X1..X2 Y1..Y2
 space /L1/b room X2..X3 Y2..Y3
-space /out outside:1
 boundary /L1/a /L1/b t:120
+space /out outside:1
 boundary /L1/a /out
 boundary /L1/b /out
 ```
@@ -59,7 +59,7 @@ With the code in hand, look it up in [the index](index.md).
 
 `--json` emits an array of `Diagnostic`.
 
-```ts
+```text
 interface Diagnostic {
   code: DiagnosticCode;
   severity: "error" | "warning";
@@ -213,7 +213,7 @@ koyu check broken.muro --json
 `DIAGNOSTIC_CODES` is the ledger itself, and looks a code's severity up.
 
 ```ts
-import { checkDiagnostics, DIAGNOSTIC_CODES } from "koyu";
+import { checkDiagnostics, DIAGNOSTIC_CODES } from "@kensnzk/koyu/diagnostics";
 
 for (const d of checkDiagnostics(model)) {
   console.log(d.code, d.severity, d.line, d.message);

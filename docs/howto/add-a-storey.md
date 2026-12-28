@@ -5,6 +5,8 @@ mode: howto
 
 # Add a storey
 
+The fragments omit part of the input. See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
+
 Put an upper storey onto a single-storey description, then confirm that the section adds up and that the new rooms can reach the outside.
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
@@ -114,7 +116,7 @@ npx tsx src/cli.ts check two.muro
 ```
 
 ```text
-✔ Consistent — 6 spaces / 7 boundaries
+✔ Consistent — 6 spaces / 12 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -142,7 +144,7 @@ $ npx tsx src/cli.ts doors two.muro /L2/bed /out
 
 ```text
 $ npx tsx src/cli.ts check two-sealed.muro
-✔ Consistent — 6 spaces / 6 boundaries
+✔ Consistent — 6 spaces / 11 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 
 $ npx tsx src/cli.ts doors two-sealed.muro /L2/bed /out

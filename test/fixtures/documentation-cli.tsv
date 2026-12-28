@@ -1,0 +1,167 @@
+page	exit	stream	arguments
+docs/examples/basement.md	0	stdout	runs examples/basement/main.muro
+docs/examples/basement.md	0	stdout	doors examples/basement/main.muro /B2/park /out
+docs/examples/basement.md	0	stdout	levels examples/basement/main.muro
+docs/examples/complex.md	0	stdout	runs examples/complex/main.muro
+docs/examples/complex.md	0	stdout	site examples/complex/main.muro
+docs/examples/complex.md	0	stdout	stats examples/complex/main.muro --by lease.category
+docs/examples/house.md	0	stdout	site examples/house.muro
+docs/examples/house.md	0	stdout	light examples/house.muro
+docs/examples/house.md	1	stdout	diff examples/house.muro examples/house/main.muro
+docs/examples/index.md	0	stdout	check examples/twin/main.muro
+docs/examples/mansion.md	0	stdout	doors examples/mansion.muro /L5/A/ldk /out
+docs/examples/mansion.md	0	stdout	light examples/mansion.muro
+docs/examples/mansion.md	0	stdout	stats examples/mansion.muro --by lease.category
+docs/examples/office.md	0	stdout	doors examples/office.muro /L2/office /out
+docs/examples/office.md	0	stdout	levels examples/office.muro
+docs/examples/office.md	0	stdout	stats examples/office.muro --by lease.category
+docs/examples/tower.md	0	stdout	doors examples/tower/main.muro /L9/A/ldk /out/road-s
+docs/examples/tower.md	0	stdout	site examples/tower/main.muro
+docs/examples/tower.md	0	stdout	light examples/tower/main.muro
+docs/examples/twin.md	0	stdout	doors examples/twin/main.muro /L30/aoff1 /road-s
+docs/examples/twin.md	0	stdout	stats examples/twin/main.muro --by lease.category
+docs/examples/twin.md	0	stdout	site examples/twin/main.muro
+docs/examples/twin.md	0	stdout	validate examples/twin/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/examples/two-rooms.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/examples/two-rooms.md	0	stdout	graph examples/two-rooms.muro
+docs/examples/two-rooms.md	0	stdout	stats examples/two-rooms.muro
+docs/examples/two-rooms.md	0	stdout	light examples/two-rooms.muro
+docs/examples/vs-ifc.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/howto/add-a-storey.md	0	stdout	check two.muro
+docs/howto/by-symptom.md	1	stdout	check noh.muro --json
+docs/howto/troubleshooting.md	1	stderr	plan nolevel.muro -o out.svg
+docs/howto/windows-and-daylight.md	1	stdout	validate daylight-none.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/howto/write-as-built.md	0	stdout	check main.muro
+docs/howto/write-as-built.md	0	stdout	levels main.muro
+docs/howto/write-as-built.md	0	stdout	layers main.muro --attrs
+docs/howto/write-as-built.md	1	stdout	diff plan-only.muro main.muro
+docs/howto/write-docs.md	0	stdout	check examples/two-rooms.muro
+docs/reference/cli/axo.md	0	stdout	axo examples/basement/main.muro -o out/axo.svg
+docs/reference/cli/axo.md	0	stdout	axo examples/complex/main.muro -l L1..L3 -d NE -s 0.5 --ceilings -o out/axo2.svg
+docs/reference/cli/axo.md	2	stderr	axo examples/complex/main.muro -l ZZ9
+docs/reference/cli/axo.md	2	stderr	axo examples/complex/main.muro -s abc
+docs/reference/cli/axo.md	2	stderr	axo examples/complex/main.muro -d UP
+docs/reference/cli/check.md	0	stdout	check examples/two-rooms.muro
+docs/reference/cli/check.md	0	stdout	check warn.muro
+docs/reference/cli/check.md	1	stdout	check bad.muro
+docs/reference/cli/check.md	0	stdout	check examples/two-rooms.muro --json
+docs/reference/cli/check.md	1	stdout	check bad.muro --json
+docs/reference/cli/check.md	1	stdout	check broken.muro --json
+docs/reference/cli/check.md	0	stdout	check sealed.muro
+docs/reference/cli/ci.md	0	stdout	check sealed.muro
+docs/reference/cli/ci.md	1	stdout	validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/cli/ci.md	0	stdout	check warn.muro
+docs/reference/cli/ci.md	1	stdout	check bad.muro --json
+docs/reference/cli/diff.md	0	stdout	diff examples/two-rooms.muro examples/two-rooms.muro
+docs/reference/cli/diff.md	1	stdout	diff before.muro after.muro
+docs/reference/cli/diff.md	1	stdout	diff before.muro after.muro --json
+docs/reference/cli/diff.md	2	stderr	diff broken.muro after.muro
+docs/reference/cli/diff.md	2	stdout	diff before.muro
+docs/reference/cli/doors.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/reference/cli/doors.md	0	stdout	doors examples/house/main.muro /home/bed1 /out/road
+docs/reference/cli/doors.md	1	stdout	doors examples/house/main.muro /home/bed9 /site/garden
+docs/reference/cli/doors.md	2	stdout	doors examples/house/main.muro /home/bed1
+docs/reference/cli/elevation.md	0	stdout	elevation examples/house/main.muro --face S -o out/house-elevation-S.svg
+docs/reference/cli/elevation.md	2	stderr	elevation examples/house/main.muro --at X2
+docs/reference/cli/elevation.md	2	stderr	elevation examples/house/main.muro --face SW
+docs/reference/cli/graph.md	0	stdout	graph examples/two-rooms.muro
+docs/reference/cli/graph.md	0	stdout	graph examples/house/main.muro
+docs/reference/cli/index.md	1	stderr	check examples/house/L1.muro
+docs/reference/cli/index.md	0	stdout	--version
+docs/reference/cli/index.md	2	stdout	--help
+docs/reference/cli/index.md	2	stdout	frobnicate examples/two-rooms.muro
+docs/reference/cli/json.md	0	stdout	json examples/two-rooms.muro
+docs/reference/cli/json.md	0	stdout	json derived.muro
+docs/reference/cli/json.md	0	stdout	check derived.muro
+docs/reference/cli/json.md	0	stdout	json derived.muro
+docs/reference/cli/layers.md	0	stdout	layers examples/house/main.muro
+docs/reference/cli/layers.md	0	stdout	layers examples/two-rooms.muro
+docs/reference/cli/layers.md	0	stdout	layers main.muro --attrs
+docs/reference/cli/layers.md	0	stdout	layers examples/tower/main.muro --attrs
+docs/reference/cli/levels.md	0	stdout	levels examples/house/main.muro
+docs/reference/cli/levels.md	0	stdout	levels examples/tower/main.muro
+docs/reference/cli/levels.md	0	stdout	levels examples/office.muro
+docs/reference/cli/levels.md	1	stdout	levels nolevels.muro
+docs/reference/cli/light.md	0	stdout	light daylight.muro
+docs/reference/cli/light.md	0	stdout	light examples/office.muro
+docs/reference/cli/migrate.md	0	stdout	migrate old.muro
+docs/reference/cli/plan.md	0	stdout	plan examples/house/main.muro -l L2 -o out/house-L2.svg
+docs/reference/cli/plan.md	2	stderr	plan examples/house/main.muro -l ZZ9 -o out/x.svg
+docs/reference/cli/runs.md	0	stdout	runs examples/basement/main.muro
+docs/reference/cli/runs.md	0	stdout	runs examples/complex/main.muro
+docs/reference/cli/runs.md	0	stdout	runs examples/two-rooms.muro
+docs/reference/cli/section.md	0	stdout	section examples/house/main.muro --at X2+900 -o out/house-section.svg
+docs/reference/cli/section.md	2	stdout	section examples/house/main.muro
+docs/reference/cli/section.md	2	stderr	section examples/house/main.muro --at X9
+docs/reference/cli/section.md	2	stderr	section examples/house/main.muro --at X2 --look N
+docs/reference/cli/sheet.md	0	stdout	sheet examples/joined-library/drawings.muro --check
+docs/reference/cli/site.md	0	stdout	site examples/house/main.muro
+docs/reference/cli/site.md	0	stdout	site examples/tower/main.muro
+docs/reference/cli/site.md	1	stdout	site examples/mansion.muro
+docs/reference/cli/stats.md	0	stdout	stats examples/house/main.muro
+docs/reference/cli/stats.md	0	stdout	stats examples/complex/main.muro
+docs/reference/cli/stats.md	0	stdout	stats examples/office.muro --by lease.category --by fire.compartment
+docs/reference/cli/stats.md	0	stdout	stats examples/complex/main.muro --by lease.category
+docs/reference/cli/stats.md	2	stderr	stats examples/office.muro --by
+docs/reference/cli/validate.md	0	stdout	validate examples/house/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/cli/validate.md	1	stdout	validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/cli/validate.md	1	stdout	validate examples/spatial/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/cli/validate.md	2	stderr	validate main.muro
+docs/reference/cli/validate.md	0	stdout	validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/diagnostics/day.md	0	stdout	light house.muro
+docs/reference/diagnostics/hgt.md	0	stdout	levels examples/house/main.muro
+docs/reference/diagnostics/reading.md	1	stdout	check bad.muro --json
+docs/reference/diagnostics/reading.md	1	stdout	check broken.muro --json
+docs/reference/diagnostics/run.md	0	stdout	runs ramp.muro
+docs/reference/diagnostics/run.md	1	stdout	validate ramp.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/diagnostics/run.md	0	stdout	validate tight.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/diagnostics/sit.md	0	stdout	check bad.muro --strict
+docs/reference/diagnostics/sit.md	1	stdout	validate bad.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/diagnostics/syn.md	1	stdout	check bad.muro --json
+docs/reference/diagnostics/syn.md	1	stderr	check bad.muro
+docs/reference/form/regions.md	0	stdout	stats corner.muro
+docs/reference/form/vertical-runs.md	0	stdout	runs examples/basement/main.muro
+docs/reference/json/index.md	0	stdout	json examples/two-rooms.muro
+docs/reference/scope.md	0	stdout	check examples/two-rooms.muro
+docs/reference/scope.md	0	stdout	validate examples/two-rooms.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/validate/index.md	0	stdout	validate examples/tower/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/reference/validate/runs.md	0	stdout	runs main.muro
+docs/reference/validate/site.md	0	stdout	site main.muro
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	plan out/house.muro
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	plan out/house.muro
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	plan out/house.muro
+docs/start/index.md	0	stdout	doors out/house.muro /L1/ldk /L1/hall
+docs/start/index.md	1	stdout	check out/house.muro
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	plan out/house.muro
+docs/start/index.md	0	stdout	light out/house.muro
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	levels out/house.muro
+docs/start/index.md	0	stdout	plan out/house.muro -l L2
+docs/start/index.md	1	stdout	doors out/house.muro /L2/bed /out
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	doors out/house.muro /L2/bed /out
+docs/start/index.md	0	stdout	check out/house.muro
+docs/start/index.md	0	stdout	stats out/house.muro
+docs/start/index.md	0	stdout	doors out/house.muro /L2/bed /out
+docs/start/index.md	0	stdout	light out/house.muro
+docs/start/install.md	0	stdout	check first.muro
+docs/start/install.md	0	stdout	plan first.muro -o first.svg
+docs/why/composition-is-for-time.md	0	stdout	layers main.muro --attrs
+docs/why/dsl-not-yaml.md	1	stdout	diff tr-a.muro tr-b.muro
+docs/why/green-is-not-a-building.md	1	stdout	doors sealed.muro /L2/bed /out
+docs/why/green-is-not-a-building.md	1	stdout	validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+docs/why/index.md	0	stdout	check examples/two-rooms.muro
+docs/why/index.md	0	stdout	graph examples/two-rooms.muro
+docs/why/index.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/why/index.md	0	stdout	site examples/tower/main.muro
+docs/why/resolution.md	0	stdout	site examples/tower/main.muro
+docs/why/source-and-derived.md	0	stdout	runs examples/complex/main.muro
+docs/why/space-is-primary.md	0	stdout	graph examples/two-rooms.muro
+docs/why/space-is-primary.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/why/two-kinds-of-green.md	1	stdout	check b1.muro --json
+docs/why/two-kinds-of-green.md	0	stdout	validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03 --json
+docs/why/vs-ifc.md	0	stdout	doors examples/two-rooms.muro /L1/a /out

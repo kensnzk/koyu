@@ -15,7 +15,7 @@ Room totals use [datum areas](../form/regions.md#curved-boundaries)
 rounded per room before addition. A sloping floor contributes the plan
 area. A change of plan cut height leaves the totals unchanged.
 
-## Arguments
+## koyu stats arguments {#arguments}
 
 ```text
 koyu stats <entry.muro> [--by <key>]...
@@ -24,14 +24,14 @@ koyu stats <entry.muro> --geometry
 
 Takes one entry path.
 
-## Flags
+## koyu stats flags {#flags}
 
 | Flag | Meaning |
 |---|---|
 | `--geometry` | Emit the geometric area and quantity schedule as JSON. See [Form quantities](../form/index.md#area-and-member-quantities). |
 | `--by <key>` | Add a line totalling floor area by the effective value of `<key>`. Repeatable, and there is no default — see [Totalling by an attribute key](#by). |
 
-## Output
+## koyu stats output {#output}
 
 ```sh
 npx tsx src/cli.ts stats examples/house/main.muro
@@ -149,7 +149,7 @@ npx tsx src/cli.ts stats examples/office.muro --by
 --by takes an attribute key: --by lease.category
 ```
 
-## Exit codes
+## koyu stats exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

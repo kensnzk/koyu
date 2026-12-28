@@ -5,6 +5,8 @@ mode: reference
 
 # area — an uncounted subdivision and component host
 
+The `area` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-area-json/main.muro).
+
 ```muro-part
 space /L1/hall hall X1..X2 Y1..Y2 name:エントランスホール floor:オーク
   area X1..X1+1800 Y1..Y2 name:土間 floor:モルタル

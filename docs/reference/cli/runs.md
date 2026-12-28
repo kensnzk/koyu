@@ -7,7 +7,7 @@ mode: reference
 
 Lists vertical runs and the dimensions derived from each direction or [named route](../muro/vertical-circulation.md#named-flights-and-landings).
 
-## Arguments
+## koyu runs arguments {#arguments}
 
 ```text
 koyu runs <entry.muro>
@@ -15,11 +15,11 @@ koyu runs <entry.muro>
 
 Takes one entry path.
 
-## Flags
+## koyu runs flags {#flags}
 
 None.
 
-## Output
+## koyu runs output {#output}
 
 One run per line. A run stands **between two levels**, so a stair through three storeys is two lines, not three.
 
@@ -88,7 +88,7 @@ A named route keeps its specified counts when the storey height changes. For a d
 
 **Whether the derived dimensions are comfortable to climb is not said here.** Whether the form is uniquely determined is [`koyu check`](check.md)'s job, and whether the steps are cramped or the slope is outside normal use is what [`koyu validate`](validate.md) says with `koyu.schematic.stair.proportion` and `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`.
 
-## Exit codes
+## koyu runs exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

@@ -5,6 +5,8 @@ mode: howto
 
 # Lay measurements over the plan
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+
 The drawing says the partition is 120mm. On site it measured 150mm. The door was meant to be 900 and went in at 850, and the store room in the drawing was never built at all.
 
 **Do not edit the plan file.** The moment you do, the distinction between "this is what the design decided" and "this is what the site did" disappears. They are two different facts, with different dates and different responsibility attached.
@@ -119,11 +121,13 @@ koyu check main.muro
 ```
 
 ```text
-✔ Consistent — 3 spaces / 2 boundaries
+⚠ <absolute path>/plan.muro:line 1: A default wall was derived where /L1/office faces the outside: S 3600mm / N 3600mm / W 4500mm (11700mm over 3 runs) — write a boundary to say which outside it faces
+⚠ <absolute path>/plan.muro:line 2: A default wall was derived where /L1/hall faces the outside: E 4500mm / N 3600mm (8100mm over 2 runs) — write a boundary to say which outside it faces
+✔ Consistent — 3 spaces / 4 boundaries (2 warnings)
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-The store room is gone, leaving three spaces. The storey height carries the measured value.
+The model now has three spaces, including the exterior. The two declared boundaries remain. Two implicit exterior walls produce warnings. To name their outside space, declare the exposed edges in the plan. The measured `h:2660` sets the level’s ceiling height in millimetres.
 
 ```sh
 koyu levels main.muro

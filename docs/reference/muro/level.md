@@ -5,6 +5,8 @@ mode: reference
 
 # level — levels
 
+The `level` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-level-z/main.muro).
+
 ```muro-part
 level L1 0 h:3600 slab:600
 level L4..L10 11000 pitch:3000 h:2500 slab:450

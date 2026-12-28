@@ -10,10 +10,10 @@
 <path d="M 404 684 L 1044 684 L 1044 284 L 404 284 Z" fill="#fafafa"/>
 <path d="M 84 284 L 244 284 L 244 84 L 84 84 Z" fill="#fafafa"/>
 <path d="M 84 684 L 404 684 L 404 364 L 84 364 Z" fill="#ffffff"/>
-<line x1="84" y1="684" x2="404" y2="364" stroke="#747c80" stroke-width="0.8" stroke-dasharray="6 4"/>
-<line x1="84" y1="364" x2="404" y2="684" stroke="#747c80" stroke-width="0.8" stroke-dasharray="6 4"/>
 <path d="M 404 284 L 554 284 L 554 84 L 404 84 Z" fill="#fafafa"/>
 <path d="M 554 284 L 724 284 L 724 84 L 554 84 Z" fill="#fafafa"/>
+<line x1="84" y1="684" x2="404" y2="364" stroke="#747c80" stroke-width="0.8" stroke-dasharray="6 4"/>
+<line x1="84" y1="364" x2="404" y2="684" stroke="#747c80" stroke-width="0.8" stroke-dasharray="6 4"/>
 <rect x="884" y="524" width="160" height="160" fill="#d2d7d7" fill-opacity="0.55" stroke="#747c80" stroke-width="0.8" stroke-dasharray="4 3"/>
 <text x="890" y="536" font-size="8.5" fill="#4c585e">リフレッシュコーナー · フローリング</text>
 <line x1="84" y1="58" x2="84" y2="710" stroke="#647078" stroke-width="0.8" stroke-dasharray="7 3 1.5 3"/>
@@ -42,7 +42,7 @@
 <text x="44" y="87.5" text-anchor="middle" font-size="10" fill="#647078">Y4</text>
 <path d="M 248.5 279.5 L 301.5 279.5 L 301.5 288.5 L 248.5 288.5 Z" fill="#101619"/>
 <path d="M 346.5 279.5 L 408.5 279.5 L 408.5 288.5 L 346.5 288.5 Z" fill="#101619"/>
-<path d="M 401 362 L 401 346.5 L 407 346.5 L 407 362 Z" fill="#101619"/>
+<path d="M 401 364 L 401 346.5 L 407 346.5 L 407 364 Z" fill="#101619"/>
 <path d="M 401 301.5 L 401 288.5 L 407 288.5 L 407 301.5 Z" fill="#101619"/>
 <path d="M 88.5 279.5 L 141.5 279.5 L 141.5 288.5 L 88.5 288.5 Z" fill="#101619"/>
 <path d="M 186.5 279.5 L 248.5 279.5 L 248.5 288.5 L 186.5 288.5 Z" fill="#101619"/>
@@ -51,7 +51,7 @@
 <circle class="boundary-rail-post" cx="84" cy="364" r="1.45" fill="#101619"/>
 <circle class="boundary-rail-post" cx="404" cy="364" r="1.45" fill="#101619"/>
 </g>
-<path d="M 79.5 362 L 79.5 279.5 L 88.5 279.5 L 88.5 362 Z" fill="#101619"/>
+<path d="M 79.5 364 L 79.5 279.5 L 88.5 279.5 L 88.5 364 Z" fill="#101619"/>
 <path d="M 239.5 279.5 L 239.5 88.5 L 248.5 88.5 L 248.5 279.5 Z" fill="#101619"/>
 <path d="M 399.5 279.5 L 399.5 88.5 L 408.5 88.5 L 408.5 279.5 Z" fill="#101619"/>
 <path d="M 248.5 79.5 L 408.5 79.5 L 408.5 88.5 L 248.5 88.5 Z" fill="#101619"/>
@@ -60,7 +60,7 @@
 <path d="M 721 281 L 721 88.5 L 727 88.5 L 727 281 Z" fill="#101619"/>
 <path d="M 1039.5 281 L 1039.5 88.5 L 1048.5 88.5 L 1048.5 281 Z" fill="#101619"/>
 <path d="M 727 79.5 L 1048.5 79.5 L 1048.5 88.5 L 727 88.5 Z" fill="#101619"/>
-<path d="M 401 679.5 L 401 362 L 407 362 L 407 679.5 Z" fill="#101619"/>
+<path d="M 401 679.5 L 401 364 L 407 364 L 407 679.5 Z" fill="#101619"/>
 <path d="M 408.5 281 L 459 281 L 459 287 L 408.5 287 Z" fill="#101619"/>
 <path d="M 499 281 L 556 281 L 556 287 L 499 287 Z" fill="#101619"/>
 <path d="M 556 281 L 619 281 L 619 287 L 556 287 Z" fill="#101619"/>
@@ -74,7 +74,7 @@
 <path d="M 79.5 279.5 L 79.5 79.5 L 88.5 79.5 L 88.5 279.5 Z" fill="#101619"/>
 <path d="M 88.5 679.5 L 154 679.5 L 154 688.5 L 88.5 688.5 Z" fill="#101619"/>
 <path d="M 334 679.5 L 407 679.5 L 407 688.5 L 334 688.5 Z" fill="#101619"/>
-<path d="M 79.5 688.5 L 79.5 362 L 88.5 362 L 88.5 688.5 Z" fill="#101619"/>
+<path d="M 79.5 688.5 L 79.5 364 L 88.5 364 L 88.5 688.5 Z" fill="#101619"/>
 <path d="M 552 281 L 552 88.5 L 556 88.5 L 556 281 Z" fill="#101619"/>
 <path d="M 408.5 79.5 L 556 79.5 L 556 88.5 L 408.5 88.5 Z" fill="#101619"/>
 <path d="M 556 79.5 L 727 79.5 L 727 88.5 L 556 88.5 Z" fill="#101619"/>

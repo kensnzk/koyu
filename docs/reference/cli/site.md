@@ -11,7 +11,7 @@ For curved rooms the footprint uses the union of sampled outlines at
 the storey datums. A site without a polygon uses the same projection
 including site spaces. Floor totals use the [room areas](stats.md).
 
-## Arguments
+## koyu site arguments {#arguments}
 
 ```text
 koyu site <entry.muro>
@@ -19,20 +19,20 @@ koyu site <entry.muro>
 
 Takes one entry path.
 
-## Flags
+## koyu site flags {#flags}
 
 None.
 
-## The two declarations it needs
+## Site and road declarations {#the-two-declarations-it-needs}
 
 | Element | How it is written |
 |---|---|
 | The site | A **zone** carrying `site:1` |
-| A road | An `exterior` **space** carrying `road:<width in mm>` |
+| A road | An outside space with `outside:1` and `road:<width in mm>` |
 
-Without both, no site report comes out.
+Either declaration is enough for a report. With neither, the command exits 1. Use both to measure frontage along a site boundary.
 
-## Output
+## koyu site output {#output}
 
 ```sh
 npx tsx src/cli.ts site examples/house/main.muro
@@ -97,7 +97,7 @@ npx tsx src/cli.ts site examples/mansion.muro
 There is no site (write site:1 on a zone and road:<width> on the road)
 ```
 
-## Exit codes
+## koyu site exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

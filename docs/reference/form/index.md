@@ -124,7 +124,7 @@ That is the shape of the promise, not an omission. `Form` is the shape; the fram
 
 ## What is inside Form
 
-```ts
+```text
 interface Form {
   input: FormInput;           // cut height and, with declared roofs, the roof sketch setting
   levels: FormLevel[];        // levels and storey pitch

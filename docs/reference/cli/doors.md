@@ -10,7 +10,7 @@ Gives the route from one space to another **through the fewest doors** on the sp
 A [spatial model](../muro/mode.md) leaves this question unevaluated. The command prints a
 not-evaluated message on stderr and exits 2; it does not return a negative building result.
 
-## Arguments
+## koyu doors arguments {#arguments}
 
 ```text
 koyu doors <entry.muro> <pathA> <pathB>
@@ -18,11 +18,11 @@ koyu doors <entry.muro> <pathA> <pathB>
 
 After the entry path, give the departure and arrival space paths. Both are required.
 
-## Flags
+## koyu doors flags {#flags}
 
 None.
 
-## Output
+## koyu doors output {#output}
 
 One line: the number of doors, and the spaces passed through.
 
@@ -63,7 +63,7 @@ Cannot reach /site/garden from /home/bed9
 | A wall with doors | Yes (each boundary crossed counts as one door, however many are written on it) |
 | A wall with no doors | No |
 | `open` | Yes (no door counted) |
-| A wall with `air:1` (railings, fences, garden walls) | **No** — `air` is about enclosure, not about passage |
+| A wall with `air:1` | Passable with a door. The `air` setting alone adds no passage. |
 | `stair` | Yes (no door counted) |
 | `shaft` (lifts and the like) | No |
 | `void` | No |
@@ -76,7 +76,7 @@ Boundaries you never wrote are used too. The default between touching spaces is 
 
 When you get "cannot reach", check the spelling with [`koyu graph`](graph.md) first. The exterior is not necessarily one space — in `examples/house` it is split into `/out/road`, `/out/n`, `/out/e` and `/out/w`, and there is no space called `/out`.
 
-## Exit codes
+## koyu doors exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

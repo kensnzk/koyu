@@ -5,17 +5,11 @@ mode: explanation
 
 # Level of detail
 
-There is a lot a `.muro` file cannot say. Junctions, substrates, connections, curved surfaces, equipment model numbers — none of them.
+A building can describe the position of a room, the path of its wall and the profile of a window. The level of detail depends on the declarations and the question being asked.
 
-**That is not omission but a choice of abstraction level.** Nor is it "not enough yet" — add and you fall out of the machine's field of view, and the goal breaks. **Coverage percentage is not a value.**
+## Building geometry and local details {#the-abstraction-level-drawings-have-carried-for-centuries}
 
-## The abstraction level drawings have carried for centuries
-
-Most of the composition is settled in two dimensions: the planar layout, adjacency, circulation. Onto that go levels, heights, voids and relations that cross storeys. **That settles an orthogonal-grid building.**
-
-The important point is that this is not a new abstraction. **That practice still delivers drawings, and that permits are still granted on drawings, is because architectural decisions are made at this level of abstraction.**
-
-All koyu does is move that level from paper to machine-readable text. **The resolution was not lowered; the resolution at which decisions are made was adopted as it is.**
+Use [spaces](../reference/muro/space.md) and [boundaries](../reference/muro/boundary.md) for the layout and connections. A [path](../reference/muro/paths.md) can specify a curved wall. A [detail](../reference/muro/detail.md) can give an opening its section or describe a joint at a particular location. A material name alone supplies no section.
 
 ## What can be said at this resolution
 
@@ -37,7 +31,7 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-Areas, totals by any key the spaces carry, the ratio of net to common, frontage and coverage and floor area ratios, daylight inputs, circulation measured in doors, riser counts and treads and slopes, where columns stand, which faces of the envelope nobody has named. **Nearly everything decided at scheme design can be answered at this resolution.**
+The site report gives frontage, coverage and floor area ratios. The following command groups floor areas by a key the spaces carry.
 
 ```text
 $ npx tsx src/cli.ts stats examples/tower/main.muro --by lease.category
@@ -48,33 +42,15 @@ By lease.category: rentable 558.08 m2 (11.7%) / common 1611.52 m2 (33.7%) / excl
 
 A [roof or canopy](../reference/muro/roof.md) can carry its outline, slope or surveyed faces. The same section can show the underside of a [beam](../reference/muro/members.md), a column's changing width and the depth of its footing.
 
-## What cannot be said at this resolution
+The [survey origin](../reference/muro/origin.md) and [true bearing](../reference/muro/azimuth.md) in the report describe the model's placement. The processor returns these values without transforming the building into another coordinate system.
 
-| Not sayable | Where it belongs |
-|---|---|
-| junctions, substrates, connections | detailed design. The language of things |
-| material layer build-ups (`spec` is a name only) | detailed design; a candidate for a later composition layer |
-| curved and free-form geometry | out of scope. This targets buildings an orthogonal grid suffices for |
-| structural analysis (stresses, member sizing) | requires an analysis model with loads, restraints and material properties |
-| services calculations (loads, air volumes, pipe sizing) | out of scope. Risers, lifts and plant rooms are writable as spaces |
-| composite vertical profiles (upstand plus coping handrail) | not yet |
-| 2nd-level space boundaries for thermal analysis | out of scope |
-| door and window frames, ironmongery, folding leaves | not yet |
-| true north and geodetic coordinates | not yet. A prerequisite for city-data connections |
+## Limits of the model {#what-cannot-be-said-at-this-resolution}
 
-**Writing "not yet" and "out of scope" as separate things is the crux.** "Not yet" is a candidate to be judged by the five questions; "out of scope" is something decided as policy not to hold ([Extending attributes](open-vocabulary.md)).
+A beam section gives the shape of a member. An assessment of its load capacity needs a structural analysis with loads, restraints and material properties. Likewise, a plant room can be a space without specifying air flows or sizing its equipment.
 
-The lists are [IFC4 coverage](ifc4-coverage.md) and [What koyu does not hold](../reference/not-held.md).
+## Detail and source size {#adding-breaks-the-goal}
 
-## Adding breaks the goal
-
-**Not pursuing production-drawing resolution** is not merely a matter of not having the hands.
-
-A 31,606 m² mixed-use complex is 12,685 tokens of source. **A whole building fits inside one LLM context.** The same scene in IFC is an order of magnitude larger, and what a production authoring tool exports (tens of megabytes) fits in no context at all ([Comparison with IFC and USD](vs-ifc.md)).
-
-**Smallness is not the goal but a consequence of the role.** And the role is to hold what can only be written — meaning, relation, identity. Form is about to become available from reality ([Derived information](source-and-derived.md)).
-
-Add junctions and the smallness goes. Lose the smallness and the building no longer fits in the field of view. **Out of the field of view, an agent cannot edit it, diffs cannot be read, and it does not scale to the city.** Raising coverage breaks all four at once.
+A local detail adds lines to the source. Repeating its geometry for every opening would make a shared change hard to review. Define it once and refer to it at each placement. The views and solids follow from those placements. See [source and derived information](source-and-derived.md).
 
 ## Resolution is not "coarse" but "where it gets decided"
 

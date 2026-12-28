@@ -102,8 +102,9 @@ window — which is why the bedroom has one. Everything else above generalises:
   carry as many as it likes and none of them is privileged, so write one only
   when the brief turns on that division. `koyu stats --by lease.category` totals
   the areas by it.
-- Openings sit indented under a boundary and need `w:`. Against `/out` the
-  boundary always has several segments, so give `edge:N|E|S|W`. Two openings on
+- Indent openings under a boundary. Resolve the width from the placement,
+  type or [detail](https://docs.koyucore.dev/reference/muro/detail). When several
+  segments qualify, select one with `edge:N|E|S|W`. Two openings on
   one boundary both default to the centre — separate them with `at:0.3` (a
   ratio) or `from-start:150` (gap to the near jamb in mm).
 - Quote names containing spaces: `name:"Waiting room"`.

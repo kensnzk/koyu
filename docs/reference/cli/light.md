@@ -5,12 +5,11 @@ mode: reference
 
 # koyu light
 
-For **spaces declared with `daylight:1`**, lists whether the effective window area reaches one seventh of the floor area.
+For each space with a region and `daylight:1`, `light` reports effective window area, floor area and their ratio. Use [`koyu validate`](validate.md) to apply the one-seventh rule.
 
-A [spatial model](../muro/mode.md) leaves this question unevaluated. The command prints a
-not-evaluated message on stderr and exits 2; it does not return a negative building result.
+For a [spatial model](../muro/mode.md), the command reports on stderr that daylight is unevaluated and exits 2.
 
-## Arguments
+## koyu light arguments {#arguments}
 
 ```text
 koyu light <entry.muro>
@@ -18,51 +17,41 @@ koyu light <entry.muro>
 
 Takes one entry path.
 
-## Flags
+## koyu light flags {#flags}
 
 None.
 
-## Output
+## koyu light output {#output}
 
-One line per room in scope, then a summary.
+The [daylight example](../../howto/windows-and-daylight.md#check-it) prints one line per room in scope, then a summary.
 
 ```sh
-npx tsx src/cli.ts light examples/house/main.muro
+koyu light daylight.muro
 ```
 
 ```text
-  /home/ldk	LDK	window 7.54 m2 / floor 39.75 m2 = 1/5.3
-  /home/bed1	主寝室	window 5.72 m2 / floor 26.50 m2 = 1/4.6
+  /L1/a	Room-A	window 5.72 m2 / floor 16.20 m2 = 1/2.8
+  /L1/b	Room-B	window 2.86 m2 / floor 16.20 m2 = 1/5.7
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-The columns are tab-separated: `path / name / the numbers`. `1/5.3` is floor over window.
+Tabs separate the path, display name and measurements. The ratio `1/2.8` means the floor area is about 2.8 times the effective window area.
 
-**No verdict comes out of here.** Whether a room has enough daylight is a rule with a threshold, and it belongs to [`koyu validate`](validate.md) — writing the same 1/7 in two places is how the two eventually disagree. This command exits 0 whenever it can answer, however dark the rooms are.
+## Windows without a height {#windows-without-h}
 
-```sh
-npx tsx src/cli.ts light dark.muro
-```
+Remove `h:2200` from the first window and run the command again. The window has no resolved height, so `light` omits it from the sum and flags the incomplete measurement.
 
 ```text
-  /L1/a	居室A	window 0.36 m2 / floor 16.20 m2 = 1/45.0
-  /L1/b	居室B	window 0.00 m2 / floor 16.20 m2 = no window ⚠ windows without h: are not counted
+  /L1/a	Room-A	window 0.00 m2 / floor 16.20 m2 = no window ⚠ windows without h: are not counted
+  /L1/b	Room-B	window 2.86 m2 / floor 16.20 m2 = 1/5.7
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-A room where no window could be counted reads `no window`.
-
-## Windows without h
-
-**A `window` with no `h` cannot have its area counted.** That room's line gains `⚠ windows without h: are not counted` at the end. The `/L1/b` above is written `window w:2600 edge:E` and still comes out as 0.00 m2 — it has a width but no height.
-
-The numbers on a line carrying that warning are a lower bound, not the actual window area.
+`no window` means the sum is zero. If the line also carries a missing-height warning, the effective area shown is a lower bound.
 
 ## Scope is never inferred from the type
 
-**Only spaces that write `daylight:1` are judged.** The type is not consulted. Which rooms the one-seventh rule applies to is a legal judgement and cannot be derived from a type: habitable rooms in an apartment building are in scope, guest rooms in a hotel are not, and the single word `room` cannot express the difference.
-
-With nothing in scope, no judgement runs at all.
+Only `daylight:1` selects a space with a region. The space type has no effect. If no space qualifies, the command prints a message and exits 0.
 
 ```sh
 npx tsx src/cli.ts light examples/office.muro
@@ -72,29 +61,23 @@ npx tsx src/cli.ts light examples/office.muro
 Nothing is in daylight scope (write daylight:1 on the rooms to be judged)
 ```
 
-**Do not read this as a pass.** Forgetting to write `daylight:1` produces exactly the same output.
+## Effective window area {#it-is-a-rough-judgement}
 
-## It is a rough judgement
+Windows facing the exterior or an uncovered semi-outdoor space count in full.
+For a [covered semi-outdoor space](../../howto/windows-and-daylight.md#daylight-borrowed-through-a-semi-outdoor-space), the factor is 0.7.
+Windows facing indoor spaces contribute nothing and trigger no missing-height warning.
 
-No correction factor is applied. It does not look at where in the wall the opening sits, at the distance to the neighbouring boundary, or at an overhang. It is an early warning pitched at the resolution of schematic design, not a daylight calculation for a building permit.
-
-And **these are inputs, not a judgement.** `check` says the composition holds together; `light` says how much window faces how much floor. Neither of them says the room has enough daylight — [`koyu validate`](validate.md) does, and it is the only one that carries the threshold.
-
-## Exit codes
+## koyu light exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
 | 0 | The numbers were produced — **including when nothing is in scope** |
 | 1 | The input could not be read |
-| 2 | No file path was given (usage is printed) |
+| 2 | Missing file path or daylight unevaluated in spatial mode |
 
-**This command is not a gate.** It exits 0 however dark the rooms are, because it draws no line. A CI job that wants to fail on insufficient daylight runs [`koyu validate`](validate.md), which carries the threshold and says so.
+## Daylight assessment {#its-relation-to-validate}
 
-## Its relation to validate
-
-`light` shows **the inputs**: floor area, effective window area, and their ratio. [`koyu validate`](validate.md) applies `koyu.schematic.daylight.ratio` to those same numbers and returns the verdict, with the evidence behind it.
-
-The threshold lives in exactly one place, and it is not here. A command that printed its own verdict per room would be a second implementation of the same rule, and two implementations of one rule eventually disagree. For CI, `validate` is the gate, and it covers every rule at once.
+`light` exits 0 even if the effective area is zero. For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
 
 ## See also
 

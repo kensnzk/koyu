@@ -7,13 +7,13 @@ mode: reference
 
 Writes the elevation of one face as SVG. **An elevation is a section whose plane stands outside the mass** — so it cuts nothing, and everything is seen head-on.
 
-## Arguments
+## koyu elevation arguments {#arguments}
 
 ```text
 koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [--opening-details <selection>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
 ```
 
-## Flags
+## koyu elevation flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -29,7 +29,7 @@ There is no `--at`. The plane is placed at the near extreme of the mass along th
 
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
-## Output
+## koyu elevation output {#output}
 
 ```sh
 npx tsx src/cli.ts elevation examples/house/main.muro --face S -o out/house-elevation-S.svg
@@ -75,7 +75,7 @@ npx tsx src/cli.ts elevation examples/house/main.muro --face SW
 
 A flag that was silently ignored would draw a different building from the one asked for, so both stop.
 
-## Exit codes
+## koyu elevation exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

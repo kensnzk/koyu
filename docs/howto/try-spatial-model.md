@@ -5,7 +5,9 @@ mode: howto
 
 # Start with a spatial model
 
-Use `muro 1.6` with `mode spatial` when the spaces, grid and levels are ready but their boundaries
+The fragments omit part of the input. See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
+
+Use [`mode spatial`](../reference/muro/mode.md) in muro 1.6 or later when the spaces, grid and levels are ready but their boundaries
 are still undecided. This uses the ordinary parser, API, CLI and MCP tools.
 
 From a repository checkout:

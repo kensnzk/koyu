@@ -8,7 +8,7 @@ mode: reference
 A named [`area`](../muro/area.md) that references a `component` asset produces one
 `FormComponent`.
 
-```ts
+```text
 interface FormComponent {
   space: string;
   area: string;

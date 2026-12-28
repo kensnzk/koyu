@@ -5,6 +5,8 @@ mode: reference
 
 # VER — the language version
 
+The header fragment omits the building. See [a complete example](../../../examples/two-rooms.muro) with the declarations that follow it.
+
 All VER codes are errors.
 
 | Code | Severity | What it says |
@@ -234,7 +236,7 @@ This file is written in muro 9.9, and this build of koyu (0.36.0) reads up to 2.
 **Cause** — the declared version is later than every version this build accepts. That is not a mistake in the file. Someone wrote it with a newer koyu, and this one has not learnt that language yet.
 
 **The fix** — install a newer koyu. `koyu --version` says what the installed build reads; the
-current values come from its version ledger rather than being copied onto this page.
+installed version can differ from the build that produced this example.
 
 **Why it is a separate code from an unreadable version.** A version that never existed is a different situation with the opposite advice, and it keeps the `SYN01` it always had:
 

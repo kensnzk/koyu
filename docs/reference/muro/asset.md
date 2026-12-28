@@ -5,6 +5,8 @@ mode: reference
 
 # asset — a reusable opening or component type
 
+The `asset` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-asset-example/main.muro).
+
 ```text
 asset <name> door|window|component [key:value...]
 ```

@@ -5,6 +5,8 @@ mode: reference
 
 # space — spaces
 
+The `space` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-space-ceiling/main.muro).
+
 For `mode spatial`, see [spatial models](mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
 
 ```muro-part
@@ -12,7 +14,7 @@ space /L5/A/ldk ldk X1+3200..X2+3200 Y1..Y1+4000 + X2+3200..X3 Y1..Y1+2400 name:
 space /out/road-s name:南側道路 road:12000 outside:1
 ```
 
-`space <path> <type> [regions...] [attributes...]` declares a space. **Space is the primary element** — a wall is not a possession of a space but a relation between two of them ([boundary](boundary.md)), and plans, areas and circulation are all derived from how spaces are laid out.
+`space <path> [type] [regions...] [attributes...]` declares a space. **Space is the primary element** — a wall is not a possession of a space but a relation between two of them ([boundary](boundary.md)), and plans, areas and circulation are all derived from how spaces are laid out.
 
 ## Path — identity
 

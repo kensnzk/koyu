@@ -5,6 +5,8 @@ mode: reference
 
 # Vertical circulation — stair / ramp / escalator / lift
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/stair-path/main.muro) for the declarations referenced by the vertical circulation examples.
+
 A direction and a stair space give a complete basic run. The difference between the finished floors and the room dimensions set the step division. Use [named flights](#named-flights-and-landings) for an explicit route or [construction](#optional-stair-construction) to add components.
 
 A space attribute selects the device.

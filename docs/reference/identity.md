@@ -5,6 +5,8 @@ mode: reference
 
 # Identity — uid
 
+The fragments omit part of the input. See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
+
 Being able to point, today, at the same space a sensor bound three years ago. **That is what a uid is for.**
 
 ```muro-part
@@ -58,7 +60,7 @@ The prefix exists to make an all-digit spelling **structurally impossible** (num
 **A uid is derived neither from the path nor from the content of the model.** Derive it and a rename changes the token, which destroys the very meaning of a uid — surviving renames. When a machine makes one, it is **random**.
 
 ```ts
-import { newUids } from "@kensnzk/koyu";
+import { newUids } from "@kensnzk/koyu/model";
 const [a, b] = newUids(model, 2);
 ```
 

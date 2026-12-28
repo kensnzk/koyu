@@ -5,6 +5,8 @@ mode: reference
 
 # Local details and shared dimensions
 
+The `detail` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/detail-opening/main.muro).
+
 From muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
 
 ```muro
@@ -60,7 +62,7 @@ placement. `at` maps the local origin of an earlier standalone section
 part to that point. A joint can use a host expression for the point.
 Negate the specified coordinate before rotating counterclockwise about
 the origin. Angles accept signed decimal degrees. Options may appear in
-any order. An explicit angle or reflection replaces both defaults.
+any order. An explicit angle or reflection replaces both defaults. With only `angle:0`, the part has no rotation or reflection. The `at` argument takes a local point name, never a building coordinate pair.
 Without an opening binding the defaults are zero degrees and no reflection.
 
 ```muro

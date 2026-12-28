@@ -64,6 +64,6 @@ The criteria above check the individual observations in those suites.
 | V03 | External checks handle absent context explicitly. TypeScript, CLI and MCP agree on assessment results. | `external-pack` `three-entry-points` |
 | P01 | CLI commands and MCP calls return usable quantities, drawings, diagnostics and failure states. | `cli` `mcp` `entry-review` `client-outcomes` `extra-client` |
 | P02 | Root exports, subpaths, package files and release version metadata match their contracts. | `public-api` `public-api-subpaths` `package-surface` `release` |
-| P03 | Documentation, examples, editor syntax and authoring instructions match the implementation. | `docs-ledger` `schema-dictionary` `grammar` `guide` `restatements` `skills-boundary` `editor-review` |
+| P03 | Documentation, examples, editor syntax and authoring instructions match the implementation. | `docs-ledger` `documentation-changes` `schema-dictionary` `grammar` `guide` `restatements` `skills-boundary` `editor-review` |
 | P04 | Evaluation tasks load and the control catches inconsistent stored geometry and invalid documents. | `eval-control` `eval-harness` |
 | P05 | Each file has one primary criterion. Missing, duplicate, empty, skipped, pending and failed test results prevent a complete report. | `quality-matrix` `acceptance` |

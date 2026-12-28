@@ -13,17 +13,18 @@ mode: reference
 | [`koyu.schematic.access.parking`](#access-parking) | violation |
 | [`koyu.schematic.access.backofhouse`](#access-backofhouse) | caution |
 
-**A green `check` does not mean the building works.** The default between two touching spaces is a wall, so a two-storey building that declares not one door is completely sealed while contradicting nothing.
-
-This chapter was written when that prophecy came true in the flagship example. With `check` green it was carrying "twenty units whose only doors open onto a floorless void", "an escape route driven through somebody else's shop", "two storeys of parking with no way out for a car", and "an escalator stranded behind the back of house". **The prophecy was walked into by the one who made it.** Fixing them and stopping them recurring are different things, so the five became rules.
+In building mode, a room enclosed by walls can pass `check` without a way out. The
+[schematic profile](index.md) checks access separately. In [spatial mode](../muro/mode.md)
+these rules are indeterminate.
 
 ## What counts as passable
 
-Every rule here stands on one definition.
-
 **Passable by a person** — a `type:open` boundary, a `type:stair` boundary joining levels, and a wall with a `door` written on it. `type:shaft` and `type:void` are not passable. Windows are not passable.
 
-**Spaces you cannot pass through** — a space declaring `void:1`, and a space whose type is `shaft`. They may be continuous as space, but nobody walks through them to somewhere else.
+**Intermediate spaces** — the checks for tenant crossings, parking and back-of-house
+access exclude spaces declaring `void:1` and spaces typed `shaft` from the middle of a
+route. Exterior reachability allows both. The [void-only rule](#access-voidonly)
+checks immediate neighbours.
 
 > **Note that the spelling is guarded on one side only.** `void:1` is a key in the [ledger](../muro/attributes.md), so `voi:1` stops at [ATT03](../diagnostics/att.md#att03). `shaft` is **a free word in the type position**, so `shaftt` makes this rule quietly stop applying. Core reads no type at all; the judging face does — and that face [does not freeze](../scope.md).
 
@@ -52,9 +53,9 @@ Validation — 1 violation / 0 cautions
 
 The wall to the outside was written. There is no opening in it. **What is asked is reachability, not the presence of a door** — a door into a dead end still leads nowhere.
 
-Out of scope: spaces with no region, an `outside:1` space itself, a space whose type is `shaft`, and a `void:1` space. And **a model with no exterior space at all is never asked** — telling it that it cannot reach an outside it never described would mean nothing.
-
-It is a violation because there is no reading of architecture in which a room you cannot leave is fine.
+The rule skips starting spaces with no region, exterior spaces, spaces typed
+`shaft` and spaces declaring `void:1`. A route can still cross a void or shaft
+through passable boundaries. With no exterior space the rule is `not-applicable`.
 
 **Fix** — write a `door` somewhere along the route out. A boundary to the outside has several segments, so pick one with `edge:N/E/S/W`.
 
@@ -86,7 +87,7 @@ space /L1/v X1..X2 Y1..Y2 void:1
 space /L1/a room X2..X3 Y1..Y2
 space /out outside:1
 boundary /L1/a /L1/v type:open
-boundary /L1/v /out
+boundary /L1/v /out type:open
 boundary /L1/a /out
 ```
 
@@ -95,7 +96,8 @@ boundary /L1/a /out
 Validation — 1 violation / 0 cautions
 ```
 
-A void is continuous as space but **has no floor**. The door opens onto a hole: you go through it and arrive nowhere. It happens when units are lined up facing an atrium and the boundary to the corridor is forgotten. The flagship example carried twenty of them while green.
+The graph connects `/L1/a` to `/out` through `/L1/v`, so exterior reachability
+passes. The only passable neighbour of `/L1/a` has no floor, so `voidonly` fails.
 
 This rule does not care whether an exterior exists. It also does not fire on a space with no passable boundary at all — that is [`koyu.schematic.access.unreachable`](#access-unreachable)'s job.
 
@@ -110,8 +112,9 @@ space /L1/v X1..X2 Y1..Y2 void:1
 space /L1/a room X2..X3 Y1..Y2
 space /out outside:1
 boundary /L1/a /L1/v air:1 h:1100
-boundary /L1/v /out
+boundary /L1/v /out type:open
 boundary /L1/a /out
+  door w:900 edge:S
 ```
 
 ## `koyu.schematic.access.throughtenant` — the escape runs through a tenancy {#access-throughtenant}
@@ -208,6 +211,7 @@ boundary /L1/c /L1/b
 boundary /L1/b /L1/e
   door w:900
 boundary /L1/c /out
+  door w:900 edge:S
 boundary /L1/b /out
 boundary /L1/e /out
 boundary /L2/e /out
@@ -246,6 +250,7 @@ boundary /L1/c /L1/e
   door w:900
 boundary /L1/b /out
 boundary /L1/c /out
+  door w:900 edge:S
 boundary /L1/e /out
 boundary /L2/e /out
 ```

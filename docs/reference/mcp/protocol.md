@@ -28,6 +28,12 @@ The server never initiates a request. It writes no logs and no progress to stdou
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
 ```
 
+The `serverInfo` field in this build is
+
+```json
+{"name":"koyu","version":"0.36.0","muro":{"reads":["0.1","0.2","0.3","0.4","0.5","1.0","1.1","1.2","1.3","1.4","1.5","1.6","1.7","1.8","1.9","2.0","2.0.0","2.1.0"],"newest":"2.1.0","undeclared":"1.1"}}
+```
+
 | Field | Contents |
 |---|---|
 | `protocolVersion` | **Whatever the client sent, echoed back.** If `params.protocolVersion` is absent, the server announces `"2025-06-18"`. It neither negotiates nor rejects a version |
@@ -62,6 +68,33 @@ order. Read `properties` and `required` from the live schema. Undeclared
 tool arguments fail. The [tool index](index.md#tools) gives the file
 kind and the purpose of each operation. Every entry takes `file`.
 The list has no continuation cursor.
+
+### MCP argument types
+
+Use the [tool table](index.md#tools) to determine which keys each call
+accepts and requires. For a given key every tool advertises the same
+JSON input domain. A slash separates allowed strings. Brackets denote
+an array. A point has both coordinates in millimetres.
+
+| Keys | Input domain |
+|---|---|
+| `file, layer, content, from, to, level, profile, asOf, id, ref, name, after, at, frame` | `string` |
+| `allowErrors, check, includeBodies, jointDetails` | `boolean` |
+| `count` | `integer` |
+| `page` | `integer >= 1` |
+| `scale` | `number > 0` |
+| `by` | `string[]` |
+| `point` | `x number, y number` |
+| `kind` | `space/wall/opening/roof` |
+| `language` | `en/ja` |
+| `drawingStyle` | `ink/blueprint/classic` |
+| `openingDetails` | `boolean or all/none or string[] min 1` |
+| `face` | `N/E/S/W` |
+| `look` | `N/E/S/W/left/right` |
+
+The tool applies further conditions. For example, [new_uids](tools-write.md#new_uids)
+defaults to one token and rejects a count outside 1–1000. The
+[write_layer](tools-write.md#write_layer) default depends on the candidate version.
 
 ## tools/call
 
@@ -118,13 +151,13 @@ No other JSON-RPC error code is ever returned. A malformed JSON line is not an e
 
 Three things mostly take this path.
 
-**A missing or wrongly typed argument.** `inputSchema` is not enforced by the server; a missing argument is found inside the tool.
+**A missing or wrongly typed argument.** The server rejects unknown argument names. Each tool checks its own required arguments and values.
 
 ```text
 file (a string) is required
 ```
 
-**A file that cannot be read, or broken syntax or composition.** Every tool that takes `file` goes the same way. The position prefixes the message as `<path>:line <n>:`, and when it is the file itself that cannot be read, the line is `0`.
+**A file that cannot be read, or broken syntax or composition.** For a building, `check` returns a tool error if composition fails. For a recognized drawing entry, `check` can return a failed preflight report with `ok: false`. A rejected [write_layer](tools-write.md#write_layer) candidate can return `written: false` with `parseError` or a failed check. The position prefixes the message as `<path>:line <n>:`, and when it is the file itself that cannot be read, the line is `0`.
 
 ```text
 line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
@@ -134,7 +167,7 @@ line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
 <abs>/bad.muro:line 8: The region has zero width
 ```
 
-**This is where it differs from [`koyu check --json`](../cli/check.md).** The CLI maps a syntax or composition error onto a single `SYN01` diagnostic and still returns valid JSON; the MCP [`check`](tools-verify.md#check) sets `isError` and returns the bare message. No `diagnostics` array comes back.
+**This is where it differs from [`koyu check --json`](../cli/check.md).** The CLI maps a syntax or composition error onto a single `SYN01` diagnostic and still returns valid JSON; the MCP [`check`](tools-verify.md#check) on a building sets `isError` and returns the bare message. No `diagnostics` array comes back.
 
 **An argument that names something the building does not have.** An undeclared level name lands here.
 

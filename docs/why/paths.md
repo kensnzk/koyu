@@ -5,6 +5,8 @@ mode: explanation
 
 # Paths and area aggregation
 
+The fragments omit part of the input. See [a complete example](../../conformance/cases/paths/main.muro) for the declarations referenced by the paths examples.
+
 `/L5/A/ldk` is not a name but an address. And the hierarchy cut by `/` is itself the unit of aggregation. **A path plays two roles at once.**
 
 Those two roles dissolve a problem that has been awkward in architectural data for years — **where to cut granularity.** At rooms? At dwelling units? At storeys? koyu's answer is "at all of them; the path makes them hold simultaneously".

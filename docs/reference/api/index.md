@@ -118,13 +118,15 @@ for (const s of model.spaces.values()) {
 二室 — spaces 3 / diagnostics 0
 /L1/a	room	16.2
 /L1/b	room	16.2
-/out	exterior	-
+/out	undefined	-
 ```
 
 `Model.mode` is `"spatial"` only when the entry declares it. Its absence selects the building
 reading. `derive` retains the mode and unresolved planar faces in Form; `semanticDiff` reports
 mode changes through `ModelDiff.mode` (`from` / `to`, each `"building"` or `"spatial"`).
-`doorsBetween` and `daylightInputs` throw for spatial models, and `assess` / `runAnalysis` return
+The example prints `undefined` for the type of `/out` because the file only specifies its outside status and name.
+
+For spatial models, `doorsBetween` throws and `assess` / `runAnalysis` return
 unevaluated results. See [spatial models](../muro/mode.md) for the full contract.
 
 `model.spaces` is a `Map<string, Space>` and `model.boundaries` is a `Boundary[]`. **A path is the identity of a space**, and a boundary belongs to neither space it joins — it is a first-class relation sitting in an array. See Model and its types.
@@ -180,7 +182,7 @@ import { neighbors } from "@kensnzk/koyu/graph";
 
 for (const n of neighbors(model, "/L1/a")) {
   if (n.path === EXTERIOR) continue;   // the outside, which nobody named
-  use(n.space!);                       // `space` is present for every other neighbour
+  console.log(n.space!.path);
 }
 ```
 

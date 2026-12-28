@@ -5,7 +5,9 @@ mode: howto
 
 # Open windows and pass the daylight check
 
-Put windows into habitable rooms and pass [`koyu light`](../reference/cli/light.md)'s one-seventh test — effective window area ≥ floor area ÷ 7.
+The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+
+Use [`koyu light`](../reference/cli/light.md) to measure the effective window area in each selected room. The schematic profile in [`koyu validate`](../reference/cli/validate.md) checks whether that area reaches one seventh of the floor area.
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
@@ -16,7 +18,7 @@ File paths in the output below are absolute when you actually run these commands
 
 ## 1. Declare that a room is in scope
 
-`light` looks **only** at spaces carrying `daylight:1`. **It never looks at the type.** Whether a room is judged is something the author declares, not something inferred from what the room is called. The default is out of scope, so with no `daylight` anywhere nothing is judged.
+Write `daylight:1` on each space with a region that you want to assess. The space type has no effect on the selection.
 
 ```muro-part
 space /L1/a bedroom X1..X2 Y1..Y2 name:Bedroom daylight:1  # in scope
@@ -33,7 +35,7 @@ space /L1/c wet     X3..X4 Y1..Y2 name:Bathroom daylight:1 # type stays wet; jud
 
 **Where you put `daylight:1` also decides the grain of the denominator.** Put it on an undivided `unit` and the whole dwelling is judged as one room; put it on the living room and bedrooms and each is judged separately. Both are correct — it is a choice about the resolution of the scheme.
 
-**With nothing in scope, `light` exits 0** — indistinguishable from "every room passes". When a room you expected does not appear, suspect a missing `daylight:1` first.
+With nothing in scope, `light` exits 0. If an expected room is missing, check its `daylight:1` declaration first.
 
 ```text
 $ npx tsx src/cli.ts light daylight-noscope.muro
@@ -42,7 +44,7 @@ Nothing is in daylight scope (write daylight:1 on the rooms to be judged)
 
 ## 2. Write `window` on a boundary that faces out
 
-A window counts only when the other side of that boundary is **the exterior (`exterior`) or a semi-outdoor space**. A window between two rooms contributes nothing (it is treated as zero).
+A window counts only when it faces an outside space (`outside:1`) or a semi-outdoor space.
 
 ```muro-part
 boundary /L1/a /out t:150 spec:EW
@@ -51,21 +53,21 @@ boundary /L1/a /out t:150 spec:EW
 
 The attributes a window accepts are in [window](../reference/muro/window.md).
 
-## 3. Write both `w:` and `h:`
+## 3. Supply width and height {#3-write-both-w-and-h}
 
-Width `w:` is required by the grammar; without it reading stops.
+For an ordinary window, supply `w:` on the window or its [asset](../reference/muro/asset.md). If neither supplies a width, parsing stops.
 
 ```text
 ✖ daylight-now.muro:line 17: window requires a width w:(mm) (the asset may supply it)
 ```
 
-Height `h:` is optional to the grammar, but **`light` counts only windows that have one.** A window without `h:` is not an error; it is treated as zero area, and `light` appends a note.
+The window or asset can also supply `h:`. If an otherwise eligible window has no resolved height, `light` skips it and flags the incomplete sum.
 
 ```text
   /L1/a	Room-A	window 0.00 m2 / floor 16.20 m2 = no window ⚠ windows without h: are not counted
 ```
 
-If the opening references a joinery asset, the `h:` may live on the asset ([asset](../reference/muro/asset.md)).
+For a [detail-bound window](../reference/muro/window.md), `light` uses the width and height resolved by the binding.
 
 ## 4. Pick the edge with `edge:` when the perimeter breaks into pieces
 
@@ -77,10 +79,10 @@ A boundary with a space that has no region — `/out` and its like — is whatev
 
 ## Check it
 
-Run `light`. Exit 0 if every room in scope passes, 1 if any falls short.
+Save this example as `daylight.muro` and run `koyu light daylight.muro`.
 
 ```muro
-muro 1.9
+muro 2.1.0
 name Daylight practice
 unit mm
 
@@ -109,9 +111,9 @@ $ npx tsx src/cli.ts light daylight.muro
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-Read a line left to right: verdict, path, name, **effective** window area (after the coefficient), floor area, their ratio, the area required. A room with no window at all reads `no window`.
+Each line gives the room path, display name, effective window area, floor area and their ratio. A room with no counted window area reads `no window`.
 
-The same two rooms with the windows removed:
+Remove both window declarations and save the result as `daylight-none.muro`. Running `koyu light daylight-none.muro` still exits 0.
 
 ```text
   /L1/a	Room-A	window 0.00 m2 / floor 16.20 m2 = no window
@@ -119,21 +121,27 @@ The same two rooms with the windows removed:
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-[`koyu validate`](../reference/cli/validate.md) says the same thing as `koyu.schematic.daylight.ratio` (a violation). Use that one in CI.
+Run the schematic profile to check the one-seventh rule. This example exits 1 with two `koyu.schematic.daylight.ratio` violations.
+
+```sh
+koyu validate daylight-none.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+```
 
 ```text
 ✖ [koyu.schematic.daylight.ratio] daylight-none.muro:line 10: Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)
 ✖ [koyu.schematic.daylight.ratio] daylight-none.muro:line 11: Insufficient daylight: /L1/b — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)
+Validation — 2 violations / 0 cautions
+  koyu.profile.schematic-screen@1 — 5 evaluated / 12 not applicable / 0 indeterminate / 0 error
 ```
 
 ## Daylight borrowed through a semi-outdoor space
 
-A window that faces a balcony, a terrace or a garden is discounted. **If a space overlaps that semi-outdoor space from above, the coefficient is 0.7; if the sky is open, it is 1.0.** Whether there is a roof is itself derived, so adding a balcony on the storey above drops the coefficient below it.
+For a window facing a semi-outdoor space, the factor is 0.7 if a space on a higher level overlaps it in plan. Otherwise the factor is 1.0.
 
 A sliding window (2600×2200 = 5.72 m²) onto an open terrace counts in full.
 
 ```muro
-muro 1.9
+muro 2.1.0
 name Daylight through a terrace
 unit mm
 
@@ -156,10 +164,10 @@ boundary /L1/liv /out
   /L1/liv	Living-room	window 5.72 m2 / floor 16.00 m2 = 1/2.8
 ```
 
-Put a balcony on the storey above, in the same position, and the terrace is under cover: 0.7 applies. **Neither the window nor the floor has changed.**
+Adding a balcony directly above the terrace reduces the effective window area to 5.72 × 0.7 = 4.004 m².
 
 ```muro
-muro 1.9
+muro 2.1.0
 name Daylight through a terrace
 unit mm
 
@@ -194,14 +202,14 @@ boundary /L1/liv /out
 
 ## When it falls short
 
-Every `✖` line prints the area required. Reach it by one of:
+Each `koyu.schematic.daylight.ratio` finding gives the measured and required areas. Check for a missing height before changing dimensions.
 
 - **Enlarge the window, or add more of them.** Effective window area is the sum over every boundary of that space.
 - **If it borrows through a semi-outdoor space, move the window onto a boundary that faces the exterior directly.** The coefficient becomes 1.0.
 - **If the room need not be judged, drop `daylight:1`.** Write `daylight:0` to keep the intent visible.
 - **Make the floor smaller.** One-seventh is a ratio of areas, so a deep room can fail even with glazing across its whole face. [What koyu derives from the dimensions you write](choose-dimensions.md) runs the same window against two depths.
 
-`light` is a rough early warning with no correction factors. It is not a compliance judgement. What it does and does not claim is in [the daylight rule](../reference/validate/daylight.md).
+The [daylight rule](../reference/validate/daylight.md) describes the limits of this schematic assessment. Use [`validate` in CI](../reference/cli/ci.md) to catch violations and incomplete assessments.
 
 ## Next
 

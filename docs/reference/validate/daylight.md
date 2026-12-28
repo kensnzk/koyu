@@ -98,7 +98,7 @@ The window is 2400×1200 = 2.88 m², but `/L2/a` sits on top of the balcony, so 
 
 `caution`
 
-A `window` without `h:` has dropped out of the sum.
+A window with a positive exposure factor has no resolved height.
 
 ```muro-caution
 muro 1.5
@@ -118,7 +118,7 @@ boundary /L1/a /out t:150
 Validation — 0 violations / 1 caution
 ```
 
-A window with no `h:` has no height, therefore no area, and it falls silently out of the sum. **Silence there makes "it is enough" indistinguishable from "it was not counted."** This caution exists solely to keep those two apart.
+Resolve the height from the [placement, type or detail binding](../muro/window.md#write-both-w-and-h). A fallback height used for drawing does not enter the daylight calculation. The caution identifies the incomplete sum.
 
 Here the south window alone (2.88 m²) already clears one seventh, so no `koyu.schematic.daylight.ratio` appears. Both can appear together, and if every window lacks `h:` the effective area is 0.00 m² and `koyu.schematic.daylight.ratio` comes with it.
 

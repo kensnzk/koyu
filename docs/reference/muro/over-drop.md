@@ -5,6 +5,8 @@ mode: reference
 
 # over / drop — overriding and removing
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) and keep its relative paths intact.
+
 `over` replaces attributes on something that already exists; `drop` removes something that already exists. The `+` / `-` / `=` lines written indented directly under `over` edit a **set** — openings, `seg`, `area`.
 
 All three are muro 1.0 words. Writing one in a file that declares `koyu 0.5` or earlier is stopped by `check` as **VER04** (an error).

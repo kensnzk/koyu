@@ -32,7 +32,7 @@
 <text x="174" y="197" text-anchor="middle" font-size="10" fill="#4c585e">room · 14.4 m2</text>
 <text x="174" y="211" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/a</text>
 <text x="309" y="180" text-anchor="middle" font-size="14" fill="#101619">b</text>
-<text x="309" y="197" text-anchor="middle" font-size="10" fill="#4c585e">room · 7.2 m2</text>
+<text x="309" y="197" textLength="80" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">room · 7.2 m2</text>
 <text x="309" y="211" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/b</text>
 <text x="22" y="350" font-size="12" fill="#101619">Untitled — L1 plan</text>
 </svg>

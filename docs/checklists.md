@@ -8,7 +8,39 @@ and the only correct copy of one list was in a downstream product that had fixed
 **This page exists to be short.** Every line the machine already holds is named here so you do not
 read it twice — the work is the second list in each section, which is what no test can reach.
 
-Unpublished, like the rest of the loose material at the top of `docs/`.
+This checklist is internal. See the [published reference](reference/index.md) for behavior.
+
+---
+
+## Updating the published documentation
+
+Review the full change before opening a pull request.
+
+- [ ] Identify the affected input, default, derived result, error or output field. Update the relevant page under `docs/reference/` with the behavior and its conditions. Distinguish the building, drawing and serialized format versions.
+- [ ] Search for the declaration, operation, diagnostic and former restriction. Check the tutorial, examples, glossary, procedures, CLI, API, MCP and skills. Link each use to the page that defines the rule.
+- [ ] Run an accepted case and a boundary case. Compare the example, diagram, serialized values, warnings and exit status with the results. Label excerpts and state any omitted fields.
+- [ ] Read the affected section on its own. Check that a reader can identify the subject, applicable versions, required inputs, exceptions and observable result. Link the full example and preserve existing anchors.
+- [ ] Run `npm run gate:docs:changes`, `npm run gate:docs`, `npm run gate:schema` and the relevant tests. Include the reference links and evidence in the pull request.
+
+### What CI verifies
+
+`npm run gate:docs:changes` compares the working tree with the common
+ancestor of `HEAD` and `origin/main`. Pass an explicit revision with
+`npm run gate:docs:changes -- <base>` to reproduce a pull request or a
+push to main. The [area mapping](../scripts/documentation-changes.ts)
+requires a reference change for each affected source area. Removing a
+page, changing whitespace, or editing a checklist or decision alone
+does not count. A change to the implementation version constant alone
+uses the release checks.
+
+The [declaration comparison](../scripts/documentation-contracts.ts) checks the owning command page, tool section, diagnostic, attribute row, version page or public root export. Review the additional occurrences it prints in published pages and skills. Shared helpers and changes outside those declarations still need a reader. The reference table and runtime tests independently check the accepted argument names.
+
+- [ ] Run `npm run gate:docs:examples` after `npm ci`. The package is installed offline in a temporary project. Check the CLI channels, status and files, the TypeScript calls and the regenerated diagrams. For an intended change, run `node scripts/documentation-figures.mjs --write` and inspect the positions, dimensions, openings and stair runs before keeping the result.
+- [ ] Run `npm run docs:inventory -- --out=out/documentation`. Read `pages.tsv` and `sections.tsv` for scope, `operations.tsv` for mentions, `examples.tsv` for pairings and `review.tsv` for manual checks. Navigation establishes reachability only. A quoted line can still require a check of its interpretation.
+- [ ] Reproduce a new command without a shell and record its exact arguments, exit code and output stream in `test/fixtures/documentation-cli.tsv`. Provide a local fixture in `scripts/documentation-commands.mjs`. For a new or changed manual block, review its input, reason and owner. Review executable TypeScript before running it. Only then use `npm run docs:inventory -- --record` and inspect the changed fingerprints in `test/fixtures/documentation-review.tsv`. A fingerprint records review scope, never correctness.
+- [ ] Verify version-only edits against `koyu --version`, MCP `initialize` and the VER06 message. Check both the installed processor and its supported language versions.
+- [ ] For a refactor, include a new decision naming the affected area, changed test and reason on one line. For example, `Documentation unchanged (mcp) test/mcp.test.ts The same candidate still produces identical refusal fields and leaves every input byte intact.` CI requires a changed assertion in that test. Check the assertion against the actual code path, input and observable effect. Reject unrelated evidence. Changes to the schema dictionary require a reference edit even with a decision.
+- [ ] Review the VS Code adapter against `reference/cli/editor.md`, the Python exporter against `why/ifc4-coverage.md` and changed examples against their own pages. Where there is no example page, review the reported mentions. Generated grammar uses the schema and grammar tests. Skills use the example, packaging and subject-boundary tests. Review the restated conditions in each skill against the relevant reference. A change to instructions alone need not change a language rule.
 
 ---
 
@@ -86,14 +118,10 @@ as the two agree, and blocks the bump on the day they stop.
 |---|---|
 | `package.json`, `package-lock.json`, `CITATION.cff` and `KOYU_VERSION` agree | `test/release.test.ts` |
 | The row in `MURO_SUPPORT` naming the release a language version ships in | `test/release.test.ts` |
+| CLI version, MCP server information and the diagnostic that prints the current version | `npm run gate:docs:examples` |
 
 ### Not held
 
-- **The pasted outputs that carry the version.** `koyu --version` and the MCP `serverInfo` print
-  it, and five published pages quote them: `reference/stability.md` (the version table),
-  `reference/cli/index.md`, `reference/mcp/protocol.md`, `reference/mcp/install.md` and
-  `reference/diagnostics/ver.md` (twice — a pasted line and a sentence). Run the two commands and
-  paste what they say; nothing compares these with the implementation.
 - **Creating the release.** Merging does not publish. The tag `v<version>` is made by hand after
   the merge, and `publish.yml` only consumes it (AGENTS.md, *How a change ships*).
 

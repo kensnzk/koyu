@@ -5,6 +5,8 @@ mode: reference
 
 # grid — grid lines
 
+The `grid` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/rotated-frame/main.muro).
+
 ```muro-part
 grid X 0 6400 12800 19200
 grid Y 0 5600 7600 13200
@@ -178,6 +180,6 @@ boundary /L1/a /out
 
 ```text
 $ npx tsx src/cli.ts check min.muro
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```

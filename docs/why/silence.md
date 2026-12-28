@@ -5,21 +5,17 @@ mode: explanation
 
 # Default boundaries
 
-koyu's notation is short not because there is little to learn but because **there is much that goes unwritten**. Read the syntax tables without knowing what is left out, and what leaving it out means, and you cannot tell whether a file has too few lines or too many.
+The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
 
-**There are three kinds of "not writing", and they mean different things.**
+The [boundary defaults](../reference/muro/defaults.md#boundary) apply to buildings. With [`mode spatial`](../reference/muro/mode.md), an unwritten relation remains unresolved.
 
-| Kind of contact | What silence means | So what is a declaration for |
+## Building boundaries in plan and section {#the-first-two-are-symmetrical}
+
+| Contact | Default relation | Effect of a declaration |
 |---|---|---|
-| Two spaces with regions touching in plan on the same level | **a wall** (derived) | exceptions (`type:open` / `air:1`), and attributes and openings |
-| Spaces on adjacent levels overlapping in plan | **a floor** (derived) | exceptions (`stair` / `shaft` / `void`) |
-| Contact with a space that has no region (`exterior` and the like) | **nothing at all** | the envelope itself |
-
-The rules as written are in [Default boundaries](../reference/muro/defaults.md). What this page explains is why the three tiers are shaped this way.
-
-## The first two are symmetrical
-
-**Horizontally a wall, vertically a floor. Neither is written.**
+| Shared edge on one level | Wall | Specify thickness or openings, or use `type:open` for free passage |
+| Overlap on adjacent levels | Floor relation | Describe a stair, shaft or void. A floor solid requires slab thickness |
+| Unassigned exterior run | Wall to the unnamed exterior | Identify the adjoining outside space and any openings |
 
 ```muro
 grid X 0 3600 7200
@@ -33,11 +29,11 @@ boundary /L1/b /out
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-There is a wall between the two rooms. Where storeys overlap, there is a floor between them. **Both are the architectural default; the exception is the rare case.**
+The two declarations identify the exterior. The third relation is a wall between the two rooms. It has no door.
 
 Invert the default and the reason for this choice becomes visible. If a wall between two touching rooms had to be written, a file would need roughly as many `boundary` lines as it has spaces — 1,364 of them for a 425-space building. That is not description but **dictation**, and it carries not one design decision.
 
@@ -53,13 +49,7 @@ There used to be a warning for "these touch but no boundary is declared". Once t
 
 ## The outside is not an exception
 
-**Every side of a space is a wall unless something says otherwise** — the side facing another room, and the side facing the weather alike. Nothing about a boundary changes when the thing on the far side is the outdoors.
-
-It was not always so. Until muro 1.4 the exterior was carved out of the default: a boundary between touching spaces was derived, but a boundary to a space with no region was not. The reason was real — *which* exterior a face looks at (street, neighbouring plot, garden, common corridor) is information no default can derive, and road frontage is measured against exterior spaces declared as roads, so how you split them changes the numbers.
-
-**The reason was real and the rule still did not pay.** Naming was not something the old rule obtained; it was something the old rule *demanded*, and what you got for forgetting was not a name but a hole — no wall in the plan, a gap in the solids, and `check` green over the top of it. On a 425-space building that came to 34 missing stretches of wall, of which a person reading the model found two.
-
-So the default moved and the naming stayed:
+For each exposed run in this building, koyu derives a wall when the source leaves the outside unspecified. [BND08](../reference/diagnostics/bnd.md#bnd08) identifies the missing reference. Declaring an outside space alone does not assign a boundary to it.
 
 ```muro-warn
 muro 1.5
@@ -78,7 +68,7 @@ Six lines, and both rooms are enclosed — one wall between them and a wall arou
 ✔ Consistent — 2 spaces / 3 boundaries (2 warnings)
 ```
 
-Write the name and the warning goes; the walls were never in question.
+Declare `/out` and connect each room to it. The warning disappears.
 
 ```muro
 muro 1.5

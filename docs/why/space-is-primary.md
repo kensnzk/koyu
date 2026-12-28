@@ -32,7 +32,7 @@ Making form the source has three symptoms.
 
 Make space the primary element: rooms, zones, exterior regions. **A wall is not an independent thing but a relation — the boundary between two spaces.** An opening is a connection made through a boundary.
 
-These four lines are the smallest file that is consistent and can be drawn in plan.
+This building names the exterior and declares the boundary around one room.
 
 ```muro
 grid X 0 3600
@@ -44,13 +44,13 @@ boundary /L1/a /out
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-No `koyu 1.0`, no `unit mm`, no `name`. All that is required is two grid axes, declared before the lines that use them, a declared level, and a type on the `space`. Coordinates are never written directly — position is always expressed in the language of the grid ([positions](../reference/muro/positions.md)).
+The entry omits the [version line](../reference/muro/version.md), so koyu reads it as 1.1. Grid and level declarations precede the space that uses them. Lengths are in millimetres.
 
-Add a room. Write not a single boundary.
+Add a room and its exterior boundary. Leave the contact between rooms undeclared.
 
 ```muro
 grid X 0 3600 7200
@@ -64,13 +64,13 @@ boundary /L1/b /out
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-One boundary, though none was written. The two rooms touch, so the wall between them is derived ([Default boundaries](silence.md)).
+The two declared exterior relations and the derived wall between the rooms give three boundaries. [Spatial models](../reference/muro/mode.md) leave undeclared contacts unresolved.
 
-**A file of nothing but `space` lines is not a deficient drawing; it is a complete description of architecture.** That is where this notation starts.
+This distinction lets an author describe room allocations before specifying construction details.
 
 ## The data is a graph already
 

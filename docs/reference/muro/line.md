@@ -5,6 +5,8 @@ mode: reference
 
 # line — a drawn line
 
+The `line` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-line-example/main.muro).
+
 This page specifies the two-point cut. See [paths and surface elevations](paths.md) for a named path, a curved run and lines at successive heights.
 
 ```text

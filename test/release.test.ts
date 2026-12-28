@@ -42,11 +42,7 @@ test("version sync: package / lockfile / CITATION / MCP", () => {
   assert.equal(lock.version, pkg.version, "lockfile version");
   assert.equal(lock.packages[""]!.version, pkg.version, "lockfile root package version");
   assert.match(read("CITATION.cff"), new RegExp(`version: "${pkg.version.replace(/\./g, "\\.")}"`), "CITATION.cff");
-  // The published documentation does not carry the version in its prose — the version belongs to
-  // git, not to the body of a page that is always in the present tense. `spec/` used to name it on
-  // five pages and this test kept them in step; the pages are gone (ADR-0046)
-  // The MCP server no longer spells the version itself — it reads `KOYU_VERSION`, so this
-  // holds the one remaining literal. Two places carrying the same number is how they drift.
+  // The installed examples compare the published CLI, MCP and VER06 output with this build.
   assert.match(
     read("src/core/model.ts"),
     new RegExp(`KOYU_VERSION = "${pkg.version.replace(/\./g, "\\.")}"`),

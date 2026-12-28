@@ -36,10 +36,11 @@ The two columns are not paired rows; each is an independent list.
 
 | Written (the source) | Derived |
 |---|---|
-| the region of a space (union of grid-referenced rectangles) | wall centerline segments |
+| the region of a space (grid ranges or a grid-intersection cell) | wall centerline segments |
 | the boundary relation (its two ends, kind, attributes) | default boundaries (horizontal walls, vertical floors) |
 | openings (`door` / `window`) | areas (to wall centerlines) and indoor floor area |
 | `grid` and `level` | vertical adjacency |
+| stair direction or [named flights](../reference/muro/vertical-circulation.md#named-flights-and-landings) with paths, widths and riser counts | riser heights and tread positions |
 | the site polygon (`polygon`) | semi-outdoor and covered-above |
 | assets and zones | passability |
 | local detail paths, dimensions and bindings | resolved opening intervals and projected detail paths |
@@ -53,7 +54,9 @@ That table answers two beginner questions at once.
 
 ## Building and drawing coordinates
 
-A space uses grid references. [Boundary paths](../reference/muro/paths.md)
+A space uses grid references. A shared [survey origin](../reference/muro/origin.md)
+locates the model. [Rotated frames](../reference/muro/grid.md#rotated-orthogonal-frames)
+locate other buildings or wings within it. [Boundary paths](../reference/muro/paths.md)
 use grid endpoints and local controls. A site polygon uses surveyed
 coordinates. An opening detail uses its own plan and section coordinates.
 The opening placement locates those views on the host boundary.

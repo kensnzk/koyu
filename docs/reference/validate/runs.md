@@ -12,9 +12,12 @@ mode: reference
 | [`koyu.schematic.escalator.usual-slope`](#escalator-usual-slope) | caution |
 | [`koyu.schematic.run.disconnected`](#run-disconnected) | caution |
 
-**Riser counts, goings, landings and slopes are never written.** You write the device and the direction of ascent (`stair:N`, `ramp:E`, `escalator:S` — a `lift` has no direction of ascent, so its value is `1`: `lift:1`); everything else falls out of the region and the storey height. [`koyu check`](../cli/check.md) guarantees that the declaration determines one shape — **whether that shape can be climbed is what this volume says.**
-
-Because the stance is "write nothing, check everything", what is checked is not a written value. **It is a derived one.**
+For a basic run such as `stair:N`, `ramp:E` or `escalator:S`, koyu derives the
+geometry from the space, finished floor levels and run settings. For a
+[named stair route](../muro/vertical-circulation.md#named-flights-and-landings),
+write `stair:path`, the route of each flight, its `width:` and `risers:`, and
+any landings. The [schematic profile](index.md) checks the resulting dimensions.
+The examples below show the findings and totals for the full profile.
 
 ```sh
 koyu runs main.muro
@@ -43,6 +46,7 @@ space /L2/s stair X1..X2 Y1..Y2
 space /out outside:1
 stack s L1..L2 type:stair
 boundary /L1/s /out
+  door w:900 edge:S
 boundary /L2/s /out
 ```
 
@@ -70,6 +74,7 @@ space /L2/s stair X1..X2 Y1..Y2
 space /out outside:1
 stack s L1..L2 type:stair
 boundary /L1/s /out
+  door w:900 edge:S
 boundary /L2/s /out
 ```
 
@@ -92,6 +97,7 @@ space /L2/s stair X1..X2 Y1..Y2
 space /out outside:1
 stack s L1..L2 type:stair
 boundary /L1/s /out
+  door w:900 edge:S
 boundary /L2/s /out
 ```
 
@@ -120,6 +126,7 @@ space /L2/r ramp X1..X2 Y1..Y2
 space /out outside:1
 stack r L1..L2 type:stair
 boundary /L1/r /out
+  door w:2400 edge:S
 boundary /L2/r /out
 ```
 
@@ -149,6 +156,7 @@ space /L2/e room X1..X2 Y1..Y2
 space /out outside:1
 stack e L1..L2 type:stair
 boundary /L1/e /out
+  door w:900 edge:S
 boundary /L2/e /out
 ```
 
@@ -173,9 +181,12 @@ level L1 0 h:2700 slab:300
 level L2 3000 h:2700 slab:300
 space /L1/s stair X1..X2 Y1..Y2 stair:N
 space /L2/s stair X1..X2 Y1..Y2
-space /out outside:1
-boundary /L1/s /out
-boundary /L2/s /out
+space /out/lower outside:1
+space /out/upper outside:1
+boundary /L1/s /out/lower
+  door w:900 edge:S
+boundary /L2/s /out/upper
+  door w:900 edge:N
 ```
 
 ```text
@@ -183,7 +194,9 @@ boundary /L2/s /out
 Validation — 0 violations / 1 caution
 ```
 
-Without a vertical boundary, [`koyu doors`](../cli/doors.md) will not find a route upstairs. **A stair that is drawn but not walkable** is the hardest mismatch to notice, which is why it warns.
+Each space has a door to a separate exterior, so both pass exterior reachability.
+Without a vertical boundary, [`koyu doors`](../cli/doors.md) finds no route
+between the two levels.
 
 The test is blunt: it asks whether the space is an endpoint of some `type:stair` or `type:shaft` boundary, and does not ask whether it connects to the right level.
 

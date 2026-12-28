@@ -7,7 +7,7 @@ mode: reference
 
 Writes an axonometric as SVG. Floors, roofs, walls, columns and vertical runs are projected as they are. **No runtime and no WebGL are needed** — the output is SVG, so you confirm the solid with the same generate-and-look move you use for the plan.
 
-## Arguments
+## koyu axo arguments {#arguments}
 
 ```text
 koyu axo <entry.muro> [-o <out.svg>] [--style <name>] [--language en|ja] [-d NE|NW|SE|SW] [-l <levels>] [-s <scale>] [--no-walls] [--ceilings]
@@ -15,7 +15,7 @@ koyu axo <entry.muro> [-o <out.svg>] [--style <name>] [--language en|ja] [-d NE|
 
 Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
 
-## Flags
+## koyu axo flags {#flags}
 
 | Flag | Default | Effect |
 |---|---|---|
@@ -32,7 +32,7 @@ A range does not require digits at its endpoints. A name like `R` works as an en
 
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
-## Output
+## koyu axo output {#output}
 
 For fitted storeys and profiled walls, the projection orders faces by
 depth. Where faces cross, the drawing splits the projected polygons
@@ -93,7 +93,7 @@ npx tsx src/cli.ts axo examples/complex/main.muro -d UP
 
 All three exit 2.
 
-## Exit codes
+## koyu axo exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

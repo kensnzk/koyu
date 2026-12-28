@@ -5,6 +5,8 @@ mode: howto
 
 # Common traps
 
+The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+
 These are what people hit when they start writing, worked through from cause to fix.
 
 If all you want is to look up a message, [Look up a diagnostic by symptom](by-symptom.md) is the index. This page is where it sends you.
@@ -166,7 +168,7 @@ boundary /L1/home/bed /out
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
 ```
 
 Deciding whether to divide at all is on [Counted and uncounted divisions](uncounted-divisions.md).
@@ -269,7 +271,7 @@ boundary /L1/b /out edge:N
 ```
 
 ```text
-✔ Consistent — 3 spaces / 3 boundaries
+✔ Consistent — 3 spaces / 7 boundaries
 ```
 
 ```text
