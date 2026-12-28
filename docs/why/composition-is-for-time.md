@@ -5,6 +5,8 @@ mode: explanation
 
 # Splitting and layering files
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+
 koyu has a mechanism for stacking several files into one model. **It is not a tool for "splitting because the building is large".**
 
 A 31,606 m² mixed-use complex is 646 lines of source. It would fit in one file without splitting at all. **Composition exists for three reasons, and none of them is size.**

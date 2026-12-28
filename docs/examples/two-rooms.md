@@ -5,7 +5,7 @@ mode: explanation
 
 # two-rooms — the smallest unit of the notation
 
-`examples/two-rooms.muro`. 26 lines / 3 spaces / 3 boundaries / 32.40 m² of interior floor area. Two rooms side by side, one door between them, one door to the outside, three windows. **It is the smallest scene in which every element of the notation appears once.**
+The building in `examples/two-rooms.muro` has two rooms. Each has an exterior window. A door connects the rooms and a second door opens to the exterior.
 
 ![two-rooms L1](../img/two-rooms.svg)
 
@@ -14,14 +14,16 @@ mode: explanation
 - **[`space`](../reference/muro/space.md)** — a path for identity, a type as the second positional, a region as a union of rectangles.
 - **[`boundary`](../reference/muro/boundary.md)** — that a wall is not a thing but a **relation between two spaces**. The wall centerline segment is written nowhere; it is derived from the two rectangles.
 - **Indented [`door`](../reference/muro/door.md) / [`window`](../reference/muro/window.md)** — an opening belongs to a wall (a boundary), never to a space.
-- **`/out`** — the outside is a space too. It carries no region, so the envelope boundaries have to be **written explicitly**.
+- **`/out`** — the outside is a space too. The two explicit exterior boundaries carry the openings.
 - **`edge:S`** — an opening onto the outside has to pick a side. The perimeter of `/L1/b` splits into three of them. The four words are about axes: N=+Y, S=-Y, E=+X, W=-X.
 - **`daylight:1`** — whether the daylight check applies is never inferred from the type. Only the spaces that say so join the population `light` examines.
 
 ## The whole file
 
+Only the introductory comments are omitted.
+
 ```muro
-muro 1.5
+muro 2.1.0
 name 二室
 unit mm
 
@@ -45,7 +47,7 @@ boundary /L1/b /out t:150 spec:EW1 fire:60
 
 **The wall between the rooms looks written, but what is actually written is only the relation.** `boundary /L1/a /L1/b` says no more than "A and B meet at a wall". The start and end of the segment fall out of the fact that the two rectangles overlap along X2 over the interval Y1..Y2. The thickness 120 is split 60 to either side of the centerline, and both rooms measure 3600 × 4500 = 16.20 m² at the centerline.
 
-The three envelope lines (`boundary /L1/a /out` and the rest) have to be written, because `/out` has no region and so touching cannot be established from geometry. Conversely, deleting `boundary /L1/a /L1/b` still leaves a wall standing between A and B — a wall is what touching spaces default to. But that wall carries no door, so it **stops being passable**.
+Removing the interior `boundary` and its indented door leaves a derived wall on X2 in building mode. The rooms then have no passage between them.
 
 ## Questions worth putting to it
 

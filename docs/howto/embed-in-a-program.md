@@ -144,9 +144,11 @@ console.log(svgPlan(model, { level: "L1" }).slice(0, 60));
 ```
 
 ```text
-[ 'main.muro', 'L1.muro' ] 2 0
+[ 'main.muro', 'L1.muro' ] 2 2
 <svg xmlns="http://www.w3.org/2000/svg" width="528" height="
 ```
+
+Each space triggers a `BND08` warning because the files leave its exterior boundary implicit.
 
 `import` resolves inside that key space. Editor buffers can go straight in, so **re-composing and re-checking on every keystroke** is a design you can simply write. Composition starts from zero every time, but the largest bundled example (11 layers, 1,808 spaces, 141,448.56 m2 of floor) takes a fraction of a second, so there is no need to start with a cache.
 
@@ -158,7 +160,7 @@ The quadrilateral of a wall, the rectangle of a column, the prism of a stair, th
 
 There is one entrance to form and it is `derive`. If all you want is SVG, `svgPlan` and `svgAxo` sit on top of it. What comes back in what shape is on [Form](../reference/form/index.md).
 
-The same holds for derivation generally — reachability is `doorsBetween`, adjacency is `neighbors`, floors and roofs are `slabs`, daylight inputs are `daylightInputs`, the site is `siteReport`. **Never keep the definition of an answer in two places.**
+Use `doorsBetween` and `neighbors` from `@kensnzk/koyu/graph` for routes and adjacency. Read `derive(model).slabs` for slabs. For daylight or site measurements, use `runAnalysis` from `@kensnzk/koyu/analysis` with `DAYLIGHT_ANALYSIS_ID` or `SITE_ANALYSIS_ID` from `@kensnzk/koyu/validate/builtin`. Supply the registry, profile and context explicitly.
 
 ## Pin the version
 
@@ -181,7 +183,7 @@ console.log(DEFAULT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS.join(" "));
 
 Inside your own program, hold the `Model` as it is. But **anything you hand out, store or compare goes through `toCanonical`.** It produces one byte-stable string, which is what makes hashing, diffing and comparison work at all.
 
-Canonical JSON carries **only what was written.** Derived default walls are not in it, so a reader taking meaning back out applies `deriveDefaultBoundaries` first. The whole format is on [Canonical JSON](../reference/json/index.md).
+Canonical JSON carries **only what was written.** A reader derives default walls in building mode and leaves unwritten faces unresolved in spatial mode. The whole format is on [Canonical JSON](../reference/json/index.md).
 
 ## Related
 

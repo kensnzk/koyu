@@ -5,6 +5,8 @@ mode: reference
 
 # Reading — model_summary / layers / spaces / canonical_json
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+
 These tools only read. **None of them writes anything.** Each takes `file`, the path of the entry `.muro`, and composes from scratch on every call.
 
 Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
@@ -46,7 +48,7 @@ for the actual elevations and lengths.
 {
  "name": "二室",
  "design": {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "frames": [],
   "paths": [],
   "shapedBoundaries": 0,
@@ -229,7 +231,7 @@ Calling it with `main.muro` as the entry gives this.
 [
  {
   "file": "<abs>/tiny/main.muro",
-  "source": "# main.muro — entry\nmuro 1.4\nname 二層\nunit mm\n\ngrid X 0 3600 7200\ngrid Y 0 4500\nlevel L1 0 h:2400 slab:150\n\nimport ./L1.muro\n"
+  "source": "# main.muro — entry\nmuro 1.5\nname 二層\nunit mm\n\ngrid X 0 3600 7200\ngrid Y 0 4500\nlevel L1 0 h:2400 slab:150\n\nimport ./L1.muro\n"
  },
  {
   "file": "<abs>/tiny/L1.muro",
@@ -352,7 +354,7 @@ Narrowing by `level` puts site and building spaces side by side.
 ```text
 {
  "format": "koyu-canonical/2.1",
- "muro": "1.3",
+ "muro": "2.1.0",
  "name": "二室",
  "unit": "mm",
  "grid": {
@@ -377,7 +379,7 @@ Narrowing by `level` puts site and building spaces side by side.
 
 (The head of it; the same call goes on to return `spaces` and `boundaries`.)
 
-**Only what was written goes in.** Derived default walls do not. For the two-room example with no doors written, [`check`](tools-verify.md#check) answers `"boundaries": 1` while `canonical_json`'s `boundaries` is empty. **This is where you count what was actually written.**
+**Only what was written goes in.** Derived default walls do not. In the [example with two exterior boundaries](../cli/json.md#default-boundaries-do-not-appear), [`check`](tools-verify.md#check) counts three boundaries. The canonical document contains the two declared boundaries. **This is where you count what was actually written.**
 
 **The indent is one space, so it is not byte-identical to the file [`koyu json`](../cli/json.md) writes** — every MCP tool response is written with a one-space indent. Key order and values are the same, so parsing both and comparing agrees. When you need a byte-stable form, use the CLI.
 

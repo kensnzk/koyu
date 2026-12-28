@@ -55,6 +55,21 @@ SVG or PDF. The output keeps the ordinary opening.
 A comparison reports changes to the building, source path, settings,
 and output pages. See [result fields](../api/index.md#drawing-sets).
 
+## Checking a drawing set in memory
+
+From the repository root, check the [joined library](../../examples/joined-library.md)
+with its referenced building. Exit 0 indicates that no error prevented
+the drawings from passing the checks. A warning alone permits exit 0.
+This command does not save an SVG or a PDF.
+
+```sh
+koyu sheet examples/joined-library/drawings.muro --check
+```
+
+```text
+23 pages, 0 errors, 0 warnings
+```
+
 ## Print PDF
 
 ```sh

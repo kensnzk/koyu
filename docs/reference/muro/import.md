@@ -5,6 +5,8 @@ mode: reference
 
 # import — reading a layer
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/composition-single-import/main.muro) and keep its relative paths intact.
+
 `import` is the one word for writing a single building across several files. Each line reads one layer, and the layers it reads are composed into a single model.
 
 ```text

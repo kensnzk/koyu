@@ -33,7 +33,9 @@ polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X2 Y1..Y2 level:L1
 space /L1/a room X2..X3 Y1..Y2
 space /out outside:1
+boundary /site/yard /out type:open
 boundary /L1/a /out
+  door w:900 edge:S
 ```
 
 ```text
@@ -47,7 +49,8 @@ The polygon stops at X = 10000, while `/L1/a` occupies X2..X3 = 10000..14000.
 
 What is compared is not the written layout but **the derived region**, so an outline cut to follow the site passes as written.
 
-Two kinds of space are never counted: **spaces under the site zone (`/site/…`)** and **`type:exterior` spaces**. The landscape tiles and the roads are supposed to be out there.
+The containment rule excludes spaces under the site zone (`/site/…` here)
+and spaces declaring `outside:1`.
 
 The message prints the coordinates of the first escaping point found. One space yields at most one finding.
 

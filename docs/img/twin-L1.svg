@@ -23,25 +23,14 @@
 <path d="M 2744 5834 L 2884 5834 L 2884 5714 L 2744 5714 Z" fill="#fafafa"/>
 <path d="M 1694 5924 L 1764 5924 L 1764 5714 L 1694 5714 Z" fill="#fafafa"/>
 <path d="M 1344 5714 L 3864 5714 L 3864 5504 L 1344 5504 Z" fill="#fafafa"/>
-<path d="M 504 6344 L 1344 6344 L 1344 6024 L 504 6024 Z" fill="#fafafa"/>
-<path d="M 504 6024 L 634 6024 L 634 5714 L 504 5714 Z" fill="#fafafa"/>
-<path d="M 504 5714 L 534 5714 L 534 5294 L 504 5294 Z" fill="#fafafa"/>
-<path d="M 504 5294 L 534 5294 L 534 4984 L 504 4984 Z" fill="#fafafa"/>
-<path d="M 504 4984 L 1344 4984 L 1344 4664 L 504 4664 Z" fill="#fafafa"/>
-<path d="M 614 5714 L 634 5714 L 634 5294 L 614 5294 Z" fill="#fafafa"/>
-<path d="M 614 5294 L 1344 5294 L 1344 4984 L 614 4984 Z" fill="#fafafa"/>
-<path d="M 714 6024 L 1344 6024 L 1344 5714 L 714 5714 Z" fill="#fafafa"/>
-<path d="M 714 5714 L 1344 5714 L 1344 5294 L 714 5294 Z" fill="#fafafa"/>
+<path d="M 504 6344 L 1344 6344 L 1344 6024 L 1344 5924 L 1344 5714 L 1344 5294 L 1344 4984 L 1344 4664 L 504 4664 L 504 4984 L 504 5084 L 504 5294 L 504 5714 L 504 5924 L 504 6024 Z M 714 6024 L 634 6024 L 634 5924 L 634 5714 L 634 5294 L 714 5294 L 714 5714 L 714 5924 Z M 614 5714 L 534 5714 L 534 5294 L 534 5084 L 534 4984 L 614 4984 L 614 5084 L 614 5294 Z" fill="#fafafa"/>
 <path d="M 1344 5924 L 1694 5924 L 1694 5854 L 1344 5854 Z" fill="#fafafa"/>
 <path d="M 2604 5364 L 2954 5364 L 2954 5294 L 2604 5294 Z" fill="#fafafa"/>
 <path d="M 3234 5504 L 3864 5504 L 3864 5294 L 3234 5294 Z" fill="#fafafa"/>
 <path d="M 1344 5854 L 1694 5854 L 1694 5714 L 1344 5714 Z" fill="#fafafa"/>
 <path d="M 2604 5504 L 2954 5504 L 2954 5364 L 2604 5364 Z" fill="#fafafa"/>
 <path d="M 1344 5504 L 1764 5504 L 1764 5294 L 1344 5294 Z" fill="#fafafa"/>
-<path d="M 4284 7184 L 4704 7184 L 4704 3824 L 4284 3824 Z" fill="#fafafa"/>
-<path d="M 4704 7184 L 4864 7184 L 4864 6239 L 4704 6239 Z" fill="#fafafa"/>
-<path d="M 4704 5389 L 4864 5389 L 4864 3824 L 4704 3824 Z" fill="#fafafa"/>
-<path d="M 4864 7184 L 5544 7184 L 5544 3824 L 4864 3824 Z" fill="#fafafa"/>
+<path d="M 4284 7184 L 4704 7184 L 4864 7184 L 5544 7184 L 5544 6764 L 5544 3824 L 5124 3824 L 4864 3824 L 4704 3824 L 4284 3824 Z M 4704 6239 L 4704 5389 L 4864 5389 L 4864 6239 Z" fill="#fafafa"/>
 <path d="M 2954 5504 L 3234 5504 L 3234 5294 L 2954 5294 Z" fill="#fafafa"/>
 <path d="M 2884 5924 L 3234 5924 L 3234 5714 L 2884 5714 Z" fill="#fafafa"/>
 <path d="M 3234 5924 L 3864 5924 L 3864 5714 L 3234 5714 Z" fill="#fafafa"/>
@@ -65,24 +54,19 @@
 <path d="M 534 5714 L 614 5714 L 614 4984 L 534 4984 Z" fill="#fafafa"/>
 <path d="M 634 6024 L 714 6024 L 714 5294 L 634 5294 Z" fill="#fafafa"/>
 <path d="M 3864 5924 L 4284 5924 L 4284 5294 L 3864 5294 Z" fill="#fafafa"/>
-<path d="M 5544 6344 L 6804 6344 L 6804 5804 L 5544 5804 Z" fill="#fafafa"/>
-<path d="M 5544 5804 L 6244 5804 L 6244 5294 L 5544 5294 Z" fill="#fafafa"/>
-<path d="M 6244 5804 L 6384 5804 L 6384 5644 L 6244 5644 Z" fill="#fafafa"/>
+<path d="M 5544 6344 L 6804 6344 L 6804 5804 L 6384 5804 L 6384 5644 L 6244 5644 L 6244 5294 L 5544 5294 L 5544 5804 Z" fill="#fafafa"/>
 <path d="M 6804 5804 L 6944 5804 L 6944 5644 L 6804 5644 Z" fill="#fafafa"/>
-<path d="M 6384 4244 L 7434 4244 L 7434 3824 L 6384 3824 Z" fill="#fafafa"/>
-<path d="M 7434 4244 L 7644 4244 L 7644 3929 L 7434 3824 Z" fill="#fafafa"/>
+<path d="M 6384 4244 L 7434 4244 L 7644 4244 L 7644 3929 L 7434 3824 L 6384 3824 Z" fill="#fafafa"/>
 <path d="M 5544 4664 L 7644 4664 L 7644 4244 L 5544 4244 Z" fill="#fafafa"/>
 <path d="M 504 4664 L 4284 4664 L 4284 4244 L 504 4244 Z" fill="#fafafa"/>
 <path d="M 5544 6764 L 7644 6764 L 7644 6344 L 5544 6344 Z" fill="#fafafa"/>
 <path d="M 504 6764 L 4284 6764 L 4284 6344 L 504 6344 Z" fill="#fafafa"/>
-<path d="M 1344 4244 L 1764 4244 L 1764 3824 L 1344 3824 Z" fill="#fafafa"/>
-<path d="M 504 4244 L 1344 4244 L 1344 3824 L 504 4034 Z" fill="#fafafa"/>
+<path d="M 1344 4244 L 1764 4244 L 1764 3824 L 1344 3824 L 504 4034 L 504 4244 Z" fill="#fafafa"/>
 <path d="M 1764 4244 L 3024 4244 L 3024 3824 L 1764 3824 Z" fill="#fafafa"/>
 <path d="M 3024 4244 L 4284 4244 L 4284 3824 L 3024 3824 Z" fill="#fafafa"/>
 <path d="M 5544 5084 L 6384 5084 L 6384 4664 L 5544 4664 Z" fill="#fafafa"/>
 <path d="M 6384 5084 L 7644 5084 L 7644 4664 L 6384 4664 Z" fill="#fafafa"/>
-<path d="M 1344 7184 L 1764 7184 L 1764 6764 L 1344 6764 Z" fill="#fafafa"/>
-<path d="M 1344 7184 L 1344 6764 L 504 6764 L 504 6869 Z" fill="#fafafa"/>
+<path d="M 1344 7184 L 1764 7184 L 1764 6764 L 1344 6764 L 504 6764 L 504 6869 Z" fill="#fafafa"/>
 <path d="M 1764 7184 L 3024 7184 L 3024 6764 L 1764 6764 Z" fill="#fafafa"/>
 <path d="M 3024 7184 L 4284 7184 L 4284 6764 L 3024 6764 Z" fill="#fafafa"/>
 <path d="M 5544 7184 L 7224 7184 L 7644 6764 L 5544 6764 Z" fill="#fafafa"/>
@@ -1496,8 +1480,8 @@
 <text x="2814" y="5770" text-anchor="middle" font-size="14" fill="#101619">A棟荷物用EV2</text>
 <text x="2814" y="5787" text-anchor="middle" font-size="10" fill="#4c585e">shaft · 6.72 m2</text>
 <text x="2814" y="5801" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/afr2</text>
-<text x="1729" y="5815" text-anchor="middle" font-size="14" fill="#101619">A棟ごみ置場</text>
-<text x="1729" y="5832" text-anchor="middle" font-size="10" fill="#4c585e">service · 5.88 m2</text>
+<text x="1729" y="5815" textLength="60" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="14" fill="#101619">A棟ごみ置場</text>
+<text x="1729" y="5832" textLength="60" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">service · 5.88 m2</text>
 <text x="1729" y="5846" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/agomi</text>
 <text x="2604" y="5605" text-anchor="middle" font-size="14" fill="#101619">A棟EVホール</text>
 <text x="2604" y="5622" text-anchor="middle" font-size="10" fill="#4c585e">corridor · 211.68 m2</text>
@@ -1574,11 +1558,11 @@
 <text x="4784" y="5810" text-anchor="middle" font-size="14" fill="#101619">エスカレーター</text>
 <text x="4784" y="5827" text-anchor="middle" font-size="10" fill="#4c585e">escalator · 54.4 m2</text>
 <text x="4784" y="5841" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/es1</text>
-<text x="574" y="5345" text-anchor="middle" font-size="14" fill="#101619">上りエスカレーター</text>
-<text x="574" y="5362" text-anchor="middle" font-size="10" fill="#4c585e">escalator · 23.36 m2</text>
+<text x="574" y="5345" textLength="70" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="14" fill="#101619">上りエスカレーター</text>
+<text x="574" y="5362" textLength="70" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">escalator · 23.36 m2</text>
 <text x="574" y="5376" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/es3</text>
-<text x="674" y="5655" text-anchor="middle" font-size="14" fill="#101619">下りエスカレーター</text>
-<text x="674" y="5672" text-anchor="middle" font-size="10" fill="#4c585e">escalator · 23.36 m2</text>
+<text x="674" y="5655" textLength="70" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="14" fill="#101619">下りエスカレーター</text>
+<text x="674" y="5672" textLength="70" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">escalator · 23.36 m2</text>
 <text x="674" y="5686" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/es4</text>
 <text x="4074" y="5605" text-anchor="middle" font-size="14" fill="#101619">東脇区画</text>
 <text x="4074" y="5622" text-anchor="middle" font-size="10" fill="#4c585e">shop · 105.84 m2</text>

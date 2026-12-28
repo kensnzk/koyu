@@ -9,21 +9,15 @@ mode: reference
 |---|---|
 | [`koyu.schematic.column.blocksdoor`](#column-blocksdoor) | violation |
 
-**When two elements both refuse to write their position, the collision shows up only in the derivation.**
-
-A column carries no coordinate. You write its section, its levels, and — if you want to narrow it — the names of the grid lines; where it stands comes from **the grid intersections**. A door carries no coordinate either. You write its width and where to put it (a ratio in `at:`, or a grid reference); the actual point lands on the boundary segment.
-
-Since neither is written, **nobody can tell whether the two collide until something is drawn**. This rule puts it into words.
+The [schematic profile](index.md) checks the placed door against the column
+sections on the same level. It uses the derived geometry without rendering a plan.
 
 ## Where columns stand
 
-One column stands at each grid intersection **that has a floor on that level**. A floor means a space on that level, with a region, that is neither `outside:1` nor `void:1`.
-
-There is one exception. **A space that is semi-outdoor and has nothing above it does not count as a floor.** A roof garden or a top-floor terrace gives a column nothing to hold up. Being semi-outdoor is derived: a space that meets an exterior across a `type:open` or `air:1` boundary is semi-outdoor.
-
-No intersection carries two columns. When declarations overlap, **the earlier declaration wins**. If a declaration raises no column at all, [`koyu check`](../cli/check.md) warns.
-
-`x:` and `y:` take **grid line names** and restrict which lines carry columns. They are not offsets.
+A [column](../muro/column.md) array uses grid intersections supported by a
+floor. The optional `x:` and `y:` lists restrict the grid lines. An explicit
+`at:` places a single centre, which may be offset from a grid intersection
+or lie beyond a floor edge. It replaces the array candidate at its base crossing.
 
 ## `koyu.schematic.column.blocksdoor` — a column blocks a door {#column-blocksdoor}
 
@@ -50,15 +44,15 @@ boundary /L1/b /out
 Validation — 1 violation / 0 cautions
 ```
 
-The boundary between `/L1/a` and `/L1/b` runs along Y2. A 600mm column stands at the X2/Y2 intersection. The door was placed at `at:X2` — directly on the X2 line — so its centre and the column's centre are the same point. **A grid intersection also sits on the boundary segment.** Push a door towards a grid line and it always collides.
+The boundary between `/L1/a` and `/L1/b` runs along Y2. A 600mm column stands at the X2/Y2 intersection. The door at `at:X2` shares the column's centre.
 
-The test is a plain rectangle overlap. The door has width `w` along the segment and no thickness across it; the column is a `size × size` rectangle centred on the intersection (`size × d` if `d:` is written). A collision is **overlap along the segment together with the segment passing through the column's interior**.
+The door spans a segment of length `w` along the boundary. A collision occurs
+when this segment crosses the interior of the column's oriented rectangle.
+Touching an edge or corner alone does not count.
 
 Openings that cannot be placed at all — a door whose `at:` does not land on the boundary, say — are out of scope. That is an error in the composition, and [`koyu check`](../cli/check.md) has already said so.
 
-It is a violation because two physical things occupy one place. No reading permits it.
-
-### There are two fixes
+### Moving a door or changing a column array {#there-are-two-fixes}
 
 **Shift the door off the line.** Add an offset in `at:`.
 
@@ -70,10 +64,11 @@ level L1 0 h:2700 slab:150
 space /L1/a room X1..X3 Y1..Y2
 space /L1/b room X1..X3 Y2..Y3
 space /out outside:1
-column 600 L1
+column 600 L1 y:Y2
 boundary /L1/a /L1/b
   door w:900 at:X2+1500
 boundary /L1/a /out
+  door w:900 at:X1+1200 edge:S
 boundary /L1/b /out
 ```
 
@@ -91,7 +86,7 @@ level L1 0 h:2700 slab:150
 space /L1/a room X1..X3 Y1..Y2
 space /L1/b room X1..X3 Y2..Y3
 space /out outside:1
-column 600 L1 x:X1,X3
+column 600 L1 x:X1,X3 y:Y2
 boundary /L1/a /L1/b
   door w:900 at:X2
 boundary /L1/a /out

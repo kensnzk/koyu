@@ -23,8 +23,7 @@
 <path d="M 1926.5 1276.5 L 2066.5 1276.5 L 2066.5 1156.5 L 1926.5 1156.5 Z" fill="#fafafa"/>
 <path d="M 876.5 1366.5 L 946.5 1366.5 L 946.5 1156.5 L 876.5 1156.5 Z" fill="#fafafa"/>
 <path d="M 526.5 1156.5 L 3046.5 1156.5 L 3046.5 946.5 L 526.5 946.5 Z" fill="#fafafa"/>
-<path d="M 3466.5 1576.5 L 3466.5 1366.5 L 106.5 1366.5 L 106.5 1576.5 Z" fill="#fafafa"/>
-<path d="M 316.5 1786.5 L 3466.5 1786.5 L 3466.5 1576.5 L 106.5 1576.5 Z" fill="#fafafa"/>
+<path d="M 3466.5 1576.5 L 3466.5 1366.5 L 106.5 1366.5 L 106.5 1576.5 L 316.5 1786.5 L 3466.5 1786.5 Z" fill="#fafafa"/>
 <path d="M 106.5 736.5 L 3466.5 736.5 L 3466.5 106.5 L 106.5 106.5 Z" fill="#fafafa"/>
 <path d="M 3046.5 1366.5 L 3466.5 1366.5 L 3466.5 736.5 L 3046.5 736.5 Z" fill="#fafafa"/>
 <path d="M 106.5 1366.5 L 526.5 1366.5 L 526.5 736.5 L 106.5 736.5 Z" fill="#fafafa"/>
@@ -46,8 +45,7 @@
 <path d="M 4726.5 736.5 L 5566.5 736.5 L 5566.5 526.5 L 4726.5 526.5 Z" fill="#fafafa"/>
 <path d="M 6406.5 736.5 L 6826.5 736.5 L 6826.5 526.5 L 6406.5 526.5 Z" fill="#fafafa"/>
 <path d="M 6126.5 616.5 L 6406.5 616.5 L 6406.5 526.5 L 6126.5 526.5 Z" fill="#fafafa"/>
-<path d="M 5986.5 1246.5 L 6126.5 1246.5 L 6126.5 1086.5 L 5986.5 1086.5 Z" fill="#fafafa"/>
-<path d="M 6126.5 1246.5 L 6406.5 1246.5 L 6406.5 736.5 L 6126.5 736.5 Z" fill="#fafafa"/>
+<path d="M 5986.5 1246.5 L 6126.5 1246.5 L 6406.5 1246.5 L 6406.5 736.5 L 6126.5 736.5 L 6126.5 1086.5 L 5986.5 1086.5 Z" fill="#fafafa"/>
 <path d="M 5426.5 1246.5 L 5566.5 1246.5 L 5566.5 1086.5 L 5426.5 1086.5 Z" fill="#fafafa"/>
 <path d="M 5426.5 1086.5 L 5566.5 1086.5 L 5566.5 736.5 L 5426.5 736.5 Z" fill="#fafafa"/>
 <path d="M 5986.5 1086.5 L 6126.5 1086.5 L 6126.5 736.5 L 5986.5 736.5 Z" fill="#fafafa"/>
@@ -967,8 +965,8 @@
 <text x="1996.5" y="1212.5" text-anchor="middle" font-size="14" fill="#101619">A棟荷物用EV2</text>
 <text x="1996.5" y="1229.5" text-anchor="middle" font-size="10" fill="#4c585e">shaft · 6.72 m2</text>
 <text x="1996.5" y="1243.5" text-anchor="middle" font-size="8.5" fill="#747c80">/L8/afr2</text>
-<text x="911.5" y="1257.5" text-anchor="middle" font-size="14" fill="#101619">A棟ごみ置場</text>
-<text x="911.5" y="1274.5" text-anchor="middle" font-size="10" fill="#4c585e">service · 5.88 m2</text>
+<text x="911.5" y="1257.5" textLength="60" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="14" fill="#101619">A棟ごみ置場</text>
+<text x="911.5" y="1274.5" textLength="60" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">service · 5.88 m2</text>
 <text x="911.5" y="1288.5" text-anchor="middle" font-size="8.5" fill="#747c80">/L8/agomi</text>
 <text x="1786.5" y="1047.5" text-anchor="middle" font-size="14" fill="#101619">A棟EVホール</text>
 <text x="1786.5" y="1064.5" text-anchor="middle" font-size="10" fill="#4c585e">corridor · 211.68 m2</text>
@@ -1036,7 +1034,7 @@
 <text x="6266.5" y="987.5" text-anchor="middle" font-size="14" fill="#101619">B棟サービス前室</text>
 <text x="6266.5" y="1004.5" text-anchor="middle" font-size="10" fill="#4c585e">corridor · 66.08 m2</text>
 <text x="6266.5" y="1018.5" text-anchor="middle" font-size="8.5" fill="#747c80">/L8/bslob</text>
-<text x="5496.5" y="1162.5" text-anchor="middle" font-size="14" fill="#101619">B棟サービス・リネン</text>
+<text x="5496.5" y="1162.5" textLength="130" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="14" fill="#101619">B棟サービス・リネン</text>
 <text x="5496.5" y="1179.5" text-anchor="middle" font-size="10" fill="#4c585e">service · 8.96 m2</text>
 <text x="5496.5" y="1193.5" text-anchor="middle" font-size="8.5" fill="#747c80">/L8/bsrv</text>
 <text x="6196.5" y="672.5" text-anchor="middle" font-size="14" fill="#101619">B棟サービスEV1</text>

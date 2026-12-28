@@ -9,7 +9,7 @@ For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries 
 
 Lists adjacency space by space, with the kind of each boundary and the number of doors. It is the map you read before [`koyu doors`](doors.md) gives an answer.
 
-## Arguments
+## koyu graph arguments {#arguments}
 
 ```text
 koyu graph <entry.muro>
@@ -17,11 +17,11 @@ koyu graph <entry.muro>
 
 Takes one entry path.
 
-## Flags
+## koyu graph flags {#flags}
 
 None.
 
-## Output
+## koyu graph output {#output}
 
 Spaces come out in declaration order, each followed by its neighbours.
 
@@ -88,7 +88,7 @@ The default between touching spaces is a wall, so **a contact you did not write 
 
 A space that lists no neighbours at all touches nothing. Suspect a mistake in its position, or the wrong level.
 
-## Exit codes
+## koyu graph exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

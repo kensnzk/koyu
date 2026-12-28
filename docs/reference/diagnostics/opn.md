@@ -391,9 +391,25 @@ detail Bay
   part Glass glass
     section 0,500 8,500 8,2100 0,2100
   plan dim widthDim Glass.p1 Glass.p2 -60
-asset W window detail:Bay
+asset W window w:1500 detail:Bay
 boundary /L1/a /out
   window W name:N3 edge:S w:1600 h:1900
 ```
 
-The section binds the head at 2100 mm and the sill at 500 mm. The resulting height of 1600 mm overrides the placement height of 1900 mm. Check the [input order](../muro/detail.md#opening-projections) and either remove the redundant value or revise the binding. Each differing dimension produces one warning on the placement. Related locations identify the detail and any type that supplied that dimension. Equal values do not warn.
+In muro 2.1.0 the placement supplies `host.width` before the type does.
+The projection binds the width to 1600 mm. Its head at 2100 mm and sill
+at 500 mm give a height of 1600 mm. Run `koyu check <file> --json`.
+The warning messages, in order, are
+
+```text
+N3 resolves w to 1600 mm in Bay (type 1500, placement 1600)
+N3 resolves h to 1600 mm in Bay (placement 1900)
+```
+
+For each of `w`, `h` and `sill`, koyu compares the final dimension
+with **each written input**, including an overridden type value.
+If either or both inputs differ, the placement receives one warning
+for that dimension. Related locations identify the detail and the
+type if it supplied that dimension. Changing only the type width to
+1600 removes the width warning. Check the [input order](../muro/detail.md#opening-projections)
+before removing a redundant request or revising the binding.

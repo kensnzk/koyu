@@ -24,13 +24,15 @@ drawing A-501 A3 "Opening schedule"
   schedule typed 1/30 columns:4
 ```
 
-Begin each file with `drawing 1.1.0`. A sheet declaration has a number,
-frame and title. The entry takes exactly one `source`.
+Start a new set with `drawing 1.1.0`. Only the entry file declares
+sheets and their views. It takes exactly one `source`. A sheet
+declaration has a number, frame and title. Imported frame files keep
+their own headers.
 
 The drawing version is independent of the building version. The headers
 `drawing 1.0.0` and `drawings 1` both select the earlier grammar. Use
 `drawing 1.1.0` for `details` or `crop` on `roof` and `ceiling` and for
-`details` on `stair` with `view:plan`. Stair sections already accept
+`details` on `stair` with `view:plan`. For a roof crop, upgrade the entry header. Older imported frames can keep their headers. Stair sections already accept
 `details` in the earlier grammar. Each file can import its own version
 or an earlier one. To use an older reader, remove the newer options and
 restore compatible headers throughout the import chain.

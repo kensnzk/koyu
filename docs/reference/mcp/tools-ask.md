@@ -112,7 +112,7 @@ Routes across storeys come out of the same question. A stair boundary carries no
 | `name` | The value of `name:`, or the last path segment |
 | `windowM2` | **Effective** area of windows facing outside, in m² |
 | `floorM2` | Floor area in m² |
-| `missingH` | Whether some window has no `h:`, leaving the window area under-counted |
+| `missingH` | Whether any window lacks a resolved height |
 
 ### The population is what was declared
 
@@ -135,7 +135,7 @@ So a building that never writes `daylight:1` gets an empty array. **That means "
 | **A semi-outdoor space with something above it** (under an eave, under the balcony above) | **0.7** |
 | Indoors | 0 — not counted |
 
-A window written without `h:` **is not counted at all**, and `missingH` goes `true`. **That is the sign the number came out low** — read it before you trust `windowM2`.
+If neither the placement, its type nor an opening detail supplies a height, `light` omits that window and sets `missingH` to `true`. The [drawing default](../muro/window.md#write-both-w-and-h) does not supply a daylight height.
 
 ### It passes no judgement
 
@@ -232,10 +232,16 @@ to obtain an error report even if the list cannot be composed.
 Give a drawing `file` and drawing number `id`. Optional `page` selects
 a page within that number, starting at 1. The default is the first
 page. Unknown numbers and out-of-range pages fail. The result is the
-SVG source for that page in `content[0].text`. When a section retains
+SVG source for that page in `content[0].text`. The tool creates no file.
+Save the returned text to keep the SVG. When a section retains
 the ordinary opening because a detail cannot be inserted, the result
-also carries `structuredContent.warnings` for the selected drawing.
-The SVG contains no warning text. Clients that read only text can use
+also carries `structuredContent.warnings`. Rendering collects warnings for
+the selected drawing before `page` selects the SVG. A client cannot
+attribute every warning to that page. Section views currently occupy
+one page. A schedule can span several pages, but selecting its second
+page does not collect section warnings from other drawing numbers.
+A result without warnings omits
+`structuredContent`. The SVG contains no warning text. Clients that read only text can use
 `drawings` with `check: true` to inspect the full set before printing.
 Print PDF with the [CLI](../cli/sheet.md).
 

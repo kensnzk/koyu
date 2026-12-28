@@ -172,7 +172,7 @@ The hinge coordinate is the jamb selected by [the opening's hinge and swing side
 
 The trace is a quarter circle centred on the hinge with **radius equal to the opening width**, sweeping from the leaf tip (the opening width from the hinge, into the swing side) to the far jamb (the opening width from the hinge, along the segment). The sweep direction is the sign of the cross product of those two points about the hinge.
 
-```ts
+```text
 swing: { into: "/L1/b", hinge: {...}, leaf: {...}, jamb: {...}, ccw: false }
 ```
 

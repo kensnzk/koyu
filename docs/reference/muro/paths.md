@@ -5,6 +5,8 @@ mode: reference
 
 # Paths and surface elevations
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/paths/main.muro) for the declarations referenced by the paths examples.
+
 Muro 2.0.0 uses the same segment grammar for a building path and a local drawing. The parent supplies the coordinate system and decides whether to close the path.
 
 ```text

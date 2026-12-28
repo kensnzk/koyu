@@ -16,7 +16,7 @@ One boundary can produce **several segments**. `Form` holds one `FormBoundary` p
 
 ## Edge orientation
 
-Walk the counter-clockwise vertex list of a piece and read only the axis-parallel edges.
+For axis-parallel edges, walk the counter-clockwise vertex list of a piece.
 
 | Travelling | Face |
 |---|---|
@@ -25,7 +25,7 @@ Walk the counter-clockwise vertex list of a piece and read only the axis-paralle
 | +y | **E** |
 | −y | **W** |
 
-So **N = +Y, S = −Y, E = +X, W = −X**. A diagonal edge has no orientation.
+So **N = +Y, S = −Y, E = +X, W = −X**. For a diagonal [cell edge](../muro/space.md#grid-intersection-cells), the larger component of the outward normal determines the face. A tie selects N or S. A drawn cut supplies its own segment.
 
 Two edges "face each other" when their orientations are opposite (N↔S / E↔W) and their fixed coordinates differ by at most `EPS`.
 
@@ -46,7 +46,7 @@ Results from 4 and 5 go through collinear merging, and finally `edge:` narrows t
 
 ### Shared edges
 
-Take the axis-parallel edges of A's pieces and B's pieces that **face each other and share an overlapping interval**. An overlap at or below `EPS` is not a shared edge — **touching at a point is not touching**. Segments run in ascending coordinate order and carry the orientation seen from `a`.
+For axis-parallel pieces, take the edges of A and B that **face each other and share an overlapping interval**. Diagonal cell edges can also share a segment. The overlap is measured along the edge. An overlap at or below `EPS` is not a shared edge — **touching at a point is not touching**. Segments run in ascending coordinate order and carry the orientation seen from `a`.
 
 ### Outline
 

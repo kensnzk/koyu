@@ -5,6 +5,8 @@ mode: tutorial
 
 # Joined library, from a building to a revised drawing set
 
+The excerpts omit the frames and detail definitions used by the building. Use the [complete building entry](../../examples/joined-library/main.muro) to reproduce the example.
+
 From a checkout, run `npm ci` and `npm run build` with Node.js 22 or later.
 Keep the example intact and work in a new directory.
 

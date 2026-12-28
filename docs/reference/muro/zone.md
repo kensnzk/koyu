@@ -5,6 +5,8 @@ mode: reference
 
 # zone — the counted aggregation
 
+The `zone` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-zone-example/main.muro).
+
 ```muro-part
 zone /L3..L10/A name:Aタイプ lease.category:exclusive
 zone /site name:敷地 site:1 area:1097.80

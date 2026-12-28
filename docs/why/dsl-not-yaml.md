@@ -5,6 +5,8 @@ mode: explanation
 
 # Notation format comparison
 
+The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+
 "Couldn't this have been JSON or YAML?" is the first question. New syntax has a price — a parser, editor support, syntax highlighting, and the effort a reader spends learning it.
 
 **It is a DSL anyway because one design criterion was fixed.**
@@ -17,7 +19,7 @@ koyu does have a machine format — canonical JSON. **Two spellings sharing one 
 
 ## The same two rooms, written both ways
 
-Here is the body of the bundled `two-rooms.muro`, comments removed.
+This example uses the same rooms as `examples/two-rooms.muro` with a muro 1.5 header.
 
 ```muro
 muro 1.5
@@ -122,7 +124,7 @@ YAML has line numbers too, but **the granularity of what can be pointed at diffe
 
 ## The diff speaks the language of composition
 
-Move one grid line.
+Save the first example as `tr-a.muro`. Copy it to `tr-b.muro` and move X2 from 3600 mm to 4200 mm.
 
 ```sh
 npx tsx src/cli.ts diff tr-a.muro tr-b.muro

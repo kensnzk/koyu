@@ -258,7 +258,7 @@
 <text x="324" y="527" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2</text>
 <text x="324" y="541" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/double</text>
 <text x="804" y="200" text-anchor="middle" font-size="14" fill="#101619">Double-gate</text>
-<text x="804" y="217" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
+<text x="804" y="217" textLength="150" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
 <text x="804" y="231" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/double-gate</text>
 <text x="804" y="510" text-anchor="middle" font-size="14" fill="#101619">Double-slide</text>
 <text x="804" y="527" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2</text>
@@ -279,10 +279,10 @@
 <text x="644" y="527" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2</text>
 <text x="644" y="541" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/single-slide</text>
 <text x="964" y="200" text-anchor="middle" font-size="14" fill="#101619">Slide-gate</text>
-<text x="964" y="217" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
+<text x="964" y="217" textLength="150" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
 <text x="964" y="231" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/slide-gate</text>
 <text x="644" y="200" text-anchor="middle" font-size="14" fill="#101619">Swing-gate</text>
-<text x="644" y="217" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
+<text x="644" y="217" textLength="150" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2 · semi-outdoor</text>
 <text x="644" y="231" text-anchor="middle" font-size="8.5" fill="#747c80">/L1/swing-gate</text>
 <text x="484" y="510" text-anchor="middle" font-size="14" fill="#101619">Unequal</text>
 <text x="484" y="527" text-anchor="middle" font-size="10" fill="#4c585e">room · 15.36 m2</text>

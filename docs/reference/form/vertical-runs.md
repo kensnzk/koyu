@@ -5,6 +5,8 @@ mode: reference
 
 # The arithmetic of vertical runs
 
+The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+
 For a directional stair, koyu derives the count and going from the region, finished rise and direction. A [named route](../muro/vertical-circulation.md#named-flights-and-landings) supplies a centre line, width and riser count for each flight.
 
 ```muro-part
@@ -29,7 +31,7 @@ The 21, the 176mm, the 300mm and the 6000mm appear nowhere in the source. Here i
 
 ## Local coordinates
 
-A run is measured in **t** (from 0 in the direction of travel) and **s** (from **the left of the direction of travel**). The direction of rise, `stair:N`, fixes t, and s follows from it. Which way a turn goes is decided here.
+A directional run is measured in **t** (from 0 in the direction of travel) and **s** (from the left of the direction of travel). The direction of rise, such as `stair:N`, fixes t, and s follows from it.
 
 `turn:` is L **only when `L` is written**; unwritten and invalid values are both R.
 
@@ -40,7 +42,7 @@ Any of these produces no shape whatsoever. [RUN01–05 / SUF04](../diagnostics/r
 - Zero or two or more vertical-circulation declarations
 - The [rectangular frame](../muro/vertical-circulation.md#a-room-beneath-a-return-stair) cannot be determined
 - The level cannot be determined
-- A value other than N/E/S/W on anything but a lift, or a value other than `1` on a lift
+- A stair without a direction or `path`, a ramp or escalator without a direction, or a lift with a value other than `1`
 - `form:` other than `straight` or `return`
 - `form:return` on something other than a stair or a ramp
 - No level above (lifts excepted)
@@ -51,7 +53,9 @@ Any of these produces no shape whatsoever. [RUN01–05 / SUF04](../diagnostics/r
 
 ## Entry landing and step division
 
-A run does not start at the edge of its region. **An entry band** remains at the near end, and that is where the door opens. A straight run keeps one at the far end too.
+For `stair:path`, the first and last points of each flight locate its first and last risers. The distance along the centre line divided by `risers − 1` gives the going. The [flight stations](#stair-construction) follow this line.
+
+For a directional run, an entry band remains at the near end. A straight run keeps one at the far end too.
 
 **The entry band is floor, not landing.** Starting a run at the edge means the stair-hall door hits a tread directly. Its depth is `entry:`, or `ENTRY_LANDING` (1100mm).
 
@@ -69,7 +73,7 @@ slope  = rise ÷ run length
 
 ## Turning
 
-The width is halved and an intermediate landing is placed at the far end. With `turn:R` the first flight runs on the left of the direction of travel, with `turn:L` on the right. The return ends at the departure station unless `arrival-at` sets an independent end.
+For `form:return`, the width is halved unless the stair specifies `flights:` ranges. An intermediate landing sits at the far end. With `turn:R` the first flight runs on the left of the direction of travel, with `turn:L` on the right. The return ends at the departure station unless `arrival-at` sets an independent end.
 
 The split of the steps is:
 

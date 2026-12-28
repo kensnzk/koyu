@@ -5,6 +5,8 @@ mode: reference
 
 # Stability — what will not break
 
+The header fragment omits the building. See [a complete example](../../examples/two-rooms.muro) with the declarations that follow it.
+
 **1.0 is not the completion of features. It is the fixing of the surfaces promised not to break.**
 
 ## The version lines

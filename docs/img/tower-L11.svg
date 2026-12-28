@@ -8,8 +8,7 @@
 <path d="M 884 744 L 1684 744 L 1684 464 L 884 464 Z" fill="#fafafa"/>
 <path d="M 84 819 L 884 819 L 884 744 L 84 744 Z" fill="#f0f2f2"/>
 <path d="M 884 819 L 1684 819 L 1684 744 L 884 744 Z" fill="#f0f2f2"/>
-<path d="M 84 464 L 1684 464 L 1684 364 L 84 364 Z" fill="#fafafa"/>
-<path d="M 1044 364 L 1204 364 L 1204 204 L 1044 204 Z" fill="#fafafa"/>
+<path d="M 84 464 L 1684 464 L 1684 364 L 1204 364 L 1204 204 L 1044 204 L 1044 364 L 84 364 Z" fill="#fafafa"/>
 <path d="M 1044 204 L 1204 204 L 1204 84 L 1044 84 Z" fill="#fafafa"/>
 <path d="M 244 364 L 1044 364 L 1044 84 L 244 84 Z" fill="#f0f2f2"/>
 <path d="M 1524 364 L 1684 364 L 1684 84 L 1524 84 Z" fill="#fafafa"/>
@@ -75,6 +74,11 @@
 <circle class="boundary-rail-post" cx="884" cy="819" r="1.45" fill="#101619"/>
 </g>
 <g class="boundary-rail">
+<line x1="84" y1="819" x2="884" y2="819" stroke="#101619" stroke-width="1.1"/>
+<circle class="boundary-rail-post" cx="84" cy="819" r="1.45" fill="#101619"/>
+<circle class="boundary-rail-post" cx="884" cy="819" r="1.45" fill="#101619"/>
+</g>
+<g class="boundary-rail">
 <line x1="84" y1="819" x2="84" y2="744" stroke="#101619" stroke-width="1.1"/>
 <circle class="boundary-rail-post" cx="84" cy="819" r="1.45" fill="#101619"/>
 <circle class="boundary-rail-post" cx="84" cy="744" r="1.45" fill="#101619"/>
@@ -83,6 +87,11 @@
 <line x1="1684" y1="819" x2="1684" y2="744" stroke="#101619" stroke-width="1.1"/>
 <circle class="boundary-rail-post" cx="1684" cy="819" r="1.45" fill="#101619"/>
 <circle class="boundary-rail-post" cx="1684" cy="744" r="1.45" fill="#101619"/>
+</g>
+<g class="boundary-rail">
+<line x1="884" y1="819" x2="1684" y2="819" stroke="#101619" stroke-width="1.1"/>
+<circle class="boundary-rail-post" cx="884" cy="819" r="1.45" fill="#101619"/>
+<circle class="boundary-rail-post" cx="1684" cy="819" r="1.45" fill="#101619"/>
 </g>
 <g class="boundary-rail">
 <line x1="884" y1="819" x2="1684" y2="819" stroke="#101619" stroke-width="1.1"/>
@@ -214,9 +223,9 @@
 <text x="1364" y="237" text-anchor="middle" font-size="10" fill="#4c585e">service · 35.84 m2</text>
 <text x="1364" y="251" text-anchor="middle" font-size="8.5" fill="#747c80">/L11/store</text>
 <g class="north-arrow">
-<line x1="1728.22" y1="58.65" x2="1723.22" y2="21.18" stroke="#101619" stroke-width="1"/>
-<polygon points="1723.22,21.18 1729.39,32.65 1720.27,33.87" fill="#101619"/>
-<text x="1721.9" y="14.67" text-anchor="middle" font-size="9" fill="#101619">N</text>
+<line x1="1723.78" y1="58.65" x2="1728.78" y2="21.18" stroke="#101619" stroke-width="1"/>
+<polygon points="1728.78,21.18 1731.73,33.87 1722.61,32.65" fill="#101619"/>
+<text x="1730.1" y="14.67" text-anchor="middle" font-size="9" fill="#101619">N</text>
 </g>
 <text x="22" y="885" font-size="12" fill="#101619">街角の複合ビル — 低層商業+高層住宅 — L11 plan</text>
 </svg>

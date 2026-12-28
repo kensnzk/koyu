@@ -5,7 +5,9 @@ mode: howto
 
 # Connect storeys (stairs, shafts, voids)
 
-Write stairs, lift shafts and voids between spaces that stack. Do not write riser counts, treads or slopes — let the form be derived.
+The fragments omit part of the input. See [a complete example](../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+
+Connect spaces on successive storeys with vertical boundaries. This example uses a directional return stair and a lift shaft.
 
 File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
@@ -32,22 +34,23 @@ space /L1..L3/ev shaft X3..X4 Y1..Y2 name:Lift  lease.category:common lift:1
 
 A path whose head is a span, `L1..L3`, expands over the declared levels in z order. [Write a typical floor once](typical-floors.md) covers that notation.
 
-**Vertical circulation is space.** It has area, it is passable, it carries escape. Reduce it to a connection and it drops out of the schedules.
+The spaces supply the areas for the schedules. Their vertical boundaries determine whether a person can pass between levels.
 
 ## 2. Do not declare the form — choose the rule that generates it
 
-Riser count, riser height, tread and slope appear **nowhere in the source**. You write where it is, how big it is and which way it climbs; the form follows from the level difference and the derived going.
+For the return stair above, koyu derives the riser count from the finished rise and riser limit. The enclosure, direction and landing determine the length available for the treads.
 
 | Attribute | Meaning |
 |---|---|
 | `stair:N/E/S/W` | a stair, and the direction of climb (N=+Y, S=−Y, E=+X, W=−X) |
+| `stair:path` | a [named route](../reference/muro/vertical-circulation.md#named-flights-and-landings) with a centre line, width and riser count per flight |
 | `ramp:N/E/S/W` | a ramp |
 | `escalator:N/E/S/W` | an escalator |
 | `lift:1` | a lift (no going) |
 | `form:return` / `form:straight` | scissor/return flights, or one straight flight |
 | `slope:` | declares the **maximum** gradient; used by validation |
 
-There is no spiral stair. A spiral is written as successive returns (`form:return`). The full list of attributes is in [vertical circulation](../reference/muro/vertical-circulation.md).
+For a [spiral stair](../reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs), use `stair:path` with a curved flight. Omit `form:` on that space.
 
 ## 3. Write the vertical boundaries
 
@@ -132,7 +135,7 @@ $ npx tsx src/cli.ts check vert.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-[`koyu runs`](../reference/cli/runs.md) answers with the form you did not write. Neither the riser count nor the tread appears anywhere in the source.
+[`koyu runs`](../reference/cli/runs.md) reports the riser count and tread derived for this return stair.
 
 ```text
 $ npx tsx src/cli.ts runs vert.muro

@@ -11,10 +11,10 @@ If you already have a code, the [diagnostic code index](../reference/diagnostics
 
 ## Get the code
 
-`--json` prints the same diagnostics with their codes.
+Save the [SUF01 example](../reference/diagnostics/suf.md#suf01) as `noh.muro`. `--json` prints the diagnostics with their codes.
 
 ```sh
-koyu check bad.muro --json
+koyu check noh.muro --json
 ```
 
 ```text
@@ -108,7 +108,7 @@ Architectural judgement comes back separately from `koyu validate`. **It carries
 |---|---|
 | Part of the perimeter has no boundary written to the outside | [BND08](../reference/diagnostics/bnd.md#bnd08) — a default wall stands there; say which outside it faces |
 | Window area falls short of 1/7 of the floor | [`koyu.schematic.daylight.ratio`](../reference/validate/daylight.md) |
-| A window has no `h:`, so the window area is incomplete | [`koyu.schematic.daylight.unknown`](../reference/validate/daylight.md) |
+| A window has no resolved height, so the window area is incomplete | [`koyu.schematic.daylight.unknown`](../reference/validate/daylight.md) |
 | Stair treads are cramped, or riser and tread fall outside the usual band | [`koyu.schematic.stair.proportion`](../reference/validate/runs.md) |
 | A ramp is steeper than declared | [`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`](../reference/validate/runs.md) |
 | A vertical run has form but nothing connects the storeys | [`koyu.schematic.run.disconnected`](../reference/validate/runs.md) |

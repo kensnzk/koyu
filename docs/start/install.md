@@ -23,14 +23,15 @@ v26.5.0
 
 ### Try it once
 
-Run it without installing.
+Save [the example below](#confirming-it-works) as `first.muro`, then
+check it with `npx`.
 
 ```sh
 npx -p @kensnzk/koyu koyu check first.muro
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -121,9 +122,10 @@ node dist/cli.js check examples/two-rooms.muro
 
 ## Confirming it works
 
-Write a four-line file and put it through.
+Save the following file as `first.muro`.
 
 ```muro
+muro 2.1.0
 grid X 0 3600
 grid Y 0 4000
 level L1 0 h:2400 slab:150
@@ -138,12 +140,14 @@ koyu plan first.muro -o first.svg
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 Generated the plan: first.svg
 ```
 
-Open `first.svg` in a browser and you get grid lines and one pale rectangle, with **not one wall drawn**. [Your first .muro](index.md) takes it from there.
+`check` counts the room and the exterior as two spaces. Open `first.svg`
+in a browser to see how their single boundary encloses all four sides
+of the room. [Your first .muro](index.md) takes it from there.
 
 ## About the output
 

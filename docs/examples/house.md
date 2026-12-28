@@ -5,6 +5,8 @@ mode: explanation
 
 # house — site, semi-outdoor, layer composition
 
+The excerpts omit the entry and its imported declarations. Use the [complete building entry](../../examples/house/main.muro) to reproduce the example.
+
 The same small detached house **written two ways**. `examples/house.muro` is one file of 89 lines; `examples/house/` is five files of 102 lines. Both give 13 spaces / 31 boundaries / 92.75 m² of interior floor area / 73.24 m² semi-outdoor, and the output of `stats`, `light` and `site` is identical between them.
 
 ![house L1](../img/house-L1.svg)
@@ -104,7 +106,7 @@ npx tsx src/cli.ts light examples/house.muro
 
 ```text
   /home/ldk	LDK	window 7.54 m2 / floor 39.75 m2 = 1/5.3
-  /home/bed1	主寝室	window 5.72 m2 / floor 26.50 m2 = 1/4.6
+  /home/bed1	主寝室	window 5.46 m2 / floor 26.50 m2 = 1/4.9
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 

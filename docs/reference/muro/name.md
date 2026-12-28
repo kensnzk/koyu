@@ -5,6 +5,8 @@ mode: reference
 
 # name / unit — the building name and the unit
 
+The header fragment omits the building. See [a complete example](../../../conformance/cases/syntax-name-name/main.muro) with the declarations that follow it.
+
 Both are optional; a file with neither still passes `check`. If you write one, you write it **once** — a second, different opinion is an error rather than a silent overwrite.
 
 ## name — the building name

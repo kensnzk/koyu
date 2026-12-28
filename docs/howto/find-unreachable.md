@@ -5,6 +5,8 @@ mode: howto
 
 # Find spaces you cannot reach
 
+The fragments omit part of the input. See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
+
 Sweep out the rooms nobody can get into, then write the openings that connect them.
 
 **`check` does not ask this question.** `check` looks at whether what is written contradicts itself as data, not at whether the building works. **A building with no doors at all is completely sealed and completely green.** [`koyu validate`](../reference/cli/validate.md) and [`koyu doors`](../reference/cli/doors.md) are what catch it — run them beside `check` on every edit.

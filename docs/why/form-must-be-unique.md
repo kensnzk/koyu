@@ -42,9 +42,9 @@ Three places where this pays off.
 
 **Walls.** A wall is not *placed*; it appears as the shared edge of two regions. With no placing operation, there is no ambiguity about where it was placed ([Walls as boundaries](boundary-is-a-relation.md)).
 
-**Columns.** A column's position is written nowhere. It appears where a grid crossing meets a floor. **Two columns never stand at the same crossing** — a deterministic rule says the earlier declaration wins.
+**Columns.** A [column](../reference/muro/column.md) array uses grid crossings on eligible floors. An explicit centre replaces the array candidate at its base crossing. When explicit centres coincide, the first declaration wins.
 
-**Vertical circulation.** Riser count, tread and slope are never written. They are derived from the region, the storey height and a declaration of which way is up. The same-sized stair enclosure takes 37 risers or 24 depending on the height — **both deterministically.**
+**Vertical circulation.** A directional stair derives its riser count from the finished rise and riser limit. A [named flight](../reference/muro/vertical-circulation.md#named-flights-and-landings) specifies the count. In both cases the flight length and count determine the going.
 
 ## Derivation rules carry order too
 

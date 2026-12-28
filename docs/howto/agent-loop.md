@@ -5,6 +5,8 @@ mode: howto
 
 # The standard loop for letting an agent write
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+
 The order of work when an agent edits `.muro` files.
 
 ```text
@@ -21,7 +23,7 @@ Every output below was actually run. Absolute paths are abbreviated to `<dir>/`.
 
 ## The subject
 
-A single-storey pair of rooms. There is one entrance door, and nothing at all between the two rooms.
+Save the following blocks as `main.muro` and `L1.muro` in the same directory. The first room has no door. The second room has one exterior door. The shared wall is derived.
 
 ```muro-part
 muro 1.5
@@ -57,9 +59,22 @@ git add . && git commit -m "before the agent edits"
 
 One call returns the layer composition, the levels, the zones, the areas and the `check` counts. **This is what decides which file to read next.**
 
-```text
+```json
 {
  "name": "平屋",
+ "design": {
+  "version": "1.5",
+  "frames": [],
+  "paths": [],
+  "shapedBoundaries": 0,
+  "profiledSpaces": [],
+  "roofs": [],
+  "details": [],
+  "attachments": 0,
+  "doors": 1,
+  "windows": 0,
+  "placementsByType": {}
+ },
  "unit": "mm",
  "layers": [
   "<dir>/main.muro",
@@ -74,7 +89,7 @@ One call returns the layer composition, the levels, the zones, the areas and the
   }
  ],
  "spaces": 3,
- "boundaries": 2,
+ "boundaries": 4,
  "zones": [],
  "assets": [],
  "totalFloorM2": 32.4,
@@ -87,14 +102,13 @@ One call returns the layer composition, the levels, the zones, the areas and the
  },
  "check": {
   "errors": 0,
-  "warnings": 0
- }
+  "warnings": 2
+ },
+ "hint": "Read layer contents with layers, check with check, and edit with write_layer (check is the gatekeeper). Architectural verdicts come from validate."
 }
 ```
 
-(The one-line `hint` field is omitted.)
-
-**0 / 0 on `check`, and the building is still unusable.** There is no way out of room A. The summary only says that what is written does not contradict itself.
+The summary reports two warnings about exterior walls. It reports no structural errors. A separate `doors` query shows that room A has no route to the exterior.
 
 `boundaries` counts the composed model, including the walls derived by default. It does not match the number of `boundary` lines in the source.
 
@@ -122,28 +136,31 @@ boundary /L1/b /out t:150 spec:EW edge:S
   door w:900 h:2100 name:玄関
 ```
 
-**The return carries the `check` result from immediately after the write.** Editing and verifying cost one round trip together.
+The result includes the preflight errors and warnings. A path in `written` confirms that the server saved the replacement.
 
-```text
+```json
 {
  "written": "<dir>/L1.muro",
  "ok": true,
  "spaces": 3,
  "errors": [],
- "warnings": []
+ "warnings": [
+  "<dir>/L1.muro:line 1: A default wall was derived where /L1/a faces the outside: S 3600mm / N 3600mm / W 4500mm (11700mm over 3 runs) — write a boundary to say which outside it faces",
+  "<dir>/L1.muro:line 2: A default wall was derived where /L1/b faces the outside: E 4500mm / N 3600mm (8100mm over 2 runs) — write a boundary to say which outside it faces"
+ ]
 }
 ```
 
 ### The gatekeeper stands before the write
 
-`write_layer` composes the replacement **virtually first**. Content that cannot be parsed **never touches the original.**
+The server composes the candidate in memory. For example, replacing `X1..X2` with `X1..X9` in the first line of the layer leaves the saved file unchanged.
 
-```text
+```json
 {
  "written": false,
- "target": "<dir>/rooms.muro",
+ "target": "<dir>/L1.muro",
  "ok": false,
- "parseError": "<dir>/rooms.muro:line 1: Undefined grid line name: X9"
+ "parseError": "<dir>/L1.muro:line 1: Undefined grid line name: X9"
 }
 ```
 
@@ -153,7 +170,7 @@ set. An unrelated file is refused. See [write conditions](../reference/mcp/tools
 
 ## 4. check — pass the gatekeeper
 
-It rides along on the `write_layer` return, so a green result moves straight on. An error means **fix it and write again.** A workflow that walks past this point produces drawings from a broken building.
+Call `check` with `main.muro` to inspect the saved building. If the previous edit failed, first inspect `written` to find out whether the candidate is on disk.
 
 The `diagnostics` array on the building `check` return is the structured, coded form. Human-readable `check` output carries no codes, but the MCP return has them from the start. The table from code to fix is the [diagnostic code index](../reference/diagnostics/index.md).
 
@@ -161,17 +178,17 @@ The `diagnostics` array on the building `check` return is the structured, coded 
 
 **This is the step people skip.** `check` looks at neither circulation nor daylight nor the site. That an edit had the intended consequence has to be established by a separate question.
 
-Before the edit, room A could not reach the outside.
+Call `doors` with `from` set to `/L1/a` and `to` set to `/out`. Before the edit, room A could not reach the outside.
 
-```text
+```json
 {
  "unreachable": true
 }
 ```
 
-After one door, the same question answers:
+After the edit the route crosses two doors.
 
-```text
+```json
 {
  "doors": 2,
  "path": [
@@ -182,28 +199,36 @@ After one door, the same question answers:
 }
 ```
 
-And `check` keeps saying what silence decided. The building above is enclosed — every side of both rooms is a wall — but only one of those walls was written, so the rest carry no name.
+The interior door changes the route. Both exterior warnings remain. The following array is the `diagnostics` field returned by `check`.
 
-```text
-{
- "code": "BND08",
- "severity": "warning",
- "message": "A default wall was derived where /L1/a faces the outside: S 3600mm / N 3600mm / W 4500mm (11700mm over 3 runs) — write a boundary to say which outside it faces",
- "line": 5,
- "path": [ "/L1/a" ]
-}
-{
- "code": "BND08",
- "severity": "warning",
- "message": "A default wall was derived where /L1/b faces the outside: E 4500mm / N 3600mm (8100mm over 2 runs) — write a boundary to say which outside it faces",
- "line": 6,
- "path": [ "/L1/b" ]
-}
+```json
+[
+ {
+  "code": "BND08",
+  "severity": "warning",
+  "message": "A default wall was derived where /L1/a faces the outside: S 3600mm / N 3600mm / W 4500mm (11700mm over 3 runs) \u2014 write a boundary to say which outside it faces",
+  "line": 1,
+  "file": "<dir>/L1.muro",
+  "path": [
+   "/L1/a"
+  ]
+ },
+ {
+  "code": "BND08",
+  "severity": "warning",
+  "message": "A default wall was derived where /L1/b faces the outside: E 4500mm / N 3600mm (8100mm over 2 runs) \u2014 write a boundary to say which outside it faces",
+  "line": 2,
+  "file": "<dir>/L1.muro",
+  "path": [
+   "/L1/b"
+  ]
+ }
+]
 ```
 
 **This is the one warning an agent should not skip.** The shape is complete either way; what the message asks for is the decision silence could not make — whether that face looks at a road, a neighbour or a garden. Frontage, daylight and specification all read it. `boundary /L1/a /out` answers it in one line.
 
-`validate` answers a different set of questions and takes `profile` and `asOf` as well as `file`, inferring neither. Against this building it returns no findings at all: both rooms reach the outside through the front door.
+`validate` answers a different set of questions and takes `profile` and `asOf` as well as `file`, inferring neither. For this edited building, `koyu.profile.schematic-screen` with `asOf` set to `2026-08-03` returns a complete report with no findings.
 
 **Which question to ask is decided by what was edited.**
 
@@ -220,7 +245,7 @@ Put these in the instructions and the accidents mostly stop.
 
 1. **Read with `layers` before writing.** Writing from the summary loses spelling and comments.
 2. **`write_layer` is a whole-file replacement.** The `content` it sends must be the complete text of the edited file.
-3. **When `ok: false` comes back, the only next action is to fix it and write again.**
+3. If `ok` is false, inspect `written` and the errors before correcting the candidate. A staged edit can already be on disk.
 4. **Never claim it works because it is green.** A building with no doors is sealed and `check` is happy.
 5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) only when a space must be pointed at across renames, and run `check` afterwards.
 6. **Form is generated.** A plan cannot be "written". [`plan_svg`](../reference/mcp/tools-ask.md#plan_svg) derives and returns it.

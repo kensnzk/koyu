@@ -8,7 +8,7 @@ mode: reference
 The two you call after an edit. **They say different things.**
 
 - [`check`](#check) — does what is written hold together as data. **The gatekeeper.**
-- [`validate`](#validate) — is it sound as architecture, under a profile you name. **A judgement, not a gate.**
+- [`validate`](#validate) — report the outcomes of the selected profile for the given date. See [rule and subject states](../validate/index.md#silence-is-not-a-pass).
 
 They differ down to the type. `check`'s diagnostics carry `{code, severity}`; `validate` returns an `AssessmentReport` whose findings carry `{rule, level}` around outcomes carrying `{status}`. The spellings differ and the two cannot be concatenated. **Do not claim the building works because `check` is green.**
 
@@ -64,14 +64,14 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-```text
+```json
 {
  "ok": true,
  "spaces": 3,
- "boundaries": 1,
+ "boundaries": 3,
  "errors": [],
  "warnings": [
-  "<abs>/warn.muro:line 6: Level L1 has no slab:, so not one floor is generated on this storey"
+  "<abs>/muro-warn.muro:line 6: Level L1 has no slab:, so not one floor is generated on this storey"
  ],
  "diagnostics": [
   {
@@ -79,7 +79,7 @@ boundary /L1/b /out
    "severity": "warning",
    "message": "Level L1 has no slab:, so not one floor is generated on this storey",
    "line": 6,
-   "file": "<abs>/warn.muro"
+   "file": "<abs>/muro-warn.muro"
   }
  ]
 }
@@ -105,22 +105,22 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-```text
+```json
 {
  "ok": false,
  "spaces": 3,
- "boundaries": 2,
+ "boundaries": 4,
  "errors": [
-  "<abs>/dup.muro:line 11: Duplicate boundary: /L1/a | /L1/b (first seen at <abs>/dup.muro:line 10)"
+  "<abs>/muro-bad.muro:line 11: Duplicate boundary: /L1/a | /L1/b (first seen at <abs>/muro-bad.muro:line 10)"
  ],
  "warnings": [],
  "diagnostics": [
   {
    "code": "BND02",
    "severity": "error",
-   "message": "Duplicate boundary: /L1/a | /L1/b (first seen at <abs>/dup.muro:line 10)",
+   "message": "Duplicate boundary: /L1/a | /L1/b (first seen at <abs>/muro-bad.muro:line 10)",
    "line": 11,
-   "file": "<abs>/dup.muro",
+   "file": "<abs>/muro-bad.muro",
    "path": [
     "/L1/a",
     "/L1/b"
@@ -128,7 +128,7 @@ boundary /L1/b /out
    "related": [
     {
      "line": 10,
-     "file": "<abs>/dup.muro"
+     "file": "<abs>/muro-bad.muro"
     }
    ]
   }
@@ -154,15 +154,15 @@ boundary /L1/b /out
 
 **The order is scan order.** Nothing regroups them by code family. The same model always yields the same order.
 
-### Syntax and composition errors do not arrive here
+### Building and drawing input errors {#syntax-and-composition-errors-do-not-arrive-here}
 
-**When a file cannot be read, the syntax is broken, or the composition does not hold, no `check` result comes back at all.** The tool is treated as having thrown: the response carries `isError: true` and the message alone.
+If the server cannot read or compose a building, `check` returns `isError: true` with a message. For a recognized drawing entry, a syntax error can instead produce a preflight report with `ok: false` and an `errors` array.
 
 ```text
 <abs>/bad.muro:line 8: The region has zero width
 ```
 
-**This is where it differs from [`koyu check --json`](../cli/check.md).** The CLI maps this onto a single `SYN01` diagnostic and still returns valid JSON; over MCP no `diagnostics` array comes back. The agent notices `isError`, reads the one line, and fixes it. The details are on [The protocol](protocol.md).
+For this building error, [`koyu check --json`](../cli/check.md) returns a single `SYN01` diagnostic. The [MCP tool error](protocol.md) carries no `diagnostics` array.
 
 ### What check does not say
 
@@ -184,11 +184,11 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-```text
+```json
 {
  "ok": true,
  "spaces": 3,
- "boundaries": 1,
+ "boundaries": 3,
  "errors": [],
  "warnings": [],
  "diagnostics": []
@@ -201,64 +201,62 @@ Hand the same file to `validate` and three violations come out.
 
 ## validate
 
-> Architectural verdicts under an explicit rule profile: daylight, envelope continuity, stair proportions, slopes, reachability, column/door collisions, and the site. Returns a full AssessmentReport — the profile and rule identities, every rule's outcome, the evidence behind it, and a summary that keeps pass, not-applicable, indeterminate and error apart. **A different surface from the check guarantee**, and not frozen. `profile` is required: no jurisdiction or effective date is inferred
+Supply `file`, `profile` and `asOf`. The following examples use
+`koyu.profile.schematic-screen` and `2026-08-03`. The caller specifies
+the profile and date. Missing arguments cause a tool error.
 
-Takes `file`, `profile` and `asOf` — **all three required**. Omit the profile and the call is rejected as invalid arguments before anything is judged; koyu never infers a jurisdiction from the filename, the locale or the clock. koyu ships one profile, `koyu.profile.schematic-screen`.
+The sealed building above returns an assessment report. Both report
+excerpts on this page show the complete `summary` and every finding,
+keeping only `rule`, `level` and `outcome.message` on each finding.
 
-Against the sealed building above (evidence elided as `…`):
-
-```text
+```json
 {
- "schema": "koyu-assessment",
- "profile": { "id": "koyu.profile.schematic-screen", "revision": "1" },
- "ruleSets": [ { "id": "koyu.ruleset.schematic-screen", "revision": "1" } ],
- "model": { "languageVersion": "1.3", "state": "consistent", "diagnostics": [] },
- "context": { "asOf": "2026-08-03", "schema": "koyu-context/1", "values": {} },
- "analyses": [ … ],
- "rules": [ … ],
+ "summary": {
+  "outcomes": {
+   "fail": 3,
+   "indeterminate": 0,
+   "pass": 1
+  },
+  "rules": {
+   "error": 0,
+   "evaluated": 3,
+   "indeterminate": 0,
+   "notApplicable": 14
+  },
+  "state": "complete"
+ },
  "findings": [
   {
-   "rule": { "id": "koyu.schematic.daylight.ratio", "revision": "1" },
-   "ruleSet": { "id": "koyu.ruleset.schematic-screen", "revision": "1" },
+   "rule": {
+    "id": "koyu.schematic.daylight.ratio",
+    "revision": "1"
+   },
    "level": "violation",
    "outcome": {
-    "id": "/L1/a",
-    "status": "fail",
-    "subjects": [ { "kind": "space", "ref": "/L1/a" } ],
-    "message": "Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)",
-    "evidence": [ … ]
+    "message": "Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)"
    }
   },
   {
-   "rule": { "id": "koyu.schematic.access.unreachable", "revision": "1" },
-   "ruleSet": { "id": "koyu.ruleset.schematic-screen", "revision": "1" },
+   "rule": {
+    "id": "koyu.schematic.access.unreachable",
+    "revision": "1"
+   },
    "level": "violation",
    "outcome": {
-    "id": "/L1/a",
-    "status": "fail",
-    "subjects": [ { "kind": "space", "ref": "/L1/a" } ],
-    "message": "Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)",
-    "evidence": [ … ]
+    "message": "Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)"
    }
   },
   {
-   "rule": { "id": "koyu.schematic.access.unreachable", "revision": "1" },
-   "ruleSet": { "id": "koyu.ruleset.schematic-screen", "revision": "1" },
+   "rule": {
+    "id": "koyu.schematic.access.unreachable",
+    "revision": "1"
+   },
    "level": "violation",
    "outcome": {
-    "id": "/L1/b",
-    "status": "fail",
-    "subjects": [ { "kind": "space", "ref": "/L1/b" } ],
-    "message": "Cannot reach the exterior: /L1/b (no passable boundary leads out — write a door)",
-    "evidence": [ … ]
+    "message": "Cannot reach the exterior: /L1/b (no passable boundary leads out — write a door)"
    }
   }
- ],
- "summary": {
-  "state": "complete",
-  "rules": { "evaluated": 3, "notApplicable": 13, "indeterminate": 0, "error": 0 },
-  "outcomes": { "pass": 1, "fail": 3, "indeterminate": 0 }
- }
+ ]
 }
 ```
 
@@ -322,33 +320,46 @@ boundary /L1/b /out t:150
   door w:900 h:2100 edge:S name:玄関
 ```
 
-```text
+The same report fields for the window example follow.
+
+```json
 {
+ "summary": {
+  "outcomes": {
+   "fail": 2,
+   "indeterminate": 0,
+   "pass": 6
+  },
+  "rules": {
+   "error": 0,
+   "evaluated": 5,
+   "indeterminate": 0,
+   "notApplicable": 12
+  },
+  "state": "complete"
+ },
  "findings": [
   {
-   "rule": "daylight.ratio",
+   "rule": {
+    "id": "koyu.schematic.daylight.ratio",
+    "revision": "1"
+   },
    "level": "violation",
-   "message": "Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)",
-   "line": 7,
-   "file": "<abs>/win.muro",
-   "path": [
-    "/L1/a"
-   ]
+   "outcome": {
+    "message": "Insufficient daylight: /L1/a — effective window 0.00 m2 < required 2.31 m2 (1/7 of the 16.20 m2 floor)"
+   }
   },
   {
-   "rule": "daylight.unknown",
+   "rule": {
+    "id": "koyu.schematic.daylight.unknown",
+    "revision": "1"
+   },
    "level": "caution",
-   "message": "Window area is not fully counted: /L1/a has a window without h: (write h: on it)",
-   "line": 7,
-   "file": "<abs>/win.muro",
-   "path": [
-    "/L1/a"
-   ]
+   "outcome": {
+    "message": "Window area is not fully counted: /L1/a has a window without h: (write h: on it)"
+   }
   }
- ],
- "violations": 1,
- "cautions": 1,
- "note": "These are verdicts, not the structural-consistency guarantee of koyu check"
+ ]
 }
 ```
 

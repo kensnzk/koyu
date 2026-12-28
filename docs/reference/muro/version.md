@@ -5,6 +5,8 @@ mode: reference
 
 # muro — the version line
 
+The header fragment omits the building. See [a complete example](../../../examples/two-rooms.muro) with the declarations that follow it.
+
 ```muro-part
 muro 2.1.0
 ```

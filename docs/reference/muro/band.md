@@ -5,6 +5,8 @@ mode: reference
 
 # band — dividing a space by dimension and order
 
+The `band` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-band-example/main.muro).
+
 ```muro
 grid X 0 3600 5400
 grid Y 0 4000

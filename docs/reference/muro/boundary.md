@@ -121,11 +121,11 @@ boundary /L1/b /out
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-"1 boundary" appears although no boundary was written, because of that derivation. **And a derived wall has no door, so it cannot be passed.**
+The two declared boundaries face the exterior. The third is the derived wall between the rooms. Without a door that wall blocks passage.
 
 ```text
 Cannot reach /L1/b from /L1/a

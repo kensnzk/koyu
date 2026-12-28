@@ -150,7 +150,9 @@ did find, or nothing, which is faster than reading the plan.
 
 ## Daylight, exactly
 
-Only spaces you wrote `daylight:1` on are in scope — `room` does not imply
+In building mode, the [schematic profile](https://docs.koyucore.dev/reference/validate/daylight)
+uses the resolved height from the placement, type or detail. A drawing fallback
+cannot establish a daylight area. Only spaces you wrote `daylight:1` on are in scope — `room` does not imply
 habitable, and the grain of the question (a whole dwelling, or each room) is
 decided by where you write it. Effective area is `w × h × factor` summed over
 the windows on that space's boundaries, against a threshold of floor ÷ 7:
@@ -166,16 +168,15 @@ the windows on that space's boundaries, against a threshold of floor ÷ 7:
 read when a finding looks wrong: it shows whether the window is small or simply
 facing the wrong thing.
 
-Two things bite while writing the repair itself: an opening on a boundary to
-`/out` needs `edge:N|E|S|W`, because that boundary always has several segments;
-and a `name:` value containing a space must be quoted (`name:"West window"`) or
+When several boundary segments qualify, select one with `edge:N|E|S|W`.
+Quote a `name:` value containing a space (`name:"West window"`) or
 the parser reads the second word as a broken attribute.
 
 ## The envelope is not a verdict — it is a check warning
 
-There used to be a rule here for perimeter that faced nothing. It is gone, because that
-state cannot arise: **every side of a space is a wall unless something says otherwise, the
-outside included.** A forgotten exterior boundary is no longer a missing wall.
+In a building an undeclared exterior run receives a default wall. In a
+[spatial model](https://docs.koyucore.dev/reference/muro/mode) the relation
+remains unresolved and architectural assessment is incomplete.
 
 What is left belongs to `check`, as `BND08` (a warning): the wall is there, but nobody said
 *which* outside it faces — road, neighbour, garden. That decides frontage, daylight and

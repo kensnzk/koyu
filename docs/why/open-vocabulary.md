@@ -5,6 +5,8 @@ mode: explanation
 
 # Extending attributes
 
+The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+
 There are two ways to give meaning: **a large class hierarchy**, or **a few interpreted words plus an open vocabulary**. koyu takes the second. Extension is adding a word, not revising a schema, and that is where connections to outside classification systems — city data, property identifiers, sensors, network data — can land.
 
 But **the openness has a shape.** Being open and being trustworthy are compatible provided the boundary is declared. **Without that declaration you cannot tell "not looked at" from "looked at and fine".** An "all clear" in that state means nothing.
@@ -23,7 +25,7 @@ boundary /L1/a /out
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -72,7 +74,7 @@ boundary /L1/a /out
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -115,7 +117,7 @@ boundary /L1/a /out
 ```
 
 ```text
-✔ Consistent — 1 space / 0 boundaries
+✔ Consistent — 2 spaces / 1 boundary
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 

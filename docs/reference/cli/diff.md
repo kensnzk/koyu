@@ -11,7 +11,7 @@ Switching between spatial and building readings is a semantic change. JSON repor
 with `from` and `to` values of `"spatial"` or `"building"`; text reports a `mode` change.
 In spatial mode, removing a declared wall leaves an unresolved face and is also a difference.
 
-## Arguments
+## koyu diff arguments {#arguments}
 
 ```text
 koyu diff <a.muro> <b.muro> [--json]
@@ -19,13 +19,13 @@ koyu diff <a.muro> <b.muro> [--json]
 
 For [drawing comparisons](sheet.md#inspect-without-writing), use `sheet --diff`. Here the first is the "before", the second the "after", and both are composed as entries.
 
-## Flags
+## koyu diff flags {#flags}
 
 | Flag | Effect |
 |---|---|
 | `--json` | Writes the `ModelDiff` to stdout as JSON |
 
-## Output
+## koyu diff output {#output}
 
 With no differences, one line.
 
@@ -160,7 +160,7 @@ With no differences the same skeleton comes out; every array is simply empty.
 
 Something whose `uid` matches while its path differs is reported as a **rename**, not as a removal plus an addition. Renaming an element that has no `uid` looks like a removal plus an addition.
 
-## Exit codes
+## koyu diff exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

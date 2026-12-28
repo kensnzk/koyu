@@ -3,7 +3,7 @@
 
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
+import { statSync, readdirSync, cpSync, existsSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { test } from "node:test";
@@ -64,6 +64,179 @@ class McpClient {
     this.proc.kill();
   }
 }
+
+test("the MCP reference lists each advertised argument with its required status", async () => {
+  const client = new McpClient();
+  try {
+    const response = await client.request("tools/list");
+    const { tools } = response.result as {
+      tools: { name: string; inputSchema: { properties: Record<string, unknown>; required?: string[] } }[];
+    };
+    const expected = tools.map(({ name, inputSchema }) => {
+      const args = Object.keys(inputSchema.properties).map(key =>
+        inputSchema.required?.includes(key) ? key : key + "?");
+      return [name, ...args.sort()].join(" ");
+    });
+    const index = readFileSync(join(root, "docs/reference/mcp/index.md"), "utf8");
+    const table = index.split("## Tools\n")[1]!.split("\n## ")[0]!;
+    const actual = [...table.matchAll(/^\| \[\x60(\w+)\x60\]\([^)]+\) \| ([^|]+) \|/gm)]
+      .map(([, name, cell]) => {
+        const args = cell!.split(/,\s*/).map(token => {
+          assert.match(token, /^\x60\w+\x60\??$/, name);
+          return token.replaceAll("`", "");
+        });
+        return [name, ...args.sort()].join(" ");
+      });
+    assert.deepEqual(actual.sort(), expected.sort());
+  } finally {
+    client.kill();
+  }
+});
+
+test("write_layer uses the candidate header and preserves the whole tree on rejection", async t => {
+  const client = new McpClient();
+  const dir = realpathSync(mkdtempSync(join(tmpdir(),"koyu-staging-")));
+  t.after(() => { client.kill(); rmSync(dir, { recursive:true, force:true }); });
+  const file = join(dir,"main.muro");
+  const original = readFileSync("examples/two-rooms.muro");
+  const snapshot = () => readdirSync(dir).sort().map(f => [f, readFileSync(join(dir,f))]);
+  const table = readFileSync("docs/reference/mcp/tools-write.md","utf8");
+  const rows = [...table.matchAll(/^\| [^|]+ \| (Saved|Rejected) \| (Saved|Rejected) \| (Saved|Rejected) \|$/gm)];
+  assert.equal(rows.length, 3);
+  const save = async (content:string, allowErrors?:boolean, layer="main.muro") =>
+    JSON.parse((await client.call("write_layer",{ file, layer, content, allowErrors })).text);
+  for (const header of ["", "koyu 1.1", "muro 1.9", "muro 2.0", "muro 2.0.0", "muro 2.1.0"]) {
+    const content = original.toString().replace("muro 2.1.0",header) + "\nboundary /L1/a /L1/missing\n";
+    const legacy = !header.startsWith("muro 2");
+    for (const [i,option] of [undefined,true,false].entries()) {
+      writeFileSync(file, original);
+      const expected = option ?? legacy;
+      assert.equal(rows[!header ? 0 : legacy ? 1 : 2]![i+1], expected ? "Saved" : "Rejected");
+      const reply = await save(content,option);
+      assert.equal(reply.ok,false);
+      assert.match(reply.errors.join("\n"), /undefined space/);
+      assert.equal(reply.written,expected ? file : false);
+      if (!expected) assert.equal(reply.target,file);
+      assert.deepEqual(snapshot(), [["main.muro",expected ? Buffer.from(content) : original]]);
+    }
+  }
+  writeFileSync(join(dir,"unused.muro"),original);
+  for (const [layer,content] of [["main.muro","muro 2.1.0\ninvalid-word"],["unused.muro",original+"# edit"]] as const) {
+    const before = snapshot();
+    const reply = await save(content,true,layer);
+    assert.deepEqual([reply.ok,reply.written],[false,false]);
+    assert.ok(reply.parseError);
+    assert.deepEqual(snapshot(),before);
+  }
+});
+
+test("the advertised argument domains and representative defaults agree with the protocol", async t => {
+  const client = new McpClient();
+  t.after(() => client.kill());
+  const protocol = readFileSync("docs/reference/mcp/protocol.md","utf8");
+  type Field = { type?:string; enum?:string[]; oneOf?:Field[]; items?:Field; minimum?:number;
+    minItems?:number; exclusiveMinimum?:number; properties?:Record<string,Field>; required?:string[]; additionalProperties?:boolean };
+  function domain(f:Field):string {
+    if (f.oneOf) return f.oneOf.map(domain).join(" or ");
+    if (f.enum) return f.enum.join("/");
+    if (f.items) return domain(f.items) + "[]" + (f.minItems ? " min " + f.minItems : "");
+    if (f.properties) {
+      assert.equal(f.additionalProperties,false);
+      assert.deepEqual(f.required,Object.keys(f.properties));
+      return Object.entries(f.properties).map(([k,v])=>k+" "+domain(v)).join(", ");
+    }
+    return f.type + (f.minimum!==undefined ? " >= " + f.minimum : f.exclusiveMinimum!==undefined ? " > " + f.exclusiveMinimum : "");
+  }
+  const { tools } = (await client.request("tools/list")).result as {
+    tools: { name:string; inputSchema:{ properties:Record<string,Field>; additionalProperties:boolean } }[]
+  };
+  const expected = new Map<string,string>();
+  const domains = protocol.split("### MCP argument types")[1]!.split("## tools/call")[0]!;
+  for (const [,keys,value] of domains.matchAll(/^\| `([a-zA-Z, ]+)` \| `([^`]+)` \|$/gm))
+    for (const key of keys!.split(", ")) expected.set(key,value!);
+  const seen = new Set<string>();
+  for (const {name,inputSchema:s} of tools) {
+    assert.equal(s.additionalProperties,false);
+    for (const [key,field] of Object.entries(s.properties)) {
+      seen.add(key);
+      assert.equal(domain(field),expected.get(key),name+"."+key);
+    }
+  }
+  assert.deepEqual(new Set(expected.keys()),seen);
+  const file = "examples/two-rooms.muro";
+  assert.equal(JSON.parse((await client.call("new_uids",{file})).text).uids.length,1);
+  for (const [name,args] of [["new_uids",{count:0}],["new_uids",{count:1001}],["geometry",{kind:"bad"}],
+    ["plan_svg",{language:"fr"}],["plan_svg",{openingDetails:[]}],["plan_svg",{scale:0}],
+    ["validate",{profile:"unknown",asOf:"2026-08-03"}],["check",{extra:true}]] as const) {
+    assert.equal((await client.call(name,{file,...args})).isError,true,name);
+  }
+});
+
+test("documented MCP check and assessment results match the accompanying buildings", async t => {
+  const client = new McpClient();
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "koyu-mcp-reference-")));
+  t.after(() => {
+    client.kill();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const page = readFileSync(join(root, "docs/reference/mcp/tools-verify.md"), "utf8");
+  const cases = [...page.matchAll(/^```(muro-(?:warn|bad|fail|caution))\n([\s\S]*?)\n```/gm)];
+  assert.deepEqual(cases.map(m => m[1]), ["muro-warn", "muro-bad", "muro-fail", "muro-caution"]);
+  for (const [i, match] of cases.entries()) {
+    const [, tag, source] = match;
+    const file = join(dir, tag + ".muro");
+    writeFileSync(file, source!);
+    const section = page.slice(match.index, cases[i + 1]?.index);
+    const outputs = [...section.matchAll(/^```json\n([\s\S]*?)\n```/gm)].map(m => JSON.parse(m[1]!));
+    if (tag !== "muro-caution") {
+      const result = await client.call("check", { file });
+      assert.deepEqual(JSON.parse(result.text.replaceAll(dir, "<abs>")), outputs.shift(), tag);
+    }
+    if (tag === "muro-fail" || tag === "muro-caution") {
+      const result = await client.call("validate", {
+        file, profile: "koyu.profile.schematic-screen", asOf: "2026-08-03",
+      });
+      const { summary, findings } = JSON.parse(result.text);
+      const excerpt = findings.map(({rule, level, outcome}: {
+        rule: unknown; level: string; outcome: { message: string };
+      }) => ({ rule, level, outcome: { message: outcome.message } }));
+      assert.deepEqual({ summary, findings: excerpt }, outputs.shift(), tag);
+    }
+    assert.equal(outputs.length, 0, tag);
+  }
+});
+
+test("the published agent loop preserves exterior warnings while connecting the rooms", async t => {
+  const client = new McpClient();
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), "koyu-agent-loop-")));
+  t.after(() => {
+    client.kill();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const page = readFileSync(join(root, "docs/howto/agent-loop.md"), "utf8");
+  const sources = [...page.matchAll(/^```muro-part\n([\s\S]*?)^```/gm)].map(m => m[1]!);
+  const results = [...page.matchAll(/^```json\n([\s\S]*?)^```/gm)].map(m => JSON.parse(m[1]!));
+  assert.equal(sources.length, 3);
+  assert.equal(results.length, 6);
+  const [summary, written, rejected, before, after, diagnostics] = results;
+  const file = join(dir, "main.muro"), layer = join(dir, "L1.muro");
+  writeFileSync(file, sources[0]!);
+  writeFileSync(layer, sources[1]!);
+  const call = async (tool: string, args = {}) => {
+    const result = await client.call(tool, { file, ...args });
+    assert.ok(!result.isError, result.text);
+    return JSON.parse(result.text.replaceAll(dir, "<dir>"));
+  };
+  const route = { from: "/L1/a", to: "/out" };
+  assert.deepEqual(await call("model_summary"), summary);
+  assert.deepEqual(await call("doors", route), before);
+  const content = sources[2]!;
+  assert.deepEqual(await call("write_layer", { layer, content }), written);
+  assert.deepEqual(await call("write_layer", { layer, content: content.replace("X1..X2", "X1..X9") }), rejected);
+  assert.equal(readFileSync(layer, "utf8"), content);
+  assert.deepEqual((await call("check")).diagnostics, diagnostics);
+  assert.deepEqual(await call("doors", route), after);
+});
 
 test("MCP: the three sheet tools advertise, apply and validate drawingStyle", async () => {
   const c = new McpClient();
@@ -465,10 +638,20 @@ test("MCP drawings and sheet preserve printed bytes and page selection, diff mat
     assert.deepEqual(set.frames.A3.size,[420,297]);
     assert.equal(set.drawings.find((d:{id:string})=>d.id==="A-101").views[0].options.refs,"A-201,A-401,A-501");
     const pages = renderDrawings(file,"A-501");
-    for (const page of [1,2,3]) {
-      const r = await c.call("sheet",{file,id:"A-501",page});
-      assert.equal(r.text,pages.get("A-501-"+page));
+    const copy = join(dir,"library");
+    cpSync("examples/joined-library",copy,{recursive:true});
+    const saved = () => readdirSync(copy,{recursive:true,encoding:"utf8"}).sort()
+      .map(p => [p,statSync(join(copy,p)).isFile() ? readFileSync(join(copy,p)) : null]);
+    const before = saved();
+    for (const page of [undefined,1,2,3]) {
+      const response = await c.request("tools/call",{name:"sheet",
+        arguments:{file:join(copy,"drawings.muro"),id:"A-501",page}});
+      const result = response.result as {content:{text:string}[];structuredContent?:unknown};
+      assert.deepEqual(result.content,[{type:"text",text:pages.get("A-501-"+(page ?? 1))}]);
+      assert.equal(result.structuredContent,undefined);
+      assert.deepEqual(saved(),before);
     }
+
     for (const page of [0,4,1.2,null]) assert.ok((await c.call("sheet",{file,id:"A-501",page})).isError);
     const first = join(dir,"first.muro"),after = join(dir,"second.muro");
     const source = skillInput("koyu-draw"),entry = skillInput("koyu-draw","text");

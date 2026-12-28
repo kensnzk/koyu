@@ -26,7 +26,7 @@ A section is therefore not a field of `Form`. Every entry of `Form` is total —
 
 ## Entities
 
-```ts
+```text
 interface SectionEntity {
   class: "cut" | "beyond";
   of: "space" | "boundary" | "opening" | "column" | "slab" | "run" | "roof" | "beam" | "foundation";

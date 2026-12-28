@@ -5,7 +5,7 @@ mode: reference
 
 # Regions — from allocation to shape
 
-The region of a space is written as a union of rectangles. **The written allocation is not the shape.** The shape is a list of **convex pieces** derived from it.
+A space can use rectangular ranges or a [grid-intersection cell](../muro/space.md#grid-intersection-cells) with an outer perimeter and optional holes. The processor derives convex pieces from the allocation.
 
 ```ts
 form.spaces[0].outline
@@ -30,7 +30,7 @@ Form retains the integrated area of a curved room. The model query
 the area rounded to hundredths per space. Indoor totals exclude voids,
 outdoor and semi-outdoor spaces.
 
-## From allocation to pieces
+## From rectangular allocation to pieces {#from-allocation-to-pieces}
 
 Each rectangle is first mapped to four counter-clockwise vertices.
 

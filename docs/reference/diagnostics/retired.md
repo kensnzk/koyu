@@ -5,9 +5,11 @@ mode: reference
 
 # Retired diagnostic codes
 
-Eleven spellings are retired. **Numbers are never reused.** If one spelling came to mean something else, past output and past logs would stop being readable. These keys are not in the ledger (`DIAGNOSTIC_CODES`), so **a retired spelling stops the type checker** — `DIAGNOSTIC_CODES["BND07"]` is a TS2551. To see the run-time value, widen the type first and you get `undefined`.
+**Numbers are never reused.** If one spelling came to mean something else, past output and past logs would stop being readable. These keys are not in the ledger (`DIAGNOSTIC_CODES`), so **a retired spelling stops the type checker** — `DIAGNOSTIC_CODES["BND07"]` is a TS2551. To see the run-time value, widen the type first and you get `undefined`.
 
 ```ts
+import { DIAGNOSTIC_CODES } from "@kensnzk/koyu/diagnostics";
+
 DIAGNOSTIC_CODES["BND04"]; // "error"
 
 const ledger = DIAGNOSTIC_CODES as Record<string, "error" | "warning" | undefined>;

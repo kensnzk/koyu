@@ -5,6 +5,8 @@ mode: explanation
 
 # tower — site polygon, exception floors, bands
 
+The excerpts omit the site, grid and referenced spaces. Use the [complete building entry](../../examples/tower/main.muro) to reproduce the example.
+
 `examples/tower/`. 453 lines / 9 files / 178 spaces / 543 boundaries / 4,785.92 m² of interior floor area / 941.16 m² semi-outdoor. An eleven-storey mixed-use building — retail below, housing above — on a corner site that is not rectangular. This is the example where **layers written separately are built as one building**.
 
 `main.muro` is the base layer; the other eight are `assets`, `site-geometry`, `site`, `L1`, `L2`, `typical`, `L3` and `L11`.
@@ -135,7 +137,7 @@ npx tsx src/cli.ts light examples/tower/main.muro
   /L11/PB	ペントハウスB	window 15.07 m2 / floor 89.60 m2 = 1/5.9
 ```
 
-(Four lines out of verdicts on 66 rooms. The output ends in `66 rooms in daylight scope`.)
+(Four lines from the measurements for 66 rooms. The output ends in `66 rooms in daylight scope`.)
 
 **Even the presence of a roof is not declared.** What sits above a terrace is settled by whether the horizontal projection of a space on a level above overlaps it.
 

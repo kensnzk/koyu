@@ -5,6 +5,8 @@ mode: reference
 
 # Composition — layer strength and the six rules
 
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/composition-strength-order/main.muro) and keep its relative paths intact.
+
 **Composition exists for time and for division of labour, not for size.** Writing in parts, writing an exception as a difference, laying as-built over the plan — these are what composition is for. Files are not split because a building is large.
 
 Composition keeps six rules. **It is usable only when all six hold.** The consequence of any one being absent is that the same input yields a different result, and that is not an original.

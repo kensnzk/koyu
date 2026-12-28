@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -13,6 +15,21 @@ jobs:
         run: npm run gate:core
       - name: Verify schema dictionary, references and editor grammar
         run: npm run gate:schema
+      - name: Check reference updates for the whole change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
+        run: npm run gate:docs:changes -- "$BASE_SHA"
+      - name: Check the published documentation and navigation
+        run: npm run gate:docs
+      - name: Inventory the documentation, replay installed examples and compare diagrams
+        run: npm run gate:docs:examples -- --out="$RUNNER_TEMP/documentation"
+      - name: Retain the review list even if a sample is unpaired
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentation-review
+          path: ${{ runner.temp }}/documentation
+          if-no-files-found: warn
       - run: npm run typecheck
       - uses: actions/setup-python@v5
         with:

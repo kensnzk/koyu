@@ -34,10 +34,10 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-Not one wall is written in those five lines. `koyu check` nonetheless counts one boundary.
+The file declares two exterior boundaries. `koyu check` also counts the implicit boundary between the two rooms.
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 

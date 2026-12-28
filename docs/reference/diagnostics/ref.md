@@ -35,9 +35,9 @@ boundary /L1/a /out
 2. **A forgotten `space`** — the boundary was written first and the space never followed.
 3. **A layer not loaded in composition** — the space is in another file and a missing `import` kept it out.
 
-**Fix** — check the spelling of the path first. If the space should be in another file, look for the `import` in the base layer. The `file` that `koyu check <entry> --json` returns names **the layers that took part in composition**, so you can see there whether the intended layer was actually read.
+**Fix** — check the spelling of the path first. If the space should be in another file, look for the `import` in the base layer. Run [`koyu layers`](../cli/layers.md) to list the files in the composition. The diagnostic names the file containing the reference.
 
-**Note — this is not a problem of order.** A `boundary` may be written **before** the spaces; boundaries may refer forward, so swapping the lines does not fix it. The two declarations that cannot be referred to forward are `grid` and `level`: they take effect only if declared before they are used.
+**Note — this is not a problem of order.** A `boundary` may be written **before** the spaces; boundaries may refer forward, so swapping the lines does not fix it. Other references have their own rules. Declare grids, levels and [paths](../muro/paths.md) before using them.
 
 **Note — the diagnostic carries both paths.** `path` holds both ends of the boundary, as in `["/L1/a", "/L1/zzz"]`. The end that does exist is included so the diagnostic can say which boundary it is about. If both ends are undefined, one boundary produces two REF01s.
 

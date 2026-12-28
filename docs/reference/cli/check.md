@@ -7,7 +7,7 @@ mode: reference
 
 Checks that what is written holds together as data. It is the gate to pass after every edit, and it is what you put in CI.
 
-## Arguments
+## koyu check arguments {#arguments}
 
 ```text
 koyu check <entry.muro> [--json] [--strict]
@@ -15,7 +15,7 @@ koyu check <entry.muro> [--json] [--strict]
 
 Takes one entry path. For a building split with `import`, pass the base layer's file.
 
-## Flags
+## koyu check flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -24,7 +24,7 @@ Takes one entry path. For a building split with `import`, pass the base layer's 
 
 They combine. `--json --strict` writes the JSON and still returns 1 for warnings alone.
 
-## Output
+## koyu check output {#output}
 
 With no errors you get the green line, plus a line saying what that green means.
 
@@ -37,9 +37,9 @@ npx tsx src/cli.ts check examples/two-rooms.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-The boundaries counted are the boundaries **after derivation**. The default between touching spaces is a wall, so boundaries appear even when you wrote no `boundary` line at all. For the count on the written side, use [`koyu json`](json.md).
+The command counts relations in the composed model, including implicit boundaries. One relation can yield several drawing segments. A building gets [default walls](../muro/defaults.md#boundary) where a [spatial model](../muro/mode.md) keeps the relation unresolved. For the count on the written side, use [`koyu json`](json.md).
 
-Warnings keep the green line and add a count; each warning comes out first, marked `⚠`.
+For `warn.muro` use the [sealed building](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) without `slab:150`. Warnings keep the green line and add a count; each warning comes out first, marked `⚠`.
 
 ```sh
 npx tsx src/cli.ts check warn.muro
@@ -47,11 +47,11 @@ npx tsx src/cli.ts check warn.muro
 
 ```text
 ⚠ <absolute path>/warn.muro:line 6: Level L1 has no slab:, so not one floor is generated on this storey
-✔ Consistent — 3 spaces / 2 boundaries (1 warning)
+✔ Consistent — 3 spaces / 3 boundaries (1 warning)
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-With errors only the `✖` lines appear; the green line does not. The position prefixes the body as `<resolved absolute path>:line <n>:`.
+For `bad.muro` use the [corner contact](../diagnostics/reading.md#getting-the-code). If there are errors, koyu prints any warnings before the errors and omits the success line. The position prefixes the body as `<resolved absolute path>:line <n>:`.
 
 ```sh
 npx tsx src/cli.ts check bad.muro
@@ -101,7 +101,7 @@ npx tsx src/cli.ts check bad.muro --json
 
 **`severity` is a property of the code.** The same code is never an error one time and a warning another.
 
-A file that **never composed into a model** — a syntax or composition error — still returns valid JSON under `--json`. It is copied into a single `SYN01`.
+Save `grid X 0 3600` and `space /L1/a room X1..X2 Y1..Y2` on consecutive lines in `broken.muro`. The missing Y grid prevents composition. Add `grid Y 0 4000` before the space to resolve this reference. A file that **never composed into a model** — a syntax or composition error — still returns valid JSON under `--json`. It is copied into a single `SYN01`.
 
 ```sh
 npx tsx src/cli.ts check broken.muro --json
@@ -133,7 +133,7 @@ An unreadable file takes the same path. There is no position, so neither `line` 
 
 Without `--json` the same file produces a single `✖` line instead of JSON. Either way the exit code is 1.
 
-## Exit codes
+## koyu check exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -168,7 +168,7 @@ npx tsx src/cli.ts check sealed.muro
 ```
 
 ```text
-✔ Consistent — 3 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 

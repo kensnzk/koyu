@@ -13,7 +13,7 @@ A section such as `--at A2+450` follows the rotated frame. Offsets are measured 
 
 For a [named axis](../muro/grid.md#named-lines-and-their-intersections), use `--at D1`. The default view looks to the left of its first-to-second defining point. `--look right` reverses the view. The [`sectionForm` and `svgSection` APIs](../form/section.md#the-plane-and-which-way-it-is-faced) also accept a directed plan line for an arbitrary vertical cut.
 
-## Arguments
+## koyu section arguments {#arguments}
 
 ```text
 koyu section <entry.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
@@ -51,7 +51,7 @@ The opening schedule uses the same spelling. A prefix such as `W0123` keeps the 
 
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
-## Output
+## koyu section output {#output}
 
 ```sh
 npx tsx src/cli.ts section examples/house/main.muro --at X2+900 -o out/house-section.svg
@@ -90,8 +90,8 @@ npx tsx src/cli.ts section examples/house/main.muro
 ```
 
 ```text
-Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [-o <out.svg>]
-       koyu section <file.muro> --detail <name> [--for <opening>] [--view <view>] [-s <scale>] [--style <name>] [--language en|ja] [-o <out.svg>]
+Usage: koyu section <file.muro> --at <X3|X3+450|Y2-600> [--look N|E|S|W] [--opening-details <selection>] [-s <scale>] [--style <name>] [-o <out.svg>]
+       koyu section <file.muro> --detail <name> [--for <opening>] [--view <view>] [-s <scale>] [--style <name>] [-o <out.svg>]
 ```
 
 ```sh
@@ -110,7 +110,7 @@ npx tsx src/cli.ts section examples/house/main.muro --at X2 --look N
 --look N runs along X2 rather than across it (an X reference is looked at from E or W, a Y reference from N or S)
 ```
 
-## Exit codes
+## koyu section exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

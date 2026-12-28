@@ -5,7 +5,7 @@ mode: tutorial
 
 # Reading a building from a program
 
-Read a `.muro` from TypeScript, take its diagnostics, and drop it to canonical JSON — twenty lines end to end. Everything the CLI answers, the API answers too; the CLI is just one entrance to it.
+This program reads a `.muro` file, prints space areas and diagnostics, and inspects one space in the canonical JSON.
 
 All you need is Node.js 22 or newer. If you have been through [the tutorial](index.md) you already have a building to feed it, which is convenient.
 
@@ -20,10 +20,10 @@ npm install @kensnzk/koyu
 npm install --save-dev tsx
 ```
 
-Put `"type": "module"` in `package.json`. For the building to read, drop in `house.muro` — the thirty lines from stage 6 of [the tutorial](index.md) will do exactly as they are.
+Put `"type": "module"` in `package.json`. For the building to read, drop in `house.muro` — copy the [complete final stage](../../examples/steps/06-finished.muro) from [the tutorial](index.md). The excerpt omits the boundaries and upper rooms.
 
 ```muro-part
-muro 1.5
+muro 2.1.0
 name 小さな家
 
 grid X 0 3600 5400
@@ -35,21 +35,23 @@ space /L1/ldk ldk X1..X2 Y1..Y2 name:LDK floor:オーク daylight:1
 ...
 ```
 
-## Twenty lines
+## Reading the building {#twenty-lines}
 
 Create `read.ts`.
 
 ```ts
 import { parseFile } from "@kensnzk/koyu/node";
-import { areaM2, checkDiagnostics, isOutside, toCanonical } from "@kensnzk/koyu";
+import { checkDiagnostics, toCanonical } from "@kensnzk/koyu";
+import { areaM2, isOutside } from "@kensnzk/koyu/model";
 
 const model = parseFile(process.argv[2] ?? "house.muro");
 
 console.log(`${model.spaces.size} spaces / ${model.boundaries.length} boundaries`);
 
 for (const space of model.spaces.values()) {
-  if (isOutside(space)) continue;
-  console.log(`  ${space.path}  ${space.type ?? "—"}  ${areaM2(space)!.toFixed(2)} m2`);
+  const area = areaM2(space);
+  if (isOutside(space) || area === undefined) continue;
+  console.log(`  ${space.path}  ${space.type ?? "—"}  ${area.toFixed(2)} m2`);
 }
 
 const diagnostics = checkDiagnostics(model);
@@ -82,13 +84,13 @@ consistent
 }
 ```
 
-## What those twenty lines do
+## The API calls {#what-those-twenty-lines-do}
 
-**There are two entrances.** `parseFile` from `@kensnzk/koyu/node` is the filesystem entrance: it resolves the relative paths of `import` against the disk. The main `@kensnzk/koyu` entry point is pure and knows nothing about a filesystem — in a browser you hand a set of virtual files to its `parseFiles` instead.
+`parseFile` from `@kensnzk/koyu/node` resolves imports on disk. In a browser, pass virtual files to `parseFiles` from `@kensnzk/koyu`. The model helpers come from `@kensnzk/koyu/model`.
 
 **The `Model` that `parseFile` returns is what was written, and nothing more.** `model.spaces` is a `Map` keyed by path and `model.boundaries` is an array; both hold the declarations as authored. No judgement is baked in.
 
-**`areaM2` answers areas**, measured to wall centrelines, in square metres. The loop skips spaces where `isOutside` holds, because the outside need not carry a region at all and without a region there is no area. **The type cannot do that job** — the type position is a free label and koyu never reads it ([space](../reference/muro/space.md)).
+`areaM2` measures area to wall centrelines in square metres. The loop skips spaces without a region and uses `isOutside` to exclude exterior spaces. The [space type](../reference/muro/space.md) is optional from language version 1.1. The program prints a dash when the type is absent.
 
 **`checkDiagnostics` returns an array.** Each element carries a `code` (a symbol like `OPN05`), a `severity` (`"error"` or `"warning"`), a `message`, a `line`, and, under composition, a `file`. **Severity is a property of the code and does not move with circumstance** — one code is never an error here and a warning there. That is why "is there any error?" is decided by looking at `severity` alone.
 
@@ -96,7 +98,7 @@ consistent
 
 ## Feeding it a broken file
 
-Drop one `edge:S` from a window in `house.muro` to make `broken.muro`, and hand it to the same program.
+Remove `edge:S` from the bedroom window in `house.muro`, save the result as `broken.muro`, and run the same program.
 
 ```sh
 npx tsx read.ts broken.muro
@@ -119,20 +121,23 @@ not consistent
 
 **A diagnostic does not stop the model coming back.** Structural-consistency diagnostics do not halt parsing — areas and canonical JSON come out regardless.
 
-What does stop parsing is a line that cannot be read at all. There `parseFile` throws a `SourceError`, carrying the line number and, under composition, the file it came from. Feed it a file whose `space /L1/a` has lost its type.
+A missing path stops parsing. Save the single word `space` in `syntaxerr.muro`.
+`parseFile` throws a `SourceError` with the file, line number and message.
 
 ```ts
 import { SourceError } from "@kensnzk/koyu";
+import { parseFile } from "@kensnzk/koyu/node";
 
 try {
   parseFile("syntaxerr.muro");
 } catch (e) {
-  if (e instanceof SourceError) console.error(e.message);
+  if (!(e instanceof SourceError)) throw e;
+  console.error(e.message);
 }
 ```
 
 ```text
-…/syntaxerr.muro:line 4: space /L1/a requires a type (a word from the vocabulary)
+…/syntaxerr.muro:line 1: space requires a path
 ```
 
 ## Onward

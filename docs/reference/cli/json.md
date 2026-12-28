@@ -7,7 +7,7 @@ mode: reference
 
 Writes the composed model to stdout as canonical JSON. It is the ground under diffing and external integration, and the key order is stable.
 
-## Arguments
+## koyu json arguments {#arguments}
 
 ```text
 koyu json <entry.muro>
@@ -15,11 +15,11 @@ koyu json <entry.muro>
 
 Takes one entry path.
 
-## Flags
+## koyu json flags {#flags}
 
 None. The output is always pretty-printed and goes to stdout, with no decoration beyond the trailing newline.
 
-## Output
+## koyu json output {#output}
 
 ```sh
 npx tsx src/cli.ts json examples/two-rooms.muro
@@ -28,7 +28,7 @@ npx tsx src/cli.ts json examples/two-rooms.muro
 ```text
 {
   "format": "koyu-canonical/2.1",
-  "muro": "1.2",
+  "muro": "2.1.0",
   "name": "二室",
   "unit": "mm",
   "grid": {
@@ -111,13 +111,13 @@ That opening's `at: 0.5` was never written. An opening with no position given si
 
 ## import does not survive
 
-Canonical JSON is **the single composed model**. Even for a building split into layers, neither the `import`s nor the layer seams appear. Writing the same building in one file or in ten produces the same canonical JSON.
+Canonical JSON is **the single composed model**. Even for a building split into layers, neither the `import`s nor the layer seams appear. Equivalent compositions produce the same canonical JSON. Changing [layer strength](../muro/composition.md) can change the winning value.
 
 Nor does the trace of `over`. A model set to `h:2400` by an `over` and a model written with `h:2400` from the start are identical. What the canonical form answers is "is it the same building", not "how was it written".
 
 ## Default boundaries do not appear
 
-**Canonical JSON carries only what was written; it carries no derived meaning.** You can see this with a file that declares two touching rooms and not a single `boundary`.
+Canonical JSON records the composed declarations and resolved defaults such as opening positions. Implicit walls belong to the derived form. Save this example as `derived.muro`. It declares two exterior boundaries and leaves the shared wall between the rooms implicit.
 
 ```muro
 grid X 0 3600 7200
@@ -135,7 +135,7 @@ npx tsx src/cli.ts check derived.muro
 ```
 
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -144,12 +144,29 @@ npx tsx src/cli.ts json derived.muro
 ```
 
 ```text
-  "boundaries": []
+  "boundaries": [
+    {
+      "between": [
+        "/L1/a",
+        "/out"
+      ],
+      "a": "/L1/a",
+      "kind": "wall"
+    },
+    {
+      "between": [
+        "/L1/b",
+        "/out"
+      ],
+      "a": "/L1/b",
+      "kind": "wall"
+    }
+  ]
 ```
 
-[`check`](check.md)'s "1 boundary" is the count on the **meaning** side, after the default wall is derived; `json`'s empty array is the count on the **written** side. They do not contradict each other. A consumer of canonical JSON derives the default boundaries itself before reading meaning into it.
+The excerpt shows the two declared boundaries. [`check`](check.md) also counts the derived wall between the rooms. A consumer of canonical JSON must derive that wall from the room geometry.
 
-## Exit codes
+## koyu json exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

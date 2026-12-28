@@ -377,6 +377,19 @@ boundary /L1/a /out
   ));
 });
 
+test("light reports missing windows while validate reports the daylight violation", () => {
+  const guide = readFileSync(join(root, "docs/reference/cli/ci.md"), "utf8");
+  const sealed = guide.match(/```muro\n([\s\S]*?)\n```/)?.[1];
+  assert.ok(sealed);
+  const file = fixture("ci-sealed.muro", sealed);
+  const measurement = koyu("light", file);
+  assert.equal(measurement.code, 0);
+  assert.match(measurement.out, /no window/);
+  const assessment = koyu("validate", file, ...PROFILE_ARGS);
+  assert.equal(assessment.code, 1);
+  assert.match(assessment.out, /koyu\.schematic\.daylight\.ratio/);
+});
+
 test("cli: validate refuses to guess its grounds", () => {
   const file = "examples/two-rooms.muro";
   // **A missing ground is a usage error, not a verdict.** Exit 2 keeps it out of the 0/1 axis

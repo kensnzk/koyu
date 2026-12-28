@@ -5,6 +5,8 @@ mode: howto
 
 # Describe a site and get coverage and plot ratio
 
+The fragments omit part of the input. See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
+
 Add the site to the description and let [`koyu site`](../reference/cli/site.md) report site area, road frontage, footprint, building coverage and floor area ratio.
 
 **koyu does not hold the site as declared numbers.** Coverage and plot ratio are derived from the site you wrote and the building you wrote. Only two things may be declared, both of them survey facts — site area (`area:`) and site outline (`polygon`) — and both are reconciled against the derived value.

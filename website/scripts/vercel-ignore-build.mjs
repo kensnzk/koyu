@@ -1,4 +1,5 @@
 import {spawnSync} from 'node:child_process';
+import {isInternal} from './publication.mjs';
 
 // Vercel runs this script from website/, the configured Root Directory.
 // Exit 0 skips the deployment; exit 1 continues the build.
@@ -14,7 +15,7 @@ import {spawnSync} from 'node:child_process';
 // So: fetch the comparison commit into the clone before deciding.
 const watchedPaths = [
   '.',
-  '../docs/img',
+  '../docs',
   '../editors/vscode/syntaxes/koyu.tmLanguage.json',
 ];
 
@@ -56,16 +57,16 @@ if (!base) {
   process.exit(1);
 }
 
-const diff = git(['diff', '--quiet', base, currentSha, '--', ...watchedPaths]);
+const diff = git(['diff', '--name-only', '-z', '--no-renames', base, currentSha, '--', ...watchedPaths]);
 
-if (diff.status === 0) {
+if (diff.status === 0 && !diff.stdout.split('\0').some(file => file && !isInternal(file))) {
   console.log(
     `No documentation-site or source-document changes between ${base} and ${currentSha}; skipping deployment.`,
   );
   process.exit(0);
 }
 
-if (diff.status === 1) {
+if (diff.status === 0) {
   console.log(
     `Documentation changes detected between ${base} and ${currentSha}; continuing deployment.`,
   );

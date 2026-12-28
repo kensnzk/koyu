@@ -9,7 +9,7 @@ For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries 
 
 Writes the plan drawing of one level as SVG. **There is no operation anywhere that draws a wall** — walls appear because they are derived from boundaries.
 
-## Arguments
+## koyu plan arguments {#arguments}
 
 ```text
 koyu plan <entry.muro> [-l <level>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja] [--opening-details <selection>]
@@ -17,7 +17,7 @@ koyu plan <entry.muro> [-l <level>] [-s <scale>] [-o <out.svg>] [--style <name>]
 
 Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
 
-## Flags
+## koyu plan flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -39,7 +39,7 @@ original linework.
 
 Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
 
-## Output
+## koyu plan output {#output}
 
 ```sh
 npx tsx src/cli.ts plan examples/house/main.muro -l L2 -o out/house-L2.svg
@@ -87,7 +87,7 @@ const svg = svgPlan(model, {
 
 **A level can be drawn from its roof or structural members alone.** A level datum without any plan geometry has no drawing extent and returns exit code 1.
 
-## Exit codes
+## koyu plan exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|

@@ -5,6 +5,8 @@ mode: reference
 
 # VRT — vertical-boundary diagnostics
 
+The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+
 Adjacency between storeys is **not declared**. It is derived from overlap in plan, and the default is a floor. Only the exceptions are written, and there are three.
 
 | `type:` | Meaning | Passage |

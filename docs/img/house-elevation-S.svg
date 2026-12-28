@@ -23,53 +23,45 @@
 <path data-of="opening" data-ref="/home/hall1|/site/east@7/0" d="M 569.25 374 L 576.75 374 L 576.75 269 L 569.25 269 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/ldk|/site/west@16" d="M 205.25 374 L 212.75 374 L 212.75 229 L 205.25 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/hall1|/site/east@7" d="M 569.25 374 L 576.75 374 L 576.75 229 L 569.25 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/bed1|/home/hall2@0" d="M 388 229 L 394 229 L 394 84 L 388 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/hall2|/out/e@10" d="M 569.25 229 L 576.75 229 L 576.75 84 L 569.25 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/bed1|/home/hall2@0" d="M 388 229 L 394 229 L 394 174 L 388 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/hall2|/out/e@10" d="M 569.25 229 L 576.75 229 L 576.75 174 L 569.25 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/bed1|/home/hall2@0" d="M 388 174 L 394 174 L 394 84 L 388 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/hall2|/out/e@10" d="M 569.25 174 L 576.75 174 L 576.75 84 L 569.25 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/hall1" d="M 391 394 L 573 394 L 573 374 L 391 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/hall1" d="M 391 255.5 L 573 255.5 L 573 254 L 391 254 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/hall2" d="M 391 254 L 573 254 L 573 229 L 391 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/hall2" d="M 391 110.5 L 573 110.5 L 573 109 L 391 109 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/hall2" d="M 391 109 L 573 109 L 573 84 L 391 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/void|/home/hall2@9" d="M 394 229 L 569.25 229 L 569.25 174 L 394 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/ldk|/home/hall1@6" d="M 388 374 L 394 374 L 394 229 L 388 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/ldk|/home/hall1@6" d="M 394 374 L 569.25 374 L 569.25 229 L 394 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/ldk|/home/hall1@6" d="M 388 374 L 394 374 L 569.25 374 L 569.25 229 L 394 229 L 388 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/ldk|/site/west@16" d="M 205.25 374 L 212.75 374 L 212.75 329 L 205.25 329 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/ldk|/site/west@16" d="M 205.25 274 L 212.75 274 L 212.75 229 L 205.25 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="opening" data-ref="/home/ldk|/site/west@16/0" d="M 205.25 329 L 212.75 329 L 212.75 274 L 205.25 274 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/bed1|/home/void@1" d="M 388 229 L 394 229 L 394 84 L 388 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/bed1|/home/void@1" d="M 388 229 L 394 229 L 394 174 L 394 84 L 388 84 L 388 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/ldk|/site/east@13" d="M 569.25 374 L 576.75 374 L 576.75 229 L 569.25 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/void|/out/e@17" d="M 569.25 229 L 576.75 229 L 576.75 84 L 569.25 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/void|/out/e@17" d="M 569.25 229 L 576.75 229 L 576.75 174 L 576.75 84 L 569.25 84 L 569.25 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/site/east|/out/e@19" d="M 646 374 L 650 374 L 650 314 L 646 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/site/west|/out/w@26" d="M 132 374 L 136 374 L 136 314 L 132 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="slab" data-ref="/home/ldk" d="M 209 394 L 391 394 L 391 374 L 209 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="slab" data-ref="/home/ldk" d="M 391 394 L 573 394 L 573 374 L 391 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="slab" data-ref="/home/ldk" d="M 209 394 L 391 394 L 573 394 L 573 374 L 391 374 L 209 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/ldk" d="M 209 255.5 L 391 255.5 L 391 254 L 209 254 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="slab" data-ref="/home/ldk" d="M 391 255.5 L 573 255.5 L 573 254 L 391 254 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/site/east" d="M 573 394 L 648 394 L 648 374 L 573 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/site/west" d="M 134 394 L 209 394 L 209 374 L 134 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/bed1" d="M 209 254 L 391 254 L 391 229 L 209 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/bed1" d="M 209 110.5 L 391 110.5 L 391 109 L 209 109 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/bed1" d="M 209 109 L 391 109 L 391 84 L 209 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/home/void" d="M 391 109 L 573 109 L 573 84 L 391 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/bed1|/out/road@3" d="M 212.75 229 L 235 229 L 235 84 L 212.75 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/bed1|/out/road@3" d="M 235 129 L 365 129 L 365 84 L 235 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/bed1|/out/road@3" d="M 365 229 L 394 229 L 394 84 L 365 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/bed1|/out/road@3" d="M 212.75 229 L 235 229 L 365 229 L 394 229 L 394 84 L 365 84 L 365 189 L 235 189 L 235 84 L 212.75 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/bed1|/out/w@4" d="M 205.25 229 L 212.75 229 L 212.75 84 L 205.25 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/ldk|/site/garden@14" d="M 212.75 374 L 326 374 L 326 229 L 212.75 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/ldk|/site/garden@14" d="M 326 274 L 456 274 L 456 229 L 326 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/ldk|/site/garden@14" d="M 456 374 L 576.75 374 L 576.75 229 L 456 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/ldk|/site/garden@14" d="M 212.75 374 L 326 374 L 326 264 L 456 264 L 456 374 L 576.75 374 L 576.75 229 L 456 229 L 326 229 L 212.75 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/home/ldk|/site/west@16" d="M 205.25 374 L 212.75 374 L 212.75 229 L 205.25 229 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/void|/out/road@18" d="M 394 229 L 417 229 L 417 84 L 394 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/void|/out/road@18" d="M 417 229 L 547 229 L 547 184 L 417 184 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/void|/out/road@18" d="M 417 129 L 547 129 L 547 84 L 417 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/home/void|/out/road@18" d="M 547 229 L 576.75 229 L 576.75 84 L 547 84 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="opening" data-ref="/home/bed1|/out/road@3/0" d="M 235 239 L 365 239 L 365 129 L 235 129 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="opening" data-ref="/home/ldk|/site/garden@14/0" d="M 326 384 L 456 384 L 456 274 L 326 274 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="opening" data-ref="/home/void|/out/road@18/0" d="M 417 184 L 547 184 L 547 129 L 417 129 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/home/void|/out/road@18" d="M 394 229 L 417 229 L 547 229 L 576.75 229 L 576.75 84 L 547 84 L 417 84 L 394 84 Z M 417 174 L 417 119 L 547 119 L 547 174 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="opening" data-ref="/home/bed1|/out/road@3/0" d="M 235 189 L 365 189 L 365 84 L 235 84 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="opening" data-ref="/home/ldk|/site/garden@14/0" d="M 326 374 L 456 374 L 456 264 L 326 264 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="opening" data-ref="/home/void|/out/road@18/0" d="M 417 174 L 547 174 L 547 119 L 417 119 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/site/garden|/out/e@20" d="M 646 374 L 650 374 L 650 314 L 646 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="slab" data-ref="/site/garden" d="M 134 394 L 648 394 L 648 374 L 134 374 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/site/garden|/out/road@24" d="M 136 374 L 368.5 374 L 368.5 314 L 136 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
-<path data-of="boundary" data-ref="/site/garden|/out/road@24" d="M 413.5 374 L 650 374 L 650 314 L 413.5 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
+<path data-of="boundary" data-ref="/site/garden|/out/road@24" d="M 413.49999999999994 374 L 650 374 L 650 314 L 413.49999999999994 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="boundary" data-ref="/site/garden|/out/w@25" d="M 132 374 L 136 374 L 136 314 L 132 314 Z" fill="#d2d7d9" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <path data-of="opening" data-ref="/site/garden|/out/road@24/0" d="M 368.5 374 L 413.5 374 L 413.5 314 L 368.5 314 Z" fill="#c0d1d5" stroke="#101619" stroke-width="0.35" stroke-opacity="0.5"/>
 <line x1="106" y1="374" x2="676" y2="374" stroke="#647078" stroke-width="0.8" stroke-dasharray="7 3 1.5 3"/>
@@ -92,5 +84,7 @@
 <line x1="573" y1="58" x2="573" y2="420" stroke="#647078" stroke-width="0.8" stroke-dasharray="7 3 1.5 3"/>
 <circle cx="573" cy="44" r="11" fill="none" stroke="#647078" stroke-width="1"/>
 <text x="573" y="48" text-anchor="middle" font-size="10" fill="#647078">X3</text>
+
+
 <text x="70" y="460" font-size="12" fill="#101619">小さな戸建住宅 — S elevation</text>
 </svg>

@@ -5,6 +5,8 @@ mode: explanation
 
 # complex — a very large mixed-use building
 
+The excerpts omit the building grid and imported storeys. Use the [complete building entry](../../examples/complex/main.muro) to reproduce the example.
+
 `examples/complex/`. 646 lines / 10 files / 425 spaces / 1,364 boundaries / 31,606.24 m² of interior floor area. Two basement levels and nineteen above, twenty-two levels in all, mixing retail, plant, offices and a hotel. One order of magnitude above [tower](tower.md), and **the example that exists to find out whether scale itself is the wall**.
 
 ![complex L1](../img/complex-L1.svg)

@@ -7,7 +7,7 @@ mode: reference
 
 **This is the definition of "what makes two buildings the same", written down.**
 
-A source file (`.muro`) is free in its line order and its spelling, so whether two files are the same building is not decided by the text. The canonical form gives that question one answer — **the same composition always yields the same bytes; a different composition always yields different bytes.**
+The processor resolves [imports and overrides](../muro/over-drop.md) before serialization. Within one format version, compare the canonical bytes to compare the represented values. This comparison discards source layout, comments and provenance. Declaration order can affect the composition.
 
 ```sh
 npx tsx src/cli.ts json examples/two-rooms.muro
@@ -16,7 +16,7 @@ npx tsx src/cli.ts json examples/two-rooms.muro
 ```json
 {
   "format": "koyu-canonical/2.1",
-  "muro": "1.2",
+  "muro": "2.1.0",
   "name": "二室",
   "unit": "mm",
   "grid": {
@@ -55,7 +55,7 @@ npx tsx src/cli.ts json examples/two-rooms.muro
 }
 ```
 
-(The real output continues. The key-by-key listing is in [the schema](schema.md).)
+This excerpt keeps the header, grid, levels and first space. The full output also includes the other spaces and the declared boundaries. See [the schema](schema.md).
 
 ## Two uses
 
@@ -120,9 +120,9 @@ There is one question to ask before sorting anything: **would reordering this ar
 
 `import`, spans, `stack` and bands are expanded and do not remain.
 
-**Default boundaries do not appear.** Touching spaces default to a wall, but canonical JSON holds only the written composition; the meaning — including the default wall — belongs to the derived model. **Consumers must preserve `mode` and apply `deriveDefaultBoundaries` before reading meaning.** That function adds no boundaries in spatial mode. A reader that does not implement spatial mode must reject a document carrying it.
+**Default boundaries do not appear.** Consumers must preserve `mode`. In building mode derive the [default walls](../muro/defaults.md). In spatial mode keep unwritten faces unresolved. A reader that does not implement spatial mode must reject a document carrying it.
 
-So "1 boundary" from `koyu check` and `"boundaries": []` from `koyu json` do not contradict each other. The first counts derived meaning, the second counts written composition.
+In the [two-room comparison](../cli/json.md#default-boundaries-do-not-appear), `check` counts the derived interior wall along with the two written exterior boundaries. Only the exterior boundaries appear in the JSON.
 
 ### 3. Written notation is preserved
 

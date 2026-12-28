@@ -5,6 +5,8 @@ mode: reference
 
 # stack — carrying a vertical boundary across storeys
 
+The fragments omit part of the input. See [a complete example](../../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+
 A space that runs vertically through a building — a stair enclosure, a lift shaft, a void — otherwise forces the same relation to be written once per storey. `stack` **writes it once and carries it across every storey**.
 
 ```text

@@ -5,6 +5,8 @@ mode: reference
 
 # azimuth — which way the model faces
 
+The `azimuth` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-origin-azimuth/main.muro).
+
 ```text
 azimuth Y <degrees>
 ```

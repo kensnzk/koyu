@@ -5,6 +5,8 @@ mode: reference
 
 # The three tiers of attribute
 
+The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-attributes-use-zone-space/main.muro) for the declarations referenced by the attributes examples.
+
 **Attributes are written `key:value`. But the key is not free.**
 
 Which keys may be written is set by a ledger. A key that is not in the ledger and carries no namespace is the error `ATT03`.

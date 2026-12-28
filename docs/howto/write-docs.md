@@ -70,8 +70,7 @@ English everywhere it speaks — diagnostics, `validate` findings, the MCP surfa
 form. A translation of the prose around them bought nothing an agent could not already read, and
 cost a doubling of every page.
 
-Japanese survives where the reader is a person and the page is not published: the decision
-records under `docs/decisions/`, and the working notes at the top of `docs/`.
+Write new repository text in English. Leave existing decision records intact.
 
 ## Code fences
 
@@ -82,7 +81,7 @@ Six fences wrap `.muro`.
 | Tag | Contents | What is verified |
 |---|---|---|
 | ` ```muro ` | **A complete file that passes** | Zero `check` errors |
-| ` ```muro-part ` | A fragment | Nothing |
+| ` ```muro-part ` | A fragment | A reviewed reason and complete input link. Selected groups also run together |
 | ` ```muro-bad ` | Something `check` stops with an error | At least one error diagnostic |
 | ` ```muro-warn ` | Something `check` passes and `--strict` fails | Zero errors, at least one warning |
 | ` ```muro-fail ` | Something `validate` reports as a `violation` | Zero errors, at least one violation |
@@ -90,7 +89,7 @@ Six fences wrap `.muro`.
 
 **A file containing `import` cannot be ` ```muro `.** Read as a single text, the `import` cannot be resolved. Write composition examples as ` ```muro-part `.
 
-Everything else uses these four.
+Use these tags for other examples. An executable TypeScript example must use published package exports. Label sketches and incomplete interfaces as `text`.
 
 | Tag | Contents |
 |---|---|
@@ -98,6 +97,15 @@ Everything else uses these four.
 | ` ```sh ` | Commands to run |
 | ` ```ts ` | TypeScript |
 | ` ```json ` | JSON |
+| ` ```json-part ` | Incomplete JSON |
+| ` ```yaml ` | Workflow example |
+| ` ```markdown ` | Documentation source |
+
+## Checking a published example
+
+State the applicable entry type, mode and version at the point where they change the answer. Give the required arguments, units and defaults before the result. For a failure, identify the input to change and show the result of changing it. Keep output excerpts in order and label any omissions.
+
+Link a fragment to a complete input and name the declarations or files it needs. Keep the command and expected output in consecutive fences. A command that only prints a result and one that saves files need separate descriptions. Run `npm run gate:docs:examples` to check the installed examples and diagrams. Use `npm run docs:inventory -- --out=out/documentation` to identify examples that still need a reader.
 
 ## Paste only output you actually ran
 

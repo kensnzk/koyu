@@ -5,9 +5,11 @@ mode: reference
 
 # Writing — write_layer / new_uids
 
-`write_layer` is **the only tool in the server that touches the disk.** `new_uids` writes nothing, but you call it in order to write.
+The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
 
-**Commit before you let an agent write.** `write_layer` replaces files wholesale and has no undo. The server keeps not one previous version.
+`write_layer` is the only tool that writes source files. `new_uids` returns identifiers without changing any file.
+
+Commit before letting an agent write. This is a client precaution. `write_layer` replaces files wholesale and has no undo. The server keeps not one previous version.
 
 Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
 
@@ -24,9 +26,29 @@ or a building layer against every configured page.
 | `file` | yes | Entry path |
 | `layer` | yes | Target `.muro` file, absolute or relative to the entry directory |
 | `content` | yes | Full replacement text, nonempty |
-| `allowErrors` | no | Allow staged building consistency errors. Defaults to false for muro 2.0.0 and true through 1.9. |
+| `allowErrors` | no | Allow staged building consistency errors. The composed candidate sets the default. It is `true` through muro 1.9 and `false` from muro 2.0 onward (including 2.0.0 and 2.1.0). |
 
-### Composition and scope
+For a replacement that parses but references an undefined space,
+`ok` is false in **every** row. Read `written` to tell whether the
+server saved the replacement. A saved result contains the absolute
+target path. A rejected result contains `false` and preserves the
+previous bytes.
+
+| Composed building after replacement | Omit `allowErrors` | `true` | `false` |
+|---|---|---|---|
+| No version line (muro 1.1) | Saved | Saved | Rejected |
+| Declared version through 1.9 | Saved | Saved | Rejected |
+| 2.0 and later, including 2.0.0 | Rejected | Saved | Rejected |
+
+The previous file's header does not choose the default. A syntax
+error or a failed drawing preflight prevents saving in every column.
+
+### write_layer composition and scope {#composition-and-scope}
+
+With the default in muro 2.0 and later, structural errors leave the
+file unchanged. An explicit `true` allows a staged building edit even
+with errors. A parse failure or a failed drawing check always prevents
+the write. Inspect `written` to determine whether the file changed.
 
 The candidate replaces one file in memory. The entry must reach that
 file through its imports or its own path. A drawing entry also reaches
@@ -57,7 +79,7 @@ import can be supplied if the entry already refers to it. The server
 rejects a separate, unreferenced layer. For a multi-file addition
 prepare the files together in a working copy.
 
-### Result and replacement
+### write_layer result and replacement {#result-and-replacement}
 
 - `written` contains the absolute target on success. On rejection it
   is `false` with `ok: false` and `target`. Read `parseError` for a
@@ -82,7 +104,7 @@ prepare the files together in a working copy.
 
 > Mints fresh identity tokens (uid) to write onto spaces or zones with write_layer. They collide with nothing already composed into this model, and 80 bits of randomness keeps them apart from layers that are not composed here. **Nothing assigns a uid on its own** — call this only when a space has to be pointed at across renames (sensors, registers, long-running operations), and run check afterwards, because UID03 is the only thing that proves uniqueness
 
-### Arguments
+### new_uids arguments {#arguments}
 
 | Argument | Required | Contents |
 |---|---|---|

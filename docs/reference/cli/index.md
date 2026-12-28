@@ -30,7 +30,7 @@ Diagnostic messages are in English. [Drawing language](#drawing-language) select
 koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <entry.muro> [args...]
 ```
 
-**What you pass is always one path, the entry.** Even for a building split into layers with `import`, pass only the base layer's file (`examples/house/main.muro`, say). Composition happens from scratch on every run, and no intermediate state is stored anywhere.
+Most commands take one entry path. Even for a building split into layers with `import`, pass only the base layer's file (`examples/house/main.muro`, say). Composition happens from scratch on every run, and no intermediate state is stored anywhere.
 
 [`diff`](diff.md) takes a second file path. [`migrate`](migrate.md) accepts one or more building entries.
 
@@ -74,7 +74,11 @@ Never letting a calling mistake pass with exit 0 is deliberate. Handing in an un
 npx tsx src/cli.ts --version
 ```
 
-The exit code is `0` — it is an answer, not a calling mistake.
+```text
+koyu 0.36.0 — reads muro 0.1–2.1.0 (newest 2.1.0; a file with no version line is read as 1.1)
+```
+
+The exit code is `0`.
 
 **Read it as three facts, and note that the last two are separate.** The first number is this implementation. `reads` is every language version it accepts, so a file declaring one of those opens here. `newest` is the version to declare to get everything the language has.
 
@@ -93,7 +97,7 @@ npx tsx src/cli.ts --help
 ```
 
 ```text
-Usage: koyu <check|validate|layers|diff|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]
+Usage: koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet|doors|graph|stats|levels|runs|light|site|json> <file.muro> [args...]
   check:    --json (emit Diagnostic[] as JSON) / --strict (exit 1 if there are warnings) — structural consistency only
   validate: --profile <id> --as-of <YYYY-MM-DD> [--json] — architectural judgement (not what check guarantees)
   layers:   the layers that took part in composition, weakest first. --attrs for the provenance of each attribute
@@ -131,7 +135,7 @@ Unknown command: frobnicate
 | [`stats`](stats.md) | What are the areas | `--by` | 0 / 1 / 2 |
 | [`levels`](levels.md) | How do the heights stack up | — | 0 / 1 |
 | [`runs`](runs.md) | How was the vertical circulation derived | — | 0 / 1 |
-| [`light`](light.md) | Do the rooms in daylight scope meet 1/7 | — | 0 / 1 |
+| [`light`](light.md) | Floor area, effective window area and their ratio for rooms in daylight scope | — | 0 / 1 / 2 |
 | [`site`](site.md) | Site area, frontage, coverage, floor area ratio | — | 0 / 1 |
 | [`json`](json.md) | The canonical JSON a machine reads | — | 0 / 1 |
 
