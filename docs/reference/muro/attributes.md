@@ -5,58 +5,38 @@ mode: reference
 
 # The three tiers of attribute
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-attributes-use-zone-space/main.muro) for the declarations referenced by the attributes examples.
-
-**Attributes are written `key:value`. But the key is not free.**
-
-Which keys may be written is set by a ledger. A key that is not in the ledger and carries no namespace is the error `ATT03`.
+Write `key:value` on the appropriate element. See [line syntax](lines.md) and [a complete example](../../../conformance/cases/syntax-attributes-use-zone-space/main.muro).
 
 ```text
 /L1/a carries nmae:, which is not in the ledger (check the spelling, or add a namespace if
-the value is only carried — e.g. acme.nmae:居室)
+the value is only carried — e.g. acme.nmae:Room)
 ```
 
-**That line exists to keep "not looked at" distinguishable from "looked at and fine".** With keys unguarded, `heigh:2400` silences the height invariant, `sit:1` silences the site check and `stiar:N` silences the vertical circulation — each of them while `check` stays green. koyu does not keep a state in which what you wrote does not take effect and the file is green.
-
-How a line is spelled (where the `:` falls, how values are typed, what a repeat does) is in [how a line is read](lines.md). This page is about which keys go where, and what happens to the values.
+Unknown keys such as `heigh:2400`, `sit:1` and `stiar:N` trigger [ATT03](../diagnostics/att.md#att03). Find the element in the [key tables](#the-ledger-element-by-element), then check [inheritance and overrides](#inheritance-and-override).
 
 ## The three tiers
 
-| Tier | Examples | How core treats it |
-|---|---|---|
-| **Structure** | the path, the region, the level, the other end of a relation, `type` `t` `air` `edge` `w` `at` `hinge` `swing` `d` `x` `y` | **Always read.** If it is broken the file is not read at all — it stops on the spot |
-| **Interpreted** | `outside` `void` `h` `road` `daylight` `site` `area` `style` `ceiling` `uid` `name` `stair` `riser` … | **Read.** The ledger defines the range of values, and a value outside it produces a diagnostic |
-| — | the **type** of a space (the second positional) | **Not read.** The room's purpose, written as a free word, appearing only in aggregation and in lettering |
-| **Carried** | `spec` `fire` `sound` `floor`, and any namespaced key | **Not read.** Carried, nothing more |
+- Structural keys become fields at parse time. For example, a nonnumeric boundary `t:` stops parsing with `The attribute t is written as a number`.
+- Interpreted values affect processing. A value outside the permitted domain can produce a diagnostic.
+- Carried values such as `spec:RC`, `fire:60`, `sound` and `floor` are retained. Use `spec` to name a material, leaving boundary type for topology.
 
-**Structure keys do not survive as attributes.** `type:`, `t:`, `air:`, `edge:`, `w:`, `at:`, `hinge:`, `swing:`, `d:`, `x:` and `y:` are lifted into fields of the element as the file is read, and their values are checked right there. So they never appear as `ATT01` or `ATT02` — a non-numeric `t:` stops earlier, with `The attribute t is written as a number`.
+The positional [space type](space.md#type--an-open-vocabulary) is a label outside the attribute table. A validation rule can select spaces by this label.
 
-**Carried values cannot be looked at.** `spec:RC` and `fire:60` are carried and given no meaning. What a wall is made of is a value of the thing-name key (`spec`); it is not a reason to add a boundary type.
+## Namespace syntax {#the-ledger-lists-what-may-be-written-not-what-core-reads}
 
-## The ledger lists what may be written, not what core reads
-
-**Being in the ledger does not mean core reads the key.** `spec`, `fire`, `sound` and `floor` are carried-tier words that are in the ledger — they are listed so that a settled meaning does not get two spellings, and their values are not interpreted.
-
-Conversely, a key that is not in the ledger **may still be written if it carries a namespace.**
+A declared key can be carried. Other application keys must match the [namespace pattern](../api/functions.md#vocabulary). Start with a lowercase letter. Use lowercase letters, digits, underscores and hyphens, with at least one dot and no empty segments.
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2 acme.sensor:23 bems.temp:22.5 survey.measured:2026-03-11
 ```
 
-A namespace is spelled **starting with a lowercase letter and containing at least one dot-separated segment** (`[a-z][a-z0-9_-]*` followed by one or more `.[a-z0-9_-]+`).
-
 | Written | Result |
 |---|---|
-| `acme.sensor:23` | carried. core gives the content no meaning whatever |
-| `bems.temp:22.5` | the same |
-| `Acme.sensor:23` | `ATT03` — a key starting with a capital is not read as a namespace |
-| `acme.Sensor:23` | `ATT03` — segments take no capitals |
-| `sensor:23` | `ATT03` — no dot |
-| `nmae:居室` | `ATT03` — a misspelling of `name`. **This is the case the rule exists for** |
+| `acme.sensor:23`, `bems.temp:22.5` | Carried |
+| `Acme.sensor:23`, `acme.Sensor:23` | ATT03 for an uppercase letter |
+| `sensor:23`, `nmae:Room` | ATT03 for an unknown key with no namespace |
 
-core holds no rule about the inside of a namespace, not even how to split it. **One dot anywhere makes it carried** — that is the whole rule.
-
-**Being able to write anything with a namespace is not the same as it meaning something.** `acme.uid:` can be written, but it is carried, and it does not give the space an identity.
+`acme.uid:` has no effect on identity. A dot by itself does not make a key valid.
 
 ## The three shapes a value check takes
 
@@ -108,7 +88,7 @@ and version constraints. The dictionary alone cannot validate a building.
 | `detail` | interpreted | [detail name](detail.md) | selects the ceiling height in place of `h` |
 | `use` | interpreted | free | **Retired after muro 1.2.** A file declaring 1.3 or later that writes it is [VER07](../diagnostics/ver.md#ver07); write a namespaced key of your own instead |
 | `road` | interpreted | positive number, mm | the width of an `outside:1` — the mark of a road. Read when frontage is derived |
-| `daylight` | interpreted | `0` / `1` | declares whether the daylight question applies |
+| `daylight` | interpreted | `0` / `1` | `1` includes the space in daylight measurements. Omitted or `0` excludes it. No inheritance |
 | `ceiling` | interpreted | `0` / `1` | `0` means no ceiling is built |
 | `uid` | interpreted | an opaque token | persistent identity across renames. Not digits alone, no whitespace |
 | `name` | interpreted | free | display name |
@@ -166,12 +146,12 @@ and version constraints. The dictionary alone cannot validate a building.
 | `at` | structure | a `0..1` ratio | centre |
 | `from-start` `from-end` | structure | nonnegative mm | gap to the near edge |
 | `edge` | structure | `N` / `E` / `S` / `W` | picks a face when there are several segments |
-| `hinge` | structure | `N` / `E` / `S` / `W` | the jamb the hinge sits on |
+| `hinge` | structure | `N` / `E` / `S` / `W`, or `L` / `R` from muro 1.8 | [jamb or retraction side](door.md#hinge--which-jamb-it-hangs-on) |
 | `swing` | structure | `a` / `b` | which side it opens toward |
 | `style` | interpreted | `hinged` / `sliding` / `auto` / `hinged-double` / `hinged-unequal` / `sliding-double` / `sliding-bypass` / `auto-single` / `auto-double` / `entrance` / `gate-hinged` / `gate-hinged-double` / `gate-sliding` / `rolling-shutter` / `overhead` / `fixed` / `projecting` / `curtain-wall` | the opening presentation shown in plan |
 | `panels` | interpreted | positive number | equal curtain-wall panel count; OPN10 requires a whole number and `style:curtain-wall` on a window |
-| `name` | interpreted | free | **unique within the boundary** — the key to an opening's identity |
-| `sill` | interpreted | nonnegative mm on a 2.0 door or window | bottom above the host level, carried in earlier versions |
+| `name` | interpreted | free | [unique within the boundary](door.md#attribute-tiers), excluding the referenced type's name |
+| `sill` | interpreted | nonnegative mm from muro 2.0 | bottom above the host level, carried in earlier versions |
 | `spec` `fire` | carried | free | |
 
 The `style` row is the vocabulary shared by doors, windows and their assets. The door and window
@@ -259,7 +239,7 @@ origin carries eastign:, which is not in the ledger (origin reads epsg / easting
 | `elevation` | structure | The height of `z = 0`, **in metres**. Written with `vertical` |
 | `vertical` | structure | The EPSG code of the vertical CRS `elevation` is measured in |
 
-Metres are the one exception to millimetres in the whole notation, because these are not lengths inside the model — they are a point in a foreign frame. [`azimuth`](azimuth.md) takes no `key:value` at all, so it has no ledger entry.
+Metres are the one exception to millimetres in the whole notation, because these are not lengths inside the model — they are a point in a foreign frame. [`azimuth`](origin.md#azimuth) takes no `key:value` at all, so it has no ledger entry.
 
 ## Inheritance and override
 
@@ -267,19 +247,19 @@ Metres are the one exception to millimetres in the whole notation, because these
 
 ### A zone hands a key down to the spaces beneath it
 
-The value comes from the **deepest zone** whose path is a prefix of the space's path, and **a declaration on the space wins.**
+[`effectiveAttr`](../api/functions.md#model) reads the key on the space first, then on the deepest ancestor zone that declares it. If neither supplies the key it returns `undefined`.
 
-**Which key travels is chosen by whatever asks for it.** Core hands nothing down of its own accord; the resolution runs when something names a key — [`koyu stats --by`](../cli/stats.md), the MCP `model_summary`, a validation rule reading the key it cares about. A space is therefore grouped along as many divisions at once as it carries.
+Each caller chooses a key, for example [`koyu stats --by`](../cli/stats.md), MCP `model_summary` or a validation rule. A space can belong to several groupings at once.
 
 ```muro
 muro 2.1.0
-name 継承の例
+name Inherited attributes
 grid X 0 4000 8000
 grid Y 0 4000
 level L1 0 h:2400 slab:150
-zone /L1/A name:Aタイプ lease.category:exclusive fire.compartment:c3
+zone /L1/A name:Type-A lease.category:exclusive fire.compartment:c3
 space /L1/A/ldk  ldk  X1..X2 Y1..Y2 name:LDK
-space /L1/A/hall hall X2..X3 Y1..Y2 name:玄関 lease.category:common
+space /L1/A/hall hall X2..X3 Y1..Y2 name:Hall lease.category:common
 space /out outside:1
 boundary /L1/A/ldk /out
 boundary /L1/A/hall /out
@@ -299,11 +279,11 @@ By fire.compartment: c3 32.00 m2 (100.0%)
 `area` and `seg` are **segmentations that are not counted.** They carry a region or an interval, and the attributes that differ only there.
 
 ```muro-part
-space /L1/ldk ldk X1..X2 Y1..Y2 floor:オーク
-  area X1..X1+1800 Y1..Y1+1800 name:土間 floor:タイル
+space /L1/ldk ldk X1..X2 Y1..Y2 floor:Oak
+  area X1..X1+1800 Y1..Y1+1800 name:Entry floor:Tile
 
 boundary /L1/ldk /L1/corridor spec:LGS
-  seg w:1800 at:0.5 spec:受付ガラス
+  seg w:1800 at:0.5 spec:Reception-glass
 ```
 
 **This is an override over an interval — not composition, not inheritance.** The value of the segmentation is read for its region or its interval, and the parent's value is read outside it. Segmentations affect neither area nor room count nor the graph; only spaces and boundaries are counted.
@@ -312,4 +292,4 @@ boundary /L1/ldk /L1/corridor spec:LGS
 
 The flow from an asset to an opening looks like an exception. **An asset's attributes become the opening's defaults, and attributes written on the opening line override them.** That is not inheritance but a reference — a way to keep a bundle of default values in one place. A `name` inherited from an asset is the name of a type, not a claim about that opening's identity: hanging the same product twice on one wall is ordinary design.
 
-Nor is it inheritance when `h` falls back from a space to its level. That is a rule of derivation: read the space's `h`, and failing that the level's. With neither, no shape can be made, and it is `SUF01` — see [what happens when you write nothing](defaults.md).
+For [effective height](space.md#interpreted), a space can supply `ceiling-z:`, a ceiling profile, a detail or its own `h:`. Otherwise koyu uses the level’s `h:`. If the height remains unknown, an indoor space with a region and a known level has no derived ceiling and triggers [SUF01](../diagnostics/suf.md#suf01) in building mode. A floor can still be generated. Voids, exterior and semi-outdoor spaces are exempt.

@@ -1,110 +1,83 @@
 ---
-title: Register the MCP server with a client
+title: Connect koyu to an MCP client
 mode: howto
 ---
 
-# Register the MCP server with a client
+# Connect koyu to an MCP client
 
-How to connect `koyu-mcp` to an agent client and **confirm, one step at a time, that it is actually connected**. It takes a few minutes. No environment variables, no credentials, no network.
+`koyu-mcp` runs locally over stdio. It requires Node.js 22 or later and
+needs no credentials or environment variables. Commit your building files
+before granting write access. [`write_layer`](../reference/mcp/tools-write.md#write_layer)
+replaces an entire file and has no undo.
 
-The registration forms themselves — where each client keeps its config file, the two launch commands, the spelling of `.mcp.json` — are laid out on [Register with a client](../reference/mcp/install.md). What this page adds is **the order, and the check at each step**. "It's registered but the agent can't read my building" almost always traces back to a check that was skipped.
+## Launch commands {#any-other-mcp-client}
 
-## 0. Commit first
+Check the Node.js version with `node --version`. Choose one command
+in your client's stdio settings.
 
-This is step zero, before any registration.
+| Installation | Command | Arguments |
+|---|---|---|
+| npm | `npx` | `-p @kensnzk/koyu koyu-mcp` |
+| Local build | `node` | `/absolute/path/to/koyu/dist/mcp.js` |
 
-```sh
-git add . && git commit -m "before letting the agent write"
-```
+If the MCP client cannot answer an installation prompt, install the package first or add `-y` before `-p` to approve the npm installation automatically.
 
-[`write_layer`](../reference/mcp/tools-write.md#write_layer) replaces a layer **whole**, and has no undo. The server stores no versions at all. Rollback, branching and review are git's job.
+For a local build, run `npm install && npm run build` in the repository first.
 
-This comes before registration because it comes first in time. **The moment the client connects, the agent can write.**
+## Claude Code {#claude-code-cli}
 
-## 1. Check Node
-
-```sh
-node --version
-```
-
-**Node 22 or newer is required.** The server itself has zero runtime dependencies, so there is nothing else to install.
-
-## 2. Register
-
-From npm it is one line.
+Register the npm package or the local build.
 
 ```sh
 claude mcp add koyu -- npx -p @kensnzk/koyu koyu-mcp
 ```
 
-For a development build from a clone, run `npm install && npm run build` first, then point at `dist/mcp.js` directly.
-
 ```sh
 claude mcp add koyu -- node /path/to/koyu/dist/mcp.js
 ```
 
-To share the registration with a team, put the same launch command in a `.mcp.json` at the repository root and commit it. Config file locations for other clients (Desktop and the rest) and the `.mcp.json` format are on [Register with a client](../reference/mcp/install.md).
+To share the npm registration, commit this `.mcp.json` in the project root.
 
-## 3. Confirm the connection
-
-```sh
-claude mcp list
+```json
+{
+  "mcpServers": {
+    "koyu": {
+      "command": "npx",
+      "args": ["-p", "@kensnzk/koyu", "koyu-mcp"]
+    }
+  }
+}
 ```
 
-Do not move on until `✓ Connected` appears. A server that came from `.mcp.json` needs approval on first use, and sits pending until you give it.
+Approve the server on first use. Until then, the connection stays pending.
 
-Inside a session, `/mcp` lists the tools. Confirm that the names match [`tools/list`](../reference/mcp/protocol.md#toolslist); a missing name means you may be talking to an older build.
+## Claude Desktop
 
-## 4. Confirm the server works on its own
+Open **Settings → Developer → Edit config**, use the same `mcpServers`
+object in `claude_desktop_config.json`, then restart the app.
 
-When the client's listing is suspect, take the client out of the picture. This is the split that tells you where the fault is — if the command below works and the client still shows nothing, the fault is in the client's configuration.
-
-```sh
-printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check","arguments":{"file":"examples/two-rooms.muro"}}}' \
-  | npx tsx src/mcp.ts
-```
-
-```text
-{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\n \"ok\": true,\n \"spaces\": 3,\n \"boundaries\": 3,\n \"errors\": [],\n \"warnings\": [],\n \"diagnostics\": []\n}"}]}}
-```
-
-The full kit for driving the server by hand is on [Drive the MCP server by hand over stdio](debug-mcp.md).
-
-## 5. Let it read your building
-
-This is the last gate. **Pass the entry path as an absolute path.**
-
-When a tool's `file` argument is relative, it resolves against **the server process's working directory**. Which directory the client launches the server in is up to the client, so a relative path hits or misses at random.
-
-```text
-line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
-```
-
-When you see this, suspect the base directory rather than the spelling. An absolute path makes it go away.
-
-The first instruction to the agent, with an absolute path in hand, can be as plain as this.
-
-```text
-Read /Users/me/work/house/main.muro with model_summary and summarise what is written there
-```
-
-If the summary comes back with the layer composition, levels, areas and the `check` counts, registration is done. What [`model_summary`](../reference/mcp/tools-read.md#model_summary) returns is in the reference.
-
-## When it will not connect
-
-| Symptom | Where to look |
+| OS | Location |
 |---|---|
-| Not in `claude mcp list` | Check which scope (user / project) you registered in |
-| Stuck pending | A server from `.mcp.json` needs approval on first use |
-| Connects but has zero tools | The launch command points at a different program. Run step 4 directly |
-| Only the Desktop app fails | Desktop apps do not always inherit the shell `PATH`. Write `npx` or `node` as an absolute path (the output of `which node`) |
-| Tools are visible but `Cannot read file:` | Step 5 — make `file` absolute |
-| `Unknown tool:` | A misspelled tool name. The full list is on [koyu-mcp](../reference/mcp/index.md) |
+| macOS | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Windows | `%APPDATA%\Claude\claude_desktop_config.json` |
 
-## Read next
+## Verify the connection {#3-confirm-the-connection}
 
-- [The standard loop for letting an agent write](agent-loop.md) — the order of work once you are connected
-- [Drive the MCP server by hand over stdio](debug-mcp.md) — take the client out and find the fault
-- [Register with a client](../reference/mcp/install.md) — config file shapes and locations
-- [koyu-mcp](../reference/mcp/index.md) — statelessness and the tool ledger
+In Claude Code, run `claude mcp list` and look for `✓ Connected`.
+In a session, compare `/mcp` with the [tool list](../reference/mcp/index.md#tools).
+
+Ask [`model_summary`](../reference/mcp/tools-read.md#model_summary) to
+read the absolute path of a building entry. Check the returned layers,
+levels and areas. Relative paths resolve from the server's working directory.
+
+## Connection problems {#when-it-will-not-connect}
+
+| Symptom | Action |
+|---|---|
+| Server missing or pending | Check the registration scope and approve the project configuration. |
+| No tools | Verify the launch command by [testing stdio directly](debug-mcp.md). |
+| Desktop cannot launch the server | Use the absolute path reported by `which node` or `where node`, or the equivalent for `npx`. |
+| `Cannot read file` | Check the absolute entry path and permissions. |
+| `Unknown tool` | Check the spelling and installed version against [`tools/list`](../reference/mcp/protocol.md#toolslist). |
+
+[Edit a building with an agent](agent-loop.md)

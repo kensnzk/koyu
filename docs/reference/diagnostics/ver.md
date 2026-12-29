@@ -5,59 +5,27 @@ mode: reference
 
 # VER — the language version
 
-The header fragment omits the building. See [a complete example](../../../examples/two-rooms.muro) with the declarations that follow it.
-
-All VER codes are errors.
-
-| Code | Severity | What it says |
-|---|---|---|
-| VER01 | error | A koyu 0.1 file has a touching pair with no boundary declared |
-| VER02 | error | A koyu 0.3-or-earlier file has a habitable-room type with no `daylight` |
-| VER03 | error | A koyu 0.4-or-earlier file uses 0.5 vocabulary |
-| VER04 | error | A koyu 0.5-or-earlier file uses 1.0 vocabulary |
-| VER05 | error | a koyu 1.0-or-earlier file writes exterior / void in the type position |
-| VER06 | error | The file declares a version newer than this build reads |
-| VER07 | error | The file declares a version in which a key it writes is retired |
-| VER08 | error | A pre-1.5 file uses opening presentation introduced in muro 1.5 |
-| VER09 | error | A pre-1.5 file uses component assets or placement introduced in muro 1.5 |
-| VER10 | error | Spatial mode requires muro 1.6 |
-| VER11 | error | Explicit roofs and structural members require muro 1.7 |
-| VER12 | error | Rotated frames, sloped Y grids, named axes and grid cells require muro 1.8 |
-
-**VER06 is the one that points at the tool rather than the file.** The other guards say the declared
-version and the vocabulary do not agree. VER06 says the opposite: the file is fine and the reader
-is behind.
-
-**VER07 reads the vocabulary boundary from the other end.** The introduction guards fire when a
-file uses a word its declared version does not yet have; VER07 fires when a file uses a word its
-declared version no longer has. Both say the same thing: the declared version and the vocabulary
-have to agree.
+See [a complete example](../../../examples/two-rooms.muro) for the declarations after the header. The [version reference](../muro/version.md) lists accepted spellings.
 
 ## Declaring the version
+
+Write one [supported version](../muro/version.md) in the entry, conventionally on the first line. For example:
 
 ```muro-part
 muro 1.5
 ```
 
-These versions are accepted: **0.1 / 0.2 / 0.3 / 0.4 / 0.5 / 1.0 / 1.1 / 1.2 / 1.3 / 1.4 / 1.5 / 1.6 / 1.7 / 1.8 / 1.9 / 2.0 / 2.0.0 / 2.1.0**. Anything else stops at the parser, before any semantic check runs.
+An unlisted version within the known range fails during parsing. For `koyu 0.9`:
 
 ```text
 Unsupported koyu version: 0.9 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)
 ```
 
-The declaration is written **once**, in the base layer (the entry). By convention it goes on the first line. Writing it in an imported layer is an error — silent overwriting by composition order is forbidden.
-
-**A file with no version declaration is read as 1.1, and always will be** ([the version line](../muro/version.md)). So VER01–VER05 never fire for it: those codes concern files that declare a version in order to pin their meaning to a point in the past.
+Omitting the declaration selects 1.1, so VER01–VER05 do not apply.
 
 ## When an older version is accepted
 
-**An older version is accepted only where the meaning is preserved.** When a newer implementation reads a file written against an older version, there are only two roads.
-
-- Old and new mean the same thing — read it as written
-- The meaning changes — **never read it silently under the new meaning**. Raise an error and present the two choices
-
-The VER guards stand at that second place. Their messages name the version or spelling that makes
-the file self-consistent.
+Use the spelling supported by the declared version or migrate the file. Review the [exterior wall exception](../muro/version.md#one-rule-does-not-follow-the-version-line) even if no VER diagnostic appears.
 
 ## VER01 — a default boundary is derived under 0.1 {#ver01}
 
@@ -106,15 +74,7 @@ boundary /L1/a /out
 A koyu 0.3 file has a room with no daylight: /L1/a — 0.4 does not infer the daylight scope from the type, so it falls out of the check. Write daylight:1 (in scope) or daylight:0 (out of scope), then raise the version to koyu 0.4
 ```
 
-**Cause** — up to 0.3, five types — `unit`, `room`, `ldk`, `bedroom`, `living` — were **inferred** to be in the daylight scope. From 0.4 nothing is inferred from the type ([DAY01](./day.md)). Raise the version without writing `daylight` and the space drops silently out of scope, and `koyu light` returns output indistinguishable from "every room passes".
-
-**Fix** — say whether the space named is tested, then raise the version.
-
-- It is tested → add `daylight:1`
-- It is not (you meant a store, a closet, a non-habitable room) → add `daylight:0`
-- Either way, make the first line `koyu 0.4` once you are done
-
-A space that already carries `daylight` means the same thing in both versions, so this code does not fire for it.
+Through 0.3, `unit`, `room`, `ldk`, `bedroom` and `living` implied daylight scope. From 0.4 a space without `daylight` is excluded. Set `daylight:1` to include it or `daylight:0` to exclude it, then declare `koyu 0.4` or later. An explicit value avoids VER02. [`light`](../cli/light.md) reports measurements only.
 
 ## VER03 — 0.5 vocabulary in a 0.4-or-earlier file {#ver03}
 
@@ -207,18 +167,16 @@ boundary /L1/a /out t:120
 A koyu 1.0 file writes exterior in the type position: /out — 1.1 reads no meaning from the type, so this space silently stops being outside (it becomes indoor floor area). Write outside:1 instead, then raise the version to koyu 1.1
 ```
 
-**Cause** — up to 1.0, `exterior` and `void` written in the type position were read structurally. 1.1 **never reads the type position** ([space](../muro/space.md)). So the same bytes mean a different building: the exterior becomes indoor floor area, and a floor is generated in the void. Measured on the mixed-use example, the gross floor area went from 31,606.24 m2 to 33,004.00 m2.
+Through 1.0 the types `exterior` and `void` had structural meaning. From 1.1, type labels alone leave exterior regions countable and can put floors in voids. On the mixed-use example, losing those flags changed the measured floor area from 31,606.24 to 33,004.00 m².
 
-That happens silently, which is why it is **an error and not a warning** — the same reasoning as the preceding version diagnostics.
+Preserve the flags when migrating to `koyu 1.1` or later.
 
-**The fix** — the message offers two.
-
-| Rewrite it | Or raise the version |
+| Earlier declaration | Replacement |
 |---|---|
-| `space /out exterior` → `space /out yard` | make the first line `koyu 1.1` |
-| `space /L2/hole void X1..X2 Y1..Y2` → `space /L2/hole X1..X2 Y1..Y2 void:1` | |
+| `space /out exterior` | `space /out outside:1` |
+| `space /L2/hole void X1..X2 Y1..Y2` | `space /L2/hole X1..X2 Y1..Y2 void:1` |
 
-The same code watches the other direction. Writing `outside:` / `void:`, or omitting the type, in a 1.0-or-earlier file is 1.1 spelling and is stopped just the same — the declared version and the vocabulary have to agree.
+For example, `space /out yard` alone does not mark the space outside. The reverse mismatch also triggers VER05. A file through 1.0 cannot omit a space type or use `outside:` or `void:`.
 
 ## VER06 — the file is newer than this build of koyu {#ver06}
 
@@ -233,20 +191,13 @@ unit mm
 This file is written in muro 9.9, and this build of koyu (0.36.0) reads up to 2.1.0. The file is not the problem — upgrade koyu
 ```
 
-**Cause** — the declared version is later than every version this build accepts. That is not a mistake in the file. Someone wrote it with a newer koyu, and this one has not learnt that language yet.
+The version exceeds this build's newest supported version. Parsing stops and `check --json` reports a single diagnostic. Check the spelling and compare `koyu --version` with the file's requirements. A later build may support the requested version. VER06 cannot confirm that such a build exists.
 
-**The fix** — install a newer koyu. `koyu --version` says what the installed build reads; the
-installed version can differ from the build that produced this example.
-
-**Why it is a separate code from an unreadable version.** A version that never existed is a different situation with the opposite advice, and it keeps the `SYN01` it always had:
+An unknown keyword or a gap in the supported version range, such as `koyu 0.6`, gives [SYN01](syn.md#syn01). Check the spelling against the [syntax index](../muro/index.md).
 
 ```text
 Unsupported koyu version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)
 ```
-
-Both used to print that second sentence, so nothing downstream could tell a stale build from a corrupt file without reading English prose. The split is *later than anything I know* against *not a version I have*, which is answerable; *real* against *fake* is not, and `9.9` is treated as the future because that is the more useful of the two readings.
-
-**This one is raised while reading the file, not while checking it.** A version this build cannot read is a version it cannot parse under, so it stops at parse time and `check --json` reports it as the single diagnostic — the same path `SYN01` takes.
 
 ## VER07 — the file declares a version in which a key it writes is retired {#ver07}
 
@@ -378,15 +329,6 @@ A `frame:` attribute on a column or pad foundation also requires this edition, i
 
 ## Why declare a version at all
 
-With no declaration a file is read as 1.1 and stays there. **You declare a version for one of two
-reasons: to pin a file's meaning to a point in the past, or to opt into semantics newer than 1.1.**
-Using vocabulary introduced after 1.1 therefore requires a declaration naming a version that has it.
+Declare a version to preserve earlier semantics or use vocabulary introduced after 1.1. Check [migration requirements](../muro/version.md) before changing the header.
 
-Put the other way round: **when you want to use newer notation, raising the version is the correct fix.** Every message shows you that one line.
-
-## Related
-
-- [DAY — the daylight scope](./day.md) — the declaration VER02 points at
-- [RUN — vertical circulation](./run.md) / [LIN — drawn lines](./lin.md) / [COL — columns](./col.md) — the 0.5 words VER03 points at
-- [SYN — syntax and composition](./syn.md) — unsupported versions, declaring twice, declaring outside the base layer
-- [koyu check](../cli/check.md)
+[Vertical circulation](run.md) · [Drawn lines](lin.md) · [Columns](col.md) · [Syntax and composition](syn.md) · [`koyu check`](../cli/check.md)

@@ -5,13 +5,6 @@ mode: reference
 
 # COL — columns
 
-The COL entries in the diagnostic ledger are warnings.
-
-| Code | Severity | What it says |
-|---|---|---|
-| COL01 | warning | Not one column stands for this declaration — the intersections have no floor |
-| COL02 | warning | Other column declarations supersede every placement for this declaration |
-
 A column array derives positions from its grid and floor. A column with an explicit centre takes its position from the authored grid references.
 
 ```muro
@@ -30,11 +23,11 @@ boundary /L2/a /out
 boundary /L3/a /out
 ```
 
-The form is `column <side, mm> <level name or L?..L?> [x:grid,…] [y:grid,…]`. `d:` gives the depth (square if omitted); `name:` and `spec:` may be written too. Leave out `x:` / `y:` and every grid line on that axis is in play.
+The array form is `column <side, mm> <level name or L?..L?> [x:grid,…] [y:grid,…]`. `d:` gives the depth (square if omitted); `name:` and `spec:` may be written too. Leave out `x:` / `y:` and every grid line on that axis is in play.
 
 ## Where a column stands
 
-At **a grid intersection that has a floor on that storey**. "Has a floor" means the intersection falls inside the derived region of a space on that level, within a 1mm tolerance. Three things do not count as floor.
+An array places columns at grid intersections inside an eligible floor region, with a 1 mm tolerance. An explicit [`at:` centre](../muro/column.md) does not require a floor there. The array excludes these regions.
 
 - `outside:1` — it is the ground
 - `void:1` — having no floor is what a void is
@@ -127,14 +120,8 @@ boundary /L1/a /out
 
 ## When nothing stands and COL says nothing
 
-**On a level whose storey height is undetermined, columns never reach the derivation at all.** A column rises from the floor to the full storey height, so with no storey height there is no solid to make. With a level above, the storey height is the difference in `z`; for the top storey it is fixed by "the tallest of the level's own `h:` and the effective ceiling heights of the spaces on it, plus 200mm". If not one ceiling height is determined, that number does not exist.
+A column needs a storey height to produce a solid. The next level’s `z` sets the upper datum. On the top storey, the height uses the tallest effective ceiling height or level `h:` plus 200 mm, if available.
 
-What speaks in that state is not COL01 but [SUF01](./suf.md) — the column declaration is catching its intersections correctly, so COL has nothing to say. If a building comes out with neither columns nor walls, suspect SUF01 first.
+COL01 and COL02 check placement independently of the storey height. For an indoor space in building mode, [SUF01](./suf.md#suf01) reports a missing effective ceiling height.
 
-## Related
-
-- [SUF — sufficiency](./suf.md) — the state where no storey height means no columns and no walls (SUF01)
-- [UID — identity](./uid.md) — a column's `name` is unique across the whole model (UID04)
-- [VER — the language version](./ver.md) — `column` is 0.5 vocabulary (VER03)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.column.blocksdoor`, a derived column landing on a derived door
-- [koyu check](../cli/check.md)
+**Related** · [UID — identity](./uid.md) · [VER — the language version](./ver.md)

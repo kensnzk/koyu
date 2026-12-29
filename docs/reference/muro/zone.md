@@ -5,11 +5,11 @@ mode: reference
 
 # zone — the counted aggregation
 
-The `zone` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-zone-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-zone-example/main.muro) for the surrounding declarations.
 
 ```muro-part
-zone /L3..L10/A name:Aタイプ lease.category:exclusive
-zone /site name:敷地 site:1 area:1097.80
+zone /L3..L10/A name:Type-A lease.category:exclusive
+zone /site name:Site site:1 area:1097.80
 ```
 
 `zone <path> [attributes...]` is **an aggregation with no geometry**. It groups the [spaces](space.md) beneath it by path prefix, sums their area, and hands attributes down. A dwelling, a department, a site — anything that is counted but has no form of its own — belongs here.
@@ -24,7 +24,7 @@ Beneath the zone `/L1/A` is every space whose path begins `/L1/A/`. A space at t
 grid X 0 3600 7200
 grid Y 0 4000
 level L1 0 h:2400 slab:150
-zone /L1/A name:Aタイプ lease.category:exclusive
+zone /L1/A name:Type-A lease.category:exclusive
 space /L1/A/ldk ldk X1..X2 Y1..Y2
 space /L1/A/room room X2..X3 Y1..Y2 lease.category:common
 space /out outside:1
@@ -40,7 +40,7 @@ L1
   Subtotal 28.80 m2
 Total 28.80 m2 (indoor floor area)
 By zone (counted aggregation):
-  /L1/A	Aタイプ	28.80 m2
+  /L1/A	Type-A	28.80 m2
   ldk: 14.40 m2
   room: 14.40 m2
 By lease.category: exclusive 14.40 m2 (50.0%) / common 14.40 m2 (50.0%)
@@ -52,7 +52,7 @@ A zone carries as many such keys as you write on it, and none of them crowds out
 
 ## To divide into rooms, make the parent a zone
 
-When splitting a dwelling into rooms, **the parent must not be a `space`.** Putting a space with a region beneath a space with a region makes the two regions overlap, which is the error [GEO02](../diagnostics/geo.md).
+When splitting a dwelling into rooms, **the parent must not be a `space`.** If the parent and child occupy overlapping regions on the same level, koyu reports [GEO02](../diagnostics/geo.md#geo02).
 
 ```muro-bad
 grid X 0 3600 7200
@@ -69,11 +69,11 @@ boundary /L1/A/ldk /out
 ✖ z1.muro:line 4: Space regions overlap: /L1/A and /L1/A/ldk
 ```
 
-Rewrite `space /L1/A unit X1..X3 Y1..Y2` as `zone /L1/A name:Aタイプ` and it passes. The dwelling's area is summed from beneath, so it is never written.
+Replace `space /L1/A unit X1..X3 Y1..Y2` with `zone /L1/A name:Type-A` and remove `boundary /L1/A /out`. Keep the boundary on `/L1/A/ldk`. A zone has no boundary of its own. Its floor area is the sum of its members’ floor areas.
 
 ## The attributes
 
-The keys writable on a zone are the ones listed here, plus any namespaced key containing a dot. A key in neither category is the error [ATT03](../diagnostics/att.md). A division of the building — a tenancy, a fire compartment, a department — is written as a namespaced key.
+The keys writable on a zone are the ones listed here, plus any namespaced key containing a dot. A key in neither category is the error [ATT03](../diagnostics/att.md#att03). A division of the building — a tenancy, a fire compartment, a department — is written as a namespaced key.
 
 | Key | Value | Meaning |
 |---|---|---|
@@ -98,35 +98,35 @@ muro 2.1.0
 grid X 0 12000
 grid Y 0 10000
 level L1 0 h:3000 slab:200
-zone /site name:敷地 site:1 area:120.00
-space /site/bldg office X1..X2 Y1..Y2 level:L1 name:事務所
-space /road road:6000 name:前面道路 outside:1
+zone /site name:Site site:1 area:120.00
+space /site/bldg office X1..X2 Y1..Y2 level:L1 name:Office
+space /road road:6000 name:Front-road outside:1
 boundary /site/bldg /road edge:S t:200
 polygon /site 0,0 12000,0 12000,10000 0,10000
 ```
 
 ```text
 $ npx tsx src/cli.ts site site.muro
-Site /site (敷地)
+Site /site (Site)
   Site shape: polygon with 4 vertices (a polygon declaration — given geometry)
   Site area: declared 120.00 m2 / derived 120.00 m2
-  Road: /road (前面道路) width 6000mm / frontage 12000mm
+  Road: /road (Front-road) width 6000mm / frontage 12000mm
   Building footprint (horizontal projection, rough): 120.00 m2 → building coverage ratio 100%
   Total floor area: 120.00 m2 → floor area ratio 100%
 ```
 
 Three things to read in that.
 
-- **`area:` is a declared survey figure, reconciled against the derived area.** A disagreement is reported not by `koyu check` but by `koyu validate` as `koyu.schematic.site.area` — nothing about the composition is broken; a given and a form disagree, which is an architectural matter.
-- The shape of the site is written separately, by [polygon](polygon.md). Without a polygon for the `site:1` zone, the derived area comes from the union of the spaces on the site and the building's horizontal projection. A polygon with no corresponding zone is the warning [SIT04](../diagnostics/sit.md).
-- **`/site` is not a level name, so the spaces beneath it inherit no level.** Drop the `level:L1` above and it becomes the error [SUF02](../diagnostics/suf.md).
+- With a site polygon, the [schematic area rule](../validate/site.md#site-area) compares `area:` with the polygon area. An absolute difference of 0.05 m² or more produces a caution. Without a polygon this rule has no comparison to make.
+- The shape of the site is written separately, by [polygon](origin.md#polygon). Without a polygon for the `site:1` zone, the derived area comes from the union of the spaces on the site and the building's horizontal projection. A polygon with no corresponding zone is the warning [SIT04](../diagnostics/sit.md#sit04).
+- **`/site` is not a level name, so the spaces beneath it inherit no level.** Drop the `level:L1` above and it becomes the error [SUF02](../diagnostics/suf.md#suf02).
 
 ## Level spans
 
 If the first segment of the path has the form `L3..L10`, it expands over the declared levels in ascending z, exactly as for a [space](space.md). This is how the same zone is placed on every typical floor.
 
 ```muro-part
-zone /L3..L10/A name:Aタイプ lease.category:exclusive
+zone /L3..L10/A name:Type-A lease.category:exclusive
 ```
 
 ## Diagnostics
@@ -134,8 +134,8 @@ zone /L3..L10/A name:Aタイプ lease.category:exclusive
 | Situation | What comes out |
 |---|---|
 | The same zone path declared twice | a parse error (`Duplicate zone path: /L1/A`) |
-| No space beneath it | [ZON01](../diagnostics/zon.md) — warning |
-| A space and a zone at the same path | [ZON02](../diagnostics/zon.md) — warning |
+| No space beneath it | [ZON01](../diagnostics/zon.md#zon01) — warning |
+| A space and a zone at the same path | [ZON02](../diagnostics/zon.md#zon02) — warning |
 | `uid:` all digits / containing whitespace / duplicated | [UID01 / UID02 / UID03](../diagnostics/uid.md) — errors |
 
 ```text
@@ -158,7 +158,7 @@ A zone holds its path and its attributes. Area is derived, so it is not stored.
     "/site": {
       "attrs": {
         "area": 120,
-        "name": "敷地",
+        "name": "Site",
         "site": 1
       }
     }

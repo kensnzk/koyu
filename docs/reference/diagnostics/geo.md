@@ -5,17 +5,7 @@ mode: reference
 
 # GEO — overlapping-region diagnostics
 
-A space says which part of the plan it occupies as rectangles of grid references. When two rectangles occupy the same place, floor area is counted twice and the wall centerline segment is no longer determined. The GEO entries catch overlap inside one space and between two spaces.
-
-| Code | severity | One line |
-|---|---|---|
-| [GEO01](#geo01) | error | The regions of one space overlap each other |
-| [GEO02](#geo02) | error | The regions of two spaces overlap |
-| [GEO03](#geo03) | error | A path or surface cannot be resolved on its host |
-
-Overlap in section — a ceiling below colliding into the floor above — is the same idea in a different family, and [HGT](hgt.md) says it. How to get a code is on [Reading a diagnostic](reading.md).
-
-Both wrong examples below exit 1 under `koyu check`, producing **exactly one** instance of that code.
+Overlapping regions double-count area and make the shared wall ambiguous. GEO01 and GEO02 each produce one error in the examples below (exit 1). For collisions between storeys, see [HGT](hgt.md).
 
 ## GEO01 — the regions of one space overlap each other {#geo01}
 

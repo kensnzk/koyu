@@ -5,27 +5,23 @@ mode: reference
 
 # koyu validate
 
-Runs the judgements that belong to architecture — daylight, reachability, envelope continuity, stair proportions, the site numbers. **It says, under a different name and a different type, what `koyu check` does not guarantee.**
+Runs architectural rules under an explicit profile and date. The bundled `koyu.profile.schematic-screen` screens designs for issues such as access, daylight, door obstructions, stairs and site conditions. It does not certify code compliance.
 
-## koyu validate arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu validate <entry.muro> --profile <id> --as-of <YYYY-MM-DD> [--json]
 ```
 
-Takes one entry path. **The profile and the date are required.** Neither is inferred from the filename, the locale, the environment or the clock: a judgement whose grounds were guessed cannot be reproduced, and one that quietly picked a default is worse than one that refused to start.
-
-koyu ships one profile, `koyu.profile.schematic-screen`. It is design lint, not code compliance — see [the validation reference](../validate/index.md).
-
-## koyu validate flags {#flags}
+The filename, locale, environment and clock supply no defaults for the profile or date.
 
 | Flag | Effect |
 |---|---|
-| `--profile <id>` | **Required.** Which rule profile to run. An unknown id is a usage error |
+| `--profile <id>` or `-p <id>` | **Required.** Which rule profile to run. An unknown id is a usage error |
 | `--as-of <YYYY-MM-DD>` | **Required.** The effective date the judgement is made against |
 | `--json` | Writes the whole `AssessmentReport` to stdout as JSON |
 
-## koyu validate output {#output}
+## Output {#output}
 
 When no finding is reported, read the accounting line before accepting the result.
 
@@ -54,7 +50,7 @@ Validation — 3 violations / 0 cautions
   koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-The [sealed.muro input](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) is a file [`koyu check`](check.md) returns green for. The two commands look at different things.
+The [sealed.muro input](ci.md#sealed) is a file [`koyu check`](check.md) returns green for. The two commands look at different things.
 
 Inside the square brackets is the rule name; what follows, `<resolved absolute path>:line <n>:`, is the provenance. Findings without a position carry no prefix.
 
@@ -161,13 +157,13 @@ about those absent subjects.
 
 **`level` is an invariant property of the rule.** The same rule is never a violation one time and a caution another.
 
-## The rules
-
-See [validation rules](../validate/index.md) for the current rule identifiers, levels, conditions and examples, including [sliding leaf storage](../validate/openings.md).
+See [validation rules](../validate/index.md) for the current rule identifiers, levels, conditions and examples, including [sliding leaf storage](../validate/column.md#storage).
 
 Findings come out in rule-set declaration order, and within a rule in scan order.
 
-## koyu validate exit codes {#exit-codes}
+[`check`](check.md) returns diagnostics with `code` (for example `BND04`) and `severity`. The assessment report identifies each finding by `rule` (for example `koyu.schematic.access.unreachable`) and `level`. Rule revisions are independent of the [language version](../stability.md).
+
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -175,9 +171,7 @@ Findings come out in rule-set declaration order, and within a rule in scan order
 | 1 | A violation, an inconsistent model, a rule left indeterminate, or a rule that errored |
 | 2 | A missing or unknown profile, a missing date, no file path, or malformed context |
 
-**Being unable to judge is not passing.** A rule whose input was missing, or that failed to run, exits 1 rather than disappearing into the silence — that is the whole reason the summary distinguishes `indeterminate` and `error` from `not-applicable`.
-
-Configuration problems exit 2, off the 0/1 axis, so no script can read "could not run" as "nothing was violated".
+A rule with missing inputs (`indeterminate`) or a failure (`error`) affects the exit status. A rule with no applicable subjects (`not-applicable`) does not. Invalid configuration exits 2.
 
 ```sh
 npx tsx src/cli.ts validate main.muro
@@ -188,9 +182,9 @@ validate needs an explicit profile: --profile <id>
   koyu ships one: koyu.profile.schematic-screen
 ```
 
-A file that could not be read exits 1, with a single `✖` on stderr. `--json` does not produce valid JSON on that path — the `SYN01` trick that `check --json` uses does not exist in `validate`.
+An unreadable file exits 1 with one `✖` on stderr. Even with `--json` this path produces no JSON. [`check --json`](check.md) has a separate SYN01 fallback.
 
-Save this example as `caution.muro`. The east window has no height on the placement, type or detail. The profile reports one caution and the command exits 0.
+Save this example as `caution.muro`. The east window lacks a height on the placement, type and detail.
 
 ```muro-caution
 muro 1.5
@@ -215,28 +209,4 @@ Validation — 0 violations / 1 caution
   koyu.profile.schematic-screen@1 — 5 evaluated / 12 not applicable / 0 indeterminate / 0 error
 ```
 
-The exit code is 0. **To fail CI on cautions too, read `--json` and count them yourself.** There is no `validate` equivalent of `check --strict`.
-
-## How it differs from check
-
-| | `koyu check` | `koyu validate` |
-|---|---|---|
-| Returned type | `Diagnostic` | `AssessmentReport` |
-| Name | `code` (`BND04` — three letters and two digits) | `rule` (`koyu.schematic.access.unreachable` — a namespaced id) |
-| Weight | `severity`: `error` / `warning` | `level`: `violation` / `caution` |
-| Population | The diagnostic ledger | The validation rule ledger |
-| Grounds | none needed | a profile and a date, always explicit |
-| What it guarantees | That what is written holds together as data | **Nothing — it is a judgement** |
-| Nature of the surface | Frozen. Adding or removing moves the language version | Not frozen. May grow, may be discarded |
-
-The field names differ, so the two arrays cannot be confused; try to concatenate them and the types fail. **Making it impossible to describe "check's green" and "validate's green" with the same words is the point of the split.**
-
-Adding a judgement does not move the language version. The `validate` surface is allowed to be coarse, to cover one jurisdiction only, and to be imprecise — it is cheap because it is not frozen.
-
-## See also
-
-- [koyu check](check.md) — the structural-consistency gate
-- [Validation rules](../validate/index.md) — thresholds and fixes
-- [koyu light](light.md) — the daylight inputs as numbers (the 1/7 test lives here, not there)
-- [koyu doors](doors.md) — checking reachability as a route
-- [Gating CI](ci.md) — what a check-only CI stops looking at
+The caution alone gives 0. To fail CI on cautions, count them in `--json`. There is no `validate --strict`.

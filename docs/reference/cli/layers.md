@@ -5,25 +5,19 @@ mode: reference
 
 # koyu layers
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+Lists layers from weakest to strongest. Preserve the relative paths of [a complete entry](../../../examples/house/main.muro) when copying files.
 
-Lists the layers that took part in composition, weakest first, and with `--attrs` says which layer gave each final attribute value. **It exists so you can see, with your eyes, that no resolution anywhere is implicit.**
-
-## koyu layers arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu layers <entry.muro> [--attrs]
 ```
 
-Takes one entry path.
-
-## koyu layers flags {#flags}
-
 | Flag | Effect |
 |---|---|
 | `--attrs` | Lists the provenance of each attribute's final value, by layer index and file |
 
-## koyu layers output {#output}
+## Output {#output}
 
 The layers come out in the order of the `import` lines, flattened depth-first. **The entry is index 0 and the weakest; later layers are stronger.**
 
@@ -120,7 +114,7 @@ A state in which the strength order does not settle stops before the model is bu
 
 The same goes for an `over` whose target does not exist, a `drop` whose target does not exist, and duplicated space paths or asset names: all of them stop ahead of composition.
 
-## koyu layers exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -130,9 +124,4 @@ The same goes for an `over` whose target does not exist, a `drop` whose target d
 
 **Zero layers cannot happen here.** The CLI composes from files, so the entry itself is always layer 0.
 
-## See also
-
-- [koyu diff](diff.md) — comparing two composed models in the language of composition
-- [koyu check](check.md) — the consistency check after composition succeeds
-- [.muro reference](../muro/index.md) — how to write `import`, `over` and `drop`
-- [The koyu command](index.md) — the entry and how `import` resolves
+**Related** · [koyu diff](diff.md) · [koyu check](check.md)

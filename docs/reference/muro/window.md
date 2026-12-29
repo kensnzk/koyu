@@ -5,7 +5,7 @@ mode: reference
 
 # window — the opening that brings in light
 
-The `window` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-window-w-h/main.muro).
+See [a complete example](../../../conformance/cases/syntax-window-w-h/main.muro) for the surrounding declarations.
 
 ```text
 boundary /pathA /pathB …
@@ -31,33 +31,33 @@ omit dimension inputs on a detail-bound placement.
 
 ```muro
 muro 2.1.0
-name 窓の書き方
+name Windows
 unit mm
 
 grid X 0 6000
 grid Y 0 4000
 level L1 0 h:2700 slab:200
 
-space /L1/a room X1..X2 Y1..Y2 name:居室 daylight:1
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Room daylight:1
+space /out name:Outside outside:1
 
 boundary /L1/a /out t:150 edge:S
-  window w:1650 h:1100 sill:900 name:腰窓
+  window w:1650 h:1100 sill:900 name:Low-window
 boundary /L1/a /out t:150 edge:N
-  window w:2600 h:2200 name:掃き出し窓
+  window w:2600 h:2200 name:Full-height-window
 boundary /L1/a /out t:150 edge:E
-  door w:900 h:2100 name:出口
+  door w:900 h:2100 name:Exit
 boundary /L1/a /out t:150 edge:W
 ```
 
 ```text
-  /L1/a	居室	window 7.54 m2 / floor 24.00 m2 = 1/3.2
+  /L1/a	Room	window 7.54 m2 / floor 24.00 m2 = 1/3.2
 ```
 
 Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 
 ```text
-  /L1/a	居室	window 5.72 m2 / floor 24.00 m2 = 1/4.2 ⚠ windows without h: are not counted
+  /L1/a	Room	window 5.72 m2 / floor 24.00 m2 = 1/4.2 ⚠ windows without h: are not counted
 ```
 
 `koyu check` stays green. What puts it into words is validation, under the rule **`koyu.schematic.daylight.unknown`** (caution).
@@ -134,9 +134,7 @@ is ATT02 instead.
 
 ## The daylight coefficient
 
-`light` looks only at **spaces with a region that carry `daylight:1`**. Nothing is inferred from the type — write `room` or write `bedroom`, and without the declaration the space is out of scope.
-
-Effective window area is discounted by **what lies beyond the window**.
+For a space with a region and `daylight:1`, [`light`](../cli/light.md) sums `w × h × coefficient` over windows with a resolved height. The coefficient depends on the space across the boundary.
 
 | What the window faces | Coefficient |
 |---|---|
@@ -145,33 +143,26 @@ Effective window area is discounted by **what lies beyond the window**.
 | semi-outdoor open to the sky (a garden, a top-floor balcony) | 1.0 |
 | anything else (indoors to indoors) | 0 — not counted |
 
-Whether a space is semi-outdoor, and whether it is covered from above, are both derived rather than declared. A space with a region that meets the outside across an `open` or `air:1` boundary is semi-outdoor.
+A semi-outdoor space has a region and meets the exterior across a `type:open` or `air:1` boundary, such as a railing. Any overlapping space on a higher level counts as cover. A zero coefficient excludes the window even from missing-height warnings.
 
-The judgement itself — effective window area ≥ floor area ÷ 7 — is passed by `koyu validate` under **`koyu.schematic.daylight.ratio`** (violation), not by `check`. It is a rough early warning with no correction factor applied, and it looks at neither use-class proportions nor which buildings the rule applies to. Where the 1/7 lands is decided by the author, in choosing where to write `daylight:1`.
+See the [schematic daylight assessment](../validate/daylight.md#areas) for the one-seventh threshold and its limits.
 
 ## Attribute tiers
 
 | Attribute | Tier |
 |---|---|
-| `w` `h` `at` `edge` `hinge` `swing` | structure |
+| `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure |
+| `detail` `scope` `insert` | structure — [opening binding](detail.md#opening-projections) |
 | `style` `panels` `name` | interpreted |
-| `sill` | bottom above the host level in mm from muro 2.0.0 |
+| `sill` | interpreted from muro 2.0, carried in earlier versions |
 | `spec` `fire` | carried |
 
 A window uses the same ledger as a door. `hinge`, `swing` and `style` may all be written.
 Hinged window styles draw their arcs, but a window remains impassable regardless of what is drawn.
 A key outside the ledger needs a namespace containing a dot (`acme.glazing:low-e`) or it is ATT03.
 
-## Diagnostics
-
 See [opening diagnostics](../diagnostics/opn.md) for position, clearance and
 binding errors and warnings. A window on an `open` boundary triggers
 [OPN03](../diagnostics/opn.md#opn03).
 
-## Neighbouring pages
-
-- [boundary](boundary.md) — the relation a window sits on
-- [door](door.md) — same rules for position; only this one is passable
-- [asset](asset.md) — putting the defaults of a window in one place
-- [koyu light](../cli/light.md) — returns the daylight numbers
-- [koyu validate](../cli/validate.md) — passes the 1/7 judgement
+**Related** · [koyu validate](../cli/validate.md)

@@ -5,20 +5,7 @@ mode: reference
 
 # SUF — sufficiency
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
-
-The SUF entries do not ask whether a value is *right*; each asks **whether the value needed to make a shape is written at all**.
-
-| Code | Severity | What it says |
-|---|---|---|
-| SUF01 | error | An indoor space in building mode has no effective ceiling height |
-| SUF02 | error | It has a region but no determinable level — not one solid can be generated |
-| SUF03 | warning | The level has no `slab:` — not one floor is generated on that storey |
-| SUF04 | warning | A vertical circulation is declared but no shape is generated for it |
-
-A space can have a known floor area and an unknown ceiling height. The SUF diagnostics identify the missing dimensions that affect its geometry.
-
-**These are not validity judgements.** SUF never says "that ceiling height is wrong". It says only "no ceiling height is written".
+A space can have known area but insufficient information for a ceiling or floor. SUF identifies missing inputs. [Spatial models](../muro/mode.md) may omit heights and slabs.
 
 ## SUF01 — the ceiling height cannot be determined {#suf01}
 
@@ -42,8 +29,8 @@ The ceiling height of /L1/a cannot be determined (neither the space's h: nor lev
 The missing height affects each derived element differently.
 
 - **No ceiling is generated.** A ceiling is what the effective ceiling height gives.
-- **An inferred roof slab can still appear.** In building mode its top follows the next level's datum when available. On the top storey the [slab formula](../muro/slab.md#thickness-of-an-inferred-roof-slab) uses zero for the missing height. A [declared roof](../muro/roof.md) with its own elevations can be derived independently.
-- **The ceiling clearance check lacks an input.** [HGT01](./hgt.md) cannot compare this space's ceiling with the floor above.
+- **An inferred roof slab can still appear.** In building mode its top follows the next level's datum when available. On the top storey the [slab formula](../muro/level.md#thickness-of-an-inferred-roof-slab) uses zero for the missing height. A [declared roof](../muro/roof.md) with its own elevations can be derived independently.
+- **The ceiling clearance check lacks an input.** [HGT01](./hgt.md#hgt01) cannot compare this space's ceiling with the floor above.
 - **If there is no level above, the storey height is undetermined too.** Walls and columns rise the full storey height. With a level above, the storey height is the difference in `z` — but **the top storey's height is fixed by "the tallest of the level's own `h:` and the effective ceiling heights of the spaces on it, plus 200mm"**. If not one ceiling height is determined, that number does not exist and **not one wall and not one column stands on that level**.
 
 In the example above the floor slab remains. The walls and columns need a storey height. Adding `level L2 3000` gives L1 a 3,000 mm storey height while its ceiling height remains undetermined.
@@ -93,7 +80,7 @@ The example cuts its path by an aggregation hierarchy (`/house/…`), so the fir
 
 **The opposite mistake is the more common one.** If you wrote `/L1/a` and still get this, **the `level L1 0` line is missing**. Writing `/L1/` in a path does not declare a level.
 
-**Why it is an error** — z is undetermined, so **not one solid is generated** from this space. No floor, no ceiling, no roof, no walls, and nothing in the plan drawing. This is the state in which `koyu plan` dies saying there is no space with a region on that level.
+**Why it is an error** — without a level the space has no `z` datum. It contributes no room geometry to any level’s plan. Other spaces or members on the level can still supply a drawing.
 
 **Fix** — one of two.
 
@@ -142,7 +129,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-**Sometimes it does not fire.** If a level carries no space that could have a floor (a space with a region that is neither `void` nor `exterior`), SUF03 stays quiet. A roof level that exists only to give the top storey its upper bound (`level R 5800 slab:500`) is exactly that case — there is no floor that failed to be generated, so there is nothing to say.
+SUF03 does not run in spatial mode. In building mode it skips levels with no regioned space eligible for a floor. An empty roof level, for example, can omit `slab:` without this warning.
 
 ## SUF04 — no level above, so no shape is generated {#suf04}
 
@@ -185,8 +172,4 @@ boundary /L2/s /out
 
 If it does not go out to the roof, drop the declaration on that storey.
 
-## Related
-
-- [HGT — the height invariant](./hgt.md) — for when values **are** written and contradict each other
-- [RUN — vertical circulation](./run.md) — diagnostics for a declaration that cannot be read
-- [koyu check](../cli/check.md)
+**Related** · [RUN — vertical circulation](./run.md)

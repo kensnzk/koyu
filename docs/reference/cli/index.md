@@ -40,7 +40,7 @@ An `import` path resolves **relative to the file the `import` line is written in
 
 The [sheet command](sheet.md) takes a companion drawing entry. Its imports supply reusable frames. The referenced building composes separately.
 
-Passing one of the split layers on its own dies, because that layer has neither `grid` nor `level`.
+The `L1.muro` layer below needs the grid and level declarations from its entry. Loading it alone fails.
 
 ```sh
 npx tsx src/cli.ts check examples/house/L1.muro
@@ -56,15 +56,13 @@ npx tsx src/cli.ts check examples/house/L1.muro
 
 ## Reading the exit codes
 
-| Exit code | Meaning |
+| Exit code | Common meaning |
 |---|---|
-| 0 | Success — the answer to the question is yes |
-| 1 | Failure — there are errors, something is missing, it cannot be reached, or the input could not be read because of a syntax or composition error |
-| 2 | You called it wrong — a missing argument, an unknown subcommand, an undeclared level name, an unreadable number |
+| 0 | The command completed successfully. A measurement alone gives no verdict. |
+| 1 | A check failed, a result was unavailable, or reading the input failed. |
+| 2 | Missing or invalid arguments, such as an unknown command, level or scale. |
 
-**`2` is a problem with the command you typed, not with the model you wrote.** What `0` and `1` mean concretely differs per subcommand, so read the exit-code table on each page. [`diff`](diff.md) in particular has its own convention: `0` = no difference, `1` = differences, `2` = the input is broken.
-
-Never letting a calling mistake pass with exit 0 is deliberate. Handing in an unreadable scale does not produce a `width="NaN"` SVG announced as "generated".
+An invalid scale stops drawing before SVG generation. Check the command’s table for exceptions. [`diff`](diff.md) returns 0 for no differences, 1 for differences and 2 for invalid input. [`light`](light.md#exit-codes) also returns 2 for unevaluated daylight in spatial mode.
 
 ## --version
 
@@ -84,13 +82,13 @@ The exit code is `0`.
 
 `a file with no version line is read as 1.1` is **frozen** and does not follow `newest` ([the version line](../muro/version.md)). They no longer agree, and that gap is the fact a reader most needs: an old file that names no version does not quietly become a file at the newest version.
 
-When a file will not open because it declares something newer, this line is what tells you the file is fine and the tool is behind.
+If a file declares a newer version than this build reads, upgrade koyu before checking the file.
 
-The same three facts are on `package.json` as the `muro` field (`reads` / `newest` / `undeclared`), for anything that needs them without running the binary, and in the MCP server's `serverInfo`.
+`package.json` and the MCP server’s `serverInfo` expose the implementation `version` and the `muro` fields `reads`, `newest` and `undeclared`.
 
-## There is no --help
+## Usage and --help {#help}
 
-**No `--help` flag is implemented.** A call that omits the subcommand name or the file path prints usage, but that is the "you called it wrong" path, and **the exit code is 2**. Typing `--help` takes the same path, because `--help` does not fill the subcommand and file-path positions.
+There is no dedicated `--help` flag. A missing subcommand or required file prints usage and exits 2, as does `--help`.
 
 ```sh
 npx tsx src/cli.ts --help
@@ -104,9 +102,9 @@ Usage: koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet
   diff:  koyu diff <a.muro> <b.muro> [--json] — the difference in the language of composition (0=no difference / 1=differences / 2=the input is broken)
 ```
 
-**That usage text is not exhaustive.** [`plan`](plan.md)'s `-l` / `-o`, [`axo`](axo.md)'s flags, and [`doors`](doors.md)'s path arguments are absent from it. Each command's page below writes out every flag it has.
+The usage summary omits `-l` and `-o` for [`plan`](plan.md), the [`axo`](axo.md) flags and the two space paths for [`doors`](doors.md). Follow the subcommand links for full syntax.
 
-An unknown subcommand is also exit 2.
+An unknown subcommand with a readable entry exits 2. A failure to read the entry can occur first and returns 1.
 
 ```sh
 npx tsx src/cli.ts frobnicate examples/two-rooms.muro
@@ -129,33 +127,30 @@ Unknown command: frobnicate
 | [`axo`](axo.md) | The axonometric (SVG) | `-o` `-d` `-l` `-s` `--no-walls` `--ceilings` `--style` `--language` | 0 / 1 / 2 |
 | [`section`](section.md) | A building section at a grid reference or a named local detail (SVG) | `--at` `--look` `--opening-details` `--detail` `--for` `--view` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
 | [`elevation`](elevation.md) | The elevation of one face (SVG) | `--face` `--frame` `--opening-details` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
-| [`sheet`](sheet.md) | Print a drawing set with frames and opening schedules (SVG, PDF) | `--id` `-o` `--pdf` | 0 / 1 / 2 |
+| [`sheet`](sheet.md) | List, check, compare or print drawing sets (SVG, PDF) | `--list` `--check` `--diff` `--json` `--id` `-o` `--out` `--pdf` | 0 / 1 / 2 |
 | [`doors`](doors.md) | How many doors from here to there | — | 0 / 1 / 2 |
 | [`graph`](graph.md) | What is this space next to, and how | — | 0 / 1 |
-| [`stats`](stats.md) | What are the areas | `--by` | 0 / 1 / 2 |
+| [`stats`](stats.md) | What are the areas | `--by` `--geometry` | 0 / 1 / 2 |
 | [`levels`](levels.md) | How do the heights stack up | — | 0 / 1 |
 | [`runs`](runs.md) | How was the vertical circulation derived | — | 0 / 1 |
 | [`light`](light.md) | Floor area, effective window area and their ratio for rooms in daylight scope | — | 0 / 1 / 2 |
 | [`site`](site.md) | Site area, frontage, coverage, floor area ratio | — | 0 / 1 |
 | [`json`](json.md) | The canonical JSON a machine reads | — | 0 / 1 |
 
-Every command prints usage and returns exit 2 if the subcommand name or the file path is missing. The table above omits that shared 2.
+Omitting the required file argument returns 2. The table omits that shared case. For drawing commands and `stats --geometry`, see also [roof sketches](#roof-sketches).
 
-## Do not conflate the two greens
+## Consistency and assessment {#do-not-conflate-the-two-greens}
 
-A green `check` and a usable building are different things. The default between touching spaces is a wall, so a two-storey building that declares no door at all stays green in `check` while being perfectly sealed. `check` says only that what is written holds together as data; architectural soundness is what [`validate`](validate.md) says, separately.
+[`check`](check.md) reports structural diagnostics.
+[`validate`](validate.md) assesses a building for a profile and date.
+Omitting `--profile` or `--as-of` returns exit 2. See [CI examples](ci.md).
 
-They differ down to the type. `check` returns `Diagnostic { code, severity }`; `validate` returns an `AssessmentReport` whose findings carry `{ rule, level }`. The spellings differ and the two cannot be concatenated. Put both in CI — how to wire them up is on [Gating CI](ci.md).
+## Roof sketches
 
-`validate` also names its grounds: `--profile` and `--as-of` are required, and leaving one out is a usage error (exit 2) rather than a verdict.
-
-## See also
-
-- [Gating CI](ci.md) — which command to fail the build on, and at which exit code
-- [The VS Code extension](editor.md) — running `check` on every save
-- [koyu-mcp](../mcp/index.md) — the same derivations for agents
-- [The public API](../api/index.md) — the same derivations from a program
-- [.muro reference](../muro/index.md) — how to write the file you pass in
+For `plan`, `section`, `elevation`, `axo` and `stats --geometry`, `--roof-sketches` includes
+recorded schematic assumptions for explicit roofs. `--no-roof-sketches`
+uses only specified geometry. Building mode enables sketches by default.
+Spatial mode uses specified geometry by default.
 
 ## Opening details
 
@@ -189,3 +184,5 @@ The `plan`, `section`, `elevation` and `axo` commands accept `--style <name>`. U
 ```sh
 koyu plan examples/two-rooms.muro -l L1 --style blueprint -o out/plan-blue.svg
 ```
+
+**Related** · [The VS Code extension](editor.md) · [koyu-mcp](../mcp/index.md) · [The public API](../api/index.md)

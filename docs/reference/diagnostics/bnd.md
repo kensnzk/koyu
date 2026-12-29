@@ -5,27 +5,9 @@ mode: reference
 
 # BND — boundary diagnostics
 
-The fragments omit part of the input. See [a complete example](../../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+In building mode, shared edges and exposed faces default to walls. In [spatial mode](../muro/mode.md) an undeclared contact stays unresolved. Declare `boundary` to specify `type:open` or `air:1`, attach attributes, openings or `seg` intervals, or identify the outside space. See [a complete example](../../../examples/two-rooms.muro).
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
-
-A boundary is not a thing but **a relation between two spaces**. The wall centerline segment is derived from that relation and the layout of both spaces, so a way of writing under which the relation does not stand produces no segment at all. These seven catch that.
-
-A boundary between two touching spaces **is derived as a wall whether or not you write it**, and so is the boundary between a space and the outside. You write a `boundary` to declare an exception (`type:open`, `air:1`), to hang an attribute, an opening or a `seg` on it, or — outside — to say *which* outside a face looks at.
-
-| Code | severity | One line |
-|---|---|---|
-| [BND01](#bnd01) | error | A boundary between a space and itself |
-| [BND02](#bnd02) | error | A duplicate boundary |
-| [BND03](#bnd03) | error | A wall boundary to a space on a different level |
-| [BND04](#bnd04) | error | The spaces do not touch, so no boundary can be derived |
-| [BND05](#bnd05) | warning | Edge-restricted and unrestricted boundaries coexist on one pair |
-| [BND06](#bnd06) | warning | No edge remains on the perimeter, so the segment is of zero length |
-| [BND08](#bnd08) | warning | A face onto the outside got a default wall, because no boundary says what it looks at |
-
-`BND07` is a [retired number](retired.md). How to get a code is on [Reading a diagnostic](reading.md).
-
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code. Paste them and confirm.
+The BND examples each give one diagnostic and exit 1 under `koyu check --strict`. [BND07 is retired](retired.md).
 
 ## BND01 — a boundary between a space and itself {#bnd01}
 
@@ -64,13 +46,11 @@ boundary /L1/a /out
 boundary /L1/b /out
 ```
 
-`Duplicate boundary: /L1/a | /L1/b (first seen at <absolute path>/bad.muro:line 6)`
+`Duplicate boundary: /L1/a | /L1/b (first seen at <absolute path>/bad.muro:line 7)`
 
-**Cause** — there are two boundaries on the same pair of spaces, identical down to the `edge` restriction. Since the order carries no meaning, neither can be said to win. Even when `wall` and `open` contradict as they do here, the later one is not silently taken. The diagnostic's `related` carries the position of the earlier one.
+**Cause** — both declarations name the same pair of spaces in either order. They specify the same `edge:` or both omit it. For a [two-point cut](../muro/line.md), koyu also compares the endpoint references in the order set by the parser. The boundary type does not distinguish declarations. The diagnostic's `related` points to the first occurrence.
 
 **Fix** — consolidate into one. To give different specifications per edge, put `edge:` on both and restrict them to different edges — differing `edge`s are not a duplicate.
-
-**Note** — for a boundary carrying a `line`, the spelling of the line is part of its identity. Drawing two lines on the same pair of spaces — two splayed corners, say — is not a duplicate.
 
 ## BND03 — a wall boundary to a space on a different level {#bnd03}
 
@@ -91,9 +71,9 @@ boundary /L2/a /out
 
 `A wall boundary cannot be written to a space on a different level (vertical takes type:stair/shaft/void): /L1/a | /L2/a`
 
-**Cause** — a wall does not stand across storeys. A `boundary` was written meaning to connect two storeys, but `type:` was omitted so it defaulted to `wall`.
+**Cause** — two spaces with regions on different levels have a horizontal boundary (`wall` or `open`). Omitting `type:` selects `wall`.
 
-**Fix** — to write a relation between storeys, add `type:stair` (a stair), `type:shaft` (a lift and the like) or `type:void` (a void). **Floors are not written** — adjacency between storeys is derived automatically from overlap in plan, and the default is a floor. The diagnostics for vertical boundaries themselves are on [VRT](vrt.md).
+**Fix** — use a [vertical boundary](vrt.md) between overlapping spaces on adjacent storeys. Choose `type:stair` for passage, `type:shaft` for a shaft or `type:void` for a void. Overlap alone creates no route. [Floor geometry](../form/bodies.md) depends on the space, the level slab and any local floor declarations.
 
 ## BND04 — the spaces do not touch, so no boundary can be derived {#bnd04}
 
@@ -154,7 +134,7 @@ boundary /L1/b /out
 
 `The same pair of spaces carries both an edge-restricted and an unrestricted boundary (the segments overlap): /L1/a | /L1/b`
 
-**Cause** — a boundary with no `edge` points at **all** the segments of that pair; one with `edge:E` points at the E side among them. Write both and two boundaries ride on the E side, doubling both the thickness (`t`) and the specification. It slips past the [BND02](#bnd02) duplicate error, but is almost never the intended state.
+**Cause** — the unrestricted boundary covers all the pair’s shared segments. The `edge:E` restriction selects a subset, so both declarations apply to that side. The different restrictions prevent BND02.
 
 **Fix** — if the specification is common to every side, consolidate into the one without `edge`. To vary per side, write **every** one with `edge:`.
 

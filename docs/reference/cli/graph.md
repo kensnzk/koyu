@@ -5,23 +5,17 @@ mode: reference
 
 # koyu graph
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+Lists neighbours, boundary kinds and door counts for each space. In [spatial mode](../muro/mode.md), unspecified contacts remain unresolved.
 
-Lists adjacency space by space, with the kind of each boundary and the number of doors. It is the map you read before [`koyu doors`](doors.md) gives an answer.
-
-## koyu graph arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu graph <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu graph flags {#flags}
-
-None.
-
-## koyu graph output {#output}
+## Output {#output}
 
 Spaces come out in declaration order, each followed by its neighbours.
 
@@ -52,7 +46,7 @@ The parentheses hold the boundary's attributes. A boundary with no attributes ge
 | `— N doors` | A wall with N doors | Yes |
 | `\| wall` | A wall with no doors | No |
 | `〰 open` | `open` — nothing there | Yes |
-| `\| railing etc. (open to the air, not passable)` | A wall with `air:1` (railings, fences, garden walls) | No |
+| `\| railing etc. (open to the air, not passable)` | A wall with `air:1` and no doors (railings, fences, garden walls) | No |
 | `↕ stair` | `stair` | Yes |
 | `↕ shaft (not passable)` | `shaft` (lifts and the like) | No |
 | `↕ void` | `void` — the absence of a floor | No |
@@ -84,11 +78,11 @@ npx tsx src/cli.ts graph examples/house/main.muro
 
 ## Boundaries you never declared show up too
 
-The default between touching spaces is a wall, so **a contact you did not write appears as a wall with no doors.** A `| wall` line carrying no attributes is usually one of these.
+In building mode the default between touching spaces is a wall, so **a contact you did not write appears as a wall with no doors.** A `| wall` line carrying no attributes is usually one of these.
 
-A space that lists no neighbours at all touches nothing. Suspect a mistake in its position, or the wrong level.
+A space with no listed neighbours has no composed relations. In spatial mode, touching spaces can have unresolved boundaries that `graph` omits.
 
-## koyu graph exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -96,11 +90,4 @@ A space that lists no neighbours at all touches nothing. Suspect a mistake in it
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | No file path was given (usage is printed) |
 
-**`graph` never passes judgement.** However many impassable walls there are, it returns 0. For a verdict, use [`koyu doors`](doors.md) or [`koyu validate`](validate.md).
-
-## See also
-
-- [koyu doors](doors.md) — the fewest-door route between two points
-- [koyu validate](validate.md) — picking unreachable rooms out of the whole building
-- [.muro reference](../muro/index.md) — boundary kinds and attributes
-- [The koyu command](index.md) — the shared promises about exit codes
+Closed walls do not cause failure. For reachability use [`doors`](doors.md) or [`validate`](validate.md).

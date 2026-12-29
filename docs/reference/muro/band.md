@@ -5,7 +5,7 @@ mode: reference
 
 # band — dividing a space by dimension and order
 
-The `band` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-band-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-band-example/main.muro) for the surrounding declarations.
 
 ```muro
 grid X 0 3600 5400
@@ -13,7 +13,7 @@ grid Y 0 4000
 level L1 0 h:2400 slab:150
 band X X1..X3 Y1..Y2
   space /L1/ldk ldk w:3600 name:LDK
-  space /L1/hall hall w:1800 name:玄関
+  space /L1/hall hall w:1800 name:Entry
 space /out outside:1
 boundary /L1/ldk /out
 boundary /L1/hall /out
@@ -27,7 +27,7 @@ Bands coexist with regions and neither is imposed. The six lines above give **th
 
 ```muro-part
 space /L1/ldk ldk X1..X2 Y1..Y2 name:LDK
-space /L1/hall hall X2..X3 Y1..Y2 name:玄関
+space /L1/hall hall X2..X3 Y1..Y2 name:Entry
 ```
 
 ## The band line
@@ -40,7 +40,7 @@ space /L1/hall hall X2..X3 Y1..Y2 name:玄関
 **No `key:value` may be written on this line.** A band does not survive into the model, so there is nowhere for an attribute to live. Attributes go on the member `space` lines.
 
 ```text
-✖ b4.muro:line 4: Only the axis and the extent may be written on a band line (attributes go on the member space lines): name:帯
+✖ b4.muro:line 4: Only the axis and the extent may be written on a band line (attributes go on the member space lines): name:Strip
 ```
 
 A `+` union cannot be written either. A band divides one rectangle in one direction.
@@ -59,8 +59,8 @@ An indented `space` line is a member of the band. Apart from carrying a width `w
 
 ```muro-part
 band X X1+3200..X2+3200 Y1+4000..Y2
-  space /L3..L10/A/wet  wet  w:4800 name:水回り
-  space /L3..L10/A/hall hall w:1600 name:玄関
+  space /L3..L10/A/wet  wet  w:4800 name:Wet-area
+  space /L3..L10/A/hall hall w:1600 name:Entry
 ```
 
 - `w:` is **the dimension along the band's direction**, in mm. It is relative to the axis, so it is neither always a width nor always a depth. The value is a positive integer or `rest`; decimals cannot be written.
@@ -110,7 +110,7 @@ A sum that overshoots is an error too.
 
 **There is no solver.** Additions and a single subtraction, in declaration order, always running from the low coordinate to the high one.
 
-### w:rest — absorbing the remainder
+### w:rest — absorbing the remainder {#w--absorbing-the-remainder}
 
 Where the remainder is not a design decision, and only there, a member may be `w:rest`. At most one per band, at any position.
 
@@ -134,7 +134,7 @@ The other dimensions use up the band width of 5400mm, leaving zero for /L1/b (w:
 
 ## Every fault is a parse error
 
-A broken band produces not one rectangle. That is a problem of form, so no diagnostic code is reserved for it: a broken band stops in the parse. In `check --json` it surfaces as [SYN01](../diagnostics/syn.md).
+A broken band produces not one rectangle. That is a problem of form, so no diagnostic code is reserved for it: a broken band stops in the parse. In `check --json` it surfaces as [SYN01](../diagnostics/syn.md#syn01).
 
 ## A band does not survive into the model
 
@@ -152,7 +152,7 @@ $ npx tsx src/cli.ts json band.muro
         "Y2"
       ],
       "attrs": {
-        "name": "玄関"
+        "name": "Entry"
       }
     },
     "/L1/ldk": {

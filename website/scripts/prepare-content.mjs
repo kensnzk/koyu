@@ -1,3 +1,4 @@
+import {writeMarkdownHeadingId} from '@docusaurus/utils';
 import {isInternal} from './publication.mjs';
 import {existsSync} from 'node:fs';
 import {
@@ -226,7 +227,8 @@ async function transformMarkdown(
     }
   }
 
-  return `${frontMatter}${transformed.join('\n')}`;
+  // Reserve explicit IDs before numbering repeated headings.
+  return frontMatter + writeMarkdownHeadingId(transformed.join('\n'));
 }
 
 async function writeLocale(locale, sourceRoots, outputRoot) {

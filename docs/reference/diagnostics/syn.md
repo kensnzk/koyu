@@ -5,15 +5,9 @@ mode: reference
 
 # SYN — syntax and composition
 
-The SYN entries in the diagnostic ledger are listed below.
+When a syntax or composition error prevents loading, `check --json` returns one diagnostic. It preserves a specific input error code such as [VER06](ver.md#ver06) for a newer version. Otherwise it uses `SYN01`. Structural checks have not run.
 
-| Code | Severity | What it says |
-|---|---|---|
-| SYN01 | error | A syntax or composition error |
-
-**SYN01 is not an individual code.** It is a copy, gathered into one, of the exception the parser threw. Since the file never became a model, not one semantic check ran — with even a single syntax error, the result of `check` is exactly "one SYN01".
-
-## It appears only under --json
+## SYN01 and the JSON output {#syn01}
 
 ```muro-bad
 grid X 0 3600
@@ -38,7 +32,7 @@ koyu check bad.muro --json
 ]
 ```
 
-A `check` without `--json`, and every other subcommand, print the exception as-is and exit 1.
+For this input, `check` without `--json` prints the exception and exits 1.
 
 ```sh
 koyu check bad.muro
@@ -48,7 +42,7 @@ koyu check bad.muro
 ✖ <absolute path>/bad.muro:line 4: Undefined grid line name: X9
 ```
 
-The single SYN01 exists only **so that valid JSON can still be returned**. A machine running `check --json` should not have syntax errors come back in a different shape from everything else.
+Read the diagnostic’s `code` before deciding whether to edit the file or upgrade the reader.
 
 ## Common bodies and their fixes
 
@@ -72,7 +66,7 @@ The single SYN01 exists only **so that valid JSON can still be returned**. A mac
 | Body | Cause | Fix |
 |---|---|---|
 | `A region is given as two ranges, X?..X? and Y?..Y?` | A region needs **two** ranges, one on X and one on Y, and only one is written | Write the other axis: `space /L1/a room X1..X2 Y1..Y2`. **A forgotten type is not the cause** — the type is optional |
-| `space /L1/a requires a type (a word from the vocabulary)` | Neither type nor region | Add the type |
+| `space takes the form space /path type [X?..X? Y?..Y? [+ ...]]` | The path is missing or does not start with `/` | Begin with `space /L1/a`. From version 1.1, both type and region may be omitted. |
 | `Duplicate space path: /L1/a (first seen …)` | Two spaces at the same path | The path is the identity. Change one of them |
 | `boundary takes the form boundary /pathA /pathB [attributes...]` | The second path is missing | A boundary is a relation joining two spaces |
 | `zone takes the form zone /path [attributes...]` | No path | |
@@ -81,14 +75,14 @@ The single SYN01 exists only **so that valid JSON can still be returned**. A mac
 
 ### Indentation
 
-Openings, `seg` and `line` are written **indented** under a boundary; `area` and band members under a space.
+Indent openings, `seg` and `line` under `boundary`, `area` under `space`, and member spaces under `band`.
 
 | Body | Cause | Fix |
 |---|---|---|
 | `Unknown keyword: door` | The `door` line is not indented | Put whitespace at the head of the line so it is subordinate to its `boundary` |
 | `door is written indented directly under boundary` | It is indented, but the preceding unindented line is not a `boundary` | Make the parent a `boundary` (the case above had it under a `space`) |
 | `area is written indented directly under space` | The indented `area`'s parent is not a `space` | |
-| `Only door / window / seg / line / area / space (a band member) may sit on an indented line: note` | Some other word on an indented line | Only those six may be indented |
+| `Only door / window / seg / line / area / space (a band member) may sit on an indented line: note` | Some other word on an indented line | Use a row supported by the parent declaration |
 | `Only + (add) / - (remove) / = (replace) may sit directly under over: door` | Something other than a set edit under `over` | Write it as `- door D1` |
 | `One boundary carries one line: /L1/a \| /L1/b` | A second `line` under one boundary | Split it into two boundaries |
 
@@ -106,13 +100,13 @@ Openings, `seg` and `line` are written **indented** under a boundary; `area` and
 | Body | Cause | Fix |
 |---|---|---|
 | `Unsupported koyu version: 0.9 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)` | A version that does not exist | Use one the parser accepts |
-| `The koyu version is declared only in the base layer (the entry)` | A version in an imported layer | Move it to the base layer |
-| `The koyu version is declared once (already 1.0)` | The version written twice | Delete one |
+| `The version is declared only in the base layer (the entry)` | A version in an imported layer | Move it to the base layer |
+| `The version is declared once (already 1.0)` | The version written twice | Delete one |
 | `Cannot read file: ./assets.muro` | The `import`'s relative path is wrong | A path is resolved **relative to the file it is written in** |
 
 ## How far misspellings are caught
 
-**A misspelled attribute key is caught.** `nmae:居室A` is not carried through as a free attribute; it is an [ATT03](./att.md) error. A key not in the ledger cannot be written without a dot-separated namespace (`acme.nmae`).
+**A misspelled attribute key is caught.** `nmae:居室A` is not carried through as a free attribute; it is an [ATT03](./att.md#att03) error. A key not in the ledger cannot be written without a dot-separated namespace (`acme.nmae`).
 
 **A misspelled type (the second positional) is not caught.** The type is an open vocabulary, so writing `bedroom` as `bedrom` is not an error.
 
@@ -125,7 +119,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-That file is green. A type is used for little more than an aggregation axis and the paleness of a drawing, and **core never reads that position at all**, so there is nothing to close.
+That file passes because the type vocabulary is open. The spelling still appears in area totals by type. Older versions have separate [type compatibility checks](ver.md#ver05).
 
 **Facts of composition are not kept in the type position.** Outside, void and daylight all live in a declaration — `outside:1`, `void:1`, `daylight:1` are keys in the [ledger](../muro/attributes.md), so one character off stops at [ATT03](./att.md#att03). `outsid:1` is an error; nothing quietly stops being outside. It used to be otherwise: `exterior` sat in the type position, and `exteriorr` doubled the gross floor area while passing green.
 
@@ -133,7 +127,7 @@ The [validation](../validate/index.md) face does read a few type words when it j
 
 ## The real work starts once syntax passes
 
-SYN01 disappearing means only that the file became a model. From there the remaining semantic checks run.
+After fixing the input, rerun `check` to get the structural diagnostics.
 
 ```sh
 koyu check house.muro --strict
@@ -141,9 +135,4 @@ koyu check house.muro --strict
 
 `--strict` makes warnings exit 1 as well. That is the one to put in a CI gate.
 
-## Related
-
-- [ATT — attributes](./att.md) — misspelled attribute keys (ATT03)
-- [VER — the language version](./ver.md) — the four checks that run once the version is accepted
-- [LIN — drawn lines](./lin.md) — a second `line`
-- [koyu check](../cli/check.md)
+**Related** · [VER — the language version](./ver.md) · [LIN — drawn lines](./lin.md)

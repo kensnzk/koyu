@@ -1,15 +1,17 @@
 ---
-title: migrate
+title: koyu migrate
 mode: reference
 ---
 
 # koyu migrate {#migrate}
 
-Compare a batch of 1.9 entries with their 2.0.0 readings in memory.
+Compare muro 1.9 entries with their 2.0.0 readings in memory. The target is fixed at 2.0.0. For 2.1.0, follow the [separate migration steps](../muro/version.md#migrating-a-building-from-200-to-210).
 
 ```text
 koyu migrate <entry> [more entries] [--drawings <set>] [--keep-positions] [--json | --patch]
 ```
+
+## Candidate report and exit codes
 
 The default changes the entry header in memory. Each report gives the winning
 door and window types, placement counts, changed widths, positions,
@@ -20,6 +22,8 @@ and the paths of the files that would change. A broken entry has an
 candidate passes, 1 on a failure and 2 for incorrect usage. A movement
 alone can pass in the default mode.
 
+## Comparing affected sheets
+
 For one building, `--drawings` takes a drawing entry for that same file.
 The comparison includes the changed page numbers and pages added or
 removed by pagination. It compares rendered SVG bytes. A rejected
@@ -28,7 +32,7 @@ with [sheet](sheet.md).
 
 ## Comparing placements in a muro 1.9 entry
 
-Copy the [sealed building](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) to `old.muro` and change the first line to `muro 1.9`.
+Copy the [sealed building](ci.md#sealed) to `old.muro` and change the first line to `muro 1.9`.
 This entry declares no openings. The comparison exits 0.
 
 ```sh
@@ -54,6 +58,8 @@ If the winning asset changes a dimension or station, the report fails.
 Write the old value explicitly on that placement and repeat the check.
 Inspect styles, namespaced schedule fields and every user of a shared
 layer before adopting the changes.
+
+## Reviewing a patch
 
 `--patch` emits a unified patch for one passing candidate. Work from
 a common project root with ordinary relative file names. The command

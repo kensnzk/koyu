@@ -1,88 +1,126 @@
 ---
-title: Level of detail
+title: "Building data, geometry and drawings"
 mode: explanation
 ---
 
-# Level of detail
+# Building data, geometry and drawings
 
-A building can describe the position of a room, the path of its wall and the profile of a window. The level of detail depends on the declarations and the question being asked.
+A building file records spaces, boundaries and local details. Koyu derives the general plan and cuts the building bodies for a section. An author can bind the dimensions of a local plan or section to that same building.
 
-## Building geometry and local details {#the-abstraction-level-drawings-have-carried-for-centuries}
+## Drawing definitions and application state
 
-Use [spaces](../reference/muro/space.md) and [boundaries](../reference/muro/boundary.md) for the layout and connections. A [path](../reference/muro/paths.md) can specify a curved wall. A [detail](../reference/muro/detail.md) can give an opening its section or describe a joint at a particular location. A material name alone supplies no section.
+A window [detail](../reference/muro/detail.md) supplies its width, sill and head. A general plan can show a symbol and a larger plan can show the jambs. Editing the width affects both. Selecting the jambs affects just that view.
 
-## What can be said at this resolution
+The [CLI](../reference/cli/index.md#opening-details) and [drawing API](../reference/api/index.md#opening-details-on-each-sheet) accept the selection per call. A [drawing file](../reference/cli/sheet.md) stores the view, sheet number, frame, scale and building reference. Its schedule counts placements in that building.
 
-Of the bundled eleven-storey mixed-use building you can ask this.
+A compatible processor can reproduce the sheet from those files and the referenced artwork. The editor manages permissions, review comments and viewport state.
 
-```sh
-npx tsx src/cli.ts site examples/tower/main.muro
-```
+## Building inputs and derived results
+
+The columns list examples independently.
+
+| Written (the source) | Derived |
+|---|---|
+| the region of a space (grid ranges or a grid-intersection cell) | wall centerline segments |
+| the boundary relation (its two ends, kind, attributes) | default walls in building mode |
+| openings (`door` / `window`) | areas (to wall centerlines) and indoor floor area |
+| `grid` and `level` | vertical adjacency |
+| stair direction or [named flights](../reference/muro/vertical-circulation.md#named-flights-and-landings) with paths, widths and riser counts | riser heights and tread positions |
+| the site polygon (`polygon`) | semi-outdoor and covered-above |
+| assets and zones | passability |
+| local detail paths, dimensions and bindings | resolved opening intervals and projected detail paths |
+| uncounted subdivisions (`area` / `seg`), `uid` | the plan, daylight inputs, frontage and coverage ratio, canonical JSON |
+
+In building mode, overlapping spaces on adjacent levels have no direct passage by default. Declare a `stair`, `shaft` or `void` connection explicitly. [Spatial mode](../reference/muro/mode.md) leaves undeclared contacts unresolved. Floor geometry requires `slab:`. [Semi-outdoor status](silence.md#silence-generates-derivation--semi-outdoor) follows from a region's `open` or `air:1` contact with the exterior.
+
+## Building and drawing coordinates
+
+A space uses grid references. A shared [survey origin](../reference/muro/origin.md)
+locates the model. [Rotated frames](../reference/muro/grid.md#rotated-orthogonal-frames)
+locate other buildings or wings within it. [Boundary paths](../reference/muro/paths.md)
+use grid endpoints and local controls. A [site polygon](../reference/muro/origin.md#polygon) uses model coordinates in millimetres.
+Convert survey points to that frame before writing the vertices. An opening detail uses its own plan and section coordinates.
+The opening placement locates those views on the host boundary.
+
+## Derivation and drawing
+
+A drawing applies the chosen cut, local replacements, scale and graphic conventions to the derived geometry. In a directional stair, the region, ascent direction, finished rise and run settings determine the steps.
+
+Run `koyu runs examples/complex/main.muro`. These [selected runs](../examples/complex.md#riser-counts-by-storey) show the dimensions in millimetres.
+
+| Space | Travel | Device and form | Rise | Going | Steps or slope |
+|---|---|---|---:|---:|---|
+| `/B2/ramp` | B2→B1 | Return ramp | 4200 | 38800 | 1/9.2 |
+| `/B2/st1` | B2→B1 | Return stair | 4200 | 6600 | 24 risers of 175, tread 300 |
+| `/L1/es` | L1→L2 | Straight escalator | 6600 | 9800 | 1/1.5 |
+| `/L1/st1` | L1→L2 | Return stair | 6600 | 10800 | 37 risers of 178, tread 300 |
+
+The same enclosure takes 37 or 24 risers at different storey heights. [Named flights](../reference/muro/vertical-circulation.md#named-flights-and-landings) specify the count explicitly.
+
+## Canonical JSON and derived boundaries {#canonical-boundaries}
+
+[Canonical JSON](../reference/json/index.md) contains the composed declarations. For a single default wall, `check` can count `1 boundary` while `koyu json` returns `"boundaries": []`. Use the [form API](../reference/form/index.md) for the derived result.
+
+## Deterministic geometry {#determinism}
+
+With the same derivation options, two models with byte-identical
+[canonical JSON](../reference/json/index.md) must yield the same geometry.
+Tests compare the canonical data before comparing the forms.
 
 ```text
-Frame: EPSG 6677 / easting -6250.48 m / northing -35720.115 m / elevation 3.85 m of z=0 (vertical CRS 6695)
-Bearing: +Y bears 352.4° true — 7.6° west of true north
-Site /site (敷地)
-  Site shape: polygon with 5 vertices (a polygon declaration — given geometry)
-  Site area: declared 1097.80 m2 / derived 1097.80 m2
-  Road: /out/road-s (南側道路) width 12000mm / frontage 40600mm
-  Road: /out/road-e (東側道路) width 6000mm / frontage 20200mm
-  Building footprint (horizontal projection, rough): 569.60 m2 → building coverage ratio 51.9%
-  Total floor area: 4785.92 m2 → floor area ratio 436%
+toCanonical(a) === toCanonical(b)  ⟹  derive(a) ≡ derive(b)
 ```
 
-The site report gives frontage, coverage and floor area ratios. The following command groups floor areas by a key the spaces carry.
+### Placement, order and missing dimensions {#placement}
+
+- A [wall](silence.md#shared-walls) follows the common edge of its spaces.
+- An explicit [column](../reference/muro/column.md) centre replaces an array
+  candidate at its base crossing. The first of several coincident explicit
+  centres wins.
+- A directional stair derives its riser count from the finished rise and
+  riser limit. A [named flight](../reference/muro/vertical-circulation.md#named-flights-and-landings)
+  supplies the count. Flight length and count determine the going.
+
+**Order.** Successive cuts can change the area of a region. The processor applies
+them in canonical boundary order, so reordering boundary declarations
+preserves the area. It sorts segment endpoints before cutting so that
+reversing a segment also preserves the positions of its openings.
+
+**Dimensions.** Written values take precedence over [derivation defaults](../reference/form/constants.md).
+When a required dimension has neither, koyu omits the affected geometry.
+For example, [SUF01](../reference/diagnostics/suf.md#suf01) identifies
+a missing effective ceiling height in building mode.
+
+### Geometry and drawing style {#form-carries-no-appearance}
+
+`Form` records coordinates, dimensions, orientations, subject identities
+and plan classifications. Renderers choose line weights, symbols and type.
+Tests check that the wall bands in a plan match the cut wall intervals in
+`Form` and that drawing code uses the shared geometry.
+
+## Level of detail {#detail}
+
+A [path](../reference/muro/paths.md) can specify a curved wall. A [detail](../reference/muro/detail.md) can describe the section of an opening or a joint. A material name alone supplies no section. Reference a shared detail at each placement. A change to a bound opening width updates the wall opening. Edits to local linework affect the selected views.
+
+A car park may be one space or a set of bays. Subdivide it to identify or measure individual bays.
+
+### Quantities and sections {#quantities}
+
+The [tower site report](../reference/cli/site.md) gives frontage,
+coverage and floor area ratios. Use `stats` to group areas by a space
+attribute. This excerpt shows the last output line.
 
 ```text
 $ npx tsx src/cli.ts stats examples/tower/main.muro --by lease.category
 By lease.category: rentable 558.08 m2 (11.7%) / common 1611.52 m2 (33.7%) / exclusive 2616.32 m2 (54.7%)
 ```
 
-(The last line. Which key to count by is the caller's choice — nothing in the notation privileges this one.)
-
 A [roof or canopy](../reference/muro/roof.md) can carry its outline, slope or surveyed faces. The same section can show the underside of a [beam](../reference/muro/members.md), a column's changing width and the depth of its footing.
 
-The [survey origin](../reference/muro/origin.md) and [true bearing](../reference/muro/azimuth.md) in the report describe the model's placement. The processor returns these values without transforming the building into another coordinate system.
+The [survey origin](../reference/muro/origin.md) and [true bearing](../reference/muro/origin.md#azimuth) in `koyu site examples/tower/main.muro` describe the model's placement. The processor returns these values without transforming the building into another coordinate system.
 
-## Limits of the model {#what-cannot-be-said-at-this-resolution}
+### Limits of the model {#what-cannot-be-said-at-this-resolution}
 
 A beam section gives the shape of a member. An assessment of its load capacity needs a structural analysis with loads, restraints and material properties. Likewise, a plant room can be a space without specifying air flows or sizing its equipment.
 
-## Detail and source size {#adding-breaks-the-goal}
-
-A local detail adds lines to the source. Repeating its geometry for every opening would make a shared change hard to review. Define it once and refer to it at each placement. The views and solids follow from those placements. See [source and derived information](source-and-derived.md).
-
-## Resolution is not "coarse" but "where it gets decided"
-
-Granularity can be made finer, and it is cheap. In the same complex, the podium layer produces 92 spaces from 140 lines and the hotel layer 84 spaces from 117 — **under two lines per space.** Re-cutting tenancies finer adds at that rate.
-
-**Choosing the resolution is a design decision, not a limit of the notation.** Hold the car park as one space or as bays. Hold the office typical floor as three tenancies or divide it down to layout. **Both are writable.**
-
-And the size of the written source is proportional **not to the size of the building but to the number of design decisions.**
-
-## check guards consistency, not the realism of dimensions
-
-This is easy to get wrong.
-
-**A 2 m-wide lift and a 30 m-deep tenancy both come out green.** They are not contradictions in the composition ([What check guarantees](green-is-not-a-building.md)).
-
-So a description at this resolution is only as plausible as the dimensions written into it, and **those come from somewhere koyu cannot see.** A lift that fits a real machine, a tenancy depth that works, a corridor wide enough for the traffic it carries: each of those follows from the regulations and the building conventions of the place it is being built, which differ by country and change over time. The notation is the same everywhere; the numbers are not, and this repository holds no view on them ([AGENTS.md](https://github.com/kensnzk/koyu/blob/main/AGENTS.md) law 14).
-
-**What koyu guards is consistency, not realism.** That is a division of labour rather than a shortcoming: it lets the same notation carry a building designed under any set of conventions, and it is why the thresholds `validate` does apply are declared as one profile that can be replaced rather than as part of the language.
-
-## Upstream and downstream
-
-This resolution is not isolated. **There is room to extend both up and downstream.**
-
-**Downstream** — on top of a settled composition, a person adds lines and raises the level of detail. Less derivation of position, more pins.
-
-**Upstream** — give only the site and the brief, and have the composition itself generated. Only the site and the brief are pinned. In that direction the written source becomes **a record of a solution.** What is probabilistic is the agent's choice, and **the written source is a deterministic fixed point** — the build yields the same building every time.
-
-**Both ride on the same notation.** Taking the present resolution (a resolved composition) as the midpoint, both are the same movement, extending the vocabulary of what is stipulated towards detail on one side and towards the brief on the other.
-
-## Next
-
-- [IFC4 coverage](ifc4-coverage.md) — what can be written, and what will not be
-- [What koyu does not hold](../reference/not-held.md)
-- [What check guarantees](green-is-not-a-building.md)
-- [Comparison with IFC and USD](vs-ifc.md)
+[`check`](green-is-not-a-building.md) tests consistency. Assess suitability against the project requirements and applicable [rules](../reference/validate/index.md).

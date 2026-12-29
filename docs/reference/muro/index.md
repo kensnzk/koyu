@@ -36,8 +36,8 @@ A line that starts flush is a declaration in its own right.
 | [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to an element, on the grid or at a contact between elements |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
 | [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
-| [`name 街角の複合ビル`](name.md) | the name of the building. The rest of the line is the value. Once |
-| [`unit mm`](name.md) | the unit of length. v0 is mm only |
+| [`name Corner Building`](lines.md#building) | The rest of the line supplies the building name. Repetitions must agree. |
+| [`unit mm`](lines.md#building) | the unit of length. Only millimetres are accepted |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
 | [`frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000`](grid.md) | a rotated pair of grid families |
 | [`axis D0 X2,Y1 X1,Y2`](grid.md) | an axis through two grid intersections |
@@ -49,15 +49,15 @@ A line that starts flush is a declaration in its own right.
 | [`stack ev L1..L11 type:shaft`](stack.md) | a vertical stack, declared at once. Puts a vertical boundary on each consecutive pair of levels |
 | [`zone /L3..L10/A lease.category:exclusive`](zone.md) | a counted aggregation. No geometry; gathers the spaces under a path prefix |
 | [`asset SD1 door w:800 h:2000`](asset.md) | a reusable opening definition, or a component footprint and plan SVG reference |
-| [`polygon /site -2600,-7000 …`](polygon.md) | the site shape. Site vertices use world coordinates |
+| [`polygon /site -2600,-7000 …`](origin.md#polygon) | the site shape. Site vertices use world coordinates |
 | [`origin epsg:6677 easting:… northing:…`](origin.md) | where the model's `(0,0,0)` sits in a coordinate reference system. **In metres.** Once |
-| [`azimuth Y 347.5`](azimuth.md) | the true bearing of the +Y axis, clockwise from true north. Once |
+| [`azimuth Y 347.5`](origin.md#azimuth) | the true bearing of the +Y axis, clockwise from true north. Once |
 | [`beam /frame/b1 level:L2 …`](members.md) | a horizontal member with two grid-relative endpoints and a rectangular section |
 | [`foundation /frame/f1 level:L1 …`](members.md) | a pad, strip or mat with its own extent, thickness and top elevation |
 | [`column 800 B2..L1`](column.md) | columns at floor-supported grid intersections, or a run sharing one explicit centre |
 | [`import ./assets.muro`](import.md) | layers another file on. **The order is the declaration of strength**; later layers are stronger |
 | [`over /L5/A/ldk h:2600`](over-drop.md) | an override. An error if the target does not exist |
-| [`drop /L5/A/store`](over-drop.md) | a removal — of a space, a boundary, or a column declaration |
+| [`drop /L5/A/store`](over-drop.md) | remove a space and its boundaries. See [all removal targets](over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line) |
 
 ## Indented lines
 
@@ -78,12 +78,12 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 | [`outline`, `hole`, `face`, `surface`, `tolerance`](roof.md) | `roof` | projected perimeter, opening in the roof, surveyed sloping panel control row or vertical residual limit |
 | [`door w:900 from-end:150`](door.md) | `boundary` / `stack` | an opening that is passed through |
 | [`window w:1800 h:1200 edge:S`](window.md) | `boundary` / `stack` | an opening that admits light. Not passed through |
-| [`seg w:1800 from-start:150 spec:ガラス`](seg.md) | `boundary` / `stack` | an uncounted segmentation of a boundary |
+| [`seg w:1800 from-start:150 spec:Glass`](boundary.md#seg) | `boundary` / `stack` | an uncounted segmentation of a boundary |
 | [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a two-point cut |
 | [`attach foot Base at:0.5 span:900`](detail.md#wall-connections) | `boundary` | a local connection, optionally restricted to one view |
 | [`section L3 w:600 d:700`](column.md) | explicit `column` | changes the rectangular section on the named storeys |
 | [`outline X1,Y1 …`](members.md) | mat `foundation` | grid-relative perimeter |
-| [`area cell:…`, `area path:/bay`, `area X1..X2 Y1..Y2 floor:タイル`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
+| [`area cell:…`, `area path:/bay`, `area X1..X2 Y1..Y2 floor:Tile`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
 | [`space /L1/wet wet w:4800`](band.md) | `band` | a band member. Carries a width `w:` instead of a region |
 | [`+ window w:600 name:W1`](over-drop.md) | `over` | adds to a set. `name:` is required |
 | [`- door D2`](over-drop.md) | `over` | removes from a set, by name |
@@ -124,19 +124,12 @@ By contrast, **a boundary may refer to its spaces before they are written.** `bo
 
 `over` and `drop` are the exception: **the target must already exist when the line is reached.** An override is not a definition, so an opinion cannot be added to something that is not there.
 
-## Declared once
+## Entry declarations and repeated names {#declared-once}
 
-`koyu` is written **in the base layer (the entry), once** — the version alone cannot be moved by another layer. `name`, `grid X`, `grid Y`, [`origin`](origin.md) and [`azimuth`](azimuth.md) are written **once across all layers**, and may sit in the entry or in an imported layer. Writing the same value twice is still an error — it forbids a silent override decided by composition order — except that `name` accepts a re-declaration of the identical string.
+Write `muro 2.1.0` once in the entry for the current language. The [version line](version.md) uses `muro` from 1.2 and `koyu` through 1.1. Omitting it selects 1.1.
 
-`origin` and `azimuth` are the two halves of the model's frame, and **a model has one frame**. Like `polygon` they belong in the layer that holds what a survey gave.
-
-Duplicate space paths, zone paths, asset names, site shapes and level names are errors too, and both provenances are reported.
+Across the entry and its imports, each grid axis, [origin](origin.md) and [azimuth](origin.md#azimuth) can occur once. A repeated `name` must match the original value. See [declaration locations and duplicates](import.md#what-is-declared-exactly-once) for `unit mm`, levels, paths, assets and site shapes.
 
 ## Defining and overriding are different statements
 
-| | Statement | When the target exists | When it does not |
-|---|---|---|---|
-| **Definition** | `space` `boundary` `zone` `asset` `level` `polygon` | **error** (duplicate) | defines it |
-| **Override** | `over` | overrides it | **error** |
-
-The kind is legible from the way the line is written, so neither a reader nor a machine has to guess. How layers stack, and whose opinion wins, is in [composition](composition.md).
+Declare a new target once. To change a target already composed, use [`over`](over-drop.md). See [definitions and overrides](composition.md#rule-4--definition-and-override-are-distinguished) for allowed targets and duplicate errors.

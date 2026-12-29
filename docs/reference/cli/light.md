@@ -9,21 +9,17 @@ For each space with a region and `daylight:1`, `light` reports effective window 
 
 For a [spatial model](../muro/mode.md), the command reports on stderr that daylight is unevaluated and exits 2.
 
-## koyu light arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu light <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu light flags {#flags}
+## Output {#output}
 
-None.
-
-## koyu light output {#output}
-
-The [daylight example](../../howto/windows-and-daylight.md#check-it) prints one line per room in scope, then a summary.
+The [daylight example](../../howto/windows-and-daylight.md#compare) prints one line per room in scope, then a summary.
 
 ```sh
 koyu light daylight.muro
@@ -67,21 +63,18 @@ Windows facing the exterior or an uncovered semi-outdoor space count in full.
 For a [covered semi-outdoor space](../../howto/windows-and-daylight.md#daylight-borrowed-through-a-semi-outdoor-space), the factor is 0.7.
 Windows facing indoor spaces contribute nothing and trigger no missing-height warning.
 
-## koyu light exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
-| 0 | The numbers were produced — **including when nothing is in scope** |
+| 0 | Measurement completed, even with no windows or no spaces in scope |
 | 1 | The input could not be read |
 | 2 | Missing file path or daylight unevaluated in spatial mode |
 
+A room in scope with no windows has zero effective window area. The exit code gives no daylight verdict.
+
 ## Daylight assessment {#its-relation-to-validate}
 
-`light` exits 0 even if the effective area is zero. For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
+For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
 
-## See also
-
-- [koyu validate](validate.md) — `koyu.schematic.daylight.ratio` and `koyu.schematic.daylight.unknown`
-- [koyu stats](stats.md) — the floor area breakdown
-- [.muro reference](../muro/index.md) — how to write `daylight:` and `window`
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu stats](stats.md)

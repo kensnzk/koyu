@@ -5,25 +5,20 @@ mode: reference
 
 # Vertical circulation — stair / ramp / escalator / lift
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/stair-path/main.muro) for the declarations referenced by the vertical circulation examples.
+See [a complete example](../../../conformance/cases/stair-path/main.muro) for the surrounding declarations.
 
 A direction and a stair space give a complete basic run. The difference between the finished floors and the room dimensions set the step division. Use [named flights](#named-flights-and-landings) for an explicit route or [construction](#optional-stair-construction) to add components.
 
 A space attribute selects the device.
 
 ```muro-part
-space /L1/st  stair      X1..X2 Y1..Y2 name:階段 stair:N form:return turn:R
-space /L1/rmp ramp       X2..X3 Y1..Y2 name:斜路 ramp:E slope:8
-space /L1/es  escalator  X3..X4 Y1..Y2 name:エスカレーター escalator:N lane:1200
-space /L1/ev  shaft      X4..X5 Y1..Y2 name:昇降機 lift:1
+space /L1/st  stair      X1..X2 Y1..Y2 name:Stair stair:N form:return turn:R
+space /L1/rmp ramp       X2..X3 Y1..Y2 name:Ramp ramp:E slope:8
+space /L1/es  escalator  X3..X4 Y1..Y2 name:Escalator escalator:N lane:1200
+space /L1/ev  shaft      X4..X5 Y1..Y2 name:Lift lift:1
 ```
 
-| Key | Value |
-|---|---|
-| `stair:` | Direction of ascent, `N` / `E` / `S` / `W`, or `path` |
-| `ramp:` | Direction of ascent, `N` / `E` / `S` / `W` |
-| `escalator:` | Direction of ascent, `N` / `E` / `S` / `W` |
-| `lift:` | `1` (a lift has no direction) |
+See [device keys and defaults](#the-attributes), [parallel escalators](#parallel-units--escalators) and [variable or spiral flights](#variable-width-and-spiral-stairs).
 
 On the primary grid, `N` is +Y, `S` is −Y, `E` is +X and `W` is −X. A rectangular range on a [rotated frame](grid.md#rotated-orthogonal-frames) uses the same directions in that frame. On AB, `stair:N` rises along +B, while `stair:E` rises along +A. The flights, landing and lift car follow the frame in plan, section and 3D. For an AB return stair rising along +B, optional `flights:` ranges are A references. The type in the second position (`stair`, `ramp`, `shaft`, …) is open vocabulary used for aggregation; what generates the form is the attribute key.
 
@@ -112,7 +107,7 @@ Use a Y reference for north/south ascent or X for east/west ascent. In an AB fra
 
 ## Dividing the steps
 
-The riser count is the rise divided by the riser limit, rounded up, with a floor of two. The tread is the length of **one flight** divided by the number of gaps between that flight's steps. A turning run has two flights and therefore two treads, and the more cramped one represents it (see [aggregate values](#aggregate-values) below).
+For a directional stair, use the [derived run geometry](../form/vertical-runs.md) and [attribute defaults](#the-attributes). A return stair reports the smaller of the two flights' tread depths.
 
 ```text
 risers = max(2, ceil(rise ÷ riser))
@@ -123,20 +118,16 @@ tread  = the length of one flight ÷ max(1, that flight's risers − 1)
                   upper flight = distance from the landing edge to the arrival line; risers − k
 ```
 
-`riser:` is the **upper limit** on a riser in mm, defaulting to **180**. Writing it changes the riser count.
+The default riser limit is 180 mm. A turning flight uses the target tread (300 mm) to find the remaining landing depth. If `landing:` is specified, the available length determines the tread instead. The landing is at least 1100 mm in either case.
 
-The intermediate landing of a turning run **falls out as the remainder**. Flight length, tread and landing are bound by one equation, and at most two of them can be written. What a designer wants to hold is the comfort of the tread, so by default the remainder is pushed into the landing: the target tread `tread:` (default **300mm**) is taken first and what is left becomes the landing. Write `landing:` instead and the tread becomes the remainder. Derived or written, a landing shallower than the **1100mm minimum** is raised to 1100mm.
-
-The steps split at `k = min(risers−1, max(1, round(risers ÷ 2)))`, and the landing sits at FL + k × riser. Because `round` takes a half upwards, **an odd riser count gives the lower flight one more step**. A turning ramp puts its landing at exactly half the height.
-
-`runs` prints what was derived.
+The step split is `k = min(risers−1, max(1, round(risers ÷ 2)))`. The landing sits at FL + k × riser. With an odd count the lower flight gets one extra step. A returning ramp places its landing halfway up.
 
 ```text
 $ koyu runs core.muro
-L1→L2	lift	昇降機	/L1/ev
-L1→L2	stair	階段	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L1/st
-L2→R	lift	昇降機	/L2/ev
-L2→R	stair	階段	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L2/st
+L1→L2	lift	Lift	/L1/ev
+L1→L2	stair	Stair	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L1/st
+L2→R	lift	Lift	/L2/ev
+L2→R	stair	Stair	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L2/st
 ```
 
 ## Parallel units — escalators
@@ -310,37 +301,30 @@ to add separate drawings or insert local parts in a section.
 **A vertical circulation declaration makes a form; it does not join storeys.** Which level connects to which is held by a vertical boundary — `stack`, or `boundary … type:stair`.
 
 ```muro-part
-space /L1..L2/st stair X1..X2 Y2..Y3 name:階段 stair:N form:return
+space /L1..L2/st stair X1..X2 Y2..Y3 name:Stair stair:N form:return
 stack st L1..L2 type:stair
 ```
 
 **Vertical passability is carried by the single word `stair`.** A stair, a ramp and an escalator have the same topology, so the set of boundary types does not grow; the difference between the devices lives only on the space. A lift shaft is `type:shaft` — continuous, but not passable.
 
-Write the form and leave out the vertical boundary and `check` stays green. It is `koyu validate` that says so.
+A directional stair can pass `check` without a vertical connection. The [schematic connection rule](../validate/runs.md#run-disconnected) reports this missing link for stairs, ramps and escalators.
 
 ```text
 ⚠ [koyu.schematic.run.disconnected] nostack.muro:line 13: /L1/st has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
 ```
 
-## Climbability is not what check guarantees
+## Assessment of vertical runs {#climbability-is-not-what-check-guarantees}
 
-What `check` says goes as far as "the declaration determines a form uniquely". **Whether that form is comfortable to climb is said by a different surface.**
+The [schematic rules](../validate/runs.md) assess stair proportions, a ramp against its declared limit, an escalator against the profile range and a run with no connecting vertical boundary. See [thresholds](../validate/index.md#thresholds) for the numeric limits.
 
-| Verdict | When it appears |
-|---|---|
-| `koyu.schematic.stair.proportion` | The derived tread is under 240mm, or 2 × riser + tread falls outside 550–700mm |
-| `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` (ramp) | The derived slope is steeper than the 1/N written as `slope:` |
-| `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` (escalator) | The derived slope is outside the usual range (about 1/1.7, i.e. 30 degrees) |
-| `koyu.schematic.run.disconnected` | The form exists but no vertical boundary joins the levels |
+This excerpt shows the L1 findings for straight runs with 3500 mm rise, 3135 mm going and a ramp limit of `slope:12`.
 
 ```text
-$ koyu validate a.muro
+$ koyu validate a.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ⚠ [koyu.schematic.stair.proportion] a.muro:line 12: Cramped step: /L1/st — derived tread 165mm, 2×riser+tread 515mm (wants tread ≥ 240mm and pace 550–700mm; deepen the shaft along travel, fold it with form:return, or raise riser:)
 ⚠ [koyu.schematic.ramp.declared-slope] a.muro:line 14: Derived slope 1/0.9 is steeper than the declared 1/12: /L1/rp (lengthen the run or lower the storey height)
 ⚠ [koyu.schematic.escalator.usual-slope] a.muro:line 15: Derived slope 1/0.9 is outside the usual escalator range 1/2.3–1/1.4 (about 1/1.7 = 30 degrees): /L1/es
 ```
-
-The thresholds are a coarse copy of Japanese practice and are not frozen. **These are judgements, not guarantees.**
 
 ## What reaches the drawings
 
@@ -354,7 +338,7 @@ In three dimensions a stair flight of k risers carries **k−1 treads** (the top
 
 ```muro
 muro 2.1.0
-name 階段室のある小さなコア
+name Small core with stairs
 unit mm
 
 grid X 0 2800 5600 12000
@@ -364,12 +348,12 @@ level L1 0 h:3600 slab:600
 level L2 4200 h:3600 slab:600
 level R  8400 slab:500
 
-space /L1..L2/hall   hall   X1..X4 Y1..Y2 name:ホール lease.category:common
-space /L1..L2/st     stair  X1..X2 Y2..Y3 name:階段 lease.category:common stair:N form:return turn:R
-space /L1..L2/ev     shaft  X2..X3 Y2..Y3 name:昇降機 lease.category:common lift:1
-space /L1..L2/office office X3..X4 Y2..Y3 name:事務室 lease.category:exclusive
+space /L1..L2/hall   hall   X1..X4 Y1..Y2 name:Hall lease.category:common
+space /L1..L2/st     stair  X1..X2 Y2..Y3 name:Stair lease.category:common stair:N form:return turn:R
+space /L1..L2/ev     shaft  X2..X3 Y2..Y3 name:Lift lease.category:common lift:1
+space /L1..L2/office office X3..X4 Y2..Y3 name:Office lease.category:exclusive
 
-space /out name:外部 outside:1
+space /out name:Outside outside:1
 
 boundary /L1..L2/st /L1..L2/hall t:180 spec:RC
   door w:900 name:D1
@@ -399,16 +383,11 @@ $ koyu check core.muro
 ✔ Consistent — 9 spaces / 28 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 
-$ koyu validate core.muro
+$ koyu validate core.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
+  koyu.profile.schematic-screen@1 — 6 evaluated / 11 not applicable / 0 indeterminate / 0 error
 ```
 
 The stair's region is 2800 × 6600mm and the rise is 4200mm. Taking the 1100mm boarding band off leaves 5500mm; a target tread of 300mm leaves a 2200mm landing as the remainder, so each flight is 3300mm, the 24 risers come out at 175mm, and the tread is 300mm. **None of those numbers is written anywhere.**
 
-## See also
-
-- [stack](stack.md) — declaring relations across storeys at once, and span expansion
-- [space](space.md) — declaring spaces, regions and paths
-- [boundary](boundary.md) — boundary types, horizontal and vertical
-- [koyu check](../cli/check.md) — the gate that asks whether a form is determined
-- [koyu validate](../cli/validate.md) — the judgement on climbability
+**Related** · [stack](stack.md) · [space](space.md) · [boundary](boundary.md) · [koyu check](../cli/check.md) · [koyu validate](../cli/validate.md)

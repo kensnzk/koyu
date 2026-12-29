@@ -5,21 +5,11 @@ mode: howto
 
 # The standard loop for letting an agent write
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
-The order of work when an agent edits `.muro` files.
-
-```text
-model_summary  →  layers  →  write_layer  →  check ──errors──→ fix, write_layer again
-                                               │
-                                               └──green──→ doors / light / site confirm the consequences
-```
-
-**The shape is the same as working in git**: grasp it, read it, write it, pass the gatekeeper, confirm the consequences. Agents go wrong in one of two ways — writing without reading, or moving on without passing the gatekeeper.
-
-Registering the server is not covered here; it is on [Register the MCP server with a client](install-mcp.md). Each tool's arguments and return shape are on [Read](../reference/mcp/tools-read.md) / [Write](../reference/mcp/tools-write.md) / [Verify](../reference/mcp/tools-verify.md) / [Ask](../reference/mcp/tools-ask.md).
-
-Every output below was actually run. Absolute paths are abbreviated to `<dir>/`.
+[Connect the server](install-mcp.md), inspect the layers and edit one file.
+After the write, check the result and the affected routes. `<dir>/`
+abbreviates the entry directory. See [tool arguments](../reference/mcp/index.md#tools).
 
 ## The subject
 
@@ -50,10 +40,11 @@ boundary /L1/b /out t:150 spec:EW edge:S
 ## 0. Commit
 
 ```sh
-git add . && git commit -m "before the agent edits"
+git add -- main.muro L1.muro
+git commit -m "Save both layers before editing" -- main.muro L1.muro
 ```
 
-`write_layer` replaces a layer whole and has no undo. **Skip this and there is no way back.**
+`write_layer` replaces the entire layer and has no undo. Commit both files so you can restore them.
 
 ## 1. model_summary — grasp the building
 
@@ -176,7 +167,7 @@ The `diagnostics` array on the building `check` return is the structured, coded 
 
 ## 5. Confirm the consequences
 
-**This is the step people skip.** `check` looks at neither circulation nor daylight nor the site. That an edit had the intended consequence has to be established by a separate question.
+`check` reports structural diagnostics. Query the affected routes, daylight measurements or site metrics separately to verify the intended result.
 
 Call `doors` with `from` set to `/L1/a` and `to` set to `/out`. Before the edit, room A could not reach the outside.
 
@@ -246,14 +237,8 @@ Put these in the instructions and the accidents mostly stop.
 1. **Read with `layers` before writing.** Writing from the summary loses spelling and comments.
 2. **`write_layer` is a whole-file replacement.** The `content` it sends must be the complete text of the edited file.
 3. If `ok` is false, inspect `written` and the errors before correcting the candidate. A staged edit can already be on disk.
-4. **Never claim it works because it is green.** A building with no doors is sealed and `check` is happy.
-5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) only when a space must be pointed at across renames, and run `check` afterwards.
+4. **Never claim it works because it is green.** A building with only closed exterior walls can pass `check`.
+5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) when a space or zone needs a stable reference across renames, and run `check` afterwards.
 6. **Form is generated.** A plan cannot be "written". [`plan_svg`](../reference/mcp/tools-ask.md#plan_svg) derives and returns it.
 
-## Related
-
-- [Register the MCP server with a client](install-mcp.md) — getting connected
-- [Drive the MCP server by hand over stdio](debug-mcp.md) — take the agent out and inspect behaviour
-- [Lay measurements over the plan](write-as-built.md) — overriding without rewriting the original
-- [koyu-mcp](../reference/mcp/index.md) — statelessness and the tool ledger
-- [The scope of the promise](../reference/scope.md) — what a green `check` means
+**Related** · [Drive the MCP server by hand over stdio](debug-mcp.md) · [Lay measurements over the plan](write-as-built.md) · [koyu-mcp](../reference/mcp/index.md) · [The scope of the promise](../reference/scope.md)

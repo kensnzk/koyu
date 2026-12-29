@@ -5,30 +5,17 @@ mode: reference
 
 # VRT — vertical-boundary diagnostics
 
-The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../../examples/basement/main.muro) for the levels and spaces.
 
-Adjacency between storeys is **not declared**. It is derived from overlap in plan, and the default is a floor. Only the exceptions are written, and there are three.
+A vertical boundary connects overlapping spaces on adjacent levels. It has no horizontal segment. The relation alone does not cut a [floor opening](../muro/stack.md#the-type-says-topology-and-nothing-else).
 
 | `type:` | Meaning | Passage |
 |---|---|---|
-| `stair` | A stair — the storeys are joined by steps | Passable without a door |
+| `stair` | A connection for a stair, ramp or escalator | Passable without a door |
 | `shaft` | A lift or services shaft — the space is continuous | Impassable to people |
-| `void` | A void — there is no floor here | Impassable to people |
+| `void` | A void — mark the upper space with `void:1` | Impassable to people |
 
-A boundary carrying one of these is a **vertical boundary**. It has no segment in plan, so it **receives none of the horizontal checks** — segments, openings, `seg`s. Instead these six ask whether it stands up as a relation between storeys.
-
-| Code | severity | One line |
-|---|---|---|
-| [VRT01](#vrt01) | error | A vertical boundary needs a region and a level on both sides |
-| [VRT02](#vrt02) | error | A vertical boundary spans one step between adjacent levels |
-| [VRT03](#vrt03) | error | The spaces of a vertical boundary do not overlap in plan |
-| [VRT04](#vrt04) | warning | The space above a void boundary is not `type:void` |
-| [VRT05](#vrt05) | warning | An opening on a vertical boundary is not interpreted |
-| [VRT06](#vrt06) | warning | A `seg` on a vertical boundary is not interpreted |
-
-A boundary across storeys that forgot its `type:` is not a vertical boundary at all, and [BND03](bnd.md#bnd03) says so. How to get a code is on [Reading a diagnostic](reading.md).
-
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code.
+A cross-storey boundary without a vertical `type:` gives [BND03](bnd.md#bnd03). Each VRT example gives one diagnostic and exits 1 under `koyu check --strict`.
 
 ## VRT01 — a vertical boundary needs a region and a level on both sides {#vrt01}
 
@@ -118,7 +105,7 @@ boundary /L2/b /out
 
 **Fix** — align the rectangles on both storeys. If the design shifts the stair per storey, insert a landing space in the range where they overlap.
 
-## VRT04 — the space above a void boundary is not type:void {#vrt04}
+## VRT04 — the space above a void boundary lacks void:1 {#vrt04}
 
 `warning`
 
@@ -135,17 +122,17 @@ boundary /L1/a /out
 boundary /L2/a /out
 ```
 
-`The space above a void boundary is expected to be type:void: /L2/a`
+`The space above a void boundary is expected to declare void:1: /L2/a`
 
-**Cause** — a `type:void` boundary says "there is no floor here". If the space sitting above it stays an ordinary room, it is counted as floor area despite having no floor.
+**Cause** — the upper space lacks `void:1`. In this example it still has a floor and contributes to floor area even though the boundary declares `type:void`.
 
-**Fix** — make the type of the space above `void`.
+**Fix** — set `void:1` on the upper space. The space type does not control floor area.
 
 ```muro-part
-space /L2/a X1..X2 Y1..Y2 name:リビング上部 void:1
+space /L2/a room X1..X2 Y1..Y2 void:1
 ```
 
-A `void` space is not counted in floor area and shows in `koyu stats` as `void (not counted as floor area)`.
+A space with `void:1` is not counted in floor area and shows in `koyu stats` as `void (not counted as floor area)`.
 
 **Note — above and below are decided by z.** Whichever side you write first on the `boundary`, the one that is higher is the one checked.
 

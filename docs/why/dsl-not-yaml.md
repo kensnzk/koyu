@@ -5,46 +5,36 @@ mode: explanation
 
 # Notation format comparison
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
-
-"Couldn't this have been JSON or YAML?" is the first question. New syntax has a price — a parser, editor support, syntax highlighting, and the effort a reader spends learning it.
-
-**It is a DSL anyway because one design criterion was fixed.**
-
-> **Can an LLM read it in one context and correctly edit part of it?**
-
-From that criterion follow being text-native, referring by human-readable hierarchical paths, being a set of small files rather than one enormous one, and declaring units and coordinate system once at the top. **And so does the authored format being a DSL.**
-
-koyu does have a machine format — canonical JSON. **Two spellings sharing one semantics** is the design; JSON is not being refused ([Canonical JSON](../reference/json/index.md)).
+Muro keeps paths, dimensions and edits close to the declaration they affect so people and agents can review a change in context. Compare [a complete example](../../examples/two-rooms.muro) with the YAML representation below.
 
 ## The same two rooms, written both ways
 
-This example uses the same rooms as `examples/two-rooms.muro` with a muro 1.5 header.
+This example uses the same rooms as `examples/two-rooms.muro` with English names and a muro 1.5 header.
 
 ```muro
 muro 1.5
-name 二室
+name Two-rooms
 unit mm
 grid X 0 3600 7200
 grid Y 0 4500
 level L1 0 h:2400 slab:150
-space /L1/a room X1..X2 Y1..Y2 name:居室A daylight:1
-space /L1/b room X2..X3 Y1..Y2 name:居室B daylight:1
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Room-A daylight:1
+space /L1/b room X2..X3 Y1..Y2 name:Room-B daylight:1
+space /out name:Outside outside:1
 boundary /L1/a /L1/b t:120 spec:PW1
   door w:780 h:2000
 boundary /L1/a /out t:150 spec:EW1 fire:60
-  window w:2600 h:1100 edge:S name:腰窓
+  window w:2600 h:1100 edge:S name:Sill-window
 boundary /L1/b /out t:150 spec:EW1 fire:60
-  door w:900 h:2100 edge:S name:玄関
-  window w:2600 h:1100 edge:E name:腰窓
+  door w:900 h:2100 edge:S name:Entrance
+  window w:2600 h:1100 edge:E name:Sill-window
 ```
 
-The same content written straightforwardly in YAML:
+This YAML represents the same declarations. Koyu reads the muro version.
 
 ```text
-koyu: "1.0"
-name: 二室
+muro: "1.5"
+name: Two-rooms
 unit: mm
 grid:
   X: [0, 3600, 7200]
@@ -58,16 +48,16 @@ spaces:
   - path: /L1/a
     type: room
     region: {x: [X1, X2], y: [Y1, Y2]}
-    name: 居室A
+    name: Room-A
     daylight: 1
   - path: /L1/b
     type: room
     region: {x: [X2, X3], y: [Y1, Y2]}
-    name: 居室B
+    name: Room-B
     daylight: 1
   - path: /out
-    type: exterior
-    name: 外部
+    outside: 1
+    name: Outside
 boundaries:
   - a: /L1/a
     b: /L1/b
@@ -77,54 +67,70 @@ boundaries:
       - kind: door
         w: 780
         h: 2000
-  # …two more boundaries and three more openings follow
+  - a: /L1/a
+    b: /out
+    t: 150
+    spec: EW1
+    fire: 60
+    openings:
+      - kind: window
+        w: 2600
+        h: 1100
+        edge: S
+        name: Sill-window
+  - a: /L1/b
+    b: /out
+    t: 150
+    spec: EW1
+    fire: 60
+    openings:
+      - kind: door
+        w: 900
+        h: 2100
+        edge: S
+        name: Entrance
+      - kind: window
+        w: 2600
+        h: 1100
+        edge: E
+        name: Sill-window
 ```
 
-Measured with o200k_base:
+Counts use UTF-8, LF line endings including the final newline, and o200k_base. Save the first example as `tr-a.muro` and run `koyu json tr-a.muro` to obtain the JSON.
 
 | Format | Bytes | Lines | Tokens | vs DSL |
 |---|---:|---:|---:|---:|
-| DSL (body) | 496 | 16 | **220** | 1.0x |
-| YAML (same content) | 947 | 61 | 414 | **1.9x** |
-| Canonical JSON (machine format) | 2,164 | 140 | 729 | 3.3x |
+| DSL | 511 | 16 | **217** | 1.0x |
+| YAML (same content) | 957 | 61 | 407 | **1.9x** |
+| Canonical JSON (machine format) | 2,174 | 140 | 725 | 3.3x |
 
-**3.8× the lines and 1.9× the tokens.** And what has been added is not architectural information — it is `path:`, `type:`, `region:`, `openings:`, `kind:`, keys that exist only to spell out the structure.
+The YAML here uses 3.8 times as many lines and 1.9 times as many tokens. Keys such as `path:`, `type:`, `region:`, `openings:` and `kind:` spell out the structure.
 
-## One line is one decision
+## Declarations and line numbers {#declarations}
 
-What is decisive on the DSL side is not token count but **how the structure reads**.
+The space declaration gives the path, type and X and Y ranges, followed by attributes.
 
 ```muro-part
-space /L1/a room X1..X2 Y1..Y2 name:居室A daylight:1
+space /L1/a room X1..X2 Y1..Y2 name:Room-A daylight:1
 ```
 
-**One line is one space, and one design decision.** The positional order (path, type, X range, Y range) is the order architecture says them in, and attributes follow.
-
-Indentation carries containment.
+Indentation assigns openings to the boundary.
 
 ```muro-part
 boundary /L1/b /out t:150 spec:EW1 fire:60
-  door w:900 h:2100 edge:S name:玄関
-  window w:2600 h:1100 edge:E name:腰窓
+  door w:900 h:2100 edge:S name:Entrance
+  window w:2600 h:1100 edge:E name:Sill-window
 ```
 
-**That the openings belong to the boundary is said by the indentation, not by an `openings:` key.** The structure — a relation, and intervals placed on it — is the shape on the page.
-
-## Diagnostics can point at a line
-
-This is what pays off most in practice.
+A [duplicate boundary](silence.md#rule-3--the-same-pair-of-spaces-may-not-carry-two-boundaries) diagnostic names both lines. In the YAML example one space spans several lines.
 
 ```text
-✖ b3.muro:line 7: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 6)
+✖ b3.muro:line 8: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 7)
 ```
 
-**An error points at a file and a line.** The author looks at that line and fixes it. So does an agent: it receives a line number and rewrites that line.
+## Grid edits and differences {#grid-edits}
 
-YAML has line numbers too, but **the granularity of what can be pointed at differs.** If one space is spread over six lines, "this space is wrong" points somewhere among six lines. **With one line per decision, the granularity of the diagnostic matches the granularity of the decision.**
-
-## The diff speaks the language of composition
-
-Save the first example as `tr-a.muro`. Copy it to `tr-b.muro` and move X2 from 3600 mm to 4200 mm.
+Copy `tr-a.muro` to `tr-b.muro` and move X2 from 3600 mm to 4200 mm.
 
 ```sh
 npx tsx src/cli.ts diff tr-a.muro tr-b.muro
@@ -136,69 +142,35 @@ npx tsx src/cli.ts diff tr-a.muro tr-b.muro
 ± /L1/b: area 16.20 m2 → 13.50 m2
 ```
 
-**"X2 moved, a grew, b shrank."** Not a list of coordinates.
-
-That is not a direct effect of being a DSL, but it pairs with the decision to **write position as a grid reference**. In a format where raw coordinates can be written, moving one grid line changes dozens of coordinates at once and the diff becomes unreadable.
-
-## Position is written in words
+Both rooms reference X2. Moving that grid line enlarges a and shrinks b without editing either space. To keep the entrance at a fixed distance from X2 in the 1.5 file, edit the second room’s exterior boundary.
 
 ```muro-part
-space /L1/a room X1..X2 Y1..Y2
-  door w:900 at:X2+450 edge:S
+boundary /L1/b /out t:150 spec:EW1 fire:60
+  door w:900 h:2100 edge:S at:X2+450 name:Entrance
+  window w:2600 h:1100 edge:E name:Sill-window
 ```
 
-`X2+450` means "450 mm from grid line X2". **Not a coordinate but the way the decision is stated.**
+`X2+450` places the centre 450 mm from X2. From muro 1.9, `at:` takes a ratio. Use [`from-start:0`](../reference/muro/door.md#at--where-along-the-segment) here for the same 900 mm door with its left edge at X2. `X1..X2` follows both grid lines. A general-purpose format can encode the range as `"region": {"x": ["X1", "X2"]}` but still needs the grid-reference semantics.
 
-`X1..X2` is the same: "from grid X1 to grid X2". Move the grid line and the region follows; the source does not change by one character.
+## Repeated declarations {#repetition}
 
-**A general-purpose format could express this** — write `"region": {"x": ["X1", "X2"]}`. But at that moment it is **a DSL embedded inside a general-purpose format.** Rather than hiding a private grammar inside strings, it reads better to put the grammar in the open.
-
-## There are words that fold repetition
-
-A large building has not many different things but **many of the same thing.** A DSL can carry words shaped to that fact.
+These independent fragments repeat levels, rooms and a band of rooms.
 
 ```muro-part
-level L4..L10 pitch:3000
+level L4..L10 11000 pitch:3000
+
 space /L2..L9/A/ldk ldk X1..X3 Y1..Y2
+
 band X X2..X4 Y4-3200..Y5
-  space /L14..L19/s01 room w:5000 name:スイート01
-  space /L14..L19/s02 room w:5000 name:スイート02
-  space /L14..L19/s03 room w:rest name:スイート03
+  space /L14..L19/s01 room w:5000 name:Suite-01
+  space /L14..L19/s02 room w:5000 name:Suite-02
+  space /L14..L19/s03 room w:rest name:Suite-03
 ```
 
-In the bundled complex, 21 levels of core come from 9 lines and 78 hotel rooms come from a 13-line band declaration ([Comparison with IFC and USD](vs-ifc.md)).
+In [complex](../examples/complex.md), nine space declarations cover the core on 21 levels. Three bands declare 13 hotel rooms per level across six levels, for 78 hotel rooms. `w:rest` assigns the remaining width of a band to one room. The author chooses the order and dimensions. Muro has no general macro language.
 
-Doing this in a general-purpose format takes anchors and aliases, or an external templating mechanism. **And the folded result is then no longer readable by a YAML parser alone.**
+## Consumers and tooling {#tooling}
 
-**The entry criterion is explicit — only deterministic expansion gets into the notation.** Only what contains no choice and no conditional. "The corridor is 1.8 m; divide the remainder equally among dwellings" is deterministic and gets in. "Put the dwellings as far south as possible" is optimisation and does not — an agent solves that and writes the solution into the source. **Formulae get in; macros do not.**
+[Canonical JSON](../reference/json/index.md) lets programs read the composed model without parsing muro. The authored files preserve the layers and declare a language version. Canonical JSON has its own format version and stable bytes for equivalent compositions.
 
-## The machine format is separate
-
-**Because the authored format and the machine format are separated**, the price of being a DSL is small.
-
-| | Authored (`.muro`) | Machine (canonical JSON) |
-|---|---|---|
-| Who reads it | humans and LLMs | programs |
-| What it holds | the written composition | the result of composition |
-| Version | the language version | the spelling version |
-| Stability | write it however you like | **same input, same bytes** |
-
-An outside tool that wants to read koyu reads the canonical JSON. **It never has to implement a private grammar.**
-
-## The price
-
-Stated honestly.
-
-- **You write the parser yourself.** koyu has zero runtime dependencies, so it is hand-written.
-- **You provide editor support yourself.** There is one syntax-highlighting grammar definition, and tests bind it to the implementation and the ledger.
-- **Readers must learn the syntax.** The amount is small — 16 kinds of unindented line and 9 kinds of indented line, with no nesting, no brackets and no terminators ([The whole syntax of .muro](../reference/muro/index.md)).
-- **General-purpose tooling (YAML linters, schema validation) does not apply.** In its place `check` carries its own diagnostics.
-
-**Whether that price is worth paying is judged against the design criterion.** A whole building fits in one context, an agent can edit it line by line, and diffs read in the language of composition — if those three hold at once, the choice pays.
-
-## Next
-
-- [Canonical JSON](../reference/json/index.md) — the machine format
-- [The whole syntax of .muro](../reference/muro/index.md)
-- [Comparison with IFC and USD](vs-ifc.md)
-- [koyu diff](../reference/cli/diff.md)
+The notation requires a parser, an [editor grammar](../reference/cli/editor.md) and its own diagnostics. Readers learn the [declarations and indentation](../reference/muro/index.md). Koyu's parser has no runtime dependencies. Tests compare the grammar with the implementation and vocabulary.

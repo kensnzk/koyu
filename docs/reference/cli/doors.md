@@ -5,24 +5,19 @@ mode: reference
 
 # koyu doors
 
-Gives the route from one space to another **through the fewest doors** on the space graph. It is the escape-and-circulation question.
+Finds a route through the fewest doors. In [spatial mode](../muro/mode.md), the command reports an unevaluated query on stderr and exits 2.
 
-A [spatial model](../muro/mode.md) leaves this question unevaluated. The command prints a
-not-evaluated message on stderr and exits 2; it does not return a negative building result.
-
-## koyu doors arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu doors <entry.muro> <pathA> <pathB>
 ```
 
-After the entry path, give the departure and arrival space paths. Both are required.
+Both the departure and arrival space paths are required.
 
-## koyu doors flags {#flags}
+No flags.
 
-None.
-
-## koyu doors output {#output}
+## Output {#output}
 
 One line: the number of doors, and the spaces passed through.
 
@@ -76,13 +71,13 @@ Boundaries you never wrote are used too. The default between touching spaces is 
 
 When you get "cannot reach", check the spelling with [`koyu graph`](graph.md) first. The exterior is not necessarily one space — in `examples/house` it is split into `/out/road`, `/out/n`, `/out/e` and `/out/w`, and there is no space called `/out`.
 
-## koyu doors exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
 | 0 | It can be reached |
 | 1 | It cannot be reached (including via a path that does not exist), or the input could not be read |
-| 2 | Two paths were not given / no file path was given |
+| 2 | Two paths were not given / no file path was given / spatial mode leaves the route unevaluated |
 
 ```sh
 npx tsx src/cli.ts doors examples/house/main.muro /home/bed1
@@ -94,11 +89,4 @@ Usage: koyu doors <file> /pathA /pathB
 
 ## One pair at a time
 
-`doors` answers about the one pair you gave it. **To ask whether any room at all fails to reach the outside, use [`koyu validate`](validate.md)** — `koyu.schematic.access.unreachable` tests reachability to the exterior for every room that has a region.
-
-## See also
-
-- [koyu graph](graph.md) — adjacency and boundary kinds, space by space
-- [koyu validate](validate.md) — reachability across the whole building at once
-- [.muro reference](../muro/index.md) — how to write `boundary` and openings
-- [The koyu command](index.md) — the shared promises about exit codes
+`doors` tests one pair. With an exterior declared, [`koyu validate`](validate.md) applies `koyu.schematic.access.unreachable` to non-exterior spaces with a region, excluding voids and spaces of type `shaft`.

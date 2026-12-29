@@ -5,21 +5,11 @@ mode: howto
 
 # Find spaces you cannot reach
 
-The fragments omit part of the input. See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
+In building mode, adjoining rooms can pass `check` with a [closed wall](../reference/muro/defaults.md) between them. Use [`validate`](../reference/cli/validate.md) to find rooms with no route outside and [`doors`](../reference/cli/doors.md) for one route. See [a complete example](../../examples/steps/06-finished.muro).
 
-Sweep out the rooms nobody can get into, then write the openings that connect them.
+## 1. Find unreachable rooms {#validate}
 
-**`check` does not ask this question.** `check` looks at whether what is written contradicts itself as data, not at whether the building works. **A building with no doors at all is completely sealed and completely green.** [`koyu validate`](../reference/cli/validate.md) and [`koyu doors`](../reference/cli/doors.md) are what catch it — run them beside `check` on every edit.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
-
-## Why buildings seal themselves
-
-Between two spaces that touch, and about which nothing has been declared, a **wall with no door** is derived. That is the default, and a default wall is not passable. Adding a room is, by itself, connecting it to nothing.
-
-## 1. Sweep the whole model — validate
-
-`validate` lists **every** room that cannot reach the exterior. You do not have to nominate a starting point.
+Save this example as `house.muro`. The [schematic access rule](../reference/validate/access.md#access-unreachable) tests paths to any `outside:1` space. It checks spaces with a region, excluding outside spaces, voids and spaces typed `shaft`.
 
 ```muro
 muro 1.5
@@ -62,18 +52,19 @@ $ npx tsx src/cli.ts check house.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Eleven boundaries written, fifteen reported: the rest are default walls — between rooms that touch, and around the perimeter runs no declaration reached. **The house is fully enclosed, which is exactly the trap.** `check` is green.
+The file declares twelve exterior boundaries and one stair connection. Two default walls bring the total to fifteen. The front door connects the hall to the outside. Neither room connects to a hall.
 
 ```text
-$ npx tsx src/cli.ts validate house.muro
+$ npx tsx src/cli.ts validate house.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ✖ [koyu.schematic.access.unreachable] house.muro:line 13: Cannot reach the exterior: /L1/ldk (no passable boundary leads out — write a door)
 ✖ [koyu.schematic.access.unreachable] house.muro:line 15: Cannot reach the exterior: /L2/bed (no passable boundary leads out — write a door)
 Validation — 2 violations / 0 cautions
+  koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-`koyu.schematic.access.unreachable` is the violation, and it is the trap. **`validate` exits 1 only when there are violations** — that single command is enough to defend escape routes in CI. The full list of rules is the [validation reference](../reference/validate/index.md).
+Both rooms trigger `koyu.schematic.access.unreachable`. [Exit code 1](../reference/cli/validate.md#exit-codes) also covers an inconsistent model or an incomplete assessment. Use `--json` to distinguish the causes.
 
-## 2. Count one route — doors
+## 2. Test a route {#doors}
 
 To count between a specific pair, use `doors`. It prints the fewest doors and the route.
 
@@ -82,9 +73,9 @@ $ npx tsx src/cli.ts doors house.muro /L2/bed /out
 Cannot reach /out from /L2/bed
 ```
 
-Exit code 1. You cannot get out of the bedroom of a green building.
+The bedroom has no route to `/out`. The command exits 1.
 
-## 3. See which edges are walls — graph
+## 3. Identify walls {#graph}
 
 [`koyu graph`](../reference/cli/graph.md) lists each space's neighbours with the kind of boundary between them.
 
@@ -95,27 +86,43 @@ $ npx tsx src/cli.ts graph house.muro
   | wall → /L1/ldk  (spec:EW)
   | wall → /L2/bed  (spec:EW)
   | wall → /L2/hall  (spec:EW)
+  | wall → /L1/ldk
+  | wall → /L1/ldk
+  | wall → /L1/hall
+  | wall → /L1/hall
+  | wall → /L2/bed
+  | wall → /L2/bed
+  | wall → /L2/hall
+  | wall → /L2/hall
 /L1/ldk (LDK)
   | wall → /out  (spec:EW)
+  | wall → /out
+  | wall → /out
   | wall → /L1/hall
 /L1/hall (Entry)
   — 1 door → /out  (spec:EW)
   ↕ stair → /L2/hall
+  | wall → /out
+  | wall → /out
   | wall → /L1/ldk
 /L2/bed (Bedroom)
   | wall → /out  (spec:EW)
+  | wall → /out
+  | wall → /out
   | wall → /L2/hall
 /L2/hall (Upper-hall)
   | wall → /out  (spec:EW)
   ↕ stair → /L1/hall
+  | wall → /out
+  | wall → /out
   | wall → /L2/bed
 ```
 
-`| wall` is a wall with no door in it, and nobody passes. **A `| wall` line with no `spec:` is a default wall — derived, never written.** Those are `/L1/ldk` ↔ `/L1/hall` and `/L2/bed` ↔ `/L2/hall`: no way out of the bedroom, no way out of the living room.
+`| wall` marks an impassable wall. Compare the graph with the declarations. The two room-to-hall pairs have no declared boundary. The north and south exterior walls are explicit even though their graph entries also omit `spec:`.
 
-## 4. Write a door on the boundary that blocks
+## 4. Add doors {#edit}
 
-To put a door into a default wall, declare that pair's boundary and indent a `door` under it. **Declaring it stops the default from being derived; what you wrote is now the boundary for that pair.**
+Append both boundaries to `house.muro`. Each declaration replaces the default wall and gives it a door.
 
 ```muro-part
 boundary /L1/ldk /L1/hall t:120 spec:LGS
@@ -128,68 +135,46 @@ boundary /L2/bed /L2/hall t:120 spec:LGS
 $ npx tsx src/cli.ts doors house.muro /L2/bed /out
 2 doors — /L2/bed → /L2/hall → /L1/hall → /out
 
-$ npx tsx src/cli.ts validate house.muro
-Validation — 0 violations / 4 cautions
+$ npx tsx src/cli.ts validate house.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
+✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
+  koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-The violations are gone. The four remaining cautions are gaps in the envelope.
+The route now crosses the bedroom door and the front door. The stair connects the halls without adding a door. The assessment completes with no findings.
 
-## Which boundaries are edges
+## Missing paths and impassable boundaries {#passage}
 
-The graph that `doors` and `koyu.schematic.access.unreachable` walk is decided by the boundary type alone.
-
-| Boundary | Passable | Doors counted |
-|---|---|---|
-| `wall` (default, no door) | no | — |
-| `wall` with a `door` | yes | 1 |
-| `open` | always | 0 |
-| `stair` (vertical) | always | 0 |
-| `shaft` (vertical) | no | — |
-| `void` (vertical) | no | — |
-
-**`air:1` is about enclosure, not about passage.** Balustrades, railings and boundary walls let air through and people not. Write a door if people should pass.
+Check both paths with `graph` first. An unknown path gives the same message as a blocked route. For [pedestrian access](../reference/validate/access.md#what-counts-as-passable), a door costs one, an `open` boundary or stair costs zero, and a wall without a door blocks passage. A railing with `air:1` still needs a door.
 
 ```text
 $ npx tsx src/cli.ts doors examples/house.muro /home/void /home/hall2
 Cannot reach /home/hall2 from /home/void
 ```
 
-A shaft is continuous and still not a route.
+A `shaft` or `void` boundary also blocks passage. A space with the corresponding name or type does not by itself block every route.
 
 ```text
 $ npx tsx src/cli.ts doors examples/tower/main.muro /L1/ev /L2/ev
 Cannot reach /L2/ev from /L1/ev
 ```
 
-## Three reasons for "cannot reach"
-
-1. **A doorless wall on the route** — including a default wall. By far the most common.
-2. **The route passes through a `shaft` or a `void`.** A lift shaft that runs the full height of the building is not a route.
-3. **The start or the end path does not exist.** A misspelling produces the same message, so check the paths with `graph` first.
-
 ## Doors that open where there is no floor
 
-There is one way to have a door and still not pass: a door that opens only onto a void. There is no floor, so nobody crosses.
+The [void-only rule](../reference/validate/access.md#access-voidonly) checks whether every passable neighbour is a void, independently of the exterior route.
 
 ```text
 ✖ [koyu.schematic.access.unreachable] voidonly.muro:line 14: Cannot reach the exterior: /L2/bed (no passable boundary leads out — write a door)
 ✖ [koyu.schematic.access.voidonly] voidonly.muro:line 14: Doors open only onto a void: /L2/bed (they open where there is no floor, so nobody can pass)
 ```
 
-The same thing happens outdoors. **Give a balcony only a `window` and nobody can step onto it.** An opening is either passage (`door`) or daylight (`window`); one opening cannot claim both. A full-height sliding assembly is written as a `door` for the sliding leaves and a `window` for the fixed panes.
+A balcony window provides no passage. For full-height sliding glazing, write the sliding leaves as a `door` and the fixed panes as a `window`.
 
-## Cars that cannot get out
+## Vehicle access {#parking}
 
-Car parks have their own test, separate from the pedestrian one. `koyu.schematic.access.parking` is a violation when a car park has **no opening at least 2400mm wide, no `type:open` boundary and no ramp**. A basement car park served only by a person-sized door is caught here.
+The [parking rule](../reference/validate/access.md#access-parking) checks vehicle access separately. A pedestrian door alone fails. Look for a passage at least 2400 mm wide, an `open` boundary or a ramp.
 
 ```text
 ✖ [koyu.schematic.access.parking] main.muro:line 32: No vehicle route to the exterior: /B2/park (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
 ✖ [koyu.schematic.access.parking] main.muro:line 32: No vehicle route to the exterior: /B1/park (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
 ✖ [koyu.schematic.access.parking] main.muro:line 33: No vehicle route to the exterior: /B2/ramp (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
 ```
-
-## Next
-
-- [Connect storeys](connect-storeys.md) — when to use `stair` and when `shaft`
-- [Subdivide a dwelling into rooms](subdivide-a-unit.md) — doors between the rooms you just made
-- [Add a storey](add-a-storey.md) — confirming the new storey is not floating

@@ -5,7 +5,7 @@ mode: reference
 
 # column — grid arrays and explicit centres
 
-The `column` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-column-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-column-example/main.muro) for the surrounding declarations.
 
 ```text
 column <size mm> <level range|level name> [d:depth] [x:grid,…] [y:grid,…] [attributes…]
@@ -56,10 +56,10 @@ grid Y 0 6000
 level L1 0 h:3000 slab:200
 level L2 3200 h:3000 slab:200
 
-space /L1/room room X1..X2 Y1..Y2 name:室
-space /L1/terrace terrace X2..X3 Y1..Y2 name:テラス
-space /L2/room room X1..X2 Y1..Y2 name:上階の室
-space /out name:外部 outside:1
+space /L1/room room X1..X2 Y1..Y2 name:Room
+space /L1/terrace terrace X2..X3 Y1..Y2 name:Terrace
+space /L2/room room X1..X2 Y1..Y2 name:Upper-room
+space /out name:Outside outside:1
 
 boundary /L1/terrace /out type:open
 
@@ -138,24 +138,6 @@ So a column appears **neither in area nor in the graph `koyu doors` walks**. Flo
 
 A column shows up only on the side of form — the section in plan, the prism in three dimensions, and the validation rule `koyu.schematic.column.blocksdoor` (violation), which speaks when a derived column overlaps a derived door.
 
-A column's z range runs from the FL of its level to FL plus the storey height. Storey height is the difference to the level above, or, where there is none, the greatest ceiling height on that storey plus the roof slab thickness. **If no ceiling height can be determined, neither can the storey height, and that level gets neither columns nor walls** — SUF01 says so as an error.
+A column normally runs from FL to FL plus the [storey pitch](../form/bodies.md#storey-pitch--how-far-walls-and-columns-rise). An unknown pitch prevents column generation. For columns fitted to a roof, use the [derived solids](../form/index.md#reading-solid-geometry).
 
-## Diagnostics
-
-| Code | Severity | What it says |
-|---|---|---|
-| COL01 | warning | not one column stands for this declaration — the intersections have no floor |
-| COL02 | warning | not one column stands for this declaration — an earlier one took the same intersections |
-| ATT03 | error | an attribute key outside the ledger |
-
-The population is **the declaration**. The question is not "how many stood on this level" but "how many stood from this declaration" — count the former and a declaration that stands nowhere passes in silence the moment some other declaration on the same storey stands even once.
-
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
-
-## Neighbouring pages
-
-- [space](space.md) — what gives a column its floor
-- [grid](grid.md) — what gives it its intersections
-- [boundary](boundary.md) — `open` and `air:1`, which derive semi-outdoor space
-- [line](line.md) — what cuts the shape of the floor
-- [koyu validate](../cli/validate.md) — says whether a column blocks a door
+[Column checks](../diagnostics/col.md) count placements per declaration. A successful array cannot hide another declaration that places nothing on the same storey. Unknown unqualified keys give [ATT03](../diagnostics/att.md#att03).

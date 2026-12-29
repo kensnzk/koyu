@@ -5,7 +5,11 @@ mode: reference
 
 # Paths and surface elevations
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/paths/main.muro) for the declarations referenced by the paths examples.
+See [a complete example](../../../conformance/cases/paths/main.muro) for the surrounding declarations.
+
+A `path` here describes geometry. See [space identity](space.md#path--identity) for addresses and [`doors`](../cli/doors.md) for circulation routes.
+
+## Straight and curved segments
 
 Muro 2.0.0 uses the same segment grammar for a building path and a local drawing. The parent supplies the coordinate system and decides whether to close the path.
 
@@ -31,7 +35,7 @@ A single point continues straight from the previous endpoint. An arc consumes a 
 
 ## Building paths
 
-Declare the path before its uses. The first and last points are grid intersections. The next grid endpoint completes a chord. In a cubic, control points and intermediate numeric endpoints use millimetres in that chord's frame. Its origin is the first grid intersection, positive x points towards the last intersection and positive y points left. A numeric knot keeps the current frame. Each grid endpoint starts the next frame. The source retains those coordinates and the named reference.
+A named path supplies geometry. Its address is separate from a [space path](space.md#path--identity). Declare the path before its uses. The first and last points are grid intersections. The next grid endpoint completes a chord. In a cubic, control points and intermediate numeric endpoints use millimetres in that chord's frame. Its origin is the first grid intersection, positive x points towards the last intersection and positive y points left. A numeric knot keeps the current frame. Each grid endpoint starts the next frame. The source retains those coordinates and the named reference.
 
 ```muro
 muro 2.1.0
@@ -208,7 +212,7 @@ back room to the hall, giving areas of 21.6 and 26.4 m² respectively.
 - A void with no room height or explicit roof retains its rim and the inferred roof over its exposed area. Koyu omits the upper air volume in that case.
 - In a room without an explicit roof, the inferred roof covers the part left exposed by the resolved spaces on all higher levels. A setback needs no split in the lower room.
 - A [void](boundary.md) can cross multiple lower rooms and a lower room can meet several voids. Declare each vertical relation. The upper and lower allocations are independent. Any side of the upper opening can follow a curved run on the primary grid or a rotated frame. An extension beyond the written rim needs coverage by the linked lower rooms. Inside the opening the lower volume reaches the upper level. The rest of a partial opening keeps the lower room ceiling. When a fully aligned opening narrows along a curved side, the volume there stops at the projecting slab underside. Both plans use the same upper outline. At stair, ramp and escalator arrivals the floor excludes the footprints of the run parts. Return stairs accept all four directions, both turns and a separate arrival station.
-- Opening widths, centre intervals and end gaps use the length along the selected run at the storey datum. A width can exceed the straight distance between the grid endpoints. Opening centre ratios clamp to keep the full width on the resolved path. End gaps retain their written distances. An uncounted [seg](seg.md) uses the same datum stations and follows the cut height.
+- Opening widths, centre intervals and end gaps use the length along the selected run at the storey datum. A width can exceed the straight distance between the grid endpoints. Opening centre ratios clamp to keep the full width on the resolved path. End gaps retain their written distances. An uncounted [seg](boundary.md#seg) uses the same datum stations and follows the cut height.
 - Beams and foundations retain their own coordinates, including references to secondary frames. [GEO03](../diagnostics/geo.md#geo03) reports incompatible geometry.
 
 Grid holes, structural outlines and surveyed site polygons keep their own straight edges. Local drawings allow mixed sequences of all three segment kinds.

@@ -1,21 +1,15 @@
 ---
-title: Default boundaries
+title: "Spaces, boundaries and defaults"
 mode: explanation
 ---
 
-# Default boundaries
+# Spaces, boundaries and defaults
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+A [space](../reference/muro/space.md) can have a name, area and neighbours before the wall construction is known. The [first two plans](../index.md) show the change when a second room shares an edge. See [a complete example](../../examples/two-rooms.muro) with a named exterior.
 
-The [boundary defaults](../reference/muro/defaults.md#boundary) apply to buildings. With [`mode spatial`](../reference/muro/mode.md), an unwritten relation remains unresolved.
+Building mode applies [default boundaries](../reference/muro/defaults.md#boundary). In [spatial mode](../reference/muro/mode.md) an unwritten contact stays unresolved and route queries are unavailable.
 
 ## Building boundaries in plan and section {#the-first-two-are-symmetrical}
-
-| Contact | Default relation | Effect of a declaration |
-|---|---|---|
-| Shared edge on one level | Wall | Specify thickness or openings, or use `type:open` for free passage |
-| Overlap on adjacent levels | Floor relation | Describe a stair, shaft or void. A floor solid requires slab thickness |
-| Unassigned exterior run | Wall to the unnamed exterior | Identify the adjoining outside space and any openings |
 
 ```muro
 grid X 0 3600 7200
@@ -33,23 +27,21 @@ boundary /L1/b /out
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-The two declarations identify the exterior. The third relation is a wall between the two rooms. It has no door.
+Two declarations identify the exterior contacts. A shared edge between rooms gives a third wall without a door. To connect the rooms, add a door or specify `type:open`.
 
-Invert the default and the reason for this choice becomes visible. If a wall between two touching rooms had to be written, a file would need roughly as many `boundary` lines as it has spaces — 1,364 of them for a 425-space building. That is not description but **dictation**, and it carries not one design decision.
-
-**A declaration is needed only to depart from the default, or to give the defaulted substance a value.**
+Each line below is a separate example. The last one requires [two storeys](../howto/add-a-storey.md).
 
 ```muro-part
 boundary /L1/a /L1/b type:open          # exception — open, not a wall
 boundary /L1/a /L1/b t:120 spec:PW1     # give the defaulted wall a thickness and a spec
-boundary /L1/hall /L2/bed type:stair    # exception — a stair, not a floor
+boundary /L1/hall /L2/hall type:stair    # passage between levels
 ```
 
-There used to be a warning for "these touch but no boundary is declared". Once the default became a wall it had no work left to do, and it was retired. **Where silence carries positive meaning, it is not an omission.**
+One declaration replaces the default for that pair. It can also specify thickness. A vertical boundary alone cuts no floor opening. The [space and level](../reference/muro/stack.md#the-type-says-topology-and-nothing-else) determine whether a floor exists. See [building defaults](../reference/muro/defaults.md#boundary).
 
-## The outside is not an exception
+## Exterior walls and missing references {#exterior-walls}
 
-For each exposed run in this building, koyu derives a wall when the source leaves the outside unspecified. [BND08](../reference/diagnostics/bnd.md#bnd08) identifies the missing reference. Declaring an outside space alone does not assign a boundary to it.
+The following rooms have an internal wall and exterior walls, but no named exterior contact.
 
 ```muro-warn
 muro 1.5
@@ -60,7 +52,7 @@ space /L1/a room X1..X2 Y1..Y2 name:居室A
 space /L1/b room X2..X3 Y1..Y2 name:居室B
 ```
 
-Six lines, and both rooms are enclosed — one wall between them and a wall around the outside of each. What is missing is not substance but a name, and `check` says exactly that:
+[BND08](../reference/diagnostics/bnd.md#bnd08) identifies the missing exterior reference.
 
 ```text
 ⚠ …/rooms.muro:line 5: A default wall was derived where /L1/a faces the outside: S 3600mm / N 3600mm / W 4000mm (11200mm over 3 runs) — write a boundary to say which outside it faces
@@ -68,7 +60,7 @@ Six lines, and both rooms are enclosed — one wall between them and a wall arou
 ✔ Consistent — 2 spaces / 3 boundaries (2 warnings)
 ```
 
-Declare `/out` and connect each room to it. The warning disappears.
+Declare `/out` and connect both rooms to it. Declaring the outside space alone leaves the references missing.
 
 ```muro
 muro 1.5
@@ -82,13 +74,11 @@ boundary /L1/a /out t:150 spec:EW
 boundary /L1/b /out t:150 spec:EW
 ```
 
-**This is the shape the whole page argues for.** Silence gives you the ordinary thing; a declaration departs from it, or gives the defaulted substance a value. The exterior used to be the one place where silence gave you nothing instead, and being the exception is what made it the thing everybody forgot.
+An exterior declaration covers only the runs it selects. With `edge:S` on a rectangular room, the other three exposed sides still get default walls.
 
-**Suppression works by run, not by pair.** Between two spaces, one declaration covers the pair. The outside is not a pair — it is whatever the rest of the perimeter faces — so a boundary written `edge:S` takes the south run and the default keeps the other three. You cannot half-declare your way back into a hole.
+## Semi-outdoor spaces {#silence-generates-derivation--semi-outdoor}
 
-## Silence generates derivation — semi-outdoor
-
-The three tiers pay off most clearly in semi-outdoor space. **Semi-outdoor cannot be declared. It is derived.**
+The balcony's label does not decide whether it is semi-outdoor. The final boundary connects a region to a space declared outside.
 
 ```muro
 grid X 0 3600 5400
@@ -103,7 +93,7 @@ boundary /L1/balcony /out type:open
 boundary /L1/room /out
 ```
 
-The last line is what makes the balcony semi-outdoor. Writing `type:terrace`, or `type:balcony`, does not — **it is the boundary that makes it so.**
+An `open` relation or a boundary with `air:1`, such as a railing, supplies this condition.
 
 ```text
 L1
@@ -114,19 +104,95 @@ Total 14.40 m2 (indoor floor area)
 Semi-outdoor 7.20 m2 (balconies, external stairs and the like — whether they count is a matter of regulatory detail, so it is reported separately)
 ```
 
-A space with a region that meets the exterior across an `open` or `air:1` boundary is semi-outdoor. A terrace enclosed by a railing is written with `air:1` — there is a thing, but it blocks neither air nor light — and that alone satisfies the condition. **You do not declare the property; you write the composition that produces it.**
+See [`isSemiOutdoor`](../reference/api/functions.md#model).
 
-## Silence is not licence to be empty
+## Missing dimensions {#silence-is-not-licence-to-be-empty}
 
-Not having to write something is different from getting a form without it. **If information needed to make a form is missing, `check` errors.**
+In building mode, SUF01 reports a missing effective ceiling height and SUF02 a region without a determinable level. See [sufficiency diagnostics](../reference/diagnostics/suf.md) and [derivation constants](../reference/form/constants.md).
 
-If no ceiling height can be determined, no wall and no column stands on that level, so this is an error (SUF01). A space that has a region but no determinable level is an error too (SUF02). **koyu does not invent a default and press on** — if a thing cannot be made, it is not made, and the fact is put into words.
+## Adjacency, routes and grouping {#adjacency}
 
-The list is in [SUF — sufficiency](../reference/diagnostics/suf.md).
+In the [two-room example](../examples/two-rooms.md), room A touches the outside but its route out passes through B. [`graph`](../reference/cli/graph.md) lists neighbours and connections. [`doors`](../reference/cli/doors.md) finds a route through the fewest doors.
 
-## Next
+A [zone](../reference/muro/zone.md) groups spaces by [path](paths.md). [Columns](../reference/muro/column.md) use grid arrays or an explicit centre. [Beams and foundations](../reference/muro/members.md) have their own declarations.
 
-- [Derived information](source-and-derived.md)
-- [What check guarantees](green-is-not-a-building.md)
-- [Default boundaries](../reference/muro/defaults.md)
-- [Derivation constants](../reference/form/constants.md) — what is derived when nothing is written
+## Shared walls and openings {#shared-walls}
+
+In `boundary /L1/a /L1/b`, the [wall line](../reference/muro/boundary.md) follows the common edge as the grid changes. The boundary holds thickness, specification and openings once for both rooms. A glass partition, curtain wall or railing can each have a specification. The type `open` allows passage.
+
+For an exterior door or window, name the outside space, for example `space /out outside:1`. Between storeys, stairs, shafts and voids are vertical relations. [Floor, ceiling and roof geometry](../reference/form/index.md) also depends on the levels and surface declarations.
+
+### Contact at a corner {#corner}
+
+```muro-bad
+grid X 0 3600 7200
+grid Y 0 4000 8000
+level L1 0 h:2400 slab:150
+space /L1/a room X1..X2 Y1..Y2
+space /L1/b room X2..X3 Y2..Y3
+space /out outside:1
+boundary /L1/a /L1/b
+boundary /L1/a /out
+boundary /L1/b /out
+```
+
+```text
+✖ b1.muro:line 7: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
+```
+
+A shared corner gives no length for a wall. The horizontal relation needs a shared edge.
+
+### Selecting a segment {#segments}
+
+A room can face an unbounded exterior on several sides. One relation then has several segments. Specify the intended side for the opening.
+
+```muro-bad
+grid X 0 3600
+grid Y 0 4000
+level L1 0 h:2400 slab:150
+space /L1/living room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/living /out
+  door w:900
+```
+
+```text
+✖ b2.muro:line 7: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/living | /out)
+```
+
+Read `edge:` from the first space with a region. In model coordinates N is +Y, S is −Y, E is +X and W is −X. [Azimuth](../reference/muro/origin.md#azimuth) supplies the real bearing.
+
+```muro
+grid X 0 3600
+grid Y 0 4000
+level L1 0 h:2400 slab:150
+space /L1/living room X1..X2 Y1..Y2
+space /out outside:1
+boundary /L1/living /out t:150
+  door w:900 edge:S
+```
+
+When both spaces have regions, reversing the paths can change the selected side. See [orientation](../reference/muro/orientation.md) and [positions](../reference/muro/positions.md).
+
+### Boundaries with the same endpoints {#rule-3--the-same-pair-of-spaces-may-not-carry-two-boundaries}
+
+```muro-bad
+grid X 0 3600 7200
+grid Y 0 4000
+level L1 0 h:2400 slab:150
+space /L1/a room X1..X2 Y1..Y2
+space /L1/b room X2..X3 Y1..Y2
+space /out outside:1
+boundary /L1/a /L1/b t:120
+boundary /L1/a /L1/b type:open
+boundary /L1/a /out
+boundary /L1/b /out
+```
+
+```text
+✖ b3.muro:line 8: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 7)
+```
+
+See [BND02](../reference/diagnostics/bnd.md#bnd02) for the duplicate test, including two-point cuts. Different `edge:` values select distinct sides. Mixing restricted and unrestricted boundaries can trigger [BND05](../reference/diagnostics/bnd.md#bnd05).
+
+Only spaces and zones take `uid`. The endpoints and any edge restriction identify the [relation](../reference/identity.md). Compare the [space and boundary counts](../examples/index.md#scale). A `boundary` may [refer forward](../reference/muro/import.md#forward-references) to a space. Declare grids and levels before use.

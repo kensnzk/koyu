@@ -7,19 +7,15 @@ mode: reference
 
 Lists vertical runs and the dimensions derived from each direction or [named route](../muro/vertical-circulation.md#named-flights-and-landings).
 
-## koyu runs arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu runs <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu runs flags {#flags}
-
-None.
-
-## koyu runs output {#output}
+## Output {#output}
 
 One run per line. A run stands **between two levels**, so a stair through three storeys is two lines, not three.
 
@@ -50,7 +46,7 @@ Columns are tab-separated and their number depends on the device.
 | 7 | `going <n>mm` — the run length |
 | 8 | The space path |
 
-**Only `lift` stops at two columns.** A lift has no steps, no slope and no going, so the path follows the display name directly.
+A `lift` has four columns. The space path follows the display name directly because a lift has no steps, slope or going.
 
 ```text
 B2→B1	lift	EV	/B2/ev
@@ -82,13 +78,13 @@ There is no vertical circulation (write stair:N / ramp:N / escalator:N / lift:1 
 
 **Writing a stair boundary (`boundary /a /b type:stair`) alone puts nothing here.** A boundary kind is the relation "these two spaces are joined by a stair", not the form of the stair itself. For the form, write `stair:<direction of climb>` on the stair space. `examples/house` has only the former, so `runs` returns the line above.
 
-## What follows from it being derived
+## Riser counts and slope checks {#risers}
 
-A named route keeps its specified counts when the storey height changes. For a directional stair the enclosure and riser limit determine the division. There is nothing to write differently — **the number of risers changing when the storey height changes is what derivation means.** In `examples/basement` above, B2→B1 and B1→L1 are both `rise 3700mm`, so both come out as 21 risers; in a building with unequal storeys the same enclosure gets different divisions floor by floor.
+Named routes retain their specified counts. Directional stairs depend on the rise, enclosure and riser limit. In `examples/basement`, B2→B1 and B1→L1 each rise 3700 mm in 21 risers. Unequal storeys may produce different counts for the same enclosure.
 
-**Whether the derived dimensions are comfortable to climb is not said here.** Whether the form is uniquely determined is [`koyu check`](check.md)'s job, and whether the steps are cramped or the slope is outside normal use is what [`koyu validate`](validate.md) says with `koyu.schematic.stair.proportion` and `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`.
+[`check`](check.md) checks consistency. [`validate`](validate.md) applies `koyu.schematic.stair.proportion`, `koyu.schematic.ramp.declared-slope` and `koyu.schematic.escalator.usual-slope`.
 
-## koyu runs exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -98,9 +94,4 @@ A named route keeps its specified counts when the storey height changes. For a d
 
 Do not read the absence of vertical circulation as a pass. Forgetting to write `stair:` gives exactly the same output.
 
-## See also
-
-- [koyu validate](validate.md) — the step and slope judgements (`koyu.schematic.stair.proportion` / `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`)
-- [koyu check](check.md) — the diagnostics for whether the run's form is determined
-- [koyu axo](axo.md) — seeing the derived runs as solids
-- [.muro reference](../muro/index.md) — how to write `stair`, `ramp`, `escalator` and `lift`
+**Related** · [koyu axo](axo.md)

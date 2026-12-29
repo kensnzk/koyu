@@ -35,7 +35,6 @@ docs/howto/write-as-built.md	0	stdout	check main.muro
 docs/howto/write-as-built.md	0	stdout	levels main.muro
 docs/howto/write-as-built.md	0	stdout	layers main.muro --attrs
 docs/howto/write-as-built.md	1	stdout	diff plan-only.muro main.muro
-docs/howto/write-docs.md	0	stdout	check examples/two-rooms.muro
 docs/reference/cli/axo.md	0	stdout	axo examples/basement/main.muro -o out/axo.svg
 docs/reference/cli/axo.md	0	stdout	axo examples/complex/main.muro -l L1..L3 -d NE -s 0.5 --ceilings -o out/axo2.svg
 docs/reference/cli/axo.md	2	stderr	axo examples/complex/main.muro -l ZZ9
@@ -154,14 +153,5 @@ docs/why/composition-is-for-time.md	0	stdout	layers main.muro --attrs
 docs/why/dsl-not-yaml.md	1	stdout	diff tr-a.muro tr-b.muro
 docs/why/green-is-not-a-building.md	1	stdout	doors sealed.muro /L2/bed /out
 docs/why/green-is-not-a-building.md	1	stdout	validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
-docs/why/index.md	0	stdout	check examples/two-rooms.muro
-docs/why/index.md	0	stdout	graph examples/two-rooms.muro
-docs/why/index.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
-docs/why/index.md	0	stdout	site examples/tower/main.muro
-docs/why/resolution.md	0	stdout	site examples/tower/main.muro
-docs/why/source-and-derived.md	0	stdout	runs examples/complex/main.muro
-docs/why/space-is-primary.md	0	stdout	graph examples/two-rooms.muro
-docs/why/space-is-primary.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
-docs/why/two-kinds-of-green.md	1	stdout	check b1.muro --json
-docs/why/two-kinds-of-green.md	0	stdout	validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03 --json
-docs/why/vs-ifc.md	0	stdout	doors examples/two-rooms.muro /L1/a /out
+docs/why/green-is-not-a-building.md	1	stdout	check b1.muro --json
+docs/why/green-is-not-a-building.md	0	stdout	validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03 --json

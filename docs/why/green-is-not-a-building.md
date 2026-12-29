@@ -1,22 +1,25 @@
 ---
-title: What check guarantees
+title: What check and validate report
 mode: explanation
 ---
 
-# What check guarantees
+# What check and validate report
 
-```text
-✔ Consistent — 3 spaces / 3 boundaries
-  Structural consistency only — architectural validity is what koyu validate says, separately
-```
+Use [`check`](../reference/cli/check.md) to find contradictions in a building.
+Use [`validate`](../reference/cli/validate.md) to assess it under a named profile
+on a given date.
 
-That line says one thing only: **what is written does not contradict itself as data.** It sits at the same layer at which a JSON parser rejects broken JSON. **It is not a judgement but part of reading.**
-
-This page draws that line with a worked example. The exact list of promises is in [Scope](../reference/scope.md).
+| | `check` | `validate` |
+|---|---|---|
+| Result | Structural diagnostics | Assessment with findings and outcomes |
+| Fields | `code`, `severity` | `rule`, `level` |
+| Severity or level | `error`, `warning` | `violation`, `caution` |
+| Example | `BND04` for spaces that do not touch | `koyu.schematic.access.unreachable` for a space without an exit route |
 
 ## A sealed two-storey house
 
-These eleven lines are green.
+Save this example as `sealed.muro`. The stair connects the two storeys.
+Both have exterior walls, but neither has an exterior door.
 
 ```muro
 muro 1.5
@@ -32,12 +35,14 @@ boundary /L2/bed /out t:150
 boundary /L1/hall /L2/bed type:stair
 ```
 
+`koyu check sealed.muro` reports a consistent building.
+
 ```text
 ✔ Consistent — 3 spaces / 3 boundaries
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-There are external walls, there is a stair, the levels line up, and the height invariant holds. **And there is no way out.**
+[`doors`](../reference/cli/doors.md) tests the route from the bedroom to the outside.
 
 ```sh
 npx tsx src/cli.ts doors sealed.muro /L2/bed /out
@@ -47,13 +52,9 @@ npx tsx src/cli.ts doors sealed.muro /L2/bed /out
 Cannot reach /out from /L2/bed
 ```
 
-The reason is simple. **The default between touching spaces is a wall, and a wall without a door cannot be passed.** Declare not one door and a two-storey house is perfectly sealed while staying green ([Default boundaries](silence.md)).
+## Checking access {#judgement-is-said-by-a-different-command}
 
-There used to be a warning for "these touch but no boundary is declared". Once the default became a wall it had no work left to do and was retired. **In a system where silence means a default wall, silence is not an omission.**
-
-## Judgement is said by a different command
-
-The seal is not overlooked. **A different surface catches it.**
+The schematic profile identifies the affected spaces.
 
 ```sh
 npx tsx src/cli.ts validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -65,51 +66,68 @@ npx tsx src/cli.ts validate sealed.muro --profile koyu.profile.schematic-screen 
 Validation — 2 violations / 0 cautions
 ```
 
-`check` and `validate` are **different commands, returning different types, in different states of freeze**. That split is itself a design decision, and [check and validate](two-kinds-of-green.md) takes it up.
+## Scope of a successful check
 
-## An empty file is green too
+Even an empty file can pass. `check` verifies the [consistency of the
+declarations](../reference/scope.md), including references and overlapping
+regions in plan or section. It cannot establish that a design is complete.
+In [spatial mode](../reference/muro/mode.md) some boundaries can remain unresolved.
 
-At the extreme, `check` passes an empty file.
+## Measurements and profile rules {#core-returns-numbers-judgement-draws-lines}
 
-```text
-✔ Consistent — 0 spaces / 0 boundaries
-  Structural consistency only — architectural validity is what koyu validate says, separately
+A [profile](../reference/validate/index.md) can change its criteria without
+changing the meaning of a `.muro` file. For example, `runs` gives stair
+dimensions and the profile evaluates their proportions. Check [assessment states](../reference/validate/index.md#silence-is-not-a-pass) before interpreting an empty list of findings. A rule can be inapplicable or lack a required input.
+
+## Diagnostic and assessment JSON {#even-the-types-are-separate}
+
+Use the [corner contact](../reference/diagnostics/reading.md#getting-the-code) for `b1.muro` and the [warning example](../reference/cli/validate.md#exit-codes) for `caution.muro`. The JSON excerpts omit directory prefixes and unrelated fields.
+
+```sh
+npx tsx src/cli.ts check b1.muro --json
 ```
 
-Exit code 0. **There is no composition that fails to hold, so this is correct.**
+```json
+[
+ {
+  "code": "BND04",
+  "severity": "error",
+  "message": "The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b",
+  "line": 6,
+  "file": "b1.muro",
+  "path": [
+   "/L1/a",
+   "/L1/b"
+  ]
+ }
+]
+```
 
-`check` tests that what is written contains no contradiction; it does not test that what is needed has been written. **That asymmetry is not a defect but the definition.**
+```sh
+npx tsx src/cli.ts validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03 --json
+```
 
-## What green does and does not guarantee
+```json
+{
+ "schema": "koyu-assessment",
+ "profile": { "id": "koyu.profile.schematic-screen", "revision": "1" },
+ "findings": [
+  {
+   "rule": { "id": "koyu.schematic.daylight.unknown", "revision": "1" },
+   "level": "caution",
+   "outcome": {
+    "id": "/L1/a",
+    "status": "fail",
+    "message": "Window area is not fully counted: /L1/a has a window without h: (write h: on it)"
+   }
+  }
+ ],
+ "summary": {
+  "state": "complete",
+  "rules": { "evaluated": 5, "notApplicable": 12, "indeterminate": 0, "error": 0 },
+  "outcomes": { "pass": 4, "fail": 1, "indeterminate": 0 }
+ }
+}
+```
 
-**Guaranteed** — uniqueness of paths and identity, existence of referents, definition of levels, overlap of regions in plan and in section, that composition resolves, sufficiency of the information needed to make a form, soundness of relations, uniqueness of derivation, value ranges of interpreted attributes, soundness of the given.
-
-**Not guaranteed** — daylight, coverage ratio, floor area ratio, continuity of the envelope, whether a stair is climbable, whether a door can physically be installed, egress, road frontage, and every other kind of architectural validity. Plus the meaning of carried-tier attributes.
-
-The line is drawn consistently. **`check` goes as far as "can a unique form be made from this"; "is that form architecturally valid" is `validate`.**
-
-That is why overlap in section — a ceiling below and a floor above occupying the same z — is in `check`: it is the same kind of contradiction as two regions overlapping in plan, and no unique form comes out of it. Whereas height judgements like storey height, eaves height and setback envelopes are not in `check`.
-
-The full list, mapped to diagnostic codes, is in [Scope](../reference/scope.md).
-
-## What green entitles you to claim
-
-| Claim | Can green support it? |
-|---|---|
-| This file can be read | **yes** |
-| A unique form can be made from this file | **yes** |
-| This file's canonical JSON is stable | **yes** |
-| You can get out of the building | no → `doors` / `validate` |
-| The envelope is closed | **yes** — a face onto the outside is a wall, written or not |
-| There is enough daylight | no → `light` / `validate` |
-| The stair is climbable | no → `runs` / `validate` |
-| It works as a building | **no** |
-
-**Never claim "it works" on the strength of green.** That is not an expression of caution; it is the definition of what `check` means.
-
-## Next
-
-- [check and validate](two-kinds-of-green.md) — why there are two
-- [Scope](../reference/scope.md) — the complete list of guarantees
-- [Judgement — koyu validate](../reference/validate/index.md)
-- [koyu doors](../reference/cli/doors.md)
+**Related** · [Default boundaries](silence.md) · [Version guarantees](../reference/stability.md)

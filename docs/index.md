@@ -5,17 +5,14 @@ mode: explanation
 
 # koyu — writing architecture as text
 
-**muro is the notation** — the language a `.muro` file is written in. **koyu is the toolchain that reads it** — the CLI, the API, the MCP server, the drawings. **koyu is also the name of the undertaking**, this documentation included, which is why the two meet on this page.
+**muro** is an open notation for describing buildings and drawings in
+`.muro` files. **koyu** reads these files, calculates areas and routes,
+and draws plans and sections. The [notation and processor have separate
+versions](reference/stability.md).
 
-The distinction is not housekeeping: the two carry [separate version lines](reference/stability.md), and a file declares which language it is written in, not which program will open it.
-
-**muro is an open notation for architectural drawings and the design
-information they share.** A project can carry local plans and sections
-alongside the spaces and openings they describe. See [drawing definitions
-and application state](why/source-and-derived.md#drawing-definitions-and-application-state)
-for the information needed to reproduce a sheet outside an editor.
-
-**Space is the primary element.** A wall is not a thing; it is the boundary relation between two spaces. An opening is a connection cut into that boundary. The source describes spaces, boundaries and the dimensions of building elements. Core uses these declarations to derive plans, areas and circulation.
+A space can have a region. A boundary relates two spaces, and an opening
+belongs to a boundary. [Drawing definitions](why/resolution.md#drawing-definitions-and-application-state)
+specify how to present the same building on sheets.
 
 Save this room and its exterior as `first.muro`.
 
@@ -64,27 +61,20 @@ The two rooms share an edge along X2. In building mode, koyu derives a
 no declared boundary between them. In [spatial mode](reference/muro/mode.md)
 the edge stays unresolved.
 
-The resolution is schematic-design level. A [roof or canopy](reference/muro/roof.md) can start with an outline. [Columns](reference/muro/column.md), [beams and foundations](reference/muro/members.md) can be positioned from the grid and measured in the same model. A whole building fits in a few hundred lines of text, which puts architecture on the same ground as git and LLMs.
+The same file can specify [roofs](reference/muro/roof.md),
+[columns](reference/muro/column.md), [beams and foundations](reference/muro/members.md).
 
 ## Where to start
 
-| If you are | Go to |
+| Task | Pages |
 |---|---|
-| **new to koyu** | [Your first .muro](start/index.md) — one room to a two-storey house, 30–45 minutes |
-| **wanting to run it first** | [Installing koyu](start/install.md) — from npm, or from source |
-| **asking why it has this shape** | [Explanations](why/index.md) — space as primary, walls as relations, what green does not mean |
-| **already knowing what you want to do** | How-to — [Add a storey](howto/add-a-storey.md) · [Subdivide a unit](howto/subdivide-a-unit.md) · [Let an agent write it](howto/agent-loop.md) |
-| **looking a word up** | [Every construct in .muro](reference/muro/index.md) · [The koyu command](reference/cli/index.md) · [The diagnostic code index](reference/diagnostics/index.md) |
-| **driving it from a program or an agent** | [Reading a building from a program](start/first-program.md) · [TypeScript API](reference/api/index.md) · [koyu-mcp](reference/mcp/index.md) |
+| Learn by doing | [Install koyu](start/install.md) · [First building](start/index.md) · [Building and sheets](examples/joined-library.md) |
+| Complete a task | [How-to guides](howto/index.md) · [Examples by pattern](examples/index.md#features) · [Troubleshooting](howto/by-symptom.md) |
+| Look up a rule | [Notation](reference/muro/index.md) · [Commands](reference/cli/index.md) · [Diagnostics](reference/diagnostics/index.md) |
+| Use a program or agent | [First program](start/first-program.md) · [TypeScript API](reference/api/index.md) · [MCP server](reference/mcp/index.md) |
+| Understand the model | [Design choices](why/index.md) · [Scope](reference/scope.md) |
 
-## Two different questions
+[`check` and `validate`](why/green-is-not-a-building.md) answer different
+questions. A building can be consistent and still have no exit.
 
-`koyu check` tells you whether **what is written is consistent as data**. That is all it tells you. A two-storey house that declares no door at all passes green, sealed shut.
-
-Architectural validity is what `koyu validate` says, separately; circulation is answered by `koyu doors` and daylight by `koyu light`. That line is drawn in [Scope — what a green check means](reference/scope.md). Never argue from green that a building works — [the tutorial](start/index.md) walks you into that trap on purpose at stage 5.
-
-## The name
-
-戸牖 (*koyu*) means doors and windows — openings. Laozi, chapter 11: cut doors and windows to make a room; it is the emptiness within, the space, that makes the room useful, not the walls. For a notation in which space is primary, walls are relations, and openings are connections cut into boundaries, this is the oldest source there is. The homophone 固有 (*koyu*, "proper, intrinsic") is intended too — every space is addressed by a human-readable proper name, its hierarchical path.
-
-The file extension is `.muro` (室, *muro* — room). The unit a file holds is not a building component but a room.
+The names *koyu* and *muro* refer to openings and rooms, respectively.

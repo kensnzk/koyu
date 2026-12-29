@@ -5,17 +5,10 @@ mode: howto
 
 # Drive the MCP server by hand over stdio
 
-How to take the agent and the client out of the picture and push JSON-RPC straight into `koyu-mcp`.
-
-**There are three occasions for it.**
-
-1. **The registration is suspect.** Proving the server works alone splits the fault off onto the client.
-2. **You do not believe what the agent said.** Call it yourself with the same arguments and you can read the bytes that came back.
-3. **You are writing a client.** You need to know the return shape, and at which layer an error arrives.
-
-Every output below was actually run. The end of each pipe is `npx tsx src/mcp.ts`, which assumes a clone of the repository; with the installed package, use `npx -p @kensnzk/koyu koyu-mcp` and absolute file paths.
-
-The envelope itself — what `initialize` announces, every implemented method, the error codes — is on [Protocol](../reference/mcp/protocol.md). This page is about **how to knock**.
+Test the server directly to isolate [client configuration](install-mcp.md)
+problems. Run these commands from the repository root. For the installed
+package, replace `npx tsx src/mcp.ts` with `npx -p @kensnzk/koyu koyu-mcp`
+and pass absolute file paths.
 
 ## The shortest possible call
 
@@ -29,26 +22,32 @@ printf '%s\n' \
 {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\n \"ok\": true,\n \"spaces\": 3,\n \"boundaries\": 3,\n \"errors\": [],\n \"warnings\": [],\n \"diagnostics\": []\n}"}]}}
 ```
 
-**You do not have to send `initialize` first.** The server does not remember whether it has been initialised, so a bare `tools/call` works. Well-behaved clients send it; checking by hand, you can skip it.
-
-The server exits with code 0 once stdin closes, so piping the output of `printf` in completes a whole round trip.
+This server accepts a single request for manual testing and exits
+when stdin closes. Clients should use the [initialization sequence](../reference/mcp/protocol.md#initialize).
 
 ## Send several calls at once
 
-**One line is one message.** List the arguments to `printf '%s\n'` and they are processed in order, with responses returned in order.
+Send one JSON message per line. Match each response by `id`.
 
 ```sh
 printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"doors","arguments":{"file":"examples/two-rooms.muro","from":"/L1/a","to":"/out"}}}' \
   | npx tsx src/mcp.ts
 ```
 
-Varying the `id` lets you tell which response answers which request.
+The notification has no response. This probe sends all lines at once.
+A client waits for the [initialization response](../reference/mcp/protocol.md#initialize).
+The second response contains the route.
+
+```text
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\n \"doors\": 2,\n \"path\": [\n  \"/L1/a\",\n  \"/L1/b\",\n  \"/out\"\n ]\n}"}]}}
+```
 
 ## Make the payload readable
 
-A `tools/call` return is doubly wrapped: **JSON inside a JSON string.** It is unreadable raw, so peel it.
+For a successful `spaces` call, `result.content[0].text` contains the array encoded as a JSON string. Extract the text to read the array.
 
 ```sh
 printf '%s\n' \
@@ -82,7 +81,7 @@ printf '%s\n' \
 
 `node` is in the pipe **so that nothing extra has to be installed.** With `jq` available, `jq -r '.result.content[0].text'` does the same.
 
-`sheet` and the standalone SVG tools return SVG strings. Every other tool returns its value object as JSON written with **one space of indentation**.
+Check for `error` and `result.isError` before decoding the text. On success, `sheet` and the standalone SVG tools return SVG text. The other tools encode the result as JSON with one space of indentation.
 
 ## List the tools and their input schemas
 
@@ -117,7 +116,7 @@ printf '%s\n' \
 {"jsonrpc":"2.0","id":7,"error":{"code":-32601,"message":"Unsupported method: completion/complete"}}
 ```
 
-- **Only protocol mistakes come back as `error`** — an unknown method (`-32601`) and a tool name outside the twelve (`-32602`).
+- **Only protocol mistakes come back as `error`** — an unknown method (`-32601`) and an unknown tool name (`-32602`).
 - **A failure inside a tool is a successful response.** `result` comes back with `isError: true` set and the text in `content[0].text`. An agent can read that and fix itself.
 - **`resources/list` and `prompts/list` return empty.** That means "there are none", not "more are coming".
 
@@ -162,7 +161,7 @@ content (a string) is required
 
 ## When nothing comes back
 
-The server **silently discards broken lines.** A line that is not readable as JSON gets no error. That is nearly always the reason for total silence.
+The server **silently discards broken lines.** A line that is not readable as JSON gets no error. Check the line delimiters and JSON quoting first.
 
 | Symptom | What to suspect |
 |---|---|
@@ -173,10 +172,4 @@ The server **silently discards broken lines.** A line that is not readable as JS
 
 Inside JSON, a multi-line `content` is spelled with `\n` (backslash, then n), not an actual newline. **The moment a raw newline lands inside the line, that line becomes two broken lines.**
 
-## Related
-
-- [Protocol](../reference/mcp/protocol.md) — the envelope and every error code
-- [Register the MCP server with a client](install-mcp.md) — its step 4 is the doorway to this page
-- [The standard loop for letting an agent write](agent-loop.md) — turn what you verified by hand into the order of work
-- [Write — write_layer / new_uids](../reference/mcp/tools-write.md) — the blast radius of a write
-- [koyu-mcp](../reference/mcp/index.md) — statelessness and the tool ledger
+**Related** · [Protocol](../reference/mcp/protocol.md) · [The standard loop for letting an agent write](agent-loop.md) · [Write — write_layer / new_uids](../reference/mcp/tools-write.md) · [koyu-mcp](../reference/mcp/index.md)

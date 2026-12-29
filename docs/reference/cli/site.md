@@ -5,23 +5,19 @@ mode: reference
 
 # koyu site
 
-Gives site area, road frontage, building coverage ratio and floor area ratio. They are derived from the composition rather than declared — the volume-study numbers of schematic design.
+Reports site area, road frontage, coverage and floor area ratio.
 
 For curved rooms the footprint uses the union of sampled outlines at
 the storey datums. A site without a polygon uses the same projection
 including site spaces. Floor totals use the [room areas](stats.md).
 
-## koyu site arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu site <entry.muro>
 ```
 
-Takes one entry path.
-
-## koyu site flags {#flags}
-
-None.
+No flags.
 
 ## Site and road declarations {#the-two-declarations-it-needs}
 
@@ -32,7 +28,7 @@ None.
 
 Either declaration is enough for a report. With neither, the command exits 1. Use both to measure frontage along a site boundary.
 
-## koyu site output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts site examples/house/main.muro
@@ -49,7 +45,7 @@ Site /site (敷地)
 | Line | Contents |
 |---|---|
 | `Frame` | Only when [`origin`](../muro/origin.md) is declared. The EPSG code, the easting and northing **in metres**, and the height of `z = 0` if written |
-| `Bearing` | Only when [`azimuth`](../muro/azimuth.md) is declared. **The bearing in figures and again in words** |
+| `Bearing` | Only when [`azimuth`](../muro/origin.md#azimuth) is declared. **The bearing in figures and again in words** |
 | `Site` | The site zone's path and display name |
 | `Site shape` | Only when a `polygon` is declared. The vertex count |
 | `Site area` | Both figures as `declared … / derived …` when `area:` is written; otherwise one figure as `Site area (derived):` |
@@ -59,7 +55,7 @@ Site /site (敷地)
 
 The denominator of the ratios is the declared value when `area:` is written, and the derived value otherwise.
 
-**The two frame lines are the only ones on this page that are not derived** — they are read straight back from what was written, and they are printed even when there is no site to report on. The bearing is repeated in words on purpose. `352.4` and `7.6° west of true north` are the same fact, but a value copied off a drawing that showed magnetic north is a well-formed number in range, and Japan's declination runs from about 5° to 9.5° west. Reading it aloud once is the only check there is.
+`Frame` and `Bearing` appear even without a site. A bearing of 352.4° reads as 7.6° west of true north. Check the drawing’s north reference before copying a bearing.
 
 ## When the site shape is declared
 
@@ -81,11 +77,11 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-**When the declared and derived figures disagree, `site` silently prints both.** Calling the disagreement a problem is [`koyu validate`](validate.md)'s `koyu.schematic.site.area` (caution). A building that leaves the site polygon is `koyu.schematic.site.escape` (violation); frontage under 2m is `koyu.schematic.site.frontage` (violation).
+`site` prints both figures without judging the difference. In [`koyu validate`](validate.md), `koyu.schematic.site.area` issues a caution if the declared area differs from the unrounded polygon area by at least 0.05 m². The same profile checks [containment and road frontage](../validate/site.md) with `koyu.schematic.site.escape` and `koyu.schematic.site.frontage`. The latter screens each road for at least 2 m of frontage.
 
 ## How frontage is counted
 
-Frontage is the total length of the boundary segments **between spaces under the site zone and the road**. A building wall that faces the road directly is not counted. Write only the building and no exterior works, and the frontage comes out as zero.
+Frontage sums the lengths of boundary segments between the road and spaces whose paths lie under the selected site zone. A direct boundary with `/site/house` counts when `/site` is the site zone. One with `/house` does not.
 
 ## When there is no site
 
@@ -97,7 +93,7 @@ npx tsx src/cli.ts site examples/mansion.muro
 There is no site (write site:1 on a zone and road:<width> on the road)
 ```
 
-## koyu site exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -110,10 +106,3 @@ There is no site (write site:1 on a zone and road:<width> on the road)
 ## About the coarseness
 
 The rules for what counts toward the building footprint are rough. Overhangs, the treatment of basements and garage relief are all ignored. Total floor area is the same figure as [`koyu stats`](stats.md)'s indoor floor area, so semi-outdoor and outdoor are not in it.
-
-## See also
-
-- [koyu validate](validate.md) — `koyu.schematic.site.area` / `koyu.schematic.site.escape` / `koyu.schematic.site.frontage`
-- [koyu stats](stats.md) — the total floor area broken down
-- [.muro reference](../muro/index.md) — a `zone`'s `site:` and how to write `polygon`
-- [The koyu command](index.md) — the shared promises about exit codes

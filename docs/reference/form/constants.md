@@ -5,13 +5,13 @@ mode: reference
 
 # Derivation constants and tolerances
 
-**Derivation constants are not defaults of the attribute ledger.** The [ledger](../muro/attributes.md) fixes what may be written; these fix **what is derived when nothing was written**. Write a value and the written value always wins.
+The [attribute ledger](../muro/attributes.md) defines accepted inputs. Derivation constants supply defaults, limits and fixed dimensions. Limits such as `RAIL_T_MAX` also apply to explicit values.
 
 Tolerances are the numbers that decide how different two things must be to be different things. Coordinates are integer millimetres by default, so a length tolerance sits at half the integer step.
 
 Both are published as `DERIVATION_CONSTANTS` and `TOLERANCES`, and a test binds the two tables on this page to the implementation.
 
-## Derivation constants — eighteen
+## Derivation constants {#derivation-constants--eighteen}
 
 <!-- derivation-constants -->
 
@@ -38,7 +38,7 @@ Both are published as `DERIVATION_CONSTANTS` and `TOLERANCES`, and a test binds 
 
 Three dimensions are solved on the spot rather than held as constants. **The lift car** is inset `min(300, shorter side ÷ 6)` on all four sides — one value shared by all four, not solved per side — and stands from FL + 60 to FL + 2400. **The escalator balustrade** is `min(140, unit width ÷ 8)` wide and 100mm thick, raised 900mm above the tread surface. **The lift symbol on a [plan](plan.md)** is a frame inset `min(250, width ÷ 8)` on all four sides, plus its two diagonals. Each is defined relative to another value, so none of them is a constant of its own.
 
-## Tolerances — seven
+## Tolerances {#tolerances--seven}
 
 <!-- tolerances -->
 
@@ -58,16 +58,8 @@ Three dimensions are solved on the spot rather than held as constants. **The lif
 
 `PROBE` at 5mm is different in kind from the other six. It is not a rounding allowance but a floor on shape itself: **a space narrower than 5mm can be assigned to neither side of the line, and its boundary yields no segment at all.**
 
-## Why they live in one place
+## Using constants from TypeScript {#why-they-live-in-one-place}
 
-While these values sat module by module, the same 0.5 was written twice independently, a `1` appeared as a literal in four places, and the axis-parallel test used a literal 0.5 rather than the shared value. All the same numbers, so nothing broke. What was broken was that **nobody could say what would move if one of them moved.**
+Read `DERIVATION_CONSTANTS` and `TOLERANCES` from [`@kensnzk/koyu/form`](../api/functions.md#form) when reproducing [derived geometry](index.md).
 
-The same had happened to the wall thickness of 100mm — four separate literals, and fixing one left the other three untouched. Tolerances and constants are part of [the rules of derivation](index.md), and rules that differ per consumer mean different buildings out of the same source.
-
-## Neighbouring pages
-
-- [Form](index.md) — `derive(model)` and the four promises
-- [Matter](bodies.md) — where the constants actually bite
-- [The arithmetic of vertical runs](vertical-runs.md) — the step-division constants
-- [attributes](../muro/attributes.md) — the side that says what may be written
-- [defaults](../muro/defaults.md) — the defaults of the notation itself
+[Omitted values](../muro/defaults.md)

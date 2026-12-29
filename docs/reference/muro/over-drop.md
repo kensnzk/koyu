@@ -5,11 +5,7 @@ mode: reference
 
 # over / drop — overriding and removing
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) and keep its relative paths intact.
-
-`over` replaces attributes on something that already exists; `drop` removes something that already exists. The `+` / `-` / `=` lines written indented directly under `over` edit a **set** — openings, `seg`, `area`.
-
-All three are muro 1.0 words. Writing one in a file that declares `koyu 0.5` or earlier is stopped by `check` as **VER04** (an error).
+`over` changes an existing target. `drop` removes one. Use `+`, `-` and `=` under `over` for openings, `seg` and `area`. These edits require [version 1.0 or later](../diagnostics/ver.md#ver04). Keep the relative paths of [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) when copying layers.
 
 ## The kind of target is read from the shape of the line
 
@@ -24,6 +20,8 @@ Neither `over` nor `drop` has a word that says "this is a space". **The shape of
 | `drop /path` | A space; a zone if no space has that path |
 | `drop /pathA /pathB` | A boundary |
 | `drop column <name>` | A column declaration |
+| `drop beam /path`, `drop foundation /path` | A [structural member](members.md) |
+| `drop attach <label>` | A top-level [attachment](detail.md#host-coordinates) in muro 2.1.0 |
 
 A path is recognised by its leading `/`; `level` and `asset` by the word at the head of the line. Three or more paths is an error.
 
@@ -42,25 +40,19 @@ over level L3 h:2600                 # a level
 over asset SD1 w:900 style:hinged    # an asset
 ```
 
-**`over` is not a definition.** If the target has not already been composed, it is an error.
+The target must already exist.
 
 ```text
 ✖ e1.muro:line 1: No such target for over: /L1/nowhere (place it after the layer that defines it)
 ```
 
-Adding an opinion to something that does not exist is usually a misspelling, or a mistaken idea of the layer order.
-
-`over` reaches the typed fields the parser lifts out of the attributes as well as the free ones — a boundary's `type`, `t`, `air` and `edge`, a level's `h`, `slab` and `underground`, and a space's `level` can all be overridden.
-
-**What `over` may write is exactly what its declaration may write.** A space's `level` really does move where it belongs ([space](space.md)), and an undeclared level is refused in the same words the declaration uses. Conversely, a word the declaration refuses `over` refuses too — `w:` belongs to the members of a band, so it cannot be written on a space through `over` either ([band](band.md)).
+`over` accepts the attributes of the target declaration, including typed fields. A boundary can change `type`, `t`, `air` or `edge`. Changing a [space's level](space.md) moves it to the named level, which must already exist. A [band member's](band.md) `w:` cannot be set on a space.
 
 ```text
 ✖ p.muro:line 1: w: may not be written on space (a space written by width sits indented under band)
 ```
 
-**The same word must not mean different things depending on how it was written** — otherwise [rule 5](composition.md), that an overridden model and one written that way from the start give the same canonical form, is broken.
-
-**Only three words may be overridden on a level.**
+A level accepts only `h`, `slab` and `underground` as overrides.
 
 ```text
 ✖ x.muro:line 1: Only h / slab / underground may be overridden on a level: spec
@@ -72,7 +64,7 @@ The same pair of spaces may carry several boundaries, each limited to an edge wi
 
 ### A default wall cannot be overridden
 
-A `wall` boundary is derived between touching spaces even when none is written. That default is built **after every layer has been composed**, so it does not exist yet while `over` is running.
+In building mode a `wall` boundary is derived between rooms that share an edge when none is written. That default is built **after every layer has been composed**, so it does not exist yet while `over` is running.
 
 ```text
 ✖ o.muro:line 1: No such boundary for over: /L1/a | /L1/b
@@ -82,7 +74,7 @@ A wall that needs a thickness or a specification is declared as a `boundary` rat
 
 ### Strength
 
-Which layer's `over` wins is decided by the layer order. **Later layers are stronger.** One layer holding two opinions about the same attribute is an error. The rules are in [the rules of composition](composition.md).
+The [strongest layer](composition.md#rule-2--for-a-single-value-the-strongest-layers-opinion-wins) supplying an attribute wins. One layer cannot set it twice.
 
 ## Set edits — `+` / `-` / `=`
 
@@ -134,14 +126,16 @@ A member added with `+` requires `name:`. A duplicate name inside the same conta
 
 ### What `=` actually replaces
 
-`=` is **not a wholesale replacement** — the name stays and only the attributes written are replaced. The dimensions it reaches are `w:` and `h:`.
+`=` updates the specified attributes of a named member. For example, this edit preserves the door’s other settings.
 
 ```muro-part
 over /L1/a /L1/b
   = door D1 w:1000        # the width becomes 1000
 ```
 
-**Position (`at:`) and edge (`edge:`) are not moved by `=`.** Written there they survive as attributes of the member, but the opening does not move. To move one, remove it and write it again.
+From muro 1.9, `=` can move an opening or `seg` along its segment. Supply one of `at:`, `from-start:` or `from-end:` to replace the previous position. Through 1.8, changing `at:` with `=` leaves the resolved position unchanged.
+
+From muro 2.0, `=` can also change an opening's `edge:`. To change an earlier opening's edge, a `seg` edge or a detail binding, remove the member and add it again. The same two operations can replace a door at a new position.
 
 ```muro-part
 over /L1/a /L1/b
@@ -166,7 +160,7 @@ A missing target is an error. It never silently does nothing.
 ✖ x.muro:line 1: No such column: C9
 ```
 
-`drop` takes exactly four kinds of target: a space, a zone, a boundary, a column. Assets and levels cannot be dropped.
+Assets and levels cannot be dropped. The generic syntax error lists only the path and column forms.
 
 ```text
 ✖ y.muro:line 1: drop takes the form drop /path / drop /pathA /pathB / drop column <name>
@@ -178,9 +172,7 @@ A boundary exists only **between** two spaces. So when a space goes, every bound
 
 ### Dropping a boundary can bring the wall back
 
-`drop /L1/a /L1/b` removes the **declaration**. If the two spaces touch in plan, a default `wall` is derived after composition and a wall stands there anyway. What is lost is the thickness, the specification, and **the openings that boundary carried**.
-
-Drop a wall that held a door and an unbroken default wall remains — the way through is gone.
+`drop /L1/a /L1/b` removes every declared boundary between the pair, including its thickness, specification and openings. In building mode a shared edge then gets a default wall with no passage. [Spatial mode](mode.md#unwritten-boundaries) leaves the contact unresolved.
 
 ### drop column refuses an ambiguous name
 
@@ -200,11 +192,7 @@ Give them different names and it passes. It is the same discipline as the set ed
 
 ## No trace of an override survives
 
-**Neither `over` nor `drop` survives into the composed model or the canonical JSON.** A building brought to `h:2400` by `over` and a building written with `h:2400` from the start yield the same canonical JSON. A dropped space is indistinguishable from one that was never written.
-
-What the canonical form answers is "is this the same building", not "how was it written".
-
-To find out which layer gave the final value, read the provenance recorded during composition.
+[Canonical JSON](../json/index.md) contains final values and omits removed elements. Inspect the source layer for each value with `layers --attrs`.
 
 ```text
 $ koyu layers main.muro --attrs
@@ -219,10 +207,4 @@ Attribute provenance:
   space:/L1/a:spec	← 2 as-built.muro
 ```
 
-## See also
-
-- [The rules of composition](composition.md) — strength, definition versus override, determinism, provenance
-- [import](import.md) — the word that reads a layer, and how the order is built
-- [boundary](boundary.md) — declaring boundaries and their openings
-- [space](space.md) — declaring spaces and `area`
-- [koyu layers](../cli/layers.md) — prints which layer gave the final value
+[Imports](import.md) · [Boundaries](boundary.md) · [Layers](../cli/layers.md)

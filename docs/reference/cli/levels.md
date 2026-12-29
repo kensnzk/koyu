@@ -5,21 +5,17 @@ mode: reference
 
 # koyu levels
 
-A section drawing in text. Lists the levels in descending `z` and breaks each storey height down into ceiling height and floor build-up.
+Lists levels in descending `z` order and breaks down storey heights into ceiling, slab and remaining clearance.
 
-## koyu levels arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu levels <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu levels flags {#flags}
-
-None.
-
-## koyu levels output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts levels examples/house/main.muro
@@ -61,7 +57,7 @@ L9	z:26000	h:2500	slab:450
 
 The breakdown appears only when **that level has an `h` and the level above has a `slab`**. Missing either leaves just `↑ storey height <n>`.
 
-Both absences are reported separately by [`koyu check`](check.md): an undetermined ceiling height is an error, a missing floor build-up is a warning. (In either case the height checks do not run.)
+[`koyu check`](check.md) uses each space’s effective height, which can come from the space itself. In building mode, an undetermined indoor ceiling height is an error. A missing slab on a level with floor-bearing spaces is a warning. See [sufficiency diagnostics](../diagnostics/suf.md).
 
 **Declaring a roof level with no spaces (`level R 5800 slab:500`) brings the top storey into the checks too.** With nothing above it, the top storey height cannot be computed.
 
@@ -84,7 +80,7 @@ Per-space ceiling height: /L1/hall h:6700
 
 Spaces without a region, and spaces not on a level, do not appear here.
 
-## koyu levels exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -100,9 +96,4 @@ npx tsx src/cli.ts levels nolevels.muro
 No level is defined
 ```
 
-## See also
-
-- [koyu check](check.md) — reports missing ceiling heights and floor build-ups as diagnostics
-- [koyu stats](stats.md) — floor area per level
-- [koyu plan](plan.md) — pass one of these level names to `-l`
-- [.muro reference](../muro/index.md) — how to write `level`
+**Related** · [koyu stats](stats.md) · [koyu plan](plan.md)

@@ -1,38 +1,23 @@
 ---
 title: house — site, semi-outdoor, layer composition
-mode: explanation
+mode: reference
 ---
 
 # house — site, semi-outdoor, layer composition
 
-The excerpts omit the entry and its imported declarations. Use the [complete building entry](../../examples/house/main.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/house/main.muro).
 
-The same small detached house **written two ways**. `examples/house.muro` is one file of 89 lines; `examples/house/` is five files of 102 lines. Both give 13 spaces / 31 boundaries / 92.75 m² of interior floor area / 73.24 m² semi-outdoor, and the output of `stats`, `light` and `site` is identical between them.
+Compare the single file `examples/house.muro` with the five layers in `examples/house/`. Both produce the same `stats`, `light` and `site` results. See [model sizes](index.md#scale).
 
 ![house L1](../img/house-L1.svg)
 
 ![house L2](../img/house-L2.svg)
 
-## What it shows first
+## Source excerpts {#source}
 
-- **The `level:` attribute** — the paths run `/home/…`, so the storey cannot be read off the first segment. It is stated as an attribute instead. **The first meaning of a path is the hierarchy of aggregation, not the storey**, and this is the consequence.
-- **[`zone`](../reference/muro/zone.md)** — `/home` (the dwelling) and `/site`. No geometry; they bundle by path prefix.
-- **The site** — `zone /site … site:1 area:126.24` and `space /out/road exterior … road:6000`. `/out` splits into several exteriors by orientation and character.
-- **Exterior spaces on the ground** — the garden and the paths are real spaces on L1 that tile around the building. **The L1 plan doubles as the site plan.**
-- **Semi-outdoor by derivation** — the garden is never declared semi-outdoor. It becomes so because it carries an `air:1` boundary (a block wall) with the outside.
-- **L-shaped unions** — `X1..X2 Y1..Y3 + X2..X3 Y1..Y2`.
-- **`hinge:` / `swing:`** — the hand of a door.
-- **A partial void** — `boundary /home/ldk /home/void type:void`. The coverage is small, so the ceiling height of the LDK stays within the storey.
+The excerpts use English material names. The [zones](../reference/muro/zone.md) `/home` and `/site` group by path. Paths under `/home/…` need `level:` to locate each room. The LDK uses `X1..X2 Y1..Y3 + X2..X3 Y1..Y2`. The partial `boundary /home/ldk /home/void type:void` leaves its ceiling within the storey.
 
-What the composed version adds:
-
-- **[`import`](../reference/muro/import.md)** — `main.muro` is the base layer, declaring `koyu` / `name` / `unit` / `grid` / `level` once, and stacking `assets` / `site` / `L1` / `L2` on top. Boundaries that cross storeys (the stair, the void) live in the base layer.
-- **[`asset`](../reference/muro/asset.md)** — door and window types declared in one place, referenced by name from the openings, with instance attributes overriding.
-- **Wall end dimensions** — door and window jambs retain their specified gap from the segment start.
-
-## Excerpts
-
-A wall is a value in the `spec` vocabulary of a boundary, and the gate is a door on that boundary. **The turn is here: the thing (a wall, a fence) becomes an attribute of a relation rather than an element.**
+`zone /site … site:1 area:126.24` groups the garden and paths on L1, so the plan doubles as a site plan. The road is a separate exterior (`space /out/road … road:6000 outside:1`). The wall takes `spec` and the gate is a door.
 
 ```muro-part
 boundary /site/garden /out/road edge:S t:120 spec:Block-wall+fence air:1 h:1200
@@ -40,9 +25,9 @@ boundary /site/garden /out/road edge:S t:120 spec:Block-wall+fence air:1 h:1200
 boundary /site/garden /out/w edge:W t:120 spec:Block-wall air:1 h:1200
 ```
 
-`air:1` means "something is there but it blocks neither outside air nor light". That one word makes the garden **semi-outdoor** by derivation, so it drops out of the interior floor area and is reported separately. It also means a window looking across the garden takes no daylight penalty.
+`air:1` makes the uncovered garden semi-outdoor. Its area appears separately and its daylight factor is 1.
 
-The base layer of the composed version. Consistency lives here, and layers stack on top.
+The [entry](../reference/muro/import.md) declares `muro 2.1.0`, `name`, `unit`, `grid` and `level`, connects the stair and void and imports assets, site, L1 and L2.
 
 ```muro-part
 grid X 0 3640 7280
@@ -58,7 +43,7 @@ import ./L1.muro
 import ./L2.muro
 ```
 
-The asset layer is nine lines.
+[Assets](../reference/muro/asset.md) supply opening defaults.
 
 ```muro-part
 asset D1  door   w:900  h:2100 style:hinged     name:Entrance-door
@@ -69,7 +54,7 @@ asset W2  window w:1650 h:1100 sill:900         name:Waist-height-window
 asset W3  window w:2600 h:1100 sill:1100        name:Clerestory
 ```
 
-The first-floor layer references each asset by name and specifies the gap from the start of the wall segment.
+Instances can override them. `hinge:` and `swing:` control handing. The L1 layer specifies jamb gaps from the start of the wall segment.
 
 ```muro-part
 boundary /home/ldk /site/garden t:150 spec:EW
@@ -78,9 +63,7 @@ boundary /home/hall1 /site/east t:150 spec:EW
   door D1 from-start:1370 name:Entrance
 ```
 
-## Questions worth putting to it
-
-### Do the site figures agree
+## Site measurements {#site-measurements}
 
 `area:126.24` is a declared survey figure. It is reconciled against the derived one.
 
@@ -96,9 +79,9 @@ Site /site (敷地)
   Total floor area: 92.75 m2 → floor area ratio 73.5%
 ```
 
-The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. **An external wall of the building facing the road is not frontage.** What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
+The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. Road-facing walls of `/home` contribute nothing because the rooms are outside the `/site` path. What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
 
-### Is there enough daylight
+## Effective window area {#effective-window-area}
 
 ```sh
 npx tsx src/cli.ts light examples/house.muro
@@ -112,7 +95,7 @@ npx tsx src/cli.ts light examples/house.muro
 
 The LDK's 7.54 m² is the full-height window (2.6 × 2.2 = 5.72 m²) plus the sill window (1.65 × 1.1 = 1.815 m²). The garden is open to the sky, so the coefficient applied was 1.0.
 
-### How do the two ways of writing it differ
+## Single and layered files {#single-and-layered-files}
 
 `stats`, `light` and `site` agree exactly. The only difference is how the openings are written, and [`diff`](../reference/cli/diff.md) says so in the language of composition.
 
@@ -139,7 +122,4 @@ npx tsx src/cli.ts diff examples/house.muro examples/house/main.muro
 
 The composed file introduces assets and replaces some centre ratios with end gaps. Layer boundaries do not affect the comparison.
 
-## Read next
-
-- Writing the typical floor once — [mansion](mansion.md)
-- Layers written separately, built as one building — [tower](tower.md)
+**Related** · [mansion](mansion.md) · [tower](tower.md)

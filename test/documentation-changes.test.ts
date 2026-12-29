@@ -21,6 +21,26 @@ function repository(t: TestContext) {
   return { cwd, git, put };
 }
 
+test("documentation anchors and example inputs belong to the page being read", t => {
+  const {cwd, put} = repository(t);
+  put("docs/a.md", [
+    "# A", "## First", "[a complete example](../first.muro)", "### Example",
+    "```muro-part", "# [a complete example](ignored.muro)", "### Example", "```",
+    "## Second", "[a complete example](../second.muro)", "### Example",
+    "```muro-part", "space /out outside:1", "```", "### Reserved {#example-1}", "### Example",
+  ].join("\n"));
+  put("docs/b.md", "# B\n## Example\n## Example\n");
+  const reader = new URL("../scripts/documents.mjs", import.meta.url);
+  const result = execFileSync(process.execPath, ["--input-type=module", "-e",
+    `import { documents } from "${reader}";
+     console.log(JSON.stringify(documents.map(p => [p.sections.map(s => s.anchor), p.blocks.map(b => b.entry)])))`
+  ], {cwd, encoding:"utf8"});
+  assert.deepEqual(JSON.parse(result), [
+    [["", "first", "example", "second", "example-2", "example-1", "example-3"], ["first.muro", "second.muro"]],
+    [["", "example", "example-1"], []],
+  ]);
+});
+
 test("documentation changes cover each source area over the entire branch", t => {
   const { cwd, git, put } = repository(t);
   put("src/core/model.ts", 'export const KOYU_VERSION = "1.0.0";');

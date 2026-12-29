@@ -110,9 +110,9 @@ with no whitespace outside strings. Include nested attributes in the key.
 For example, a floor and a ceiling assigned to the same footprint sort by
 their attribute records. Reversing the two declarations preserves the bytes.
 
-**A column's grid names `x`/`y` are the one exception: they go in grid order** ([schema](schema.md)), not collation order. So `x:X11,X2,X10` becomes `["X2","X10","X11"]` — for a grid line, position is the order it was declared in, not the spelling of its name. Only names that were never declared fall back to collation order.
+**A column's grid names `x`/`y` follow grid order** ([schema](schema.md)), not collation order. So `x:X11,X2,X10` becomes `["X2","X10","X11"]` — for a grid line, position is the order it was declared in, not the spelling of its name. The parser rejects undeclared grid names.
 
-**The declaration order of columns carries meaning.** Two columns never stand on the same grid intersection and the earlier declaration wins, so swapping two lines changes which columns actually stand. Sorting them would give two different buildings identical bytes, and the whole reason this format exists would be lost for columns. **For an array whose order carries meaning, the canonical order is the declaration order itself.**
+**The declaration order of columns carries meaning.** An explicit centre takes priority over an array. Among declarations of equal priority at the same centre and level, the earlier declaration wins. Reordering them can change the built columns, so the canonical array preserves declaration order.
 
 There is one question to ask before sorting anything: **would reordering this array make it a different composition?** If yes, do not sort. Sorting is not tidying; it is a claim that the order has no meaning.
 
@@ -126,7 +126,7 @@ In the [two-room comparison](../cli/json.md#default-boundaries-do-not-appear), `
 
 ### 3. Written notation is preserved
 
-Positions stay as grid references (`"at": "Y2+1820"`), regions stay as four grid names, and the direction of a boundary is kept as the `a` key — the space written first, from whose side `edge` and `swing` are read. **The canonical form does not retell.**
+Grid positions stay as references (for example, `"at": "Y2+1820"` through muro 1.8). Each rectangular allocation keeps four grid references. A boundary retains the first path as `a`, the side from which `edge` and `swing` are read.
 
 The only exceptions are spellings that carry no meaning.
 
@@ -180,12 +180,6 @@ Under `<`, 𠮟 sorts before 﨑; in UTF-8, 﨑 comes first. Both are real Japan
 
 ### Numbers
 
-**The shortest round-tripping representation.** `0.30` comes out as `0.3`. Nothing is rounded, padded, or unit-converted. Magnitudes that need an exponent (`1e+23`, `1e-7`) come out in exponent form.
+**Use the shortest decimal digits that round-trip to the same number.** `0.30` comes out as `0.3`. Use the spelling of `JSON.stringify` for finite numbers, including `0` for negative zero and exponent form for nonzero magnitudes below `1e-6` or at least `1e+21` (for example, `1e+23` and `1e-7`).
 
-## Neighbouring pages
-
-- [The schema](schema.md) — key by key
-- [koyu json](../cli/json.md) — how to get the output
-- [koyu diff](../cli/diff.md) — comparing in the language of composition
-- [The muro version line](../muro/version.md) — where the `muro` key comes from
-- [Stability](../stability.md) — the three version lines kept apart
+**Related** · [koyu json](../cli/json.md) · [Stability](../stability.md)

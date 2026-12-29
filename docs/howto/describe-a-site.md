@@ -5,23 +5,23 @@ mode: howto
 
 # Describe a site and get coverage and plot ratio
 
-The fragments omit part of the input. See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
+To track survey changes independently, keep the site [polygon](../reference/muro/origin.md#polygon) in a separate file and [import it](split-into-layers.md) from the building entry.
+
+See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
 
 Add the site to the description and let [`koyu site`](../reference/cli/site.md) report site area, road frontage, footprint, building coverage and floor area ratio.
 
-**koyu does not hold the site as declared numbers.** Coverage and plot ratio are derived from the site you wrote and the building you wrote. Only two things may be declared, both of them survey facts — site area (`area:`) and site outline (`polygon`) — and both are reconciled against the derived value.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
+Use `area:` for surveyed area and `polygon` for the outline. The report shows declared and derived areas separately and uses the declared value for ratios when available.
 
 ## Before you start
 
 - The building passes [`koyu check`](../reference/cli/check.md) with zero errors.
-- You can read the site area (m²) and the outline's vertex coordinates (mm) off the survey.
+- You have the surveyed site area (m²) and the outline vertices converted to model coordinates (mm).
 - You know the width of the road (mm).
 
 ## 1. Split the outside by direction and character
 
-Do not make `/out` one space. Split it into an `exterior` per road and per neighbour. **Give roads their width with `road:` (mm)** — that is the mark `site` looks for when it hunts for frontage.
+Create one `outside:1` space per road or neighbour. Set `road:` to the road width in millimetres.
 
 ```muro-part
 space /out/road name:South-road road:6000 outside:1
@@ -51,7 +51,7 @@ space /site/north yard X1..X2 Y2..Y2+3000 level:L1 name:North-path
 
 ## 4. Write boundaries from those spaces out to the roads and neighbours
 
-**Skip this step and the garden counts as building footprint.** Gardens and paths are spaces with regions whose type is not `exterior`. A space is judged outdoor **only when it has an `open` or `air:1` boundary to the exterior**, and that is derived, not declared. Walls and fences are written with `air:1`.
+Connect each garden or path directly to an `outside:1` space with `type:open` or `air:1` to mark it as semi-outdoor. A fence can use `air:1` and still require a door for passage. An interior link to another garden does not transfer this property.
 
 ```muro-part
 boundary /site/garden /out/road edge:S t:120 spec:Block-wall air:1 h:1200
@@ -60,9 +60,9 @@ boundary /site/garden /out/w edge:W t:120 spec:Block-wall air:1 h:1200
 boundary /site/west /out/n edge:N t:120 spec:Block-wall air:1 h:1200
 ```
 
-No default boundary is derived against a space that has no region, which is what the `exterior` spaces under `/out` usually are. **Which piece of outside you face is information, and information is named**, so write one line per perimeter space. Where the perimeter breaks into several sides, pick one with `edge:` — `N`=+Y, `S`=−Y, `E`=+X, `W`=−X.
+In building mode a default wall closes each unassigned exterior run. It cannot identify the adjoining road or neighbour. Write a boundary to the appropriate `outside:1` space. Where the perimeter breaks into several sides, pick one with `edge:` — `N`=+Y, `S`=−Y, `E`=+X, `W`=−X.
 
-Outdoor spaces inside the site are continuous with one another, so join them with `type:open`.
+Use `type:open` where the outdoor spaces connect without a barrier.
 
 ```muro-part
 boundary /site/garden /site/west type:open
@@ -71,13 +71,13 @@ boundary /site/west /site/north type:open
 
 ## 5. Write the outline as a polygon
 
-When the surveyed shape matters, write a `polygon`. **It is the one line in the notation where a shape is written with free vertices off the grid** — the shape of a site is a survey fact, not a product of the design. Give three or more `x,y` millimetre coordinates in the same coordinate system as the grid, against the path of the `site:1` zone.
+Use a polygon to preserve the surveyed outline. Give three or more `x,y` millimetre coordinates in the same coordinate system as the grid, against the path of the `site:1` zone.
 
 ```muro-part
 polygon /site -2000,-3000 9000,-3000 9000,11000 -2000,11000
 ```
 
-Keep the polygon in a layer of its own. That keeps given geometry from mixing with designed description; the bundled tower does exactly this — `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line. The grammar is in [polygon](../reference/muro/polygon.md).
+The bundled tower groups the polygon, `origin` and `azimuth` in `examples/tower/site-geometry.muro`. The grammar is in [polygon](../reference/muro/origin.md#polygon).
 
 ## Check it
 
@@ -109,7 +109,7 @@ space /L1/ldk ldk X1..X2 Y1..Y2 name:LDK
 boundary /L1/ldk /site/garden t:150 spec:EW
   door w:900 name:Garden-door
 
-# Outdoor spaces inside the site are continuous with one another
+# Use `type:open` where the outdoor spaces connect without a barrier.
 boundary /site/garden /site/west type:open
 boundary /site/garden /site/east type:open
 boundary /site/west /site/north type:open
@@ -152,15 +152,15 @@ How to read it:
 | Site shape | the polygon's vertex count; absent when there is no polygon |
 | Site area — declared | `area:` on `zone /site`, the surveyed figure |
 | Site area — derived | the shoelace formula on the polygon, or the union of the horizontal projections of the site's spaces and the indoor spaces |
-| Road | total length of boundary segments between spaces under the site zone and an `exterior` carrying `road:`. **An external wall of the building facing the road is not frontage** |
+| Road | total length of boundary segments between spaces under the site zone and an `outside:1` space carrying `road:`. A road-facing room counts only if its path is under the selected site zone. |
 | Building footprint | the union of the horizontal projections of the indoor spaces |
 | ratios | footprint ÷ site area, and total floor area ÷ site area |
 
-`site` exits 0 when there is a site zone and 1 when there is not.
+A site zone or a road suffices for a report. With neither, [`site` exits 1](../reference/cli/site.md#exit-codes).
 
-## Skip step 4 and the footprint doubles
+## Removing the boundaries to the neighbours {#skip-step-4-and-the-footprint-doubles}
 
-Delete the seven boundary walls to the neighbours and `check` stays green while the footprint more than doubles.
+In a copy named `site-nofence.muro`, remove the seven boundaries to `/out/w`, `/out/e` and `/out/n`. Keep the boundary to `/out/road` and its gate.
 
 ```text
 $ npx tsx src/cli.ts check site-nofence.muro
@@ -176,35 +176,52 @@ Site /site (Site)
   Total floor area: 121.00 m2 → floor area ratio 78.6%
 ```
 
-**A garden with no boundary to the exterior is not derived as semi-outdoor, so it is counted as indoors.**
+The garden still faces the road. The west, east and north paths now count as indoor area. The footprint rises from 56 to 121 m² while the frontage stays at 11,000 mm.
 
 ## When declared and derived disagree
 
-Change `area:` to 160.40 and `check` stays green. **Nothing about the composition is broken** — a survey figure disagreeing with a polygon is an architectural judgement, and [`koyu validate`](../reference/cli/validate.md) is what says it (the two are compared only when a polygon exists).
+In a copy of `site.muro` named `site-mismatch.muro`, change `area:154.00` to `area:160.40`. The input still passes `check`. The [site area rule](../reference/validate/site.md#site-area) compares the declared area with the polygon area.
 
 ```text
+$ koyu validate site-mismatch.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ⚠ [koyu.schematic.site.area] site-mismatch.muro:line 17: Declared and derived site areas disagree: declared 160.4 m2 / derived 154.00 m2 (/site)
 Validation — 0 violations / 1 caution
+  koyu.profile.schematic-screen@1 — 6 evaluated / 11 not applicable / 0 indeterminate / 0 error
 ```
 
-The rule is `koyu.schematic.site.area`, a caution. `validate --json` gives it structured.
+Add `--json` to read the [assessment report](../reference/cli/validate.md#the-shape-of---json). This excerpt of `findings[0]` includes the rule revision and the first evidence source. File paths here omit the directory.
 
 ```json
-[
- {
-  "rule": "site.area",
+{
   "level": "caution",
-  "message": "Declared and derived site areas disagree: declared 160.4 m2 / derived 154.00 m2",
-  "line": 17,
-  "file": "site-mismatch.muro",
-  "path": [
-   "/site"
-  ]
- }
-]
+  "rule": {
+    "id": "koyu.schematic.site.area",
+    "revision": "1"
+  },
+  "outcome": {
+    "message": "Declared and derived site areas disagree: declared 160.4 m2 / derived 154.00 m2 (/site)",
+    "evidence": [
+      {
+        "sources": [
+          {
+            "kind": "model",
+            "location": {
+              "file": "site-mismatch.muro",
+              "line": 17
+            },
+            "subject": {
+              "kind": "site",
+              "ref": "/site"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
 ```
 
-**Violations are what stop CI** — `validate` exits 1 only when there are violations. On the site side those are `koyu.schematic.site.escape`, the building spilling outside the outline, and `koyu.schematic.site.frontage`, less than 2m of road frontage. Both are in [the site rules](../reference/validate/site.md).
+This caution alone gives exit 0. The [site rules](../reference/validate/site.md) report violations for a building outside the outline (`koyu.schematic.site.escape`) and frontage below 2 m (`koyu.schematic.site.frontage`). A violation, inconsistent model or incomplete assessment gives [exit 1](../reference/cli/validate.md#exit-codes).
 
 ## On the bundled examples
 
@@ -232,8 +249,4 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-## Next
-
-- [Split a building into layers](split-into-layers.md) — keeping the polygon in its own layer
-- [Open windows and pass the daylight check](windows-and-daylight.md) — a garden open to the sky sets the coefficient
-- [Find spaces you cannot reach](find-unreachable.md) — is there a route from the gate to the front door
+**Related** · [Open windows and pass the daylight check](windows-and-daylight.md) · [Find spaces you cannot reach](find-unreachable.md)

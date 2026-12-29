@@ -5,21 +5,17 @@ mode: reference
 
 # koyu json
 
-Writes the composed model to stdout as canonical JSON. It is the ground under diffing and external integration, and the key order is stable.
+Writes [canonical JSON](../json/index.md) to stdout with stable key order, indentation and a trailing newline.
 
-## koyu json arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu json <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu json flags {#flags}
-
-None. The output is always pretty-printed and goes to stdout, with no decoration beyond the trailing newline.
-
-## koyu json output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts json examples/two-rooms.muro
@@ -81,7 +77,7 @@ npx tsx src/cli.ts json derived.muro
   "unit": "mm",
 ```
 
-Boundaries are an array, each carrying both paths, the kind, the thickness, the attributes and the openings.
+Each entry in `boundaries` gives the two paths, the first path as written and the boundary kind. Thickness, attributes and openings appear when present.
 
 ```text
   "boundaries": [
@@ -166,19 +162,14 @@ npx tsx src/cli.ts json derived.muro
 
 The excerpt shows the two declared boundaries. [`check`](check.md) also counts the derived wall between the rooms. A consumer of canonical JSON must derive that wall from the room geometry.
 
-## koyu json exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Always |
+| 0 | Composition succeeded and the command wrote canonical JSON |
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | No file path was given (usage is printed) |
 
 **`json` does not run `check`.** An inconsistent model still yields canonical JSON, as long as composition succeeded.
 
-## See also
-
-- [Canonical JSON](../json/index.md) — key-by-key reference and the stability rules
-- [koyu diff](diff.md) — comparing two models in the language of composition
-- [koyu check](check.md) — the side that counts derived boundaries
-- [The public API](../api/index.md) — getting the same output from a program
+**Related** · [koyu diff](diff.md) · [The public API](../api/index.md)

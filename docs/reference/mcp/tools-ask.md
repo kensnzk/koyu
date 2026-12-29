@@ -1,23 +1,15 @@
 ---
-title: Asking — doors / light / site / the drawings
+title: "MCP tools for routes, measurements and drawings"
 mode: reference
 ---
 
-# Asking — doors / light / site / the drawings
+# MCP tools for routes, measurements and drawings
 
-Different questions put to the same description — three that answer in numbers, and three that answer in a drawing. **None of them declares a pass or a fail.** What comes back is a number or a form, not a verdict.
-
-For a verdict, call [`validate`](tools-verify.md#validate) — whether one seventh is met, whether you can get out, whether the building escapes the site is what that tool says.
-
-You call these after `check` has gone green, **to confirm the consequences**. Move one partition and circulation and daylight change; change an area and coverage changes. **`check` was looking at none of it.**
-
-Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
-
----
+Use [`doors`](#doors), [`light`](#light) and [`site`](#site) with a building. Use [`drawings`](#drawings) and [`sheet`](#sheet) with a drawing entry. For a single building view see [SVG options](#standalone-svg-options).
 
 ## doors
 
-> Circulation query: how many doors lie between space A and space B (the path with the fewest doors)
+In [spatial mode](../muro/mode.md), `doors` returns `isError: true` because circulation is unevaluated.
 
 | Argument | Required | Contents |
 |---|---|---|
@@ -40,9 +32,7 @@ Every piece of output on this page was obtained by actually running it. Absolute
 }
 ```
 
-`doors` is the number of doors; `path` is the sequence of spaces passed through. **The route chosen is the one with the fewest doors, not the shortest one.**
-
-Routes across storeys come out of the same question. A stair boundary carries no door, so descending ten storeys adds nothing to the count.
+`doors` is the minimum door count. `path` lists spaces in order. Distance does not determine the route. Stair boundaries add no doors.
 
 ```text
 {
@@ -67,23 +57,17 @@ Routes across storeys come out of the same question. A stair boundary carries no
 
 (`examples/mansion.muro` with `{"from": "/L9/A/ldk", "to": "/out"}`.)
 
-### When it cannot be reached
-
 ```text
 {
  "unreachable": true
 }
 ```
 
-**A path that does not exist gives exactly the same answer.** It is not an error. `{"to": "/nope"}`, `{"to": "/L1/x"}` (a space you forgot to write) and a genuinely sealed room are indistinguishable in this result. **Confirm the spelling with [`spaces`](tools-read.md#spaces) before you ask.**
-
-`doors` is not a verdict on whether escape is possible. For that, read `validate`'s `koyu.schematic.access.unreachable`.
-
----
+Unknown paths such as `{"to": "/nope"}` and `{"to": "/L1/x"}` return the same result as a sealed room, without a tool error. Verify the paths in [`spaces`](tools-read.md#spaces). For access to any exterior, see [`koyu.schematic.access.unreachable`](../validate/access.md#access-unreachable).
 
 ## light
 
-> Daylight inputs: floor area and effective window area for every space written with daylight:1 (a 0.7 factor applies through a covered semi-outdoor space). **It delivers no verdict** — the 1/7 judgement comes from the validate tool
+In [spatial mode](../muro/mode.md), `light` returns `isError: true` because daylight is unevaluated.
 
 `file` only, required.
 
@@ -109,43 +93,24 @@ Routes across storeys come out of the same question. A stair boundary carries no
 | Field | Contents |
 |---|---|
 | `path` | The space's path |
-| `name` | The value of `name:`, or the last path segment |
-| `windowM2` | **Effective** area of windows facing outside, in m² |
+| `name` | A string `name:` value, otherwise the last path segment |
+| `windowM2` | Effective area of windows facing an exterior or semi-outdoor space, in m² |
 | `floorM2` | Floor area in m² |
-| `missingH` | Whether any window lacks a resolved height |
+| `missingH` | Whether any window with a positive coefficient lacks a resolved height |
 
-### The population is what was declared
-
-**Only spaces written `daylight:1` come back.** Nothing is inferred from the type. "Ask the daylight question about this room" is the writer's declaration, not the implementation's guess.
-
-So a building that never writes `daylight:1` gets an empty array. **That means "nobody asked", not "there is enough daylight".**
+Only spaces with a region and `daylight:1` are measured. If none qualify, the result is an empty array.
 
 ```text
 []
 ```
 
-### The factor is derived from the form
+`windowM2` uses the [exposure coefficients](../muro/window.md#the-daylight-coefficient). A window facing an indoor space contributes nothing and cannot set `missingH`.
 
-`windowM2` is not the plain sum of `w × h`. A factor applies according to what is on the other side of the window.
+For a positive coefficient, if neither the placement, its type nor an opening detail supplies a height, `light` omits that window and sets `missingH` to `true`. The [drawing default](../muro/window.md#write-both-w-and-h) does not supply a daylight height.
 
-| What the window faces | Factor |
-|---|---|
-| `exterior` — straight outside | 1 |
-| A semi-outdoor space that is open above (garden, top-floor balcony) | 1 |
-| **A semi-outdoor space with something above it** (under an eave, under the balcony above) | **0.7** |
-| Indoors | 0 — not counted |
-
-If neither the placement, its type nor an opening detail supplies a height, `light` omits that window and sets `missingH` to `true`. The [drawing default](../muro/window.md#write-both-w-and-h) does not supply a daylight height.
-
-### It passes no judgement
-
-Comparing against `floorM2 / 7` is not this tool's job. **The one-seventh judgement is [`validate`](tools-verify.md#validate)'s `koyu.schematic.daylight.ratio`.** The counterpart of `missingH` is `koyu.schematic.daylight.unknown`.
-
----
+The [`validate` tool](tools-verify.md#validate) applies the schematic [daylight rules](../validate/daylight.md). `koyu.schematic.daylight.ratio` compares against `floorM2 / 7`. `koyu.schematic.daylight.unknown` reports unresolved heights.
 
 ## site
-
-> Site query: site area (declared against derived), road frontage, footprint, and the coverage and floor-area ratios. **Numbers only** — whether the declared and derived areas agree closely enough is a verdict, and comes from the validate tool
 
 `file` only, required.
 
@@ -183,18 +148,16 @@ Comparing against `floorM2 / 7` is not this tool's job. **The one-seventh judgem
 | `siteZone` | When there is a `site:1` zone | That zone's path |
 | `polygonVertices` | When a site shape is written | How many vertices the polygon has |
 | `declaredAreaM2` | When the zone carries `area:` | The surveyed value as written, in m² |
-| `derivedAreaM2` | When it can be derived | The area derived from the shape, in m² |
+| `derivedAreaM2` | always | The polygon area or the projected area of indoor and site spaces, in m² |
 | `footprintM2` | always | Building footprint in m² |
 | `totalFloorM2` | always | Total floor area in m² |
-| `coverageRatio` | When the site area is known | Coverage as a percentage, to one decimal |
-| `floorAreaRatio` | When the site area is known | Floor-area ratio as a percentage, to one decimal |
-| `roads` | always (empty array if none) | Adjoining roads: `path`, `name`, `widthMm`, `frontageMm` |
+| `coverageRatio` | When the area used as the denominator is nonzero | Coverage as a percentage, to one decimal |
+| `floorAreaRatio` | When the area used as the denominator is nonzero | Floor-area ratio as a percentage, to one decimal |
+| `roads` | always (empty array if none) | Declared exterior roads, including those with zero frontage: `path`, `name`, `widthMm`, `frontageMm` |
 
 **The denominator of `coverageRatio` and `floorAreaRatio` is the declared area when there is one, and the derived area otherwise.**
 
-**This tool draws no line.** Whether the declared and derived areas agree closely enough used to come back here as `areaMatch`; it does not any more. That comparison is a rule — [`koyu.schematic.site.area`](../validate/site.md#site-area) — and it belongs to `validate`, where the tolerance it applies is written down and can be replaced. An adapter that answered the same question with its own threshold would eventually disagree with the rule.
-
-### It answers even for a building with no site
+[`koyu.schematic.site.area`](../validate/site.md#site-area) in `validate` compares the declared and polygon areas. The `site` tool returns measurements only.
 
 ```text
 {
@@ -209,15 +172,9 @@ Comparing against `floorM2 / 7` is not this tool's job. **The one-seventh judgem
 
 (From `examples/two-rooms.muro`. With no site zone there is no `siteZone` and no `declaredAreaM2`, and `derivedAreaM2` comes from the building's own outline.)
 
-**That `coverageRatio: 100` does not mean "100% coverage".** With no site written, the building itself is being counted as the site. **Do not let anyone read those two numbers off a building with no site.**
+With no site, `coverageRatio: 100` compares the building with its own outline. Neither ratio describes the actual parcel.
 
-### It compares against no limit
-
-The coverage and floor-area limits of a zoning district are facts outside the description, so neither this tool nor `validate` holds them. **What comes back is numbers.**
-
-What `validate` says about the site is three things: whether the building escapes the site shape (`koyu.schematic.site.escape`), whether the declared and derived areas disagree (`koyu.schematic.site.area`), and whether road frontage falls under 2 m (`koyu.schematic.site.frontage`).
-
----
+The report supplies measurements. The [schematic site rules](../validate/site.md) check containment, declared area and road frontage. Neither tool supplies local zoning limits for coverage or floor-area ratios.
 
 ## drawings
 
@@ -260,7 +217,7 @@ applicable details. These choices leave bound dimensions intact.
 
 ## plan_svg
 
-> Generates and returns the plan SVG for a level (form is generated, not written — the lowest level doubles as the site plan)
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
 
 | Argument | Required | Contents |
 |---|---|---|
@@ -274,31 +231,27 @@ applicable details. These choices leave bound dimensions intact.
 
 The three drawing tools return a self-contained SVG string with an embedded Koyu mark. The caller can display the string or save it to a file.
 
-**The lowest level doubles as the site plan.** If site, garden and road are written, they appear on that level's drawing.
+The lowest level shows the site polygons. Garden and road spaces appear on their assigned levels if they have a region.
+
+Edits to spaces and boundaries change the derived plan. SVG colours, line weights and fonts may vary between versions.
 
 ### An undeclared level fails
 
 ```text
-There is no space with a region on level L9
+There is no plan on level L9
 ```
 
 It comes back with `isError: true`. **No empty SVG is ever produced.** Confirm level names in [`model_summary`](tools-read.md#model_summary)'s `levels`.
 
-A level with no space that has a region — a roof-only `R`, say — takes the same path.
+A declared level with no drawable geometry also fails. A roof or structural member can supply geometry without a room. For `R` in `examples/house/main.muro`, the error is
 
 ```text
-There is no space with a region on level R
+There is no geometry to draw on level R
 ```
-
-### The form is generated, never described
-
-The plan is written nowhere in the `.muro`. **It is derived from spaces and boundaries every time.** So the same description always yields the same drawing, and there is no way to edit the drawing directly — you edit the description.
-
-The look (colours, line weights, typeface) is not frozen. A new version may change what the SVG contains. **Do not build on the assumption that the same drawing keeps coming back.**
 
 ## section_svg
 
-> Generates and returns the section SVG cut at a grid reference (form is generated, not written). Use a declared station name with an optional signed offset or an independent axis name.
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
 
 | Argument | Required | Contents |
 |---|---|---|
@@ -307,17 +260,13 @@ The look (colours, line weights, typeface) is not frozen. A new version may chan
 | `look` | no | The direction of view. It must cross the plane: `E`/`W` for an X reference, `N`/`S` for a Y one. Defaults to `W` and `N`. Use `left` or `right` for a named axis |
 | `drawingStyle` | no | Sheet palette: `ink` (default), `blueprint` or `classic` |
 
-**The plane is named in the notation's own words.** The source never writes a coordinate ([positions](../muro/positions.md)), so neither does a cut — and `at` resolves through the very function `at:X3+450` resolves through on an opening.
+`at` takes a declared grid station with an optional signed offset, such as `X3+450`, or an independent axis name. Station references use the same [position rules](../muro/positions.md) as openings.
 
 ```json
 {"name": "section_svg", "arguments": {"file": "<abs>/examples/house/main.muro", "at": "X2+900"}}
 ```
 
-### A plane on a grid line usually runs along a wall
-
-Spaces are allocated to grid bays, so boundaries land on grid lines. `--at X2` on a building whose partition stands on X2 pochés that wall along its whole length — a correct drawing of a poor cut. **Offset the plane into the bay** (`X2+900`) to cut through the rooms.
-
-### An undeclared reference fails
+If the partition lies along `X2`, a cut at `X2` follows the wall. Use `X2+900` to cut through the rooms.
 
 ```text
 Undefined grid reference: X9 (declared: X1 X2 X3 Y1 Y2 Y3)
@@ -327,11 +276,11 @@ Undefined grid reference: X9 (declared: X1 X2 X3 Y1 Y2 Y3)
 look N runs along X2 rather than across it (an X reference is looked at from E or W, a Y reference from N or S)
 ```
 
-Both come back with `isError: true`. Confirm the grid in [`model_summary`](tools-read.md#model_summary).
+Both come back with `isError: true`. Confirm the grid and named axes in [`canonical_json`](tools-read.md#canonical_json).
 
 ## elevation_svg
 
-> Generates and returns the elevation SVG of one face (form is generated, not written). An elevation is a section whose plane stands outside the mass, so it cuts nothing
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
 
 | Argument | Required | Contents |
 |---|---|---|
@@ -344,14 +293,6 @@ Both come back with `isError: true`. Confirm the grid in [`model_summary`](tools
 {"name": "elevation_svg", "arguments": {"file": "<abs>/examples/house/main.muro", "face": "S"}}
 ```
 
-**An opening is a hole, and nothing cuts one.** A wall arrives as the run of intervals its openings split it into, so its elevation has the gap in it before any drawing starts.
+The elevation views the building from outside the mass. The wall intervals already exclude openings.
 
-## See also
-
-- [Verifying — check / validate](tools-verify.md) — the verdicts these tools withhold
-- [Reading — model_summary / layers / spaces / canonical_json](tools-read.md) — confirming paths, level names and the grid
-- [koyu doors](../cli/doors.md) / [koyu light](../cli/light.md) / [koyu site](../cli/site.md) — the same questions for a human
-- [koyu plan](../cli/plan.md) / [koyu section](../cli/section.md) / [koyu elevation](../cli/elevation.md) — the same drawings written to a file
-- [koyu axo](../cli/axo.md) — the axonometric. **Not available over MCP**
-- [The section](../form/section.md) — the classified set the two drawings paint
-- [Judgement — koyu validate](../validate/index.md) — the daylight, escape and site verdicts
+See [section geometry](../form/section.md) and the corresponding [CLI commands](../cli/index.md).

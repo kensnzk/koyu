@@ -1,19 +1,15 @@
 ---
-title: Writing — write_layer / new_uids
+title: "MCP tools for replacing layers and generating identifiers"
 mode: reference
 ---
 
-# Writing — write_layer / new_uids
+# MCP tools for replacing layers and generating identifiers
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../examples/house/main.muro) when copying layers.
 
 `write_layer` is the only tool that writes source files. `new_uids` returns identifiers without changing any file.
 
-Commit before letting an agent write. This is a client precaution. `write_layer` replaces files wholesale and has no undo. The server keeps not one previous version.
-
-Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
-
----
+Commit first. `write_layer` replaces the entire file and has no undo.
 
 ## write_layer
 
@@ -98,11 +94,11 @@ prepare the files together in a working copy.
   it into place. Atomicity applies to one file. Keep a recoverable
   version and coordinate concurrent editors separately.
 
----
-
 ## new_uids
 
-> Mints fresh identity tokens (uid) to write onto spaces or zones with write_layer. They collide with nothing already composed into this model, and 80 bits of randomness keeps them apart from layers that are not composed here. **Nothing assigns a uid on its own** — call this only when a space has to be pointed at across renames (sensors, registers, long-running operations), and run check afterwards, because UID03 is the only thing that proves uniqueness
+Use a `uid` to keep a reference to a space or zone across renames.
+Carry the same value to the renamed declaration. This call returns strings
+and leaves the files unchanged.
 
 ### new_uids arguments {#arguments}
 
@@ -126,41 +122,21 @@ prepare the files together in a working copy.
 }
 ```
 
-The spelling is `u-` followed by 16 characters drawn from the digits and the lowercase letters minus the easily-confused `i`, `l`, `o` and `u`. That is 80 bits of randomness.
-
-Out of range, it writes nothing and says so.
-
-```text
-count is an integer between 1 and 1000
-```
-
-### This tool writes nothing
-
-**All that comes back is strings.** Nothing happens to the model. To use them, write one as `uid:` on a space or zone line with [`write_layer`](#write_layer).
+| Property | Behaviour |
+|---|---|
+| Format | `u-` and 16 lowercase letters or digits, excluding `i`, `l`, `o` and `u` (80 random bits) |
+| Scope | Generated IDs exclude those in the composed model. Unloaded layers may contain duplicates. |
+| Assignment | Set `uid:` on a `space` or `zone` using [`write_layer`](#write_layer). |
+| Verification | Run [`check`](tools-verify.md#check) after composition to detect duplicates (`UID03`). |
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2 name:居室A uid:u-msnnsna335w4nr50
 ```
 
-**Only `space` and `zone` accept `uid`.** Not boundaries, not openings, not assets — the attribute ledger rejects it there.
+An out-of-range count returns this error.
 
-### Call it only when identity is actually needed
+```text
+count is an integer between 1 and 1000
+```
 
-**Nothing mints a uid on its own.** The path is already the identity; `uid` is a second identity laid on top of it. Call this only when something has to keep pointing at the same space across a rename — a sensor ledger, an external registry, a long-running operation.
-
-Carrying a `uid` through a rename is a manual act. **That act is itself the record of the design decision that this is the same space.**
-
-### Run check afterwards
-
-What `new_uids` guarantees is only that the tokens **do not collide with the uids already composed into this model.** Non-collision with uids in layers that are not composed here is merely probabilistic, resting on 80 bits of randomness.
-
-**The only thing that actually proves uniqueness is `UID03`.** After writing, call [`check`](tools-verify.md#check).
-
-## See also
-
-- [Reading — model_summary / layers / spaces / canonical_json](tools-read.md) — read the original before writing
-- [Verifying — check / validate](tools-verify.md) — the gatekeeper after a write, and the judgement beyond it
-- [The protocol](protocol.md) — failures that come back as `isError` versus failures inside a `result`
-- [import](../muro/import.md) — putting a new layer into the composition
-- [over / drop](../muro/over-drop.md) — overriding or removing an existing declaration from another layer
-- [Diagnostic codes](../diagnostics/index.md) — how to read what `check` returns
+**Related** · [Reading tools](tools-read.md) · [Verification tools](tools-verify.md) · [The protocol](protocol.md) · [import](../muro/import.md) · [over / drop](../muro/over-drop.md) · [Diagnostic codes](../diagnostics/index.md)

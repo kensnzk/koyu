@@ -5,7 +5,9 @@ mode: reference
 
 # Local details and shared dimensions
 
-The `detail` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/detail-opening/main.muro).
+See [a complete example](../../../conformance/cases/detail-opening/main.muro) for the surrounding declarations.
+
+Choose [standalone parts](#standalone-parts), [opening projections](#opening-projections) or [elevations](#opening-elevations). For placement, use [host coordinates](#host-coordinates) and [contacts](#contacts-between-elements). For drawing output, see [plan replacement](#local-replacement-in-a-plan) and [section replacement](#local-replacement-in-a-building-section).
 
 From muro 2.0.0 a `detail` defines local drawing instructions and selects dimensions for openings, ceilings or [wall connections](#wall-connections). All local views use millimetres. An opening instance still gets its placement from a boundary. An individual space can use a ceiling point independently of any opening.
 

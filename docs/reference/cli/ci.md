@@ -1,23 +1,21 @@
 ---
-title: Gating CI
+title: "Run koyu checks in CI"
 mode: howto
 ---
 
-# Gating CI
+# Run koyu checks in CI
 
-If your `.muro` files live in git, you can run koyu on every commit. What this page settles is **which command fails the build, at which exit code**.
+Choose which results fail the build for each committed `.muro` entry.
 
-## A check-only CI quietly stops looking at the judgement
+## Compare check and validate {#sealed}
 
-This is the first thing anyone reaches for.
+Check the composed model.
 
 ```sh
 koyu check building/main.muro
 ```
 
-**It is not enough.** What `check` guarantees stops at "what is written holds together as data". It says nothing about whether the building is usable.
-
-Save this example as `sealed.muro`. The default wall between the rooms and both exterior walls have no doors.
+Save this case as `sealed.muro`. Neither the shared wall nor the exterior walls have doors.
 
 ```muro
 muro 2.1.0
@@ -42,7 +40,7 @@ npx tsx src/cli.ts check sealed.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-`check` exits 0. [`koyu validate`](validate.md) finds a daylight violation and two unreachable rooms.
+`check` exits 0. [`validate`](validate.md) exits 1 for insufficient window area and two unreachable rooms.
 
 ```sh
 npx tsx src/cli.ts validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -56,20 +54,16 @@ Validation — 3 violations / 0 cautions
   koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-Exit 1. **Put only `check` in CI and those three findings are never seen by anyone.**
+## Run a strict check and a pinned profile {#strict}
 
-## Run the two together
-
-The minimum gate is this.
+Pin the profile and effective date so changes to the assessment inputs appear in review.
 
 ```sh
 koyu check    building/main.muro --strict || exit 1
 koyu validate building/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 ```
 
-**The profile and the date are pinned in the CI script, not inferred.** That is what makes the run reproducible: the same commit judged next month judges the same way, and when a rule pack does start depending on an effective date, moving that date is a reviewable diff rather than a silent change of behaviour.
-
-To try `--strict`, remove `slab:150` from `sealed.muro` and save the result as `warn.muro`.
+To try `--strict`, remove `slab:150` from `sealed.muro` and save it as `warn.muro`.
 
 ```sh
 npx tsx src/cli.ts check warn.muro
@@ -83,27 +77,21 @@ npx tsx src/cli.ts check warn.muro
 
 The warning leaves the exit status at 0. Adding `--strict` changes it to 1.
 
-## Which command fails at which exit code
+## Choose exit conditions {#exit}
 
-| Command | 0 | 1 | 2 | Put it in CI? |
-|---|---|---|---|---|
-| [`check`](check.md) | No errors (nor warnings under `--strict`) | Errors / warnings under `--strict` / unreadable | Missing argument | **Always, with `--strict`** |
-| [`validate`](validate.md) | Consistent model, complete assessment and no violations | Violation, inconsistent model, incomplete assessment or unreadable input | Missing argument or invalid profile or context | For architectural checks |
-| [`doors`](doors.md) | Reachable | Unreachable or unreadable input | Missing argument or spatial model | When you want to protect one specific escape route |
-| [`light`](light.md) | Measurements reported or nothing in scope | Unreadable input | Missing argument or spatial model | Use `validate` for the daylight rule |
-| [`site`](site.md) | The site report came out | No site | Missing argument | When the site declaration must exist |
-| [`levels`](levels.md) | It came out | No level defined | Missing argument | Rarely useful (`check` fails first) |
-| [`diff`](diff.md) | **No differences** | **There are differences** | The input is broken | When you want to freeze a generated file |
-| [`plan`](plan.md) / [`axo`](axo.md) | Written | Could not be drawn | Undeclared level name and the like | When the drawings must keep generating |
-| [`graph`](graph.md) / [`stats`](stats.md) / [`runs`](runs.md) / [`layers`](layers.md) / [`json`](json.md) | Always 0 | Unreadable | Missing argument | **Not gates** — these commands pass no judgement |
+| Build requirement | Command and exit conditions |
+|---|---|
+| Consistent declarations | [`check --strict`](check.md#exit-codes) fails on warnings as well as errors. |
+| Complete assessment without violations | [`validate`](validate.md#exit-codes) also fails for an inconsistent model or incomplete assessment. |
+| A specified route | [`doors`](doors.md#exit-codes) exits 1 for an unreachable target in building mode and 2 for unevaluated circulation in spatial mode. |
+| Daylight ratio | [`light`](light.md#exit-codes) exits 0 after a successful measurement, even with no windows. It exits 2 in spatial mode. The schematic profile evaluates building spaces with a region and `daylight:1`. |
+| Site or storey data | [`site`](site.md#exit-codes) and [`levels`](levels.md#exit-codes) exit 1 when the requested data is absent. |
+| Unchanged model | [`diff`](diff.md#exit-codes) returns 0 for equal models, 1 for differences and 2 for invalid input or a missing argument. |
+| Drawing output | Require [`plan`](plan.md#exit-codes) or [`axo`](axo.md#exit-codes) to write the drawing. |
 
-Three traps.
+Consult each linked command for input and usage failures. Successful reports from [`graph`](graph.md), [`stats`](stats.md), [`runs`](runs.md), [`layers`](layers.md) and [`json`](json.md) give no assessment.
 
-**`diff`'s 0/1 reads the other way round.** `check`'s 0 is "it holds together"; `diff`'s 0 is "they are the same". You put `diff` in CI to protect "this generated file has not changed", and the sense inverts.
-
-**`light` exits 0 even when a room has no windows.** Check which rooms carry `daylight:1`. The schematic profile applies `koyu.schematic.daylight.ratio` to those rooms. A violation makes `validate` exit 1.
-
-**Cautions alone leave the exit status at 0.** To reject cautions too, run this example in Bash. `pipefail` preserves a failure from `validate` even if the JSON reader succeeds.
+Cautions alone leave `validate` at exit 0. To reject cautions too, use Bash with `pipefail` so an upstream error also fails the job.
 
 ```sh
 set -o pipefail
@@ -117,11 +105,11 @@ koyu validate building/main.muro --profile koyu.profile.schematic-screen --as-of
 '
 ```
 
-A [spatial model](../muro/mode.md) returns an incomplete assessment with no findings. The script checks `summary.state` so that this case fails even when `findings` is empty. Missing or invalid JSON also fails the job.
+Check `summary.state` even when `findings` is empty. A [spatial model](../muro/mode.md) gives an incomplete assessment. Missing or invalid JSON also fails this job.
 
 ## Running several buildings
 
-With several entries, stop as soon as one fails.
+A shell `for` loop returns the last command’s status. Add `|| exit 1` to stop at the first failure.
 
 ```sh
 for f in building/*/main.muro; do
@@ -129,8 +117,6 @@ for f in building/*/main.muro; do
   koyu validate "$f" --profile koyu.profile.schematic-screen --as-of 2026-08-03 || exit 1
 done
 ```
-
-A shell `for` returns only the last command's exit code, so put `|| exit 1` on each line.
 
 ## In GitHub Actions
 
@@ -157,7 +143,7 @@ Node 22 or later is required.
 
 ## Getting the codes when it fails
 
-Save the [corner contact](../diagnostics/reading.md#getting-the-code) as `bad.muro`. The CI log carries the human-facing output. **Codes never appear in the human output.** To look one up, add `--json`.
+Save the [corner contact](../diagnostics/reading.md#getting-the-code) as `bad.muro`. Add `--json` to include codes in the CI log.
 
 ```sh
 koyu check bad.muro --json
@@ -179,11 +165,4 @@ koyu check bad.muro --json
 ]
 ```
 
-A file that could not be read because of a syntax error still returns valid JSON under `--json` (copied into a single `SYN01`), so a machine reader built on top of the CI log does not break.
-
-## See also
-
-- [koyu check](check.md) — `--strict` and `--json`
-- [koyu validate](validate.md) — the rules, their levels, and the required profile
-- [Diagnostics](../diagnostics/index.md) — cause and fix for every code
-- [The koyu command](index.md) — the shared promises about exit codes
+If loading fails, `check --json` still gives valid JSON. Inspect the [input diagnostic](../diagnostics/syn.md).

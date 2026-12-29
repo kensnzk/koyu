@@ -5,19 +5,15 @@ mode: reference
 
 # koyu plan
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+Writes one level as an SVG plan. Koyu derives walls from boundaries. Dashed lines mark unresolved contacts in [spatial mode](../muro/mode.md).
 
-Writes the plan drawing of one level as SVG. **There is no operation anywhere that draws a wall** — walls appear because they are derived from boundaries.
-
-## koyu plan arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu plan <entry.muro> [-l <level>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja] [--opening-details <selection>]
 ```
 
-Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
-
-## koyu plan flags {#flags}
+The command writes the SVG to a file and prints its path to stdout.
 
 | Flag | Effect |
 |---|---|
@@ -25,7 +21,7 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
 | `--language` | [Drawing language](index.md#drawing-language) for generated text. |
 | `-s <scale>` / `--scale <scale>` | Drawing scale in pixels per millimetre. |
-| `-l <level>` / `--level <level>` | The level to draw. Defaults to **the first level declared** |
+| `-l <level>` / `--level <level>` | The level to draw. Defaults to the first key in the composed level table |
 | `-o <path>` | Where to write. Defaults to `<the entry path with .muro removed>-<level>.svg` |
 
 Use `-o` for output. The plan cut height is fixed on the CLI.
@@ -37,9 +33,9 @@ one dashed outline with rings around openings. Separate roof references
 keep their own outlines. Roof cuts and edges below the cut keep their
 original linework.
 
-Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
+[Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
-## koyu plan output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts plan examples/house/main.muro -l L2 -o out/house-L2.svg
@@ -81,21 +77,21 @@ const svg = svgPlan(model, {
 
 ## Three quirks
 
-**The default for `-l` is not the lowest storey.** It is the first level **in the order the `level` lines were written**. In a file where `level L2 …` comes before `level L1 …`, the default is L2. Pass `-l` explicitly to be sure which storey you get.
+`-l` defaults to the first key in `model.levels`. For names like `L2` and `L1`, declaration order decides. Names that are JavaScript array indices come first in ascending order, so `level 2` followed by `level 1` selects `1`. Pass `-l` to choose explicitly.
 
 **The `-l=L2` form does nothing.** Separate the flag from its value with a space (`-l L2`). `-l=L2` is silently ignored and the default level is drawn. An undeclared level name stops with exit 2, but the `=` spelling does not stop — the flag itself is never recognised.
 
 **A level can be drawn from its roof or structural members alone.** A level datum without any plan geometry has no drawing extent and returns exit code 1.
 
-## koyu plan exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
 | 0 | It was written |
 | 1 | It could not be drawn (a level with no plan geometry), or the input could not be read |
-| 2 | `-l` was given an undeclared level name / no file path was given |
+| 2 | `-l` was given an undeclared level name / no file path was given / invalid scale or drawing options |
 
-An undeclared level name is treated as a calling mistake. **An empty SVG is never written out silently and announced as "generated".**
+An undeclared `-l` value fails even if `check` passes. The command does not report an empty drawing as success.
 
 ```sh
 npx tsx src/cli.ts plan examples/house/main.muro -l ZZ9 -o out/x.svg
@@ -105,13 +101,11 @@ npx tsx src/cli.ts plan examples/house/main.muro -l ZZ9 -o out/x.svg
 Undeclared level: ZZ9 (declared: L1 L2 R)
 ```
 
-**A green `check` does not mean `plan` will succeed.** Drawing is not what `check` inspects, and a mistyped `-l` is outside it entirely.
-
 ## The north arrow
 
-**When [`azimuth`](../muro/azimuth.md) is declared, the plan draws a north arrow** in the top-right margin, pointing where true north lies on the paper. With no bearing declared there is no arrow — a model with no bearing must not be drawn as though it had one.
+**When [`azimuth`](../muro/origin.md#azimuth) is declared, the plan draws a north arrow** in the top-right margin, pointing where true north lies on the paper. With no bearing declared there is no arrow — a model with no bearing must not be drawn as though it had one.
 
-The arrow is the reason the bearing is worth drawing at all. A reversed sign, a quadrant taken the wrong way round, a value copied off a drawing that showed magnetic north: every one of those is a well-formed number inside the accepted range, and **no check catches any of them. Looking at the arrow catches all three.**
+Check the arrow against the survey. A reversed sign, a wrong quadrant or a magnetic bearing can all fall inside the accepted range.
 
 Like everything else on the paper it is presentation, and how it looks may change. What it points at may not.
 
@@ -175,9 +169,4 @@ No symbol is selected from a name, width, location or asset identifier.
 
 ![Asset-free general, fixed, sliding, casement, projecting and curtain-wall window symbols](../../img/window-types.svg)
 
-## See also
-
-- [koyu axo](axo.md) — the same generate-and-look move, in three dimensions
-- [koyu levels](levels.md) — the declared levels and how the heights stack up
-- [koyu check](check.md) — the gate to pass before drawing
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu axo](axo.md) · [koyu levels](levels.md) · [koyu check](check.md)

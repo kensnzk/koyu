@@ -72,7 +72,7 @@ function fixtures(page,block) {
 // Freeze the command and channel before spawning anything. Changes in the
 // checked examples require an explicit review of the corresponding TSV rows.
 export function commands(documents) {
-  const rows = readFileSync("test/fixtures/documentation-cli.tsv","utf8").trimEnd().split("\n").slice(1);
+  const rows = readFileSync("test/fixtures/documentation-cli.tsv","utf8").trimEnd().split(/\r?\n/).slice(1);
   const pairs = new Map();
   const problems = [];
   let at = 0;

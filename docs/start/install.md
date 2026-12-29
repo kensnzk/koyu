@@ -5,7 +5,7 @@ mode: howto
 
 # Installing koyu
 
-Choose an npm release, a local package or a source checkout. Check `koyu --version` for the newest muro version that the installed command reads.
+Choose [npm](#from-npm), [a local package](#from-a-local-package) or [a source checkout](#from-source). Check `koyu --version` for the newest muro version that the installed command reads.
 
 ## What you need
 
@@ -81,7 +81,7 @@ npm install --offline --ignore-scripts --no-audit --no-fund ./kensnzk-koyu-*.tgz
 ./node_modules/.bin/koyu sheet node_modules/@kensnzk/koyu/examples/joined-library/drawings.muro --check
 ```
 
-The [MCP server](../reference/mcp/install.md) in this directory is
+The [MCP server](../howto/install-mcp.md) in this directory is
 `node_modules/.bin/koyu-mcp`. Use its absolute path to select this build.
 Agent skills are separate archives. Extract each into the client's
 skills directory with its top-level folder intact.
@@ -153,10 +153,10 @@ of the room. [Your first .muro](index.md) takes it from there.
 
 CLI diagnostics and findings are in English. For generated sheet labels, select English or Japanese in the [drawing entry](../reference/drawing.md). Authored names keep their spelling.
 
-Exit codes from `check` are 0 (nothing found), 1 (errors), 2 (the input is broken). Wiring that into a pipeline is in [Running koyu in CI](../reference/cli/ci.md).
+`check` exits 0 when there are no errors, including when there are warnings. It exits 1 for errors, including read and parse failures, or for warnings with `--strict`. Missing arguments give exit 2. Wiring that into a pipeline is in [Running koyu in CI](../reference/cli/ci.md).
 
 ## What sits next to it
 
 - **Editor support** — a VS Code extension colours `.muro` and mirrors `check` on every save. See [Editor support](../reference/cli/editor.md).
-- **The MCP server** — connect `koyu-mcp` to an LLM agent's client; registration is a single line. See [Registering it with a client](../reference/mcp/install.md).
+- [Connect koyu to an MCP client](../howto/install-mcp.md).
 - **Driving it from a program** — call the same derivations from TypeScript. See [Reading a building from a program](first-program.md).

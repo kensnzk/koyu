@@ -5,15 +5,7 @@ mode: reference
 
 # DAY — the daylight scope
 
-The DAY entries in the diagnostic ledger are listed below.
-
-| Code | Severity | What it says |
-|---|---|---|
-| DAY01 | error | `daylight` carries a value that is neither 0 nor 1 |
-
-`daylight` is a **binary declaration** — whether the daylight test applies to this space — and it is the **sole entrance** to `koyu light`. Nothing is inferred from the type: write `bedroom` or write `room`, and without `daylight:1` the space is not in scope.
-
-So a wobble in the spelling of the value is **a total loss of the verdict**. Let `daylight:yes` through as a free attribute and the space drops silently out of scope, and `light` returns output indistinguishable from "every room passes". DAY01 exists for that one reason.
+Only `daylight:1` selects a space for `koyu light`. Invalid spellings such as `daylight:yes` would otherwise omit the space from the measurement.
 
 ## DAY01 — daylight is either 1 or 0 {#day01}
 
@@ -47,11 +39,11 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-**Writing nothing is also a choice.** With no `daylight`, the space is out of scope. DAY01 only looks at values that were written, so leaving it out never fires. Writing `daylight:0` explicitly says "considered, and deliberately out of scope".
+**Writing nothing is also a choice.** With no `daylight`, the space is out of scope. In files through koyu 0.3, omitting the key on a habitable type can trigger [VER02](ver.md#ver02). DAY01 only looks at values that were written, so leaving it out never fires. Writing `daylight:0` explicitly says "considered, and deliberately out of scope".
 
 ## The type is irrelevant
 
-**The daylight scope is declared, never inferred.**
+In building mode the daylight calculation covers spaces with a region and `daylight:1`. In spatial mode daylight is unevaluated.
 
 - Write `daylight:1` on a `wet` and the washroom is tested.
 - Write nothing on a `bedroom` and the bedroom is not.
@@ -89,9 +81,4 @@ For each eligible window, koyu multiplies the resolved width and height by the [
 
 The verdict itself — whether 1/7 is met — is an architectural judgement, so it lives in `koyu validate` as `koyu.schematic.daylight.ratio`, not in `check`. `check` says only whether the declaration can be read.
 
-## Related
-
-- [ATT — attributes](./att.md) — the key and value checks for every other attribute
-- [VER — the language version](./ver.md) — up to 0.3 the daylight scope was inferred from the type (VER02)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.daylight.ratio` / `koyu.schematic.daylight.unknown`
-- [koyu check](../cli/check.md)
+**Related** · [ATT — attributes](./att.md) · [VER — the language version](./ver.md)

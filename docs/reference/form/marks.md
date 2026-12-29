@@ -111,7 +111,7 @@ offset is capped at half the landing depth.
 
 **A boundary has matter when it has a `polygon`.** Not when a side lookup finds a material. Reading `lines` first turns every wall into a line and empties the drawing of black — that regression is real and has happened.
 
-**The rail branch comes before the class filter.** A rail stands 1100 high against a plane cutting at 1200, so every rail interval is classified `below`. Asking the class first draws no handrail and no fence at all, silently.
+**The rail branch comes before the class filter.** With the default rail height of 1100 mm and cut height of 1200 mm, a rail at floor level is classified `below`. Testing the class first would omit this rail.
 
 When a wall ends partway up a fitted rail, the join can split the rail into
 stacked bodies. The plan uses the highest visible axis of that span. It joins
@@ -124,9 +124,4 @@ A mark's `written` gives its place in **canonical boundary order** — the order
 
 `pair` gives the two spaces a boundary-derived mark relates, for a consumer that would rather key by them.
 
-## Neighbouring pages
-
-- [The plan](plan.md) — the classified entities these marks are made from
-- [The scene](scene.md) — the same service for three dimensions
-- [Matter](bodies.md) — why a wall body is not its centre line thickened
-- [Scope](../scope.md) — why presentation does not freeze
+**Related** · [The scene](index.md#scene) · [Matter](bodies.md)

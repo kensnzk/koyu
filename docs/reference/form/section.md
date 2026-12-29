@@ -5,9 +5,9 @@ mode: reference
 
 # The section — classified 2D entities
 
-**A section is not a slice either.** Slicing the solids gives you flat pieces at one x and an empty background — and a section drawing is mostly what stands *behind* the plane: the far wall with its windows, the stair beyond the cut. None of that falls out of cutting, and neither does the decision to throw the near half away, which is a choice of viewpoint and has to be an input.
-
-So, as with [the plan](plan.md), what derivation returns is **a classified set of 2D entities**.
+`sectionForm` returns the 2D entities cut by a vertical plane and those
+visible beyond it in the viewing direction. `elevationForm` projects
+the building from a specified side.
 
 ```ts
 import { derive, sectionForm, elevationForm } from "@kensnzk/koyu/form";
@@ -20,9 +20,9 @@ elevationForm(form, "S");
 
 ## It reads a Form, and assembles no matter
 
-`sectionForm` takes a `Form` — not a `Model`. Every body it cuts was already raised by [`derive`](index.md), and the constructors it calls to raise the rest (`band`, `columnRect`, `runPrism`) are [the published ones](index.md#constructors-of-matter). So it cannot invent shape, and **"there is one entry point to shape" still holds**: this re-frames what came out of that entry, exactly as the plan does for a horizontal plane.
+`sectionForm` takes a `Form` — not a `Model`. Every body it cuts was already raised by [`derive`](index.md), and the constructors it calls to raise the rest (`band`, `columnRect`, `runPrism`) are [the published ones](index.md#constructors). So it cannot invent shape, and **"there is one entry point to shape" still holds**: this re-frames what came out of that entry, exactly as the plan does for a horizontal plane.
 
-A section is therefore not a field of `Form`. Every entry of `Form` is total — one plan per level, every space, every boundary — while a cutting plane is chosen by the caller and unbounded. `derive(model)` stays a function of the model alone, byte for byte.
+`Form` contains one plan per level, spaces with regions and one boundary record per realised segment. The caller selects a vertical plane when calling `sectionForm`. The section is returned separately.
 
 ## Entities
 
@@ -42,9 +42,9 @@ interface SectionEntity {
 | `cut` | what the plane crossed |
 | `beyond` | what stands behind the plane, seen head-on |
 
-A plan is looked at from above, so it carries what is below the cut, what is above it dropped back down, and the symbols of movement. A section is looked at from the side, and **what stands in front of the plane is not hidden by convention — it is behind the viewer.** So it is not produced at all, and fixing that here is what stops each consumer deciding it separately.
-
-`depth` is how far behind the plane the nearest point of the body stands. **It is a distance, not a draw order**; `Form` holds no draw order, and whether to sort by it, fade by it or ignore it is the drawing's business.
+The section omits geometry between the viewer and the plane.
+`depth` measures the distance from the plane to the nearest point
+of a body behind it. The renderer chooses the drawing order.
 
 ## The plane, and which way it is faced
 
@@ -61,7 +61,7 @@ An axis-parallel plane is named by an axis and a coordinate — `axis:"X"` means
 
 `u` and `z` are both millimetres in the model's own frame; `u` is not re-origined to the extent, because that would make a coordinate depend on how far away the furthest wing happens to be.
 
-**The default `look` is `W` across an X plane and `N` across a Y one.** The rule behind it is statable rather than conventional: on the default, **`u` is the world coordinate along the cut line**, so a dimension taken off the plan carries into the section without being reversed. Looking the other way mirrors the sheet, which is why it has to be asked for.
+For an axis section, `sectionForm` requires `look`. `svgSection` uses `defaultLook(axis)` when `look` is omitted. It returns `W` across an X plane and `N` across a Y plane, so `u` is the world coordinate along the cut line. Reversing the view mirrors the sheet.
 
 An arbitrary vertical plane is named by a directed plan line instead:
 
@@ -155,12 +155,12 @@ An elevation of a wall face has the gaps in it before any drawing starts, becaus
 
 A space contributes `cut` and never `beyond`: a space is air, and from outside you see the matter that bounds it. Two more spaces produce nothing at all.
 
-- **One with no ceiling height determined** has no volume — [SUF01](../diagnostics/suf.md) already says so as an error.
+- **One with no ceiling height determined** has no volume. In building mode, [SUF01](../diagnostics/suf.md#suf01) flags indoor spaces with a region and known level that lack an effective height, except voids.
 - **One that is outside or semi-outdoor.** A storey's ceiling height reaches it, so it carries a z range, but no ceiling is derived over it ([Matter](bodies.md)) and there is nothing above it to bound the air. Cutting one would paint a garden as a room.
 
 ## An elevation is a section whose plane misses the mass
 
-`elevationForm(form, face)` puts the plane at the extreme of the mass along the line of sight — `face:"S"` is the south elevation, seen from the south, so the viewer looks north. **Nothing can straddle a plane placed there, so `cut` comes back empty by construction** rather than by a branch in the code.
+`elevationForm(form, face)` puts the plane at the extreme of the mass along the line of sight — `face:"S"` is the south elevation, seen from the south, so the viewer looks north. The elevation projects the building from this side.
 
 Where exactly the plane goes is free. The projection is orthographic, so moving it further back changes no `u` and no `z` — only the datum `depth` is counted from, and only relative depth is used.
 
@@ -168,7 +168,7 @@ Pass the wing's declared grid as the third argument, for example `elevationForm(
 
 ## The order is inherited, never re-established
 
-Entities come back per subject — spaces, then boundaries, openings, columns, slabs, runs — and within each subject in the order the `Form` array already holds, which is [canonical](index.md) and never declaration order. The section adds no ordering rule of its own, which is the strongest available statement about it.
+The section visits bodies in the order returned by [`formBodies`](index.md). For ordinary prisms the order is spaces, boundaries, openings, columns, slabs, runs, roofs, beams and foundations. Profiled and fitted geometry use their own body arrays. A cut roof or beam can also contribute background entities. The renderer chooses the paint order.
 
 ## What a section does not hold
 
@@ -176,14 +176,6 @@ Entities come back per subject — spaces, then boundaries, openings, columns, s
 - **A `seg`.** [`FormSeg`](index.md) carries no z range, so an uncounted segment cannot be sectioned.
 - **The site.** [`FormSite`](index.md) carries no z at all.
 - **Anything of appearance** — poché, tone, line weight, the words of an annotation. Those are [the drawing's](../cli/section.md).
-
-## Neighbouring pages
-
-- [Form](index.md) — what `derive` returns
-- [The plan](plan.md) — the horizontal plane, and the four things it needs that a cut does not give
-- [Matter](bodies.md) — the bodies a plane cuts, and where their openings went
-- [koyu section](../cli/section.md) / [koyu elevation](../cli/elevation.md) — turning this set into SVG
-- [How plans are generated](../../why/plan-is-not-a-section.md) — why the classification is derivation's
 
 ## Projected outlines on a sheet
 
@@ -250,3 +242,5 @@ this comparison.
 
 Use `jointDetails` on a plan or section sheet to select placements by
 predicate or boolean. Hiding the drawing keeps dimensional assignments.
+
+**Related** · [How plans are generated](../../why/plan-is-not-a-section.md)

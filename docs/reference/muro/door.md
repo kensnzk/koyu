@@ -7,21 +7,21 @@ mode: reference
 
 ```text
 boundary /pathA /pathB …
-  door [AssetName] w:900 [h:2100] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
+  door [AssetName] [w:900] [h:2100] [sill:…] [detail:A] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
 ```
 
-A `door` is written **one level of indentation** under a [boundary](boundary.md). There is one level only; nothing nests further. The four things that may sit under a boundary are `door`, `window`, `seg` and [`line`](line.md).
+Indent a `door` one level under a [boundary](boundary.md). See [indented declarations](index.md#indented-lines) for the other supported children.
 
-A door carries **passage**. A `wall` boundary cannot be passed unless it has at least one door — no number of [windows](window.md) will ever make it passable. `koyu doors` counts doors and nothing else, and every question about escape and circulation goes through them.
+A door carries **passage**. A `wall` boundary cannot be passed unless it has at least one door — no number of [windows](window.md) will ever make it passable. [`koyu doors`](../cli/doors.md) minimises door crossings. Open and stair boundaries cost zero.
 
 ## Width and height
 
 | Attribute | Required | Meaning |
 |---|---|---|
-| `w` | **yes** | width in mm along the segment. A referenced [asset](asset.md) may supply it |
+| `w` | required after resolution | width in mm along the segment. An [asset](asset.md) or [detail](detail.md) can supply it |
 | `h` | no | height in mm |
 
-Without `w` no form can be built, so parse stops there and then.
+An ordinary door with no width on the placement or asset fails to parse.
 
 ```text
 ✖ door requires a width w:(mm) (the asset may supply it)
@@ -148,35 +148,12 @@ The three doors are derived at centres (3600, 2250), (1200, 0) and (5040, 0) in 
 |---|---|
 | `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure — parse lifts these into typed fields |
 | `style` `panels` `name` | interpreted — the values are checked |
-| `sill` | bottom above the host level in mm in 2.0, carried in earlier versions |
+| `detail` `scope` `insert` | structure — [opening binding](detail.md#opening-projections) |
+| `sill` | interpreted from muro 2.0, carried in earlier versions |
 | `spec` `fire` | carried — carried and nothing more |
 
 A key outside the ledger cannot be written unless it carries a namespace containing a dot (`acme.hardware:lever`), or it is ATT03.
 
 `name` is **a name unique inside that boundary**, and it is the key to the opening's identity. Two openings on one boundary with the same name is UID04. A name inherited from an [asset](asset.md) is the name of a type, though, and does not count as a claim of identity — hanging the same leaf twice on one wall does not collide.
 
-## Diagnostics
-
-| Code | Severity | What it says |
-|---|---|---|
-| OPN01 | error | `hinge` is on the wrong axis |
-| [OPN11](../diagnostics/opn.md#opn11) | error | The written or inherited door height raises the head above the storey, including when the sill is omitted |
-| OPN02 | error | two openings overlap on one segment |
-| OPN03 | warning | a door on an `open` boundary — no effect on passage (it is always passable) |
-| OPN04 | error | there is no boundary segment to place the opening on |
-| OPN05 | error | there is more than one segment and none is chosen |
-| OPN06 | error | the opening is wider than the segment |
-| OPN07 | error | an absolute position on the wrong axis, or on a diagonal segment |
-| OPN08 | error | part of the opening runs off the segment |
-| VRT05 | warning | an opening on a vertical boundary — not interpreted |
-| UID04 | error | duplicate `name` within one boundary |
-
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
-
-## Neighbouring pages
-
-- [boundary](boundary.md) — the relation a door sits on
-- [window](window.md) — the opening you do not pass through
-- [asset](asset.md) — putting the defaults of a leaf in one place
-- [seg](seg.md) — a segmentation along a boundary that cuts no hole
-- [koyu check](../cli/check.md)
+See [opening checks](../diagnostics/opn.md) for placement, hinge direction, clearance and binding. A vertical boundary ignores openings ([VRT05](../diagnostics/vrt.md#vrt05)). A repeated name within the same boundary gives [UID04](../diagnostics/uid.md#uid04).

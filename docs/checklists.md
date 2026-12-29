@@ -1,16 +1,28 @@
 # Checklists for changes that ripple
 
-Some changes touch one file. Some change a fact that is restated in dozens, and those are the ones
-that rot: the restatement stays true-looking long after the source moved. Raising the language
-version from `1.0` to `1.1` left twelve places saying what had been true before it, in two trees,
-and the only correct copy of one list was in a downstream product that had fixed it for itself.
+## Writing a page
 
-**This page exists to be short.** Every line the machine already holds is named here so you do not
-read it twice — the work is the second list in each section, which is what no test can reach.
+Use one English page per task. Give it a `title`, a matching H1 and
+a `mode` of `tutorial`, `howto`, `reference` or `explanation`. State the
+rule where it is defined. Link to it from examples and procedures.
+Use relative links to published pages. Keep internal records out of the site.
+Preserve anchors when shortening headings. Use a short related-links
+line for navigation instead of a separate section.
 
-This checklist is internal. See the [published reference](reference/index.md) for behavior.
+Give repeated headings explicit, distinct IDs when linking to them.
+Automatic IDs are numbered in page order and can change after an edit.
+Before a group of `muro-part` fragments, link to
+`[a complete example](relative/path.muro)`. The inventory uses the most
+recent such link in the prose. Repeat the link when the input changes.
 
----
+Tag every code fence. Use `muro` for complete valid files, `muro-part`
+for fragments or layers requiring imports, `muro-bad` for errors and
+`muro-warn` for warnings. The `muro-fail` and `muro-caution` cases must
+pass structural checks and produce the indicated validation result.
+Use `ts` for runnable TypeScript, `json` for complete JSON, `json-part`
+for excerpts, `sh` for commands and `text` for output or sketches.
+Use `yaml` and `markdown` for their respective source formats.
+Keep each command and its observed result in consecutive fences.
 
 ## Updating the published documentation
 
@@ -39,6 +51,7 @@ The [declaration comparison](../scripts/documentation-contracts.ts) checks the o
 - [ ] Run `npm run docs:inventory -- --out=out/documentation`. Read `pages.tsv` and `sections.tsv` for scope, `operations.tsv` for mentions, `examples.tsv` for pairings and `review.tsv` for manual checks. Navigation establishes reachability only. A quoted line can still require a check of its interpretation.
 - [ ] Reproduce a new command without a shell and record its exact arguments, exit code and output stream in `test/fixtures/documentation-cli.tsv`. Provide a local fixture in `scripts/documentation-commands.mjs`. For a new or changed manual block, review its input, reason and owner. Review executable TypeScript before running it. Only then use `npm run docs:inventory -- --record` and inspect the changed fingerprints in `test/fixtures/documentation-review.tsv`. A fingerprint records review scope, never correctness.
 - [ ] Verify version-only edits against `koyu --version`, MCP `initialize` and the VER06 message. Check both the installed processor and its supported language versions.
+- [ ] Preserve the section anchor when editing a heading. Link to any rule or exception a reader needs from another section. After `npm run gate:docs:examples` and `npm run build --prefix website`, run `node website/scripts/check-documentation.mjs` to compare the offline index with the rendered headings. Check the release version and source commit on the tagged checkout.
 - [ ] For a refactor, include a new decision naming the affected area, changed test and reason on one line. For example, `Documentation unchanged (mcp) test/mcp.test.ts The same candidate still produces identical refusal fields and leaves every input byte intact.` CI requires a changed assertion in that test. Check the assertion against the actual code path, input and observable effect. Reject unrelated evidence. Changes to the schema dictionary require a reference edit even with a decision.
 - [ ] Review the VS Code adapter against `reference/cli/editor.md`, the Python exporter against `why/ifc4-coverage.md` and changed examples against their own pages. Where there is no example page, review the reported mentions. Generated grammar uses the schema and grammar tests. Skills use the example, packaging and subject-boundary tests. Review the restated conditions in each skill against the relevant reference. A change to instructions alone need not change a language rule.
 

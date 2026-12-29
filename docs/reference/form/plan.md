@@ -5,16 +5,9 @@ mode: reference
 
 # The plan — classified 2D entities
 
-**A plan is not a horizontal section.** Slicing a solid does not give you a plan. Four things never come out of it, however accurately you cut.
-
-- **The swing of a door** — a symbol of movement; there is no matter there
-- **The look-up into a void above** — what is above the cut, dropped onto the storey below
-- **The break line itself** — the position of the fact that something was cut
-- **The descending run** — what is visible below the cut
-
-Tell consumers to "slice the solid" and each of them will invent those four. The projection of an upper void really did fall out this way: the bundled examples are full of them, and a viewer's plans showed none.
-
-So `Form` holds the plan as a **classified set of 2D entities**.
+`Form.plans` holds one set of classified 2D entities per level.
+[Plan generation](../../why/plan-is-not-a-section.md) explains the cut,
+projections and symbols.
 
 ```ts
 form.plans   // one per level
@@ -24,7 +17,7 @@ form.plans   // one per level
 Area-hosted components sit beside that classified set in `form.components`. They have physical
 footprints but no vertical extent, so the model does not claim whether the cut plane cuts them.
 Their plan SVG remains presentation and is joined to the footprint only by the drawing layer. See
-[Area-hosted components](components.md).
+[Area-hosted components](#components).
 
 ## Entities
 
@@ -33,7 +26,7 @@ interface PlanEntity {
   class: "cut" | "below" | "above" | "swing" | "anchor" | "footprint";
   of: "space" | "boundary" | "opening" | "column" | "run" | "roof" | "beam" | "foundation";
   ref: string;                 // identity of the subject
-  role?: "outline" | "tread" | "break" | "arrow";
+  role?: "rail" | "outline" | "tread" | "break" | "arrow";
   polygon?: Pt[];
   lines?: Seg2[];
   arc?: { cx, cy, r, from, to, ccw };
@@ -46,13 +39,13 @@ interface PlanEntity {
 | `cut` | what the cut plane cut |
 | `below` | what is visible below the cut |
 | `above` | the projection of what is above the cut |
-| `swing` | the trace of movement (a door) |
+| `swing` | operation geometry for a door or operable window |
 | `anchor` | a seat for a symbol |
 | `footprint` | the projected part of an authored roof outline for which no surface elevation is available |
 
 A beam or foundation appears on its declared level at its resolved plan position. An inclined roof face can cross the horizontal cut. The plan partitions its projection into the portion above the plane, the part cut through its thickness, and the portion below. A surface of zero thickness contributes a line where it crosses the plane. An outline with no elevations still defines its plan footprint.
 
-`role` says **what kind of line** a vertical-circulation entity is in drafting terms — the side lines of a run (`outline`), nosings or step marks (`tread`), the break line (`break`), the direction-of-travel arrow (`arrow`).
+`role` says **what kind of line** a vertical-circulation entity is in drafting terms — rails (`rail`), the side lines of a run (`outline`), nosings or step marks (`tread`), the break line (`break`), the direction-of-travel arrow (`arrow`).
 
 L1 of `examples/two-rooms.muro` holds 25 entities.
 
@@ -70,7 +63,7 @@ the continuous run. A window sill in a taller wall stays hidden. The upper void 
 its projection on the lower plan use the same perimeter. Diagonal
 marks stop at the perimeter, including where it curves inward.
 
-## The cut height is an input to Form, not part of it
+## Cut height and elevation {#the-cut-height-is-an-input-to-form-not-part-of-it}
 
 ```ts
 derive(model)              // cut = 1200 (CUT_HEIGHT)
@@ -91,7 +84,7 @@ The black band in a plan **is the "cut interval" of `Form` itself**. There is no
 
 ## Ascending and descending runs
 
-One plan shows two runs — the one **ascending** from this level and the one **descending** to it. That is why a stair appears differently on every storey, and it is the fact that a plan is a section cut at that level.
+A plan can show both a run ascending from this level and a run arriving from the level below.
 
 **The ascending run** has, per part, a visible interval decided by comparing its z range with the cut plane. If the cut is at or above the top of the part it is wholly visible; at or below the bottom, wholly hidden; spanning, it breaks where it crosses. The test is purely geometric and never keys on the index of the part — parallel units are cut at the same height, and only this way does the second unit get a window.
 
@@ -130,17 +123,6 @@ occupy area inside the strip. A shared edge alone cannot replace a cut.
 
 Each entry of `replacements` carries the opening `ref`, `boundaryRef`, detail name, clip polygons and projected material paths. When `fullPaths` is true, draw the projected paths in full. Otherwise clip them to the union of those polygons. Dimensions and notes stay in the local drawing. For curved and inclined doors the operation uses the displaced jambs at the cut elevation. The swing radius is the chord length between those jambs.
 
-## Neighbouring pages
-
-- [Form](index.md) — what `Form` holds and does not hold
-- [The section](section.md) — the vertical plane, and its cut geometry and visible background
-- [Matter](bodies.md) — walls, openings, columns and slabs before the cut
-- [Area-hosted components](components.md) — placed footprints and the boundary of the plan-only contract
-- [The arithmetic of vertical runs](vertical-runs.md) — how a run is divided
-- [Constants and tolerances](constants.md) — `CUT_HEIGHT` and `STEP_MARK`
-- [koyu plan](../cli/plan.md) — turning this set into SVG
-- [koyu axo](../cli/axo.md) — the same `Form` seen as a solid
-
 ## Cuts through fitted wall heads
 
 A high cut through a sloping [roof connection](../muro/roof.md#roofs-on-fitted-storeys)
@@ -148,3 +130,27 @@ intersects the edges of the upper wall ring. Only material reaching the
 cut belongs to the cut polygon. At a three-way junction on a curved
 wall, the tangent face continues across the participating wall ends.
 Outside the connection the wall follows its sampled path.
+
+**Related** · [The section](section.md) · [koyu plan](../cli/plan.md) · [koyu axo](../cli/axo.md)
+
+## Area-hosted components {#components}
+
+A named [`area`](../muro/area.md) referencing a [`component` asset](../muro/asset.md) produces one `FormComponent`.
+
+```text
+interface FormComponent {
+  space: string;
+  area: string;
+  asset: string;
+  level: string;
+  centre: Pt;
+  w: number;
+  d: number;
+  rotation: number;
+  footprint: Pt[];
+}
+```
+
+`space` and `area` identify the host. `asset` identifies the reusable definition. `w` and `d` give its fixed physical size in millimetres. `centre`, `rotation` and `footprint` include alignment and offsets in model coordinates. Rotation is in degrees counterclockwise from +X. The footprint runs counterclockwise.
+
+`Form.components` is omitted when empty. Otherwise entries follow canonical space and area identity order. [`svgPlan`](../cli/plan.md) joins artwork by asset name. The record contains no SVG bytes, SVG path, category, colour, line style, height, vertical position, section symbol or elevation symbol.

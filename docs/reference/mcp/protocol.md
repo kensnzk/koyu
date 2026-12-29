@@ -5,9 +5,8 @@ mode: reference
 
 # The protocol
 
-The JSON-RPC surface `koyu-mcp` speaks. Not what the tools do — **the envelope around them**. This page is for people writing agent infrastructure, people whose registration will not connect, and people handling the responses by machine.
-
-Every piece of output on this page was obtained by actually running it.
+This page describes messages exchanged with `koyu-mcp`.
+See [tools](index.md#tools) for individual arguments and results.
 
 ## Framing
 
@@ -15,7 +14,7 @@ Every piece of output on this page was obtained by actually running it.
 
 - **One line, one message.** Newline-delimited JSON in on stdin, newline-delimited JSON out on stdout. There are no `Content-Length` headers.
 - **Blank lines are skipped.**
-- **A malformed line is dropped in silence.** A line that is not readable as JSON gets no error back — that is the stdio convention.
+- **This server drops malformed lines.** A line that cannot be parsed as JSON gets no error response.
 - At EOF the server handles a final complete request without a newline and drains pending responses before exiting.
 - **Notifications get no reply.** A message without an `id` (`notifications/initialized`, say) is accepted and answered with nothing.
 - **Responses are ignored.** A message without a `method` is dropped.
@@ -25,7 +24,7 @@ The server never initiates a request. It writes no logs and no progress to stdou
 ## initialize
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
 ```
 
 The `serverInfo` field in this build is
@@ -40,10 +39,14 @@ The `serverInfo` field in this build is
 | `capabilities` | `{"tools":{}}` — tools only. It does not declare `listChanged`, and the tool set never changes |
 | `serverInfo.name` | `"koyu"` |
 | `serverInfo.version` | **The package's implementation version.** It moves independently of the language's and is read from the version ledger |
-| `serverInfo.muro` | `{ reads, newest, undeclared }` — **the language versions this build speaks.** `reads` is every version it accepts; `newest` is the one to declare to get everything; `undeclared` is how a file with no version line is read, and is frozen rather than following `newest`. An agent choosing how to write a version line has nothing else to read it from |
+| `serverInfo.muro` | This koyu field lists the accepted versions (`reads`), the version for new files (`newest`) and the default for files without a version line (`undeclared`). A client may omit this field when it reads the response. See [the muro version line](../muro/version.md) or run `koyu --version` for the installed build. |
 | `instructions` | One paragraph for the agent: the standard loop, and the difference between `check` and `validate` |
 
-`initialize` creates no state. **A `tools/call` sent without `initialize` works** — the server does not remember whether it was initialised. A well-behaved client sends it; when you are checking things by hand you can skip it.
+For this protocol version, wait for the response, check the version and
+send `notifications/initialized` before calling tools. This server also
+accepts individual requests for manual checks. It keeps no initialization
+state. An echoed version does not establish support for newer methods
+such as `server/discover`.
 
 ## ping
 
@@ -71,10 +74,7 @@ The list has no continuation cursor.
 
 ### MCP argument types
 
-Use the [tool table](index.md#tools) to determine which keys each call
-accepts and requires. For a given key every tool advertises the same
-JSON input domain. A slash separates allowed strings. Brackets denote
-an array. A point has both coordinates in millimetres.
+The same key has the same JSON input domain across tools. A slash separates allowed strings and brackets mark arrays. Point coordinates are in millimetres.
 
 | Keys | Input domain |
 |---|---|
@@ -151,7 +151,7 @@ No other JSON-RPC error code is ever returned. A malformed JSON line is not an e
 
 Three things mostly take this path.
 
-**A missing or wrongly typed argument.** The server rejects unknown argument names. Each tool checks its own required arguments and values.
+**A missing or invalid argument.** The server rejects unknown argument names. Tools check individual values, so clients should validate against the advertised `inputSchema` before calling.
 
 ```text
 file (a string) is required
@@ -167,12 +167,12 @@ line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
 <abs>/bad.muro:line 8: The region has zero width
 ```
 
-**This is where it differs from [`koyu check --json`](../cli/check.md).** The CLI maps a syntax or composition error onto a single `SYN01` diagnostic and still returns valid JSON; the MCP [`check`](tools-verify.md#check) on a building sets `isError` and returns the bare message. No `diagnostics` array comes back.
+[`koyu check --json`](../cli/check.md) returns a single diagnostic when building composition fails. It uses `SYN01` if the failure has no specific code. The MCP [`check`](tools-verify.md#check) tool instead sets `isError` and returns the message without a `diagnostics` array.
 
 **An argument that names something the building does not have.** An undeclared level name lands here.
 
 ```text
-There is no space with a region on level L9
+There is no plan on level L9
 ```
 
 (`<abs>` stands in for the resolved absolute path; the real output prints it in full.)
@@ -184,7 +184,7 @@ There is no space with a region on level L9
 | `initialize` | `protocolVersion` / `capabilities` / `serverInfo` / `instructions` |
 | `ping` | `{}` |
 | `tools/list` | `{tools: [...]}` |
-| `tools/call` | `{content: [{type:"text", text}], isError?: true}` |
+| `tools/call` | `{content: [{type:"text", text}], structuredContent?: {warnings: string[]}, isError?: true}` |
 | `resources/list` | `{resources: []}` — **always empty** |
 | `prompts/list` | `{prompts: []}` — **always empty** |
 
@@ -192,9 +192,4 @@ There is no space with a region on level L9
 
 Everything else (`resources/read`, `prompts/get`, `completion/complete`, `logging/setLevel`, `roots/list`, …) is `-32601`.
 
-## See also
-
-- [koyu-mcp](index.md) — statelessness, the standard loop and the tool ledger
-- [Registering it with a client](install.md) — checking it by pushing JSON-RPC in by hand
-- [Reading](tools-read.md) / [Writing](tools-write.md) / [Verifying](tools-verify.md) / [Asking](tools-ask.md) — each tool's arguments and result
-- [koyu check](../cli/check.md) — how the CLI's `--json` treats a syntax error
+**Related** · [Client setup](../../howto/install-mcp.md) · [Reading](tools-read.md) · [Writing](tools-write.md) · [Verifying](tools-verify.md) · [Asking](tools-ask.md)

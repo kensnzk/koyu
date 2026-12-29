@@ -5,7 +5,7 @@ mode: reference
 
 # Form — derive(model)
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+In a [spatial model](../muro/mode.md), heights and slabs are optional and undeclared contacts remain unresolved.
 
 Muro records the spaces, relations and dimensions of a building. A roof can also carry a traced outline or surveyed panels. `derive` resolves those declarations into model coordinates for drawings, solids and quantities.
 
@@ -16,11 +16,15 @@ const form = derive(model);           // cut height defaults to 1200mm
 const low  = derive(model, { cut: 900 });
 ```
 
-`derive(model, {cut?, roofSketches?}) → Form` is **the one entry point to shape**. Measuring an area, locating a wall, getting the elements of a plan, assembling a solid — every one of them comes out of this single return value.
+See [`derive` and related functions](../api/functions.md#form) for arguments, [Form fields](#what-is-inside-form) for records and [quantities](#area-and-member-quantities) for units.
 
 Each call shares boundary and space lookups across levels. These lookups are local to the call and do not appear in the returned Form.
 
+## Local details in Form
+
 When a source declares [local details](../muro/detail.md), `Form.details` lists definitions that can be drawn without a host in name order. `Form.detailInstances` lists the details at placed openings in opening order, including their opening and boundary references, room, scope, wall thickness, optional insertion direction and resolved geometry. Both lists carry local points, paths, arc parameters, annotations and shared dimensions. A bound `FormOpening` or `FormSpace` carries its `detail` name. Only the selected dimensions affect the body list. An [opening elevation](../muro/detail.md#opening-elevations) adds local shapes with `view: "elevation"` and stores the left opening station in `elevationOrigin`.
+
+## Shaped storeys in Form
 
 For [shaped storeys](../muro/paths.md#supported-combinations), `Form.storeys` carries the resolved rooms, directed wall traces and bodies. A trace records stations, normals, opening intervals and the plan translation per unit height. For independent wall sections, `rows` supplies a line and face normals at each elevation. Interpolate corresponding stations between rows. Use `drift` for a translated run without rows. Read these bodies for the actual wall and slab geometry. A chord or an allocation box alone does not carry the finished shape.
 
@@ -42,7 +46,7 @@ const pieces = formBodies(form).map(({ of, ref, poly, cap, bottom, top }) => ({
 ```
 
 A prism with no `cap` can still slope. Keep every vertex height.
-The [scene](scene.md) calls the lower ring `ring`. A [section](section.md)
+The [scene](#scene) calls the lower ring `ring`. A [section](section.md)
 reads the same solids. Use `Form.plans` for plan classification and
 `areaSchedule` for areas. Summing bodies would count the same room
 and its enclosing materials together.
@@ -53,79 +57,60 @@ Only bindings affect the host geometry. A replaced stroke or part
 belongs to the applicable plan or cut. It adds no independent solid.
 For an opening see `Form.detailInstances` and its placement reference.
 
-## Four promises
+## Geometry guarantees {#geometry-guarantees}
 
-### 1. Shape is a function of the canonical form
+### Canonical ordering {#canonical-order}
 
 ```text
 toCanonical(a) === toCanonical(b)  ⟹  derive(a, options) ≡ derive(b, options)
 ```
 
-[Canonical JSON](../json/index.md) is the definition of "what makes two buildings the same". Therefore **information the canonical form discards must not change the shape** — not the order the endpoints of a line were written in, not the declaration order of boundaries, not the declaration order of spaces, not the order the parts of a `+` region union were written in, not the order of the lines in the file.
-
-**The implication runs one way — the converse does not hold.** Two different canonical forms can still give the same shape. Carrier-tier attributes (`carry` in the [ledger](../muro/attributes.md)) ride in the canonical form, but core does not interpret them, so they never reach the shape.
+With identical options, equal [canonical JSON](../json/index.md) requires equal geometry. Reversing line endpoints or reordering boundaries, spaces or `+` terms must preserve shape whenever canonical bytes agree. Tests establish this equality before comparing shapes, including variants with reversed boundary endpoints.
 
 ```text
 space /L1/a room X1..X2 Y1..Y2 acme.sensor:21
 space /L1/a room X1..X2 Y1..Y2 acme.sensor:99
 ```
 
-These two lines give different bytes and the same shape. **A difference in the canonical form is therefore no evidence that the shape changed.** To ask whether the shape changed, there is nothing for it but to compare the shapes.
+These two lines differ in a [carried attribute](../muro/attributes.md) (`carry`). Different canonical bytes can therefore give the same geometry.
 
-This implication is not a promise made in prose; it is a predicate a machine can enforce. Variants are built with the endpoints of a line swapped, with the boundaries reordered, with the spaces reordered, with a region union swapped, and with `a`/`b` written the other way round. The test **first establishes that the canonical forms are equal**, then asserts that the shapes match. If the premise fails, the pair is reported as proving nothing.
+`spaces` follow path order. Base slabs follow level elevation, then space path within each level. Boundaries and the indices of `openings` and `segs` follow canonical content order. Convex pieces follow the canonical order of their written regions. [Cuts](regions.md) use canonical boundary order and ignore drawn line direction.
 
-**So that discarded information is never read, the shape fixes three orderings canonically.** Spaces (`spaces`, `slabs`) go in path collation order, boundaries (and the indices of `openings` and `segs`) in [canonical content order](../json/index.md), and the convex pieces of a space in the canonical order of their written spelling. Each is the same rule canonical JSON uses — **never declaration order.**
-
-Two rules follow. **A drawn line has no direction** ([Regions](regions.md)). **Cutting happens in canonical boundary order** (same page).
-
-### 2. There is one way in to the shape
+### Derived outlines {#outlines}
 
 The written allocation determines the initial convex pieces. Chords select the neighbours and the portions of the boundary that carry a curve. The [resolved region](regions.md) supplies the perimeter and area at the storey datum.
 
-`FormSpace.outline` is always the derived pieces. The written allocation never appears in `Form`.
+`FormSpace.outline` contains the derived pieces. On a fitted storey, a room’s `box` bounds the original allocation. Use the [resolved bodies](#reading-solid-geometry) for the finished shape.
 
-### 3. Declared dimensions and derivation defaults
+### Declared and missing dimensions {#dimensions}
 
 With a [roof declaration](../muro/roof.md), `input.roofSketches` records whether working assumptions were enabled; each declared roof lists the assumptions actually used. Building mode enables them by default. Spatial mode uses the supplied geometry unless the caller enables roof sketches. An outline alone contributes a plan projection.
 
-A space with no effective height has no ceiling, and a level with no `slab:` supplies no floor slabs. An [inferred roof slab](../muro/slab.md#thickness-of-an-inferred-roof-slab) follows its own level-based rule. [SUF](../diagnostics/suf.md) distinguishes missing indoor ceiling heights from missing floor thicknesses.
+A space with no effective height has no ceiling, and a level with no `slab:` supplies no floor slabs. An [inferred roof slab](../muro/level.md#thickness-of-an-inferred-roof-slab) follows its own level-based rule. [SUF](../diagnostics/suf.md) distinguishes missing indoor ceiling heights from missing floor thicknesses.
 
 The [derivation constants](constants.md) fix such dimensions as the default 100 mm wall thickness, 2,000 mm opening head and 180 mm maximum riser.
 
-### 4. Pieces run counter-clockwise
+### Outline orientation {#winding}
 
 Every outline `Form` returns is counter-clockwise (positive signed area), and reading the [edge orientations](boundaries.md) N/E/S/W assumes it.
 
-## Form carries no appearance
+## Presentation and coordinates {#presentation}
 
-| What `Form` holds | What `Form` does not hold |
-|---|---|
-| **Coordinates** — pieces of a region, boundary segments, opening centres, component footprints, column sections, tread rectangles | **Colour, typeface, text size, line weight, line style** |
-| **Thickness** — walls, rails, slabs | **Words of annotation** — neither `UP` nor `12 risers @175 / 300 going` |
-| **z ranges** — walls, openings, columns, slabs, solids | **Drafting symbols** — the diagonal of a void, the two slashes of a break line, the circle of a grid bubble, the head of an arrow |
-| **Direction** — edge orientation, direction of rise, hinge and swing side, whether an arrow goes up | **Scale, page margin, viewBox** |
-| **Identity of the subject** — which space, area, asset, boundary or opening this shape belongs to | **SVG artwork, draw order, stacking, shading** |
-| **[Plan classification](plan.md)** — cut / below / above / swing / anchor / footprint | **The judgement of what to draw and what to leave out** |
+`Form` preserves source identifiers, including non-ASCII names, paths, types and level names. It contains no colour, line style, label layout or drawing symbols. Renderers can join resources such as component SVG artwork without altering model geometry. See [plan marks](marks.md) and [scenes](#scene).
 
-`svgPlan`, `svgAxo` and outside viewers take every coordinate and physical dimension from this
-`Form`. A drawing may join presentation resources such as component SVG bytes, but those supply no
-shape. **What may legitimately differ is the appearance, not the shape.** Two shapes out of one
-composition is a defect.
-
-That `Form` carries no appearance is machine-enforced: the `Form` of every bundled example is serialised to JSON and checked to contain no colour spelling, no `UP`/`DN`, and no drafting word (`stroke`, `fill`, `font`, `text`, `label`, `dasharray`). **Words beyond ASCII pass only where they ride on identity written in the source** — `name`, paths, types, level names. A space named in Japanese appears in Japanese in the `Form`, because that is the identity of the subject and not its appearance. Non-ASCII on any other key fails the test.
-
-## The frame is not in the Form either
-
-[`origin`](../muro/origin.md) and [`azimuth`](../muro/azimuth.md) say where the model sits on the earth and which way it faces. **Neither appears here, and no coordinate in a `Form` is a geographic coordinate.** Coordinates and lengths use millimetres in the model's own frame. Areas such as `projectedAreaM2` and `surfaceAreaM2` use square metres.
-
-That is the shape of the promise, not an omission. `Form` is the shape; the frame is what the shape's numbers mean, and placing the one inside the other would invite a reader to treat `Form` coordinates as coordinates on a map. Anything doing that placement reads the frame from the [canonical JSON](../json/schema.md) and applies it itself — and it needs the meridian convergence to do it, which is written out on the [`origin`](../muro/origin.md) page.
-
-**A bundled example given a frame keeps its `Form` byte for byte.** `test/fingerprints.test.ts` holds that: `examples/tower` gained an `origin` and an `azimuth`, its canonical hash moved, and its `Form` hash did not.
+`Form` uses model millimetres and square metres (`projectedAreaM2` and `surfaceAreaM2`). It excludes [`origin` and `azimuth`](../muro/origin.md). For mapping, read the frame from [canonical JSON](../json/schema.md) and [account for meridian convergence](../muro/origin.md#convergence). Adding the survey frame to `examples/tower` changes canonical bytes while preserving `Form`.
 
 ## What is inside Form
 
 ```text
 interface Form {
+  mode?: "spatial";
+  unresolved?: UnresolvedBoundary[];  // undeclared contacts in spatial mode
+  storeys?: Storeys;                 // fitted rooms, walls and solids
+  profile?: ProfileGeometry;
+  joints?: JointInstance[];
+  details?: FormDetail[];
+  detailInstances?: DetailInstance[];
   input: FormInput;           // cut height and, with declared roofs, the roof sketch setting
   levels: FormLevel[];        // levels and storey pitch
   spaces: FormSpace[];        // derived pieces, area, volume, indoor / semi-outdoor / covered
@@ -137,7 +122,7 @@ interface Form {
   slabs: Slab[];              // floors, ceilings, inferred horizontal roofs
   beams?: FormMember[];        // positioned horizontal beams
   foundations?: FormFoundation[]; // pads, strips and mats
-  columns: FormColumn[];      // columns standing on grid intersections
+  columns: FormColumn[];      // grid arrays and explicit centres
   runs: FormRun[];            // vertical circulation: step division and solids
   site: FormSite[];           // the given site polygon and its area
   plans: FormPlan[];          // per level: a classified set of 2D entities
@@ -154,7 +139,7 @@ levels: [ { name: "L1", z: 0, h: 2400, slab: 150, pitch: 2600 } ]
 
 ## Identity of the subject
 
-Every element of `Form` carries its subject's identity. Boundaries, openings, `seg`s and columns carry a `ref`: a boundary is `<a>|<b>@<i>`, an opening is `<boundary ref>/<index>`, a `seg` is `<boundary ref>~<index>`, a column is `<level>/<X grid>/<Y grid>`. **A run carries no `ref`** — it carries the path of the space that declared it, in `path`. (A [plan](plan.md) entity with `of:"run"` does put that path in its `ref`.)
+Every element of `Form` carries its subject's identity. Boundaries, openings, `seg`s and columns carry a `ref`: a boundary is `<a>|<b>@<i>`, an opening is `<boundary ref>/<index>`, a `seg` is `<boundary ref>~<index>`, a column uses `<level>/<grid>`, for example `L1/X2/Y3` at an unshifted grid crossing. **A run carries no `ref`** — it carries the path of the space that declared it, in `path`. (A [plan](plan.md) entity with `of:"run"` does put that path in its `ref`.)
 
 In muro 2.0.0 `FormOpening.asset` is the referenced door or window type,
 when present. Group placements by this field. Use `ref` to join a placement
@@ -169,9 +154,9 @@ without a type has no `asset` field.
 
 **The index `@i` is an index into canonical boundary order, not declaration order.** Declaration order is information the canonical form discards, so indexing by it would produce different spellings from the same canonical form. `canonicalBoundaryOrder(model)` is public precisely so consumers never index `model.boundaries[i]`.
 
-## Constructors of matter
+## Geometry constructors {#constructors}
 
-`Form` holds centre lines, thicknesses and z. Raising matter from those is itself part of the derivation, so there is exactly one implementation. If each consumer rewrote it, the parts would be shared but **the rules of assembly would not**, and the door to "two shapes from one `Form`" would open again.
+`@kensnzk/koyu/form` exports these constructors alongside `derive`, the `Form` types and the [vertical cuts](section.md) `sectionForm` and `elevationForm`. The cuts consume the same geometry.
 
 | Constructor | What it raises |
 |---|---|
@@ -181,11 +166,9 @@ without a type has no `asset` field.
 | `columnRect(c)` | the section of a column |
 | `runPrism(s)` | a vertical-circulation solid as a prism (base outline plus per-vertex top/bottom z) |
 
-**These constructors are exported from `@kensnzk/koyu/form`**, alongside `derive` and the `Form` types. So are `sectionForm` and `elevationForm`, which [cut a vertical plane through what `derive` returned](section.md) — they read a `Form`, call these same constructors, and assemble no matter of their own, so the one entry point to shape stays one. That is the whole point of them: a consumer that cannot import a constructor has to write it again, and then the rule of assembly is no longer shared even though the parts are.
+Quadrilateral vertices follow start+n → end+n → end−n → start−n. Join the midpoints of the end edges to recover the centre line.
 
-**The vertices of the quadrilateral run start+n → end+n → end−n → start−n**, so joining the midpoints of the two opposing sides gives the centre line back.
-
-The body of a wall is not one of these constructors' results, because [a junction has already been settled in it](bodies.md): where two walls meet, one runs through and the other stops at its face, so the body runs past the end of its centre line or stops short of it. `FormPanel.footprint` and the plan entity of an interval carry **both that body and the centre line** — the axis cannot be read off the body, and whether to draw something as thick or as a single line (a rail or a fence that does not enclose) is a judgement about appearance.
+At a [junction](bodies.md) one wall runs through and the other stops at its face. The footprint can extend beyond the centre line or end short of it. `FormPanel.footprint` and the plan interval entity preserve the body separately from its axis. A renderer can draw a rail or fence as a single line.
 
 ## Area and member quantities
 
@@ -193,24 +176,60 @@ The body of a wall is not one of these constructors' results, because [a junctio
 
 Explicit roofs report their horizontal area, the area covered by modeled faces in projection, and surface area when available, alongside the assumptions used for the faces. Remaining implicit flat roof slabs are listed by space and level. For shaped storeys the projected top faces of their slab strips are summed per room. Structural members report their own footprint and gross geometric volume in cubic metres. For a column fitted to a roof, the volume integrates the height between the base and the roof underside over each piece of its footprint. All pieces with the same column reference contribute to one row. Intersections between members can occupy the same physical volume. These quantities do not change the allocated floor areas. Use a jurisdiction's counting rules separately for regulatory areas.
 
-## Neighbouring pages
-
-- [Regions](regions.md) — from allocation to region, and re-cutting by a drawn line
-- [Boundary segments](boundaries.md) — where a wall stands
-- [Matter](bodies.md) — walls, openings, columns, floors, ceilings, roofs
-- [Area-hosted components](components.md) — physical footprints without SVG artwork
-- [Vertical runs](vertical-runs.md) — the arithmetic of step division and slope
-- [Constants and tolerances](constants.md) — the values used by Form derivation
-- [The plan](plan.md) — a classified set of 2D entities
-- [The section](section.md) — the same, for a vertical plane
-- [The marks of a plan](marks.md) — what a drawing is made of, once
-- [The scene](scene.md) — the same in three dimensions, as data
-- [Scope](../scope.md) — what a green `check` means
-- [Stability](../stability.md) — `Form` freezes; the SVG does not
-
 ## Projected area checks
 
 Translation of the grid preserves the projected area of a surface and its
 section heights at the corresponding cut. Room height regions and the cells
 of an unfolded roof surface must have a finite total area within 1 mm² of
 their parent projection. Folded surfaces can overlap in projection.
+
+**Related** · [Area-hosted components](plan.md#components) · [Vertical runs](vertical-runs.md) · [Scope](../scope.md) · [Stability](../stability.md)
+
+## sceneOf — 3D scene data {#scene}
+
+`sceneOf(form)` returns data for a viewer. It takes no options and requires no rendering library.
+
+```ts
+import { sceneOf } from "@kensnzk/koyu/draw";
+
+const scene = sceneOf(derive(model));
+for (const node of scene.nodes) {
+  // node.role decides the treatment; node.solid / .line / .mark is the geometry
+}
+```
+
+The viewer chooses meshes, materials, lighting and selection. Filter `scene.nodes` or transform a group to select levels, hide openings, size a ground plate or separate storeys.
+
+```ts
+group.position.y = level.z * (spread - 1);        // exploding storeys
+scene.nodes.filter((n) => n.level === shown);     // one storey
+```
+
+### Scene node roles {#scene-roles}
+
+| role | what it is |
+|---|---|
+| `volume` | the air a space encloses, floor to ceiling |
+| `plate` | a lower face of a volume cell or a site face with equal bottom and top elevations at each vertex |
+| `body` | matter — a wall body, a column, a slab, an authored roof face, a beam, a foundation, a tread, a ramp, a leaf |
+| `edge` | a line, not a body — a boundary's centreline, the site edge |
+| `mark` | a seat for a symbol or a word |
+
+A plate has zero thickness. In a shaped room each volume cell contributes
+a plate at its lower surface, including intermediate splits at wall
+stations. Void plates identify the footprint of the void. For physical
+floors select bodies with `of: "slab"` and kind `floor` or `platform`.
+
+### Solid rings and horizontal faces {#scene-rings}
+
+Every solid carries `ring`, `bottom` and `top`, one z per vertex. Use `cap` when present for the upper XY ring and `ring` otherwise. `level` is true when both faces are horizontal and each upper vertex shares its XY coordinates with the corresponding lower vertex. A viewer can extrude this ring vertically. Inclined walls, sloping roof faces and ramps require the two rings and their per-vertex elevations.
+
+Roof faces carry absolute surface elevations. Their underside follows their modelled vertical thickness, and a zero thickness gives coincident top and bottom vertices. An outline with no heights contributes only to the plan.
+
+For wall geometry use `solid.ring`, which includes [junctions](bodies.md). The separate `centre` axis cannot be recovered by shrinking the footprint.
+
+`scene.ground` is the lowest level at or above z = 0, which can differ from `levels[0]` in a building with a basement.
+
+### Scene attributes and references {#scene-references}
+
+Viewers interpret `facts.style`, `facts.name` and `facts.grid`, for example to infer glass transparency from a specification. [Mark](marks.md) references `written` and `pair` have the same meaning here. `written.boundary` indexes canonical boundary order, not `model.boundaries`.

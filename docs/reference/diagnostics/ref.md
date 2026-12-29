@@ -5,14 +5,6 @@ mode: reference
 
 # REF — reference diagnostics
 
-A boundary names its partner by the path of a space. If the thing named does not exist, the relation does not stand. REF is a family of exactly one.
-
-| Code | severity | One line |
-|---|---|---|
-| [REF01](#ref01) | error | References an undefined space |
-
-How to get a code is on [Reading a diagnostic](reading.md).
-
 ## REF01 — references an undefined space {#ref01}
 
 `error`
@@ -29,16 +21,6 @@ boundary /L1/a /out
 
 `References an undefined space: /L1/zzz`
 
-**Cause** — there is no `space` matching the path written on the `boundary`. It is one of three things.
+Check the spelling (`/L1/bed` versus `/L1/bedroom`), the `space` declaration and the base layer's `import`. [`koyu layers`](../cli/layers.md) lists the loaded files. A `boundary` may refer forward to a space. Declare grids, levels and [paths](../muro/paths.md) before use.
 
-1. **A misspelt path** — `/L1/bed` where `/L1/bedroom` was meant.
-2. **A forgotten `space`** — the boundary was written first and the space never followed.
-3. **A layer not loaded in composition** — the space is in another file and a missing `import` kept it out.
-
-**Fix** — check the spelling of the path first. If the space should be in another file, look for the `import` in the base layer. Run [`koyu layers`](../cli/layers.md) to list the files in the composition. The diagnostic names the file containing the reference.
-
-**Note — this is not a problem of order.** A `boundary` may be written **before** the spaces; boundaries may refer forward, so swapping the lines does not fix it. Other references have their own rules. Declare grids, levels and [paths](../muro/paths.md) before using them.
-
-**Note — the diagnostic carries both paths.** `path` holds both ends of the boundary, as in `["/L1/a", "/L1/zzz"]`. The end that does exist is included so the diagnostic can say which boundary it is about. If both ends are undefined, one boundary produces two REF01s.
-
-**Note — a boundary with an undefined reference is not checked for shape.** Deriving a segment or placing an opening means nothing without the partner space, so those checks are skipped. Fixing a REF01 can bring [BND](bnd.md) or [OPN](opn.md) diagnostics into view that were hidden behind it.
+The diagnostic names the referencing file. Its `path` contains both ends, for example `["/L1/a", "/L1/zzz"]`. Two missing ends give two REF01s. Koyu skips segment and opening checks until both resolve. Then [BND](bnd.md) or [OPN](opn.md) can appear.

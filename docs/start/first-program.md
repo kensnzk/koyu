@@ -5,9 +5,7 @@ mode: tutorial
 
 # Reading a building from a program
 
-This program reads a `.muro` file, prints space areas and diagnostics, and inspects one space in the canonical JSON.
-
-All you need is Node.js 22 or newer. If you have been through [the tutorial](index.md) you already have a building to feed it, which is convenient.
+With Node.js 22 or later, read the [tutorial house](index.md), print areas and diagnostics, then inspect a space in canonical JSON.
 
 ## Setting up
 
@@ -84,17 +82,15 @@ consistent
 }
 ```
 
-## The API calls {#what-those-twenty-lines-do}
+## Reading the output {#what-those-twenty-lines-do}
 
-`parseFile` from `@kensnzk/koyu/node` resolves imports on disk. In a browser, pass virtual files to `parseFiles` from `@kensnzk/koyu`. The model helpers come from `@kensnzk/koyu/model`.
+Find the room path in `model.spaces`. `parseFile` resolved its imports on disk. Boundaries are separate records in `model.boundaries`.
 
-**The `Model` that `parseFile` returns is what was written, and nothing more.** `model.spaces` is a `Map` keyed by path and `model.boundaries` is an array; both hold the declarations as authored. No judgement is baked in.
+Compare the printed rows with the house. The loop skips missing regions and outside spaces. `areaM2` reports m² to wall centrelines. A dash indicates an omitted [space type](../reference/muro/space.md), allowed from 1.1.
 
-`areaM2` measures area to wall centrelines in square metres. The loop skips spaces without a region and uses `isOutside` to exclude exterior spaces. The [space type](../reference/muro/space.md) is optional from language version 1.1. The program prints a dash when the type is absent.
+In `checkDiagnostics`, each code has a fixed severity. Count errors by `severity` and use `message` and any `line` and `file` to locate the cause.
 
-**`checkDiagnostics` returns an array.** Each element carries a `code` (a symbol like `OPN05`), a `severity` (`"error"` or `"warning"`), a `message`, a `line`, and, under composition, a `file`. **Severity is a property of the code and does not move with circumstance** — one code is never an error here and a warning there. That is why "is there any error?" is decided by looking at `severity` alone.
-
-**`toCanonical` returns a string**, not an object — formatted, and stable byte for byte, which is the whole point of it. `JSON.parse` it to use it. It contains only what was written; the derived default boundaries are not in there.
+`JSON.parse` converts the string from `toCanonical` to an object. Look for the written boundaries. The derived walls are absent.
 
 ## Feeding it a broken file
 
@@ -119,7 +115,7 @@ not consistent
 }
 ```
 
-**A diagnostic does not stop the model coming back.** Structural-consistency diagnostics do not halt parsing — areas and canonical JSON come out regardless.
+In this example `parseFile` returns a model. The missing edge selector produces OPN05, and the program can still calculate areas and print canonical JSON.
 
 A missing path stops parsing. Save the single word `space` in `syntaxerr.muro`.
 `parseFile` throws a `SourceError` with the file, line number and message.
@@ -142,9 +138,4 @@ try {
 
 ## Onward
 
-- The space graph, circulation, daylight, the site — everything the CLI answers is callable from the API, and it is all laid out in [TypeScript API](../reference/api/index.md).
-- To emit plans and axonometrics as SVG, see `svgPlan` and `svgAxo` in the [TypeScript API](../reference/api/index.md).
-- To go down to centrelines, thicknesses, columns and the solids of vertical runs, see [Form — derive(model)](../reference/form/index.md).
-- To look a diagnostic code up, see [The diagnostic code index](../reference/diagnostics/index.md).
-- The shape of the canonical JSON is in [Canonical JSON](../reference/json/index.md).
-- To let an LLM agent read and write buildings, [koyu-mcp](../reference/mcp/index.md) exposes the same derivations as tools.
+Next, [use editor buffers or run an assessment](../howto/embed-in-a-program.md). Look up [functions by module](../reference/api/functions.md), [geometry](../reference/form/index.md), [diagnostics](../reference/diagnostics/index.md), [canonical JSON](../reference/json/index.md) or [MCP tools](../reference/mcp/index.md).
