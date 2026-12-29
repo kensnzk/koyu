@@ -19,6 +19,10 @@ An exploration of text-native architectural description with **space as the prim
 - **[docs/reference/](docs/reference/index.md)** — the normative reference: [every `.muro` word](docs/reference/muro/index.md), [the diagnostics](docs/reference/diagnostics/index.md), [the verdicts](docs/reference/validate/index.md), [the CLI](docs/reference/cli/index.md), [the MCP server](docs/reference/mcp/index.md), [the API](docs/reference/api/index.md), [the derived form](docs/reference/form/index.md), [canonical JSON](docs/reference/json/index.md).
 - **[AGENTS.md](AGENTS.md)** — the entry point for LLM agents working in this repository.
 
+To look up the installed version's rules offline, [connect `koyu-mcp`](docs/howto/install-mcp.md).
+Use [`search_documentation`](docs/reference/mcp/tools-documentation.md#search_documentation)
+to find a section and `get_documentation` to read it. No building file is required.
+
 This is a complete building entry.
 
 ```muro
@@ -128,7 +132,8 @@ and validation. Install each folder separately from the processor.
 `src/validate` runs optional assessments. The [Form reader](docs/reference/form/index.md#reading-solid-geometry)
 exposes the bodies used in sections and 3D. The [Node API](docs/reference/api/index.md#drawing-sets)
 can check drawing sets and compare revisions in memory. The TypeScript
-processor has zero runtime dependencies.
+processor has zero runtime dependencies. Only the MCP executable bundles
+the official MCP SDK.
 
 ## The name
 

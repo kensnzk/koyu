@@ -22,7 +22,11 @@ in your client's stdio settings.
 
 If the MCP client cannot answer an installation prompt, install the package first or add `-y` before `-p` to approve the npm installation automatically.
 
-For a local build, run `npm install && npm run build` in the repository first.
+For a local build, run `npm ci` in the repository. After editing the
+documentation, run `npm run build` and restart the server. The build
+includes the documentation and bundles the MCP SDK. The installed
+server can search offline. An `npx` launch may need network access to
+install the package first.
 
 ## Claude Code {#claude-code-cli}
 
@@ -66,7 +70,12 @@ object in `claude_desktop_config.json`, then restart the app.
 In Claude Code, run `claude mcp list` and look for `✓ Connected`.
 In a session, compare `/mcp` with the [tool list](../reference/mcp/index.md#tools).
 
-Ask [`model_summary`](../reference/mcp/tools-read.md#model_summary) to
+To test without a building, call [`search_documentation`](../reference/mcp/tools-documentation.md#search_documentation)
+with `query: "roof crop"` and `area: "drawing"`. For each relevant match,
+pass its `id` and the search response's `version` to `get_documentation`.
+Read both the crop syntax and the drawing entry's version requirements.
+
+To test file access, ask [`model_summary`](../reference/mcp/tools-read.md#model_summary) to
 read the absolute path of a building entry. Check the returned layers,
 levels and areas. Relative paths resolve from the server's working directory.
 
@@ -78,6 +87,7 @@ levels and areas. Relative paths resolve from the server's working directory.
 | No tools | Verify the launch command by [testing stdio directly](debug-mcp.md). |
 | Desktop cannot launch the server | Use the absolute path reported by `which node` or `where node`, or the equivalent for `npx`. |
 | `Cannot read file` | Check the absolute entry path and permissions. |
-| `Unknown tool` | Check the spelling and installed version against [`tools/list`](../reference/mcp/protocol.md#toolslist). |
+| Tool missing | Compare its name with [`tools/list`](../reference/mcp/protocol.md#toolslist). Check which installation the client launches. |
+| `version_unavailable` | Check `available` or connect to the required package. The server does not download other versions. |
 
 [Edit a building with an agent](agent-loop.md)

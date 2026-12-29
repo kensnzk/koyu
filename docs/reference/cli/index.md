@@ -84,7 +84,7 @@ The exit code is `0`.
 
 If a file declares a newer version than this build reads, upgrade koyu before checking the file.
 
-`package.json` and the MCP server’s `serverInfo` expose the implementation `version` and the `muro` fields `reads`, `newest` and `undeclared`.
+In `package.json`, read `version` and `muro`. In a successful [MCP documentation lookup](../mcp/tools-documentation.md), read `versions.koyu` and `versions.muro`. The latter contains `reads`, `newest` and `undeclared`.
 
 ## Usage and --help {#help}
 

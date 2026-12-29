@@ -79,9 +79,11 @@ vertex height. See the [joined example](docs/examples/joined-library.md).
 
 ## The MCP server
 
-`koyu-mcp` is a dependency-free stdio MCP server ([docs/reference/mcp/](docs/reference/mcp/index.md)). It is stateless: every tool takes the entry `.muro` path as `file` and composes from scratch each time. The source of truth is the filesystem and the history belongs to git.
+`koyu-mcp` uses the official TypeScript SDK over stdio. See the [protocol](docs/reference/mcp/protocol.md) and [tool index](docs/reference/mcp/index.md#tools).
 
-The tools are `model_summary` `check` `layers` `write_layer` `new_uids` `doors` `spaces` `light` `validate` `site` `drawings` `sheet` `geometry` `details` `diff` `plan_svg` `section_svg` `elevation_svg` `canonical_json`.
+For a specification question, use [`search_documentation` and `get_documentation`](docs/reference/mcp/tools-documentation.md). Pass the selected `id` and returned `version` to the second call. Neither tool accepts `file`. Cite the section and version. A missing search result establishes no rule about support.
+
+Building and drawing tools take an entry `.muro` path as `file`. Each call reads the files from disk. Keep the history in git.
 
 The standard loop is this.
 
@@ -106,7 +108,7 @@ Use `geometry` and `details` for selected hosts and `drawings` and `sheet` for o
 6. **A change to the semantics of the language raises the language version** ([docs/reference/muro/version.md](docs/reference/muro/version.md)). Read the current version from `MURO_SUPPORT` in `src/core/model.ts`. **muro names the language; koyu names this implementation** — the version line is spelled `muro` from 1.2 and `koyu` at 1.1 and earlier, one spelling per version. What counts as meaning-preserving is defined by [docs/reference/stability.md](docs/reference/stability.md). Write the migration in an ADR and bring the examples up to the newest version. **Work through [docs/checklists.md](docs/checklists.md) → *Raising the language version*** — the version guards in `diagnose.ts`, the conformance cases deliberately pinned to old versions, and any vendored copy downstream are the parts no gate reaches.
 7. **The ledger is the contract for vocabulary** (the three tiers of attributes in [docs/reference/scope.md](docs/reference/scope.md)). The single source in the implementation is `ATTR_LEDGER` in `src/core/vocabulary.ts`, and [docs/reference/muro/attributes.md](docs/reference/muro/attributes.md) is its copy. **A key absent from the ledger cannot be written unless it carries a namespace (`acme.sensor`)** — the boundary exists to distinguish "we have not looked at this" from "we looked and it is fine".
 7b. **Update the schema dictionary in every change to the notation or serialized fields.** Before adding a word, check whether an existing path, projection, binding, attachment or field already expresses the operation. Justify a new spelling or a different domain in the ADR. Include indented options, owner changes, allowed values, host reads and writes, drawing settings and canonical JSON, even if no top-level word changes. Update the processor's field definitions and the matching reference tables. Run `npm run schema:update`, review and commit [the dictionary](src/schema.json) and any editor changes with the implementation, tests and relevant skills. Extend the generator and its independent checks for any new kind of syntax or record. Never exempt a row in a test to work around a missing entry. Run `npm run gate:schema` before committing. CI checks the tracked files without rewriting them.
-8. **Zero runtime dependencies.** Add nothing outside devDependencies.
+8. **Keep Core, the API and the CLI free of runtime dependencies.** Install build dependencies in `devDependencies` only. Bundle the official MCP SDK only into the MCP executable. Keep its third-party notices with the distribution.
 9. **Examples are written in the newest language version.** Introduce new notation and bring the examples along — the release test checks this.
 10. **When writing a document, paste only output you actually ran.** Never paste guessed output.
 11. **Everything written into this repository is English.** Code — comments, identifiers, test names, assertion messages, the `description` fields of a JSON Schema. The published documentation. The ADRs. The working notes. Commit messages and pull request bodies. Japanese belongs in conversation, and nowhere in the tree.

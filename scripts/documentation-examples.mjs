@@ -1,5 +1,7 @@
 // Run reviewed examples against an offline install. Never evaluate a shell fence.
 import assert from "node:assert/strict";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,7 +26,6 @@ function install() {
   const [pkg] = JSON.parse(execFileSync("npm",["pack","--offline","--ignore-scripts","--json","--pack-destination",cwd],{env,encoding:"utf8"}));
   write("package.json",'{"private":true,"type":"module"}');
   execFileSync("npm",["install","--offline","--ignore-scripts","--no-audit","--no-fund","./"+pkg.filename],{cwd,env});
-  mkdirSync(join(cwd,"out"));
   copy("examples","examples");
   copy("examples/two-rooms.muro","building/main.muro");
   copy("examples/two-rooms.muro","main.muro");
@@ -93,21 +94,45 @@ async function offlineDocumentation() {
   return data;
 }
 
-function versions(data) {
-  const protocol = documents.find(p=>p.file.endsWith("/mcp/protocol.md"));
-  const serverInfo = protocol.blocks.find(b=>b.body.startsWith('{"name":"koyu",'));
-  const messages = [
-    {jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"example",version:"1"}}},
-    {jsonrpc:"2.0",method:"notifications/initialized"},
-    {jsonrpc:"2.0",id:2,method:"tools/list"},
-  ];
-  const init = run("node_modules/.bin/koyu-mcp",[],messages.map(m=>JSON.stringify(m)+"\n").join(""));
-  assert.equal(init.status,0,init.stderr);
-  const [hello, list] = init.stdout.trim().split("\n").map(line=>JSON.parse(line).result);
-  assert.deepEqual(hello.serverInfo, JSON.parse(serverInfo.body));
-  const sections = data.pages.filter(p=>p.file.startsWith("docs/reference/mcp/tools-")).flatMap(p=>p.sections);
-  for (const {name} of list.tools)
-    assert.ok(sections.find(s=>s.headings.at(-1)===name)?.identifiers.includes(name), name);
+async function versions(data) {
+  const protocol = documents.find(p => p.file.endsWith("/mcp/protocol.md"));
+  const identity = JSON.parse(protocol.blocks.find(b => b.body.startsWith('{"name":"koyu",')).body);
+  const sections = data.pages.filter(p => p.file.startsWith("docs/reference/mcp/tools-")).flatMap(p => p.sections);
+  const example = JSON.parse(protocol.blocks.find(b => b.body.includes('"method":"tools/call"')).body);
+  const reply = JSON.parse(protocol.blocks.find(b => b.body.startsWith('{"result":{"content"')).body);
+  for (const mode of [{ pin: "2026-07-28" }, "legacy"]) {
+    const client = new Client({ name: "installed-package", version: "1" }, { versionNegotiation: { mode } });
+    try {
+      await client.connect(new StdioClientTransport({ command: join(cwd, "node_modules/.bin/koyu-mcp"), cwd }));
+      assert.equal(client.getProtocolEra(), mode === "legacy" ? "legacy" : "modern");
+      if (mode !== "legacy") assert.ok((await client.discover()).supportedVersions.includes(mode.pin));
+      const { tools } = await client.listTools();
+      assert.deepEqual(client.getServerVersion(), identity);
+      for (const {name} of tools)
+        assert.ok(sections.find(s=>s.headings.at(-1)===name)?.identifiers.includes(name), name);
+      const call = async (name, args) => {
+        const result = await client.callTool({ name, arguments: args });
+        assert.ok(!result.isError, result.content[0].text);
+        assert.deepEqual(JSON.parse(result.content[1].text), result.structuredContent);
+        assert.deepEqual(result.structuredContent.versions, data.versions);
+        return result.structuredContent;
+      };
+      const found = await call("search_documentation", { query: "allowErrors", area: "mcp" });
+      assert.equal(found.version, data.version);
+      const id = found.results[0].id;
+      assert.equal(id, "/reference/mcp/tools-write/#write_layer");
+      const section = await call("get_documentation", { id, version: found.version });
+      assert.equal(section.id, id);
+      assert.ok(section.text.includes(found.results[0].excerpt));
+      const tutorial = await call("get_documentation", { id: "/start/", version: found.version });
+      assert.match(tutorial.text, /mkdir -p out/);
+      assert.ok(!readdirSync(cwd).includes("out"), "Retrieving a shell example must not run it");
+      assert.deepEqual((await client.callTool(example.params)).content, reply.result.content);
+    } finally {
+      await client.close();
+    }
+  }
+  console.log("Verified the installed MCP tools over 2026-07-28 and legacy stdio");
   const printed = documents.find(p=>p.file.endsWith("/cli/index.md")).blocks.find(b=>b.body.startsWith("koyu ") && b.body.includes("reads muro"));
   const short = run(cli,["-v"]);
   assert.deepEqual([short.status,short.stdout.trimEnd(),short.stderr],[0,printed.body,""]);
@@ -247,7 +272,8 @@ function joinedLibrary() {
 try {
   install();
   const snapshot = await offlineDocumentation();
-  versions(snapshot);
+  await versions(snapshot);
+  mkdirSync(join(cwd,"out"));
   programs();
   joinedLibrary();
   transcripts();

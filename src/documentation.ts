@@ -10,7 +10,7 @@ interface Section {
   related: string[];
 }
 
-interface Example {
+export interface Example {
   line: number;
   end: number;
   tag: string;

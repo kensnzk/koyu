@@ -6,14 +6,17 @@ mode: reference
 # koyu-mcp
 
 `@kensnzk/koyu` installs `koyu-mcp` alongside the [CLI](../cli/index.md).
-[Connect an MCP client](../../howto/install-mcp.md) to read, edit and inspect
-buildings and drawing sets.
+[Connect an MCP client](../../howto/install-mcp.md) to look up rules in
+the installed documentation or work with buildings and drawing sets.
 
 ## Server and file paths {#it-is-stateless}
 
 The server uses [JSON-RPC over stdio](protocol.md) on Node.js 22 or later.
-It needs no runtime packages, credentials or environment variables.
-Each tool requires `file`. Each call reads the requested files from disk. The server exposes building and drawing tools. The [offline documentation](../api/index.md#offline-documentation) has no public MCP search tool.
+The executable bundles the official MCP SDK. No credentials are required.
+[Documentation tools](tools-documentation.md) read the bundled text offline
+and do not accept `file`.
+
+Building and drawing tools require `file` and read from disk on each call.
 Relative paths resolve from the server's working directory. Use an absolute entry path.
 In examples, `<abs>` abbreviates an absolute path.
 
@@ -31,6 +34,8 @@ See the [worked example](../../howto/agent-loop.md).
 
 | Tool | Arguments | What comes back |
 |---|---|---|
+| [`search_documentation`](tools-documentation.md#search_documentation) | `query`, `area`?, `version`? | Matching sections with excerpts, example types and sources |
+| [`get_documentation`](tools-documentation.md#get_documentation) | `id`, `version`?, `exampleType`? | Section text with subsections, example locations, related sections and source |
 | [`model_summary`](tools-read.md#model_summary) | `file`, `by`? | Name, unit, layers, levels, zones, assets, areas, `check` counts |
 | [`layers`](tools-read.md#layers) | `file` | Building layers with `file` and `source`. Drawing entries also include drawing files and a `kind` on each row |
 | [`spaces`](tools-read.md#spaces) | `file`, `level`? | The spaces — path, type, name, level, area, semi-outdoor flag, originating layer |

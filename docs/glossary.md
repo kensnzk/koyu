@@ -106,7 +106,7 @@ Japanese equivalents help identify labels in the bundled examples.
 | unreachable, 到達不能 | The state where `doors` finds no route through the space graph. **It happens with a green `check`** — a wall with no door cannot be passed, so a building that declares not one door stays green while being perfectly sealed | [access](reference/validate/access.md) |
 | daylighting, 採光 | `light` measures effective window area and floor area for rooms marked `daylight:1`. The schematic profile compares effective window area with one seventh of the floor area. | [daylight](reference/validate/daylight.md) |
 | road frontage, 接道 | Sum of the boundary segment lengths between spaces under the selected site zone and a road marked `outside:1` and `road:<width>`. The path under the zone determines which contacts count. | [site](reference/validate/site.md) |
-| MCP server | `koyu-mcp` — the entrance for agents. A dependency-free stdio server whose tools follow the standard loop `model_summary` → `layers` → `write_layer` → `check` | [MCP](reference/mcp/index.md) |
+| MCP server | `koyu-mcp` exposes the installed documentation, building operations and drawing tools over stdio. | [MCP](reference/mcp/index.md) |
 | public surface, 公開面 | The set of names written down as the TypeScript API | [API](reference/api/index.md) |
 
 ## Neighbouring words (outside koyu)

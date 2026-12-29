@@ -1,3 +1,4 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import { svgAxo } from "../src/draw/axo.js";
 import { compareOpenings } from "../src/migrate.js";
 import { requireProjectedArea, SourceError } from "../src/core/model.js";
@@ -165,18 +166,15 @@ test("K42 Entry classification ignores comments and layer writes stay under the 
   assert.equal(existsSync(resolve(directory,other)),false);
   assert.equal(readFileSync(file,"utf8"),base);
 });
-test("K43 SVG tools declare closed input records and reject zero scale and ignored axonometric options", () => {
+test("K43 SVG tools declare closed input records and reject zero scale and ignored axonometric options", async t => {
   const file=resolve("examples/two-rooms.muro");
-  const input = [{id:1,method:"tools/list"},{id:2,method:"tools/call",params:{name:"plan_svg",arguments:{file,level:"L1",scale:0}}}]
-    .map(row=>JSON.stringify({...row,jsonrpc:"2.0"})).join("\n")+"\n{";
-  const result=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{encoding:"utf8",input});
-  assert.equal(result.status,0,result.stderr);
-  const replies=result.stdout.trim().split("\n").map(line=>JSON.parse(line));
-  assert.deepEqual(replies.map(r=>r.id),[1,2]);
-  const tools=replies[0].result.tools;
-  assert.ok(tools.some((t:{name:string})=>t.name==="plan_svg"));
-  for (const t of tools) assert.equal(t.inputSchema.additionalProperties,false);
-  assert.match(JSON.stringify(replies[1]),/scale must be a positive/);
+  const client=await connectMcp(t);
+  const {tools}=await client.listTools();
+  assert.ok(tools.some(tool=>tool.name==="plan_svg"));
+  for (const tool of tools) assert.equal(tool.inputSchema.additionalProperties,false);
+  const invalid=await client.callTool({name:"plan_svg",arguments:{file,level:"L1",scale:0}});
+  assert.equal(invalid.isError,true);
+  assert.match(toolText(invalid),/scale must be > 0/);
   const run=spawnSync(process.execPath,["--import","tsx","src/cli.ts","axo",file,"--opening-details","none"],{encoding:"utf8"});
   assert.notEqual(run.status,0);
   assert.match(run.stderr,/applies to a plan, section or elevation/);

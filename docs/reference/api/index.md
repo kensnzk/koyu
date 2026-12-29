@@ -19,11 +19,11 @@ The installed package includes the English Markdown and section index
 in `dist/documentation.json`. The layout is internal. The snapshot covers
 the public pages at build time. The live site can change after release.
 
-The internal reader selects the bundled documentation by default.
+The [MCP documentation tools](../mcp/tools-documentation.md) select the bundled documentation by default.
 A release uses the koyu package version.
 A development build uses the commit ID or, for uncommitted sources, a
-local content identifier. The reader reports `version_unavailable` for
-any other version. This lookup has no public API or MCP tool.
+local content identifier. The tools report `version_unavailable` for
+any other version. There is no public TypeScript API for this lookup.
 The [building, drawing and canonical format versions](../stability.md)
 describe the files the processor reads or writes.
 

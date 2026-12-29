@@ -1,3 +1,4 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
 import {test} from "node:test";
 import {mkdtempSync,readFileSync,writeFileSync,existsSync,mkdirSync,symlinkSync,realpathSync} from "node:fs";
@@ -102,7 +103,7 @@ boundary`);
   assert.throws(()=>geometry(m,{kind:"space",ref:"/out"}),/No matching/);
 });
 
-test("MCP rejects malformed options before rendering or querying the wrong subject",()=>{
+test("MCP rejects malformed options before rendering or querying the wrong subject",async t=>{
   const {main,file}=project();
   const calls=[
     ["geometry",{file:main,kind:"space",ref:"/L1/h",point:{x:0,y:10,z:12}}],
@@ -111,17 +112,14 @@ test("MCP rejects malformed options before rendering or querying the wrong subje
     ["drawings",{file,check:1}],["sheet",{file,id:"P",page:0}],
     ["plan_svg",{file:main,level:"L1",openingDetails:[]}],
     ["plan_svg",{file:main,level:"L1",openingDetails:["Missing"]}],
-    ["diff",{file,after:main}],["unavailable",{}],
-  ];
-  const input=calls.map(([name,args],i)=>JSON.stringify({jsonrpc:"2.0",id:i+1,method:"tools/call",params:{name,arguments:args}})).join("\n");
-  const result=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8"});
-  assert.equal(result.status,0,result.stderr);
-  const replies=result.stdout.trim().split("\n").map(line=>JSON.parse(line));
-  assert.equal(replies.length,calls.length);
-  for(const [i,r] of replies.entries()){
-    assert.equal(r.id,i+1);
-    assert.ok(r.result?.isError||r.error,JSON.stringify(calls[i]));
+    ["diff",{file,after:main}],
+  ] as const;
+  const client=await connectMcp(t);
+  for (const [name,args] of calls) {
+    const result=await client.callTool({name,arguments:args});
+    assert.equal(result.isError,true,JSON.stringify({name,args}));
   }
+  await assert.rejects(client.callTool({name:"unavailable",arguments:{}}),{code:-32602});
 });
 
 test("the human sheet list names each view and a standalone detail retains its own dimension",()=>{
@@ -137,7 +135,7 @@ test("the human sheet list names each view and a standalone detail retains its o
   assert.match(renderDrawings(file).get("P")!,/>174<\/text>/);
 });
 
-test("MCP resolves room ceilings and filters local opening drawings by the selected type",()=>{
+test("MCP resolves room ceilings and filters local opening drawings by the selected type",async t=>{
   const {main}=project();
   const fixture=readFileSync("conformance/cases/surfaces/main.muro","utf8")
     .replace("space /out","asset W window detail:Bay\nasset V window detail:Bay\nspace /out")
@@ -147,17 +145,13 @@ test("MCP resolves room ceilings and filters local opening drawings by the selec
   const selected=details(parse(readFileSync("test/muro-detail.muro","utf8")),"C","/L1/a");
   assert.deepEqual(selected.ceilings,[{ref:"/L1/a",name:"C",level:"L1"}]);
   assert.equal(selected.openings.length,0);
-  const input=[["W"],["V"],["V","W"],"none"].map((openingDetails,id)=>
-    JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",params:{name:"plan_svg",
-      arguments:{file:main,level:"L2",openingDetails}}})).join("\n");
-  const r=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8"});
-  assert.equal(r.status,0,r.stderr);
-  const refs=r.stdout.trim().split("\n").map(row=>{
-    const {result}=JSON.parse(row);
-    const svg:string=result.content[0].text;
+  const client=await connectMcp(t);
+  const refs=await Promise.all([["W"],["V"],["V","W"],"none"].map(async openingDetails=>{
+    const result=await client.callTool({name:"plan_svg",arguments:{file:main,level:"L2",openingDetails}});
+    const svg=toolText(result);
     assert.ok(!result.isError,svg.slice(0,160));
     return Array.from(svg.matchAll(/data-ref="([^"]+)" data-detail="Bay"/g),m=>m[1]);
-  });
+  }));
   assert.deepEqual(refs.map(r=>r.length),[2,1,3,0]);
   assert.ok(refs[0]!.some(s=>s?.startsWith("/L2/w")));
   assert.match(refs[1]![0]!,/\/L2\/e/);

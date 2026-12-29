@@ -1,11 +1,8 @@
 #!/usr/bin/env node
-// koyu MCPサーバー — 建物をLLMエージェントの作業対象にする (ADR-0012 / docs/horizon.md 軸1)。
-// stdio上の手書きJSON-RPC 2.0。依存ゼロの方針をここでも守る (SDKは使わない)。
-// ステートレス: 毎回 parseFile で合成する (towerでも数ms)。書き込みは .muro に限定し、履歴はgitが持つ。
-//
-// 使い方:  koyu-mcp   (カレントディレクトリ基準の相対パスでファイルを指定)
-// エージェントのループ: layers で読む → write_layer で書く → check が門番 → doors/stats/light/site で帰結を確かめる
-
+// One stdio server for building operations and the installed documentation.
+import { McpServer, fromJsonSchema, PROTOCOL_VERSION_META_KEY, UnsupportedProtocolVersionError } from "@modelcontextprotocol/server";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
+import { documentationAreas, exampleTypes, getDocumentation, searchDocumentation } from "./documentation-search.js";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { designSummary, details, geometry, geometryKinds } from "./mcp-form.js";
@@ -16,14 +13,11 @@ import { isDrawingFile, writeLayer } from "./mcp-files.js";
 import { daylightInputs } from "./core/light.js";
 import {
   hasRegion,
-  DEFAULT_LANGUAGE_VERSION,
   type Edge,
   gridRef,
   namedAxisGeometry,
   KOYU_VERSION,
-  NEWEST_LANGUAGE_VERSION,
   polygonAreaM2,
-  SUPPORTED_LANGUAGE_VERSIONS,
 } from "./core/model.js";
 import { referenceCut } from "./draw/section.js";
 import { axisOf } from "./core/section.js";
@@ -187,12 +181,18 @@ function spaceInfo(model: Model, s: Space): unknown {
 
 // ---- ツール定義 ----
 
-interface Tool {
+type Json = Record<string, unknown>;
+type DocumentationResult = ReturnType<typeof searchDocumentation | typeof getDocumentation>;
+type Tool = {
   description: string;
-  schema: Record<string, unknown>;
-  run(args: Record<string, unknown>, warn: (message: string) => void): unknown;
-}
+  schema: Json;
+} & ({ run(args: Json, warn: (message: string) => void): unknown } |
+     { read(args: Json): DocumentationResult });
 
+const versionField = {
+  type: "string", pattern: "\\S", maxLength: 128,
+  description: "Exact documentation version from a previous result. Omit to use the installed snapshot.",
+};
 const FILE_PROP = {
   file: { type: "string", description: "Path to the entry .muro file (imports are composed automatically)" },
 };
@@ -215,14 +215,6 @@ const str = (v: unknown, name: string): string => {
   return v;
 };
 
-/**
- * A compass word, checked rather than trusted.
- *
- * **A schema is what the tool advertises, not what the server enforces.** A raw `tools/call` can
- * carry anything, and a word that is not one of the four falls through the direction tests to a
- * default — so an unsupported `look` would come back as a plausible drawing of a plane nobody
- * asked for, which is worse than an error.
- */
 const edge = (v: unknown, name: string): Edge => {
   const s = str(v, name);
   if (s !== "N" && s !== "E" && s !== "S" && s !== "W") {
@@ -340,7 +332,7 @@ const TOOLS: Record<string, Tool> = {
   },
   write_layer: {
     description:
-      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors in muro 2.0.0. Check written before proceeding.",
+      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors from muro 2.0 onward. Check written before proceeding.",
     schema: {
       type: "object",
       properties: {
@@ -612,124 +604,84 @@ const TOOLS: Record<string, Tool> = {
     run: a => toCanonical(load(str(a.file, "file"))).trimEnd()
       .replace(/^(?:  )+/gm, spaces => spaces.slice(spaces.length / 2)),
   },
+  search_documentation: {
+    description: "Search installed koyu and muro documentation by question, Japanese term, identifier or diagnostic code. Use a result id and version with get_documentation. No building file is needed.",
+    schema: {
+      type: "object",
+      properties: {
+        query: { type: "string", pattern: "\\S", maxLength: 512 },
+        area: { type: "string", enum: documentationAreas, description: "Limit the search to one area. Background essays require why." },
+        version: versionField,
+      },
+      required: ["query"],
+    },
+    read: a => searchDocumentation({ query: str(a.query, "query"), area: optionalString(a, "area"), version: optionalString(a, "version") }),
+  },
+  get_documentation: {
+    description: "Read an installed section including its children, conditions, examples, source lines and related sections. Use the exact id from search_documentation.",
+    schema: {
+      type: "object",
+      properties: {
+        id: { type: "string", pattern: "\\S", maxLength: 512 },
+        version: versionField,
+        exampleType: { type: "string", enum: exampleTypes, description: "Filter the example index by fence tag. The full section text is retained." },
+      },
+      required: ["id"],
+    },
+    read: a => getDocumentation({ id: str(a.id, "id"), version: optionalString(a, "version"), exampleType: optionalString(a, "exampleType") }),
+  },
 };
 
-// ---- JSON-RPC 2.0 over stdio (行区切りJSON) ----
-
-type Json = Record<string, unknown>;
-
-function send(msg: Json): void {
-  process.stdout.write(JSON.stringify(msg) + "\n");
+function documentationText(result: DocumentationResult): string {
+  if (result.status === "version_unavailable")
+    return `Documentation version ${result.requested} is unavailable. Installed version: ${result.available}.`;
+  if (result.status === "section_unavailable")
+    return `Unknown section in ${result.version}. Use an exact id from search_documentation.`;
+  if (result.status === "no_results")
+    return `No matching documentation in ${result.version}. Try another term or omit area. This does not establish lack of support.`;
+  const title = `Documentation version: ${result.version}`;
+  if ("results" in result)
+    return [title, ...result.results.map(r => `${r.headings.join(" / ")} (${r.id})\n${r.excerpt}`)].join("\n\n");
+  return `${title}\n${result.file} L${result.line}–${result.end}\n\n${result.text}`;
 }
 
-function result(id: unknown, res: unknown): void {
-  send({ jsonrpc: "2.0", id, result: res } as Json);
-}
-
-function rpcError(id: unknown, code: number, message: string): void {
-  send({ jsonrpc: "2.0", id, error: { code, message } } as Json);
-}
-
-function handle(msg: Json): void {
-  const id = msg.id;
-  const method = msg.method as string | undefined;
-  if (method === undefined) return; // 応答は来ない想定
-  const params = (msg.params ?? {}) as Json;
-
-  // 通知 (idなし) は応答しない
-  if (id === undefined) return;
-
-  switch (method) {
-    case "initialize": {
-      result(id, {
-        protocolVersion: (params.protocolVersion as string) ?? "2025-06-18",
-        capabilities: { tools: {} },
-        serverInfo: {
-          name: "koyu",
-          version: KOYU_VERSION,
-          // Which muro this build speaks. An agent choosing how to spell a version line
-          // has nothing else to read it from.
-          muro: {
-            reads: SUPPORTED_LANGUAGE_VERSIONS,
-            newest: NEWEST_LANGUAGE_VERSION,
-            undeclared: DEFAULT_LANGUAGE_VERSION,
-          },
-        },
-        instructions:
-          "Use model_summary for a building, geometry for measured bodies, and details for placements. Use drawings and sheet for a drawing set. Read layers before write_layer and inspect written. A drawing entry checks all pages including edits to its building. Use check as the consistency gatekeeper, validate for assessment, and diff for revisions.",
-      });
-      return;
-    }
-    case "ping":
-      result(id, {});
-      return;
-    case "tools/list": {
-      result(id, {
-        tools: Object.entries(TOOLS).map(([name, t]) => ({
-          name,
-          description: t.description,
-          inputSchema: { ...t.schema, additionalProperties: false },
-        })),
-      });
-      return;
-    }
-    case "tools/call": {
-      const name = params.name as string;
-      const tool = Object.hasOwn(TOOLS, name) ? TOOLS[name] : undefined;
-      if (!tool) {
-        rpcError(id, -32602, `Unknown tool: ${name}`);
-        return;
-      }
-      try {
-        const args = (params.arguments ?? {}) as Json;
-        const properties = tool.schema.properties as Json;
-        for (const key of Object.keys(args)) {
-          if (!Object.hasOwn(properties, key)) throw Error("Unknown argument " + key + " for " + name);
-        }
-        const warnings: string[] = [];
-        const out = tool.run(args, message => warnings.push(message));
-        const text = typeof out === "string" ? out : JSON.stringify(out, null, 1);
-        result(id, { content: [{ type: "text", text }],
-          ...(warnings.length ? { structuredContent: { warnings } } : {}) });
-      } catch (e) {
-        result(id, {
-          content: [{ type: "text", text: e instanceof Error ? e.message : String(e) }],
-          isError: true,
-        });
-      }
-      return;
-    }
-    case "resources/list":
-      result(id, { resources: [] });
-      return;
-    case "prompts/list":
-      result(id, { prompts: [] });
-      return;
-    default:
-      rpcError(id, -32601, `Unsupported method: ${method}`);
+serveStdio(() => {
+  const server = new McpServer({ name: "koyu", version: KOYU_VERSION }, {
+    instructions: "Use model_summary for a building, geometry for measured bodies, and details for placements. Use drawings and sheet for a drawing set. Read layers before write_layer and inspect written. A drawing entry checks all pages including edits to its building. Use check as the consistency gatekeeper, validate for assessment, and diff for revisions. For syntax or usage without a building, use search_documentation then get_documentation with the returned id and version.",
+  });
+  // serveStdio checks the opening revision. Check later claims before dispatching a tool.
+  for (const method of ["server/discover", "tools/list", "tools/call"]) {
+    server.server.use(method, (request, ctx, next) => {
+      const envelope: Json | undefined = ctx.mcpReq.envelope;
+      const requested = envelope?.[PROTOCOL_VERSION_META_KEY];
+      const active = server.server.getNegotiatedProtocolVersion();
+      if (typeof requested === "string" && active && requested !== active)
+        throw new UnsupportedProtocolVersionError({ requested, supported: [active] });
+      return next(request, ctx);
+    });
   }
-}
-
-let buf = "";
-process.stdin.setEncoding("utf8");
-process.stdin.on("data", (chunk: string) => {
-  buf += chunk;
-  let nl: number;
-  while ((nl = buf.indexOf("\n")) >= 0) {
-    const line = buf.slice(0, nl).trim();
-    buf = buf.slice(nl + 1);
-    if (!line) continue;
-    try {
-      handle(JSON.parse(line) as Json);
-    } catch {
-      // 壊れた行は黙って捨てる (stdioの流儀)
-    }
+  for (const [name, tool] of Object.entries(TOOLS)) {
+    server.registerTool(name, {
+      description: tool.description,
+      inputSchema: fromJsonSchema<Json>({ ...tool.schema, additionalProperties: false }),
+      ...("read" in tool ? { annotations: { readOnlyHint: true, openWorldHint: false } } : {}),
+    }, (args: Json) => {
+      if ("read" in tool) {
+        const result = tool.read(args);
+        return {
+          content: [
+            { type: "text", text: documentationText(result) },
+            { type: "text", text: JSON.stringify(result) },
+          ],
+          structuredContent: result,
+          ...(result.status === "version_unavailable" || result.status === "section_unavailable" ? { isError: true } : {}),
+        };
+      }
+      const warnings: string[] = [];
+      const out = tool.run(args, message => warnings.push(message));
+      const text = typeof out === "string" ? out : JSON.stringify(out, null, 1);
+      return { content: [{ type: "text", text }], ...(warnings.length ? { structuredContent: { warnings } } : {}) };
+    });
   }
-});
-// stdout may still hold a large JSON response when the client closes stdin.
-// Let Node drain pending writes. Accept a complete final request without LF.
-process.stdin.on("end", () => {
-  if (!buf.trim()) return;
-  try { handle(JSON.parse(buf) as Json); }
-  catch { /* Same malformed-line policy as the streaming reader. */ }
+  return server;
 });

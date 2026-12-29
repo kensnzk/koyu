@@ -133,6 +133,10 @@ For a limited opening profile, check sections inside and outside its
 span. An oblique cut through a moving wall can cross the end of a
 profile with height. The building section then keeps the ordinary cut.
 Check the warning in `sheet --check` or on standard error when printing.
+For a drawing option, call `search_documentation` with its name as
+`query` and `area: "drawing"`. Use `get_documentation` with the matched
+`id` and returned `version` to check the syntax and entry header.
+
 For MCP `sheet`, inspect `structuredContent.warnings` alongside the SVG
 in `content[0].text`. A client that reads only the SVG should request
 `drawings` with `check: true` first.

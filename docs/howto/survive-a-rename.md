@@ -53,10 +53,11 @@ Use a nonempty token such as `sp-ldk-north`. Whitespace and all-digit tokens fai
 ✖ numeric.muro:line 10: A uid cannot be a token of digits alone: uid:123 (write something like sp-123)
 ```
 
-Request tokens through [`new_uids`](../reference/mcp/tools-write.md).
+Pass these `tools/call` parameters to a [connected client](install-mcp.md)
+to request tokens through [`new_uids`](../reference/mcp/tools-write.md#new_uids).
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"new_uids","arguments":{"file":"main.muro","count":2}}}
+{"name":"new_uids","arguments":{"file":"main.muro","count":2}}
 ```
 
 ```json

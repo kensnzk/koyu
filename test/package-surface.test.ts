@@ -158,7 +158,7 @@ test("browser safety: only /node reaches a Node builtin", () => {
   }
 });
 
-test("zero runtime dependencies: the package declares none, and nothing imports one", () => {
+test("no runtime dependencies: only the MCP executable may import the bundled server SDK", () => {
   const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
     dependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
@@ -169,6 +169,8 @@ test("zero runtime dependencies: the package declares none, and nothing imports 
   const offenders: string[] = [];
   for (const file of tsFiles(join(root, "src"))) {
     for (const spec of bareImportsOf(file)) {
+      if (file === join(root, "src/mcp.ts") &&
+          (spec === "@modelcontextprotocol/server" || spec === "@modelcontextprotocol/server/stdio")) continue;
       if (!NODE_BUILTINS.has(spec)) offenders.push(`${relative(root, file)} → ${spec}`);
     }
   }

@@ -257,12 +257,12 @@ keeping only `rule`, `level` and `outcome.message` on each finding.
 
 | `summary.rules` | Meaning |
 |---|---|
-| `evaluated` | The rule had subjects and reached a verdict on each |
+| `evaluated` | The rule returned outcomes for its subjects. Individual outcomes can be `indeterminate`. |
 | `notApplicable` | Nothing in this building is the kind of thing the rule is about |
 | `indeterminate` | The rule could not reach a verdict, for example because an input was missing |
 | `error` | Rule execution failed |
 
-Read `summary.state` even when `findings` is empty. A complete assessment requires no indeterminate results or execution errors.
+Read `summary.state` even when `findings` is empty. An inconsistent model, an indeterminate or errored rule, or an indeterminate subject outcome makes the assessment `incomplete`. For each evaluated rule, inspect `evaluation.outcomes[].status`.
 
 ### The shape of a finding
 

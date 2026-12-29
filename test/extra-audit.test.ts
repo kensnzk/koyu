@@ -1,5 +1,5 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -104,27 +104,23 @@ ${rows.join("\n")}
   assert.throws(() => roof("X4+1"), /line 5: \/r: A roof hole extends beyond its outline/);
 });
 
-test("K77 MCP explains incomplete and extra probe coordinates and nonboolean drawing checks independently", () => {
+test("K77 MCP explains incomplete and extra probe coordinates and nonboolean drawing checks independently", async t => {
   const space = {file: join(fixture, "main.muro"), kind: "space", ref: "/L1/r"};
   const calls = [
     ["geometry", {...space, point: {x: 2000}}],
     ["geometry", {...space, point: {x: 2000, y: 3000, z: 0}}],
     ["drawings", {file: join(fixture, "drawings.muro"), check: 1}],
     ["geometry", {...space, point: {x: 2000, y: 3000}}],
-  ];
-  const input = calls.map(([name, args], i) => JSON.stringify({
-    jsonrpc: "2.0", id: i + 1, method: "tools/call", params: {name, arguments: args},
-  })).join("\n");
-  const run = spawnSync(process.execPath, ["--import", "tsx", "src/mcp.ts"], {input, encoding: "utf8"});
-  assert.equal(run.status, 0, run.stderr);
-  const replies = run.stdout.trim().split("\n").map(s => JSON.parse(s));
-  assert.deepEqual(replies.map(r => r.id), [1, 2, 3, 4]);
-  assert.deepEqual(replies.slice(0, 3).map(({result}) => [result.isError, result.content[0].text]), [
-    [true, "point needs finite x and y coordinates in millimetres"],
-    [true, "point needs only x and y"],
-    [true, "check must be boolean"],
-  ]);
-  const {items} = JSON.parse(replies[3].result.content[0].text);
+  ] as const;
+  const client = await connectMcp(t);
+  const replies = await Promise.all(calls.map(([name, args]) => client.callTool({name, arguments: args})));
+  const errors = [/point must have required property 'y'/, /point must NOT have additional properties/, /check must be boolean/];
+  for (const [i, reason] of errors.entries()) {
+    assert.equal(replies[i]!.isError, true);
+    assert.match(toolText(replies[i]!), reason);
+  }
+  assert.ok(!replies[3]!.isError);
+  const {items} = JSON.parse(toolText(replies[3]!));
   assert.deepEqual(items.map((s: {ref:string, z:number[]}) => [s.ref, s.z]), [["/L1/r", [0, 3170]]]);
 });
 

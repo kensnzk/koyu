@@ -7,7 +7,33 @@ mode: reference
 
 The output of koyu and the bundled examples use **terms from Japanese architectural practice and the Building Standards Act**. This page is for looking them up. The words of koyu itself are in the [glossary](../glossary.md).
 
-**What is written here is not an explanation of the regulation but of how koyu treats the term.** Which areas count, which are exempt, and where relaxations apply differ by jurisdiction, and koyu does not go there.
+The [documentation search](../reference/mcp/tools-documentation.md#search_documentation) uses the Japanese terms in the first column to find the corresponding English terms. The tables explain how koyu handles each concept. Local rules for counting areas, exemptions and allowances depend on the jurisdiction.
+
+## Grids, spaces and drawings
+
+| Term | Definition | How koyu treats it |
+|---|---|---|
+| 通り芯・通芯・通り心・通り軸・グリッド grid | Reference lines for positions and dimensions | Declare [grid](../reference/muro/grid.md) stations in millimetres. |
+| 回転・斜め rotated | A grid at an angle to the primary grid | A [rotated frame](../reference/muro/grid.md#rotated-orthogonal-frames) keeps its axes perpendicular. For an oblique intersection within a single grid, see [inclined Y lines](../reference/muro/grid.md#inclining-the-y-grid-family). |
+| 空間モード spatial mode | A model with undecided walls and openings | Declare [`mode spatial`](../reference/muro/mode.md) in the entry file. |
+| 未決境界・未決の境界・未確定境界・未確定の境界・未解決境界・未解決の境界 unresolved boundary | A face whose treatment remains undecided | [Spatial mode](../reference/muro/mode.md#unwritten-boundaries) lists the face in `Form.unresolved`. |
+| 図面 drawing | A view or schedule on a sheet | The [drawing entry](../reference/drawing.md#drawing-entries-and-reusable-frames) specifies the drawing version separately from the building version. |
+| 屋根図・屋根伏図 roof plan | A view from above the roofs | [`roof`](../reference/drawing.md#drawing-definitions) selects all levels or a single level. |
+| 切り抜き・切り抜く・切り出し・切り出す・トリミング・切り取り・切り取る crop | A rectangular limit on a view | [`crop`](../reference/drawing.md#dimensions-selection-and-references) takes increasing bounds in millimetres. |
+
+## Creating and saving files
+
+| Term | Definition | How koyu treats it |
+|---|---|---|
+| 新規ファイル・バージョン・版 version | The language version to declare in a new building file | See the [muro version line](../reference/muro/version.md). |
+| 書き込み・保存・上書き write_layer | Replacing a layer through MCP | [`write_layer`](../reference/mcp/tools-write.md#write_layer) returns `written` to indicate whether it saved the replacement. |
+
+## Support and evaluation
+
+| Term | Definition | How koyu treats it |
+|---|---|---|
+| 未対応・非対応 unsupported | A restriction stated in the specification | A [search miss](../reference/mcp/tools-documentation.md#sources) alone does not establish a restriction. |
+| 未評価・判定不能 indeterminate | An assessment could not decide a rule or a subject | Inspect [rules and outcomes](../reference/mcp/tools-verify.md#states) separately. |
 
 ## Area and ratios
 
@@ -53,7 +79,7 @@ The output of koyu and the bundled examples use **terms from Japanese architectu
 | Term | Definition | How koyu treats it |
 |---|---|---|
 | 居室 habitable room | A room used continuously for living, working or leisure. A term of Article 2(4) | **Never inferred from the type.** Whether it is in scope for daylight is written as `daylight:1` or `daylight:0`, because a change of use changes the judgement for a room of identical dimensions |
-| 採光 daylighting | Natural light entering a room through openings (Article 28 and Order Article 19) | [`light`](../reference/cli/light.md) measures the window-to-floor ratio. Covered semi-outdoor exposure gives a 0.7 window factor. The [schematic profile](../reference/validate/daylight.md) applies the one-seventh threshold. |
+| 採光 daylight | Natural light entering a room through openings (Article 28 and Order Article 19) | [`light`](../reference/cli/light.md) measures the window-to-floor ratio. Covered semi-outdoor exposure gives a 0.7 window factor. The [schematic profile](../reference/validate/daylight.md) applies the one-seventh threshold. |
 | 半屋外 semi-outdoor | A part open to the air but roofed or enclosed (a balcony, an external stair, a terrace) | **Derived, not declared.** A space with a region carrying an `open` or `air:1` boundary with the outside becomes one, drops out of the interior floor area, and is reported separately |
 | 戸境壁 party wall | The wall between two dwellings | Written with the boundary's `spec` and `sound:` (acoustic grade) |
 | 内廊下 interior corridor | A common corridor running inside the building | A `corridor`-typed space. It does not become semi-outdoor unless it faces the outside |
@@ -67,7 +93,9 @@ The output of koyu and the bundled examples use **terms from Japanese architectu
 | 蹴上 riser | The height of one step | A directional stair uses `riser:` as a height limit. A [named flight](../reference/muro/vertical-circulation.md#named-flights-and-landings) uses `risers:` for the exact count. Koyu derives the height from the rise and count. |
 | 踏面 tread | The depth of one step | Koyu divides the flight length into goings. On a return stair, `tread:` sets a target for sizing the landing. |
 | 踊り場 landing | The flat part along a stair | A return stair uses the specified `landing:` depth or derives it. A named route uses a `landing` with a closed path. |
+| 階段 stair | A route between levels | Use a [stair space](../reference/muro/vertical-circulation.md) for the run. |
 | 折返し階段 return stair | A stair that turns through 180° | `form:return` on the space |
+| 螺旋階段・らせん階段・ラセン階段・らせん状の階段・螺旋状の階段 spiral stair | A stair following a curve around a centre | Use [`stair:path` with a curved flight](../reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs). |
 | 直進階段 straight stair | A stair rising in one direction | Write no `form:` (the default) |
 | 斜路 ramp | A sloped route, such as for vehicles | `ramp:E form:return slope:6` on the space. `slope:` **declares a limit**; the actual slope comes from the level difference over the derived going |
 | エスカレーター escalator | A moving stair | `escalator:N` on the space. The connecting boundary is `type:stair` (passable) |
@@ -80,8 +108,10 @@ The output of koyu and the bundled examples use **terms from Japanese architectu
 | Term | Definition | How koyu treats it |
 |---|---|---|
 | 建具 door or window as a product | The opening parts | The opening (`door` / `window`) and the `asset` holding its type |
+| 窓 window | An opening without a passage | A [window](../reference/muro/window.md) belongs to a boundary. |
 | 掃き出し窓 full-height window | A window reaching the floor | `window w:2600 h:2200 sill:0`. For a glazed assembly with passage, use a `door` for the walkable part and a separate window for fixed glazing. |
 | 腰窓 sill window | A window starting at waist height | `window … sill:900` |
+| 窓台・窓下端・窓の下端・窓の腰高 sill | The lower edge of a window opening | [`sill`](../reference/muro/window.md#default-sill-height) gives the height above the level in millimetres. |
 | 開き勝手 hand of a door | The hinge side and the direction of swing | `hinge:` and `swing:` |
 | 引き戸 sliding door | A door that slides sideways | `style:sliding` |
 | 自動ドア automatic door | A door that opens by itself | `style:auto` |

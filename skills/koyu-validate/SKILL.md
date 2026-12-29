@@ -200,6 +200,11 @@ just to make them stop.
 
 ## MCP
 
+Look up a diagnostic code or rule ID with `search_documentation`.
+Set `area` to `diagnostics` or `validate` respectively. Read the matching
+`id` and `version` with `get_documentation`. Use the actual assessment
+report to determine which rules ran on this model.
+
 For `koyu-mcp` call `check` separately on the building and drawing
 entries. `geometry` with `kind: "space"`, `ref: "/L2/room"` and
 `point: {"x":1500,"y":2000}` probes the lowered area. `validate` takes

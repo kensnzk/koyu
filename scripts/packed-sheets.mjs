@@ -4,6 +4,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
 test("offline installation", async t => {
   const cwd = mkdtempSync(join(tmpdir(), "koyu-packed-"));
@@ -17,6 +19,16 @@ test("offline installation", async t => {
   }
   writeFileSync(join(cwd, "package.json"), '{"private":true}');
   execFileSync("npm", ["install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "./" + pkg.filename], { cwd });
+  await t.test("the installed MCP executable includes the SDK notices and licenses", () => {
+    const dir = join(cwd, "node_modules/@kensnzk/koyu");
+    assert.ok(readFileSync(join(dir, "NOTICE"), "utf8").includes("dist/mcp.LICENSE.txt"));
+    const licenses = readFileSync(join(dir, "dist/mcp.LICENSE.txt"), "utf8");
+    for (const name of ["@modelcontextprotocol/core", "@modelcontextprotocol/server"]) {
+      const { version } = JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8"));
+      const license = readFileSync(`node_modules/${name}/LICENSE`, "utf8");
+      assert.ok(licenses.includes(`${name} ${version}\n\n${license}`), name);
+    }
+  });
   await t.test("the installed dictionary matches the checked-in contract", () => {
     const data = execFileSync(process.execPath, ["-e",
       'process.stdout.write(JSON.stringify(require("@kensnzk/koyu/schema.json")))'], { cwd });
@@ -114,7 +126,7 @@ function unpack(cwd, name) {
   };
 }
 
-function exerciseSkills(cwd, koyu) {
+async function exerciseSkills(cwd, koyu) {
   const author = unpack(cwd, "koyu-author");
   const validate = unpack(cwd, "koyu-validate");
   const draw = unpack(cwd, "koyu-draw");
@@ -164,15 +176,20 @@ function exerciseSkills(cwd, koyu) {
     ["geometry", { file, kind: "space", ref: "/L2/east", point: { x: 20000, y: 9000 } }],
     ["canonical_json", { file }],
   ];
-  const input = calls.map(([name, args], id) =>
-    JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } })).join("\n");
-  const data = execFileSync("node_modules/.bin/koyu-mcp", [], { cwd, input, encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-  const replies = data.trimEnd().split("\n").map((line, i) => {
-    const { id, result } = JSON.parse(line);
-    assert.equal(id, i);
-    assert.ok(!result.isError, result.content[0].text.slice(0, 240));
-    return calls[i][0] === "sheet" ? result.content[0].text : JSON.parse(result.content[0].text);
-  });
+  const client = new Client({ name: "installed-package", version: "1" });
+  const replies = [];
+  try {
+    await client.connect(new StdioClientTransport({ command: join(cwd, "node_modules/.bin/koyu-mcp"), cwd }));
+    for (const [name, args] of calls) {
+      const result = await client.callTool({ name, arguments: args });
+      const first = result.content[0];
+      assert.equal(first?.type, "text", name);
+      assert.ok(!result.isError, first.text.slice(0, 240));
+      replies.push(name === "sheet" ? first.text : JSON.parse(first.text));
+    }
+  } finally {
+    await client.close();
+  }
   assert.equal(replies.length, calls.length);
   const [blocked, drawings, svg, change, saved, detail, point, canonical] = replies;
   assert.equal(blocked.written, false);

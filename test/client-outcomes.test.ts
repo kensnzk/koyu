@@ -1,3 +1,4 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import { deriveBase, type Form } from "../src/core/derive.js";
 import { auditDrawings } from "../src/drawing-audit.js";
 import { auditGeometry, type Audit } from "../src/geometry-audit.js";
@@ -221,7 +222,7 @@ test("K11 K12 A migration reports the type, host, line, both endpoints and count
   } finally {errors.mock.restore();}
 });
 
-test("K30 K43 MCP reports the actual query point and a specific reason for each invalid selector",t=>{
+test("K30 K43 MCP reports the actual query point and a specific reason for each invalid selector",async t=>{
   const {main:file,set}=files(t);
   const calls=[
     ["geometry",{file,kind:"space",point,ref}],
@@ -230,22 +231,23 @@ test("K30 K43 MCP reports the actual query point and a specific reason for each 
     ["plan_svg",{file,level,scale:0}],
     ["sheet",{file:set,id:"P",page:0}],
     ["diff",{file,after:set}],
-  ];
-  calls.push(["sheet",{file:set,id:"P",page:1}]);
-  const input=calls.map(([name,args],id)=>JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",
-    params:{name,arguments:args}})).join("\n");
-  const res=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8"});
-  assert.equal(res.status,0,res.stderr);
-  const rows=res.stdout.trim().split("\n").map(x=>JSON.parse(x));
-  assert.deepEqual(rows.map(r=>r.id),[0,1,2,3,4,5,6]);
-  const published=rows.pop().result.content[0].text;
+    ["sheet",{file:set,id:"P",page:1}],
+  ] as const;
+  const client=await connectMcp(t);
+  const rows=await Promise.all(calls.map(([name,args])=>client.callTool({name,arguments:args})));
+  const published=toolText(rows[6]!);
   assert.match(published,namespace);
   assert.match(published,/width="420mm" height="297mm"/);
-  assert.deepEqual(JSON.parse(rows[0].result.content[0].text),sample);
-  assert.deepEqual(rows.slice(1).map(r=>r.result),[
-    "Select at least one opening type","Unknown opening asset Ghost",
-    "scale must be a positive number of SVG units per millimetre","Invalid page","Compare two buildings or two drawing sets",
-  ].map(text=>({content:[{type:"text",text}],isError:true})));
+  assert.deepEqual(JSON.parse(toolText(rows[0]!)),sample);
+  const reasons=[
+    /openingDetails must NOT have fewer than 1 items/, /Unknown opening asset Ghost/,
+    /scale must be > 0/, /page must be >= 1/, /Compare two buildings or two drawing sets/,
+  ];
+  for (const [i,reason] of reasons.entries()) {
+    const row=rows[i+1]!;
+    assert.equal(row.isError,true);
+    assert.match(toolText(row),reason);
+  }
 });
 
 test("K17 Staging structural errors is opt in for 2.0 and remains the legacy default",t=>{
@@ -514,33 +516,31 @@ test("K43 D16 The CLI places the one selected window detail and writes the reque
   assert.match(sheet,/>1600<\/text>/);
 });
 
-test("K30 K43 The MCP drawing tools return the specified cut, face and local replacement on the wire",()=>{
+test("K30 K43 The MCP drawing tools return the specified cut, face and local replacement on the wire",async t=>{
   const calls=[
     ["plan_svg",{level:"L1",openingDetails:"all"}],
     ["section_svg",{at:"X1+2000",look:"E"}],
     ["elevation_svg",{face:"S"}],
     ["elevation_svg",{face:"N"}],
   ] as const;
-  const input=[{id:0,method:"initialize",params:{}},{id:1,method:"tools/list",params:{}},
-    ...calls.map(([name,args],i)=>({method:"tools/call",id:i+2,params:{name,arguments:{file:studio,...args}}}))]
-    .map(body=>JSON.stringify({jsonrpc:"2.0",...body})).join("\n");
-  const result=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8"});
-  assert.equal(result.status,0,result.stderr);
-  const rows=result.stdout.trim().split("\n").map(s=>JSON.parse(s));
-  assert.deepEqual(rows.map(r=>r.id),[0,1,2,3,4,5]);
-  assert.match(rows[0].result.instructions,/^Use model_summary for a building, geometry for measured bodies, and details for placements\./);
-  const tools=rows[1].result.tools;
+  const client=await connectMcp(t);
+  assert.match(client.getInstructions() ?? "",/^Use model_summary for a building, geometry for measured bodies, and details for placements\./);
+  const {tools}=await client.listTools();
   for(const [key,required] of [["plan_svg","level"],["section_svg","at"],["elevation_svg","face"]] as const){
-    const schema=tools.find((tool:{name:string})=>tool.name===key).inputSchema;
+    const schema=tools.find(tool=>tool.name===key)!.inputSchema;
     assert.deepEqual(schema.required,["file",required]);
     assert.equal(schema.additionalProperties,false);
   }
-  const pages=rows.slice(2).map(r=>r.result.content[0].text);
+  const pages=await Promise.all(calls.map(async ([name,args])=>{
+    const result=await client.callTool({name,arguments:{file:studio,...args}});
+    assert.ok(!result.isError);
+    return toolText(result);
+  }));
   for(const page of pages)assert.match(page,namespace);
-  assert.match(pages[0],/data-ref="\/L1\/r\|\/out@3\/0" data-detail="Bay"/);
-  assert.ok(pages[1].includes("Studio — section at X1+2000 looking E"));
-  assert.ok(pages[2].includes("Studio — S elevation"));
-  assert.ok(pages[3].includes("Studio — N elevation"));
+  assert.match(pages[0]!,/data-ref="\/L1\/r\|\/out@3\/0" data-detail="Bay"/);
+  assert.ok(pages[1]!.includes("Studio — section at X1+2000 looking E"));
+  assert.ok(pages[2]!.includes("Studio — S elevation"));
+  assert.ok(pages[3]!.includes("Studio — N elevation"));
 });
 
 test("K11 K12 The migration patch has both headers, every unchanged line, the window edge and the two exact edits",t=>{

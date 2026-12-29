@@ -102,7 +102,7 @@
   },
   "scripts": {
     "koyu": "tsx src/cli.ts",
-    "build": "tsc -p tsconfig.build.json && node scripts/documentation-bundle.mjs",
+    "build": "tsc -p tsconfig.build.json && node scripts/mcp-bundle.mjs && node scripts/documentation-bundle.mjs",
     "prepare": "npm run build",
     "test": "node --import tsx --test test/*.test.ts",
     "schema:update": "node --import tsx scripts/schema.ts --write",
@@ -122,7 +122,10 @@
     "acceptance": "npm run gate:quality"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@types/node": "^22.0.0",
+    "esbuild": "0.28.1",
     "github-slugger": "1.5.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",

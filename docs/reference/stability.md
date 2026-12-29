@@ -17,7 +17,7 @@ Each version identifies a separate contract.
 |---|---|---|
 | **The muro version** | **the language, its semantics and the rules of composition.** "A file written this way keeps meaning this" | **2.1.0** |
 | **The drawing version** | The sheet declarations, layout and frame settings | `drawing 1.1.0` |
-| **The koyu version** | **the implementation.** "This implementation's surfaces will not break." It declares which muro it implements — `koyu --version`, `package.json`'s `muro` field, and the MCP `serverInfo` all say so, from one ledger | The package version |
+| **The koyu version** | **The implementation.** For the supported muro versions see `koyu --version`, the `muro` field in `package.json` or `versions.muro` in the [MCP documentation results](mcp/tools-documentation.md). | The package version |
 | **The canonical JSON format version** | **the spelling.** The set of keys, their order, collation, normalisation, number notation | `koyu-canonical/2.1` |
 | **The assessment context version** | **the input `koyu validate` takes** — the effective date and the external values a judgement is made against | `koyu-context/1` |
 

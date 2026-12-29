@@ -89,7 +89,7 @@ function classify(p,b,c,paired) {
   if (b.tag==="text" && b.heading.includes("VER06") && b.body.startsWith("This file is written"))
     return ["output excerpt","installed CLI","muro 9.9","VER06 code and exact message"];
   if (p.file==="docs/reference/mcp/protocol.md" && b.body.startsWith('{"name":"koyu",'))
-    return ["output excerpt","installed MCP","initialize","serverInfo including all supported versions"];
+    return ["output excerpt","installed MCP","server/discover and initialize","server identity on both protocol paths"];
   if (p.file==="docs/howto/agent-loop.md" && ["json","muro-part"].includes(b.tag))
     return [b.tag==="json"?"output excerpt":"notation fragment","test/mcp.test.ts","muro 1.5 main.muro and L1.muro","compare full responses before and after replacing the layer"];
   if (p.file==="docs/start/first-program.md" && (b.body.startsWith("npx tsx read.ts") || b.body.startsWith("5 spaces /")))
