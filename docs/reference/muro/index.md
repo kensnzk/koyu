@@ -36,8 +36,8 @@ A line that starts flush is a declaration in its own right.
 | [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to an element, on the grid or at a contact between elements |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
 | [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
-| [`name 街角の複合ビル`](name.md) | the name of the building. The rest of the line is the value. Once |
-| [`unit mm`](name.md) | the unit of length. v0 is mm only |
+| [`name 街角の複合ビル`](name.md) | The rest of the line supplies the building name. Repetitions must agree. |
+| [`unit mm`](name.md) | the unit of length. Only millimetres are accepted |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
 | [`frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000`](grid.md) | a rotated pair of grid families |
 | [`axis D0 X2,Y1 X1,Y2`](grid.md) | an axis through two grid intersections |
@@ -124,19 +124,12 @@ By contrast, **a boundary may refer to its spaces before they are written.** `bo
 
 `over` and `drop` are the exception: **the target must already exist when the line is reached.** An override is not a definition, so an opinion cannot be added to something that is not there.
 
-## Declared once
+## Entry declarations and repeated names {#declared-once}
 
-`koyu` is written **in the base layer (the entry), once** — the version alone cannot be moved by another layer. `name`, `grid X`, `grid Y`, [`origin`](origin.md) and [`azimuth`](azimuth.md) are written **once across all layers**, and may sit in the entry or in an imported layer. Writing the same value twice is still an error — it forbids a silent override decided by composition order — except that `name` accepts a re-declaration of the identical string.
+Write `muro 2.1.0` once in the entry for the current language. The [version line](version.md) uses `muro` from 1.2 and `koyu` through 1.1. Omitting it selects 1.1.
 
-`origin` and `azimuth` are the two halves of the model's frame, and **a model has one frame**. Like `polygon` they belong in the layer that holds what a survey gave.
-
-Duplicate space paths, zone paths, asset names, site shapes and level names are errors too, and both provenances are reported.
+Across the entry and its imports, each grid axis, [origin](origin.md) and [azimuth](azimuth.md) can occur once. A repeated `name` must match the original value. See [declaration locations and duplicates](import.md#what-is-declared-exactly-once) for `unit mm`, levels, paths, assets and site shapes.
 
 ## Defining and overriding are different statements
 
-| | Statement | When the target exists | When it does not |
-|---|---|---|---|
-| **Definition** | `space` `boundary` `zone` `asset` `level` `polygon` | **error** (duplicate) | defines it |
-| **Override** | `over` | overrides it | **error** |
-
-The kind is legible from the way the line is written, so neither a reader nor a machine has to guess. How layers stack, and whose opinion wins, is in [composition](composition.md).
+Declare a new target once. To change a target already composed, use [`over`](over-drop.md). See [definitions and overrides](composition.md#rule-4--definition-and-override-are-distinguished) for allowed targets and duplicate errors.

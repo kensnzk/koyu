@@ -11,9 +11,7 @@ The `asset` fragments omit surrounding declarations. See [a complete example](..
 asset <name> door|window|component [key:value...]
 ```
 
-An `asset` is **a reusable definition**. Door and window assets supply defaults to an
-[opening](door.md). A component asset supplies a physical plan footprint and a reference to plan
-artwork for furniture, sanitary fixtures and equipment.
+Choose [opening defaults](#the-reference-is-the-first-token-of-the-opening), [bound details](#local-details-on-a-type-or-placement) or a [component footprint and plan artwork](#component-assets) for furniture, fixtures or equipment.
 
 ```muro-part
 asset SD1 door   w:800  h:2000 style:sliding name:片引き戸
@@ -230,14 +228,14 @@ boundary /L1/a /out edge:W
 
 ## Keep them in their own file
 
-The standard practice is to keep the asset set in its own layer and stack it with `import`.
+Import a [shared asset layer](../../howto/split-into-layers.md) before its first reference.
 
 ```muro-part
 import ./assets.muro
 ```
 
-A layer is composed once, so a double `import` and a cycle are both idempotent.
+[Import traversal](import.md#the-layer-order-is-the-tree-flattened-depth-first) loads it once even through repeated imports.
 
 <a id="neighbouring-pages"></a>
 
-**Related** · [window](window.md) · [boundary](boundary.md) · [koyu check](../cli/check.md)
+[Window](window.md) · [Boundary](boundary.md) · [Checks](../cli/check.md)

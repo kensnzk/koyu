@@ -5,20 +5,16 @@ mode: reference
 
 # The diagnostic code index
 
-Every message `koyu check` returns, catalogued. This page shows which family a code belongs to and how heavy it is. The cause, a minimal reproduction, and the fix live on the family pages.
-
-What `check` tells you stops at **whether what is written is self-consistent as data**. It says nothing about whether the building is usable — that is what `koyu validate` says, separately, under its named rule set. The two are different types: `check` returns `Diagnostic { code, severity }` and `validate` returns an `AssessmentReport` whose findings carry `{ rule, level }`. Even the spellings differ on sight — a code is three letters plus two digits, a rule is a namespaced id (`koyu.schematic.site.escape`).
-
-**The human-facing `check` does not display codes.** Get the code with `--json` before looking anything up here; the procedure is on [Reading a diagnostic](reading.md).
+Run `koyu check --json` to obtain a code. The tables below give its severity and link to reproductions and fixes. See [diagnostic fields](reading.md) for the JSON format. For `validate` results, use [assessment rules](../validate/index.md).
 
 ## There are only two severities
 
-| severity | Meaning | `check` exit code | `check --strict` exit code |
-|---|---|---|---|
-| `error` | The composition does not stand up; no single shape can be made from what is written | 1 | 1 |
-| `warning` | Suspect. It does stand up, and the shape is still determined | 0 | 1 |
+| Severity | `check` with this severity only | `check --strict` |
+|---|---|---|
+| `error` | 1 | 1 |
+| `warning` | 0 | 1 |
 
-Severity is an invariant property of a code. **The same code is never an error in one file and a warning in another.** When the weight has to change, the existing code keeps its severity and a new code is minted.
+Severity belongs to the code. A change of severity requires a new code.
 
 ## Looking up by symptom
 
@@ -40,7 +36,7 @@ Severity is an invariant property of a code. **The same code is never an error i
 | The site's figures do not agree | `check` does not say — `koyu validate`'s `koyu.schematic.site.escape` / `koyu.schematic.site.area` do |
 | The stair's going or slope is cramped | `check` does not say — `koyu validate`'s `koyu.schematic.stair.proportion` / `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` do |
 | Nobody said which outside a face looks at | [BND08](bnd.md#bnd08) — the wall is derived either way, and the warning asks for the name |
-| The file dies without a single line being read | [SYN01](syn.md) |
+| Loading stops before a model is available | [Specific version code](ver.md) or [SYN01](syn.md) |
 
 ## Every code
 
@@ -222,7 +218,7 @@ RUN04, RUN06, RUN07 and RUN08 are [retired numbers](retired.md).
 | [VER02](ver.md) | error | A koyu 0.3-or-earlier file has a habitable type with no `daylight` |
 | [VER03](ver.md) | error | A koyu 0.4-or-earlier file uses 0.5 vocabulary |
 | [VER04](ver.md) | error | A koyu 0.5-or-earlier file uses 1.0 vocabulary |
-| [VER05](ver.md) | error | A koyu 1.0-or-earlier file writes exterior / void in the type position |
+| [VER05](ver.md) | error | A file through 1.0 uses a retired structural type, omits the type or sets `outside:` or `void:` |
 | [VER06](ver.md) | error | The file declares a language version newer than this build reads |
 | [VER07](ver.md) | error | The file declares a version in which a key it writes is retired |
 | [VER08](ver.md) | error | A pre-1.5 file uses opening presentation introduced in muro 1.5 |
@@ -235,28 +231,20 @@ RUN04, RUN06, RUN07 and RUN08 are [retired numbers](retired.md).
 
 | Code | severity | One line |
 |---|---|---|
-| [SYN01](syn.md) | error | A syntax or composition error |
+| [SYN01](syn.md) | error | Syntax or composition failure without a more specific code |
 
-SYN01 is not a check of its own but the exception thrown while reading, copied into a single diagnostic. **It appears only under `check --json`** — without `--json`, `check` prints the exception as it is and exits 1.
+When loading fails, `check --json` preserves a specific error code or falls back to [SYN01](syn.md).
 
 ## Retired numbers
 
-**Numbers are never reused.** Reusing one would make past output unreadable. What replaced the retired codes is on [Retired diagnostic codes](retired.md).
-
-`BND07` `HGT03` `HGT04` `HGT05` `RUN04` `ENV01` `RUN06` `RUN07` `RUN08` `SIT03` `SIT05`
+`BND07` is [retired without a replacement](retired.md#bnd07-alone-has-no-replacement). See [retired codes](retired.md) for earlier meanings and successors. Codes are never reused.
 
 ## What a green check has not looked at
 
-**Green means the composition is self-consistent as data and a shape can be made from what is written.** It says nothing about architectural validity. Two things in particular walk straight through it.
-
-**A sealed building.** The default between touching spaces is a wall, and a wall is impassable without a door. A two-storey house with not one door written is green and completely sealed.
+A [consistent building](../scope.md) can have no exit or no windows. Check that both paths exist, then test a route.
 
 ```sh
 koyu doors <file> /L2/bed /out/road
 ```
 
-If that answers "unreachable", the circulation is not connected. `koyu validate`'s `koyu.schematic.access.unreachable` says the same thing as a violation.
-
-**Daylight.** Not one window is needed to be green. `koyu light <file>` gives the 1/7 judgement per room, and `koyu validate`'s `koyu.schematic.daylight.ratio` reports it as a violation.
-
-How to call `check` and its flags is on [koyu check](../cli/check.md); the validation surface is on [koyu validate](../cli/validate.md).
+[`koyu doors`](../cli/doors.md) reports reachability. [`koyu light`](../cli/light.md) measures daylight. The schematic [access](../validate/access.md) and [daylight](../validate/daylight.md) rules assess those results, including the 1/7 criterion for rooms in scope.

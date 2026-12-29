@@ -7,6 +7,10 @@ mode: reference
 
 See [a complete example](../../../conformance/cases/paths/main.muro) for the surrounding declarations.
 
+A `path` here describes geometry. See [space identity](space.md#path--identity) for addresses and [`doors`](../cli/doors.md) for circulation routes.
+
+## Straight and curved segments
+
 Muro 2.0.0 uses the same segment grammar for a building path and a local drawing. The parent supplies the coordinate system and decides whether to close the path.
 
 ```text
@@ -31,7 +35,7 @@ A single point continues straight from the previous endpoint. An arc consumes a 
 
 ## Building paths
 
-Declare the path before its uses. The first and last points are grid intersections. The next grid endpoint completes a chord. In a cubic, control points and intermediate numeric endpoints use millimetres in that chord's frame. Its origin is the first grid intersection, positive x points towards the last intersection and positive y points left. A numeric knot keeps the current frame. Each grid endpoint starts the next frame. The source retains those coordinates and the named reference.
+A named path supplies geometry. Its address is separate from a [space path](space.md#path--identity). Declare the path before its uses. The first and last points are grid intersections. The next grid endpoint completes a chord. In a cubic, control points and intermediate numeric endpoints use millimetres in that chord's frame. Its origin is the first grid intersection, positive x points towards the last intersection and positive y points left. A numeric knot keeps the current frame. Each grid endpoint starts the next frame. The source retains those coordinates and the named reference.
 
 ```muro
 muro 2.1.0

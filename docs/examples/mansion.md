@@ -1,13 +1,13 @@
 ---
 title: mansion — writing the typical floor once
-mode: explanation
+mode: reference
 ---
 
 # mansion — writing the typical floor once
 
 The excerpts omit the levels, parent zones and repeated rooms. Use the [complete building entry](../../examples/mansion.muro) to reproduce the example.
 
-`examples/mansion.muro`. 192 lines / 122 spaces / 332 boundaries / 2,366.40 m² of interior floor area / 162.16 m² semi-outdoor. A ten-storey apartment building of 43 dwellings with interior corridors. **122 spaces fit into 192 lines** because the typical floor is written exactly once.
+This ten-storey building has 43 dwellings and internal corridors. A single typical floor describes repeated storeys. See [model sizes](index.md#scale).
 
 ![mansion L1](../img/mansion-L1.svg)
 

@@ -5,19 +5,9 @@ mode: reference
 
 # What happens when you write nothing
 
-A [spatial model](mode.md) leaves undeclared contacts unresolved and allows omitted heights and slabs.
+In building mode, omission can supply a value (a `wall` boundary), suppress geometry (no level `slab:`, SUF03) or produce an error (missing effective height, SUF01). [Spatial mode](mode.md) allows missing heights and slabs and leaves undeclared contacts unresolved.
 
-**Writing nothing means something.** And it means one of three things.
-
-| Kind of silence | What happens | Example |
-|---|---|---|
-| **A default applies** | a fixed value or a fixed rule stands in for what was not written | a boundary with no `type:` is a `wall` |
-| **Nothing is generated** | no value is invented, and the element is simply not made. The shape is still determinate, just thinner | a level with no `slab:` gets no floor at all (`SUF03`, a warning) |
-| **A diagnostic reports missing information** | the affected part lacks a required dimension | an indoor space in building mode with no effective ceiling height produces `SUF01`, an error |
-
-The same description and derivation options yield the same shape. A [roof sketch](roof.md#early-design) exposes the working assumptions it used. An outline alone can be a complete input for a plan view.
-
-This page is the one table of defaults. How values are written is in [the three tiers of attribute](attributes.md), how positions are spelled in [positions and regions](positions.md), and the compass defaults in [orientation and the a side](orientation.md).
+A [roof sketch](roof.md#early-design) reports its assumptions. An outline alone can suffice for a plan. See [attributes](attributes.md), [positions](positions.md) and [orientation](orientation.md) for the written forms.
 
 ## The smallest file
 
@@ -29,7 +19,7 @@ level L1 0 h:2400 slab:150
 space /L1/a room X1..X2 Y1..Y2
 ```
 
-**Five lines, and the room already has four walls.**
+The four wall segments belong to one derived exterior boundary.
 
 ```text
 ⚠ …/smallest.muro:line 5: A default wall was derived where /L1/a faces the outside: S 3600mm / E 4000mm / N 3600mm / W 4000mm (15200mm over 4 runs) — write a boundary to say which outside it faces
@@ -37,9 +27,7 @@ space /L1/a room X1..X2 Y1..Y2
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Nothing was written about the perimeter, so the perimeter is a wall — the plan draws it and the solids build it. **The one boundary counted here is that wall**, and it appears in no machine format because nobody wrote it.
-
-The warning is not about the shape, which is complete. It is about the one thing silence could not supply: **which** outside those four faces look at. Say it and the warning goes.
+The boundary is absent from canonical JSON. Identify its outside space to resolve BND08.
 
 ```muro
 muro 2.1.0
@@ -56,7 +44,7 @@ boundary /L1/a /out
 | Written nothing | What happens |
 |---|---|
 | the version line | omitted, the file is read as `1.1` — frozen, not the newest. Write `muro 2.1.0` to opt into current semantics → [the version line](version.md) |
-| `unit mm` | mm. v0 has no other unit |
+| `unit mm` | Millimetres. No other unit is accepted |
 | `name` | the building has no name |
 | `grid X` / `grid Y` | **no grid reference can be written at all.** Any line with a region stops with `Undefined grid line name` |
 | `level` | a space with a region has no determinable level — `SUF02` (error) |
@@ -104,16 +92,16 @@ In building mode a shared edge on one level defaults to a wall. [Spatial mode](m
 
 | Written nothing | What happens |
 |---|---|
-| `w:` | **an error.** Width is required (the asset may supply it) |
+| `w:` | A placement needs a width from the declaration, its type or a [bound detail](detail.md#opening-projections). |
 | `at:` | the ratio `0.5` — the middle of the segment. The centre is clamped to keep the interval inside the wall |
 | `hinge:` | the start end of the segment (west on a horizontal one, south on a vertical one). Pinned to the start on a diagonal |
 | `swing:` | opens toward `a` if a has a region, otherwise toward `b` |
 | `style:` on a door | `hinged` |
 | `style:` on a window | no operation mark — the two unfilled wall-face lines remain a general window |
 | `h:` on a door | it rises from the floor to a head height of 2000 mm |
-| `h:` on anything else | 1200 mm tall, with its head at 2000 mm |
+| `h:` on anything else | For an unbound window with no supplied height, geometry uses 1200 mm with a default head at 2000 mm. [Daylight omits this window](window.md#write-both-w-and-h) |
 | `name:` | it has no name. **Composition can no longer point at it** — there is nothing for `= window W1` to find |
-| any door at all | **it cannot be passed.** `check` stays green |
+| a door on a wall | The wall blocks passage. Its lack of a door alone raises no consistency error. |
 
 A [detail](detail.md) supplies opening dimensions and vertical extents directly. For other openings a sill height follows without writing `sill:` — it falls out of aligning the heads. In muro 2.0.0 an explicit [window sill](window.md) sets the bottom instead.
 
@@ -129,18 +117,9 @@ Two columns never stand at one intersection — **the earlier declaration wins.*
 
 ## Vertical circulation
 
-Riser count, tread and slope are never written. **What is written is the region and the direction; the rest follows from the storey height.**
+See [run attributes and defaults](vertical-circulation.md#the-attributes) for direction, turn, boarding floor, riser limit, target going, landing and escalator width. A written `landing:` constrains the remaining tread depth. [Named flights](vertical-circulation.md#named-flights-and-landings) can specify riser counts.
 
-| Written nothing | Default |
-|---|---|
-| `form:` | `straight` (it does not turn back) |
-| `turn:` | `R` (turning right at the landing) |
-| `entry:` | a boarding floor 1100 mm deep |
-| `riser:` | a maximum riser of 180 mm — the number of steps follows from it |
-| `tread:` | a target tread of 300 mm — used when the landing is taken as the remainder |
-| `landing:` | derived (a minimum of 1100 mm). Write it and the tread becomes the remainder instead |
-| `lane:` | 1200 mm per escalator unit — the number of units follows from it |
-| `slope:` | no permitted slope was declared, so the slope is not faulted. Only escalators are checked against the usual range, by `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` |
+Without `slope:` the [ramp rule](../validate/runs.md#ramp-declared-slope) has no declared limit to compare. The [escalator rule](../validate/runs.md#escalator-usual-slope) uses its own range.
 
 ## zone / polygon / band
 
@@ -157,31 +136,11 @@ A declared roof can carry just an outline. Its missing heights leave the project
 
 ## Constants of derivation
 
-**These are not ledger defaults.** The ledger says what may be written; this table says what is derived when nothing was. **What you write always wins.**
+See the [derivation constants](../form/constants.md) for wall and rail dimensions, opening heights, ceiling and roof thicknesses, the plan cut and run geometry. An inferred roof slab uses `ROOF_T` when the next level lacks `slab:` or there is no next level. In building mode the same value contributes to the top storey pitch.
 
-| Constant | Value | What it decides |
-|---|---|---|
-| Wall thickness | 100 mm | a wall with no `t:`. Split half to each side of the centreline |
-| Non-blocking boundary thickness | 60 mm | the `t:` default on `air:1` |
-| — its cap | 80 mm | whatever `t:` says, it stops here |
-| — its top height | 1100 mm | the `h:` default on `air:1` |
-| Head height | 2000 mm | doors rise to it; everything else hangs down from it |
-| Height of a non-door opening | 1200 mm | the `h:` default |
-| Ceiling face thickness | 30 mm | |
-| Inferred roof slab thickness | 200 mm | used when the next level has no `slab:` or there is no next level. Building mode also adds 200 mm to the highest known ceiling when deriving the top storey pitch |
-| Plan cut plane | FL + 1200 mm | the height at which a plan is cut |
-| Maximum riser | 180 mm | the `riser:` default |
-| Target tread | 300 mm | the `tread:` default |
-| Minimum intermediate landing | 1100 mm | a written `landing:` is raised to it |
-| Boarding floor depth | 1100 mm | the `entry:` default |
-| Nominal escalator width | 1200 mm | the `lane:` default |
-| Step face thickness | 200 mm | solids |
-| Landing and inclined slab thickness | 200 mm | |
-| Escalator step pitch in plan | 400 mm | |
+## Default walls and access {#green-does-not-mean-it-stands-up-as-a-building}
 
-## Green does not mean "it stands up as a building"
-
-**Because the default between touching spaces is a wall, a two-storey building with no door declared anywhere is completely sealed — and green.**
+These two storeys have no exterior door.
 
 ```muro
 muro 2.1.0
@@ -201,7 +160,7 @@ boundary /L2/a /out t:150
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Saying that it has no door is a different face (the location prefix is the resolved absolute path; it is elided below).
+The schematic profile reports the unreachable spaces. The location prefixes below omit absolute paths.
 
 ```text
 ✖ [koyu.schematic.access.unreachable] …/sealed.muro:line 6: Cannot reach the exterior: /L1/a (no passable boundary leads out — write a door)
@@ -209,4 +168,4 @@ Saying that it has no door is a different face (the location prefix is the resol
 Validation — 2 violations / 0 cautions
 ```
 
-What `check` says goes exactly as far as "what was written does not contradict itself as data". **Never claim it works on the strength of green.**
+See [the access rules](../validate/access.md).

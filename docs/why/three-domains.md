@@ -18,6 +18,7 @@ compose a building without either of them.
 | Component | Owns | Example |
 |---|---|---|
 | Core | Parsing, composition, identity, diagnostics, geometry, queries and canonical JSON | Derives the rise and going of a stair. |
+| Analysis | Observations under a named context | Reports the measured stair dimensions to a rule. |
 | Validation | Rules applied to a building under a profile and date | Assesses stair proportions. |
 | Drawing | Views, symbols, line weights, dimensions and labels | Draws the steps and ascent arrow. |
 
@@ -28,7 +29,7 @@ threshold without changing how a stair is read. See [check and validate](green-i
 
 ## Versions {#there-are-two-version-lines}
 
-The [muro version](../reference/muro/version.md) selects the meaning of the
+The [analysis protocol](../reference/api/functions.md#analysis) identifies results separately from the revision of each analysis. The [muro version](../reference/muro/version.md) selects the meaning of the
 building declarations. The koyu package version identifies the processor.
 The [drawing entry](../reference/drawing.md) and [canonical JSON](../reference/json/index.md)
 each have their own format version.

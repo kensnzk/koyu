@@ -5,38 +5,30 @@ mode: howto
 
 # Embed koyu in a program
 
-How to read, check and question `.muro` files from your own program. An in-house tool that emits an area schedule, a gatekeeper that runs on commit, an editor running in a browser — all three are the same four steps.
-
-**Everything the CLI answers, the API answers.** The `koyu` command, `koyu-mcp` and this API are three entrances to the same derivation; there is no answer that only one of them has. So there is no need to shell out to the CLI and strip its output with regular expressions.
-
-The surface itself — which names are exported and what types they carry — is on [TypeScript API](../reference/api/index.md). This page is the **order and the judgement calls** of embedding.
+Use the [TypeScript API](../reference/api/index.md) to load a model, separate consistency errors from assessment findings and calculate a custom total. For a runnable introduction, see [your first program](../start/first-program.md).
 
 ## 1. Install
+
+Use Node 22 or later.
 
 ```sh
 npm install @kensnzk/koyu
 ```
 
-**Zero runtime dependencies.** The package pulls in nothing but Node's own modules, and even those are confined to `@kensnzk/koyu/node`. It needs Node 22 or newer.
-
 ## 2. Decide where the model comes from
 
-This is the first design decision, and changing it later moves every entrance in your program.
+Choose the [reader](../reference/api/functions.md#root) that fits your inputs. Each returns a `Model`.
 
-| Where the building lives | Function | Entrance |
+| Input | Reader | Module |
 |---|---|---|
-| The file system | `parseFile` | `@kensnzk/koyu/node` |
-| Buffers in memory (editor, browser) | `parseFiles` | `@kensnzk/koyu` |
-| HTTP, a database, anything else | `parseWith` | `@kensnzk/koyu` |
-| A single text with no `import` | `parse` | `@kensnzk/koyu` |
-
-**The root entrance does not pull in `node:fs`.** It runs as-is in a browser, a Web Worker or an edge runtime. Only the file-system entrance is split off into `/node`.
-
-Whichever you pick, **the `Model` that comes out has the same shape.** Composition — resolving `import` — takes "how to read a layer" as a function from outside, and fs is only one implementation of it.
+| Files on disk | `parseFile` | `@kensnzk/koyu/node` |
+| Editor buffers or virtual files | `parseFiles` | `@kensnzk/koyu` |
+| Custom storage | `parseWith` and a synchronous loader | `@kensnzk/koyu` |
+| One string without imports | `parse` | `@kensnzk/koyu` |
 
 ## 3. Make one full pass
 
-Load, check, judge, sum the areas. That is the whole cycle.
+Load the house, report errors and findings, then total indoor space areas.
 
 ```ts
 import { checkDiagnostics } from "@kensnzk/koyu";
@@ -70,31 +62,20 @@ process.exit(errors.length > 0 ? 1 : 0);
 total floor: 92.75 m2
 ```
 
-`model.spaces` is a `Map<string, Space>` and `model.boundaries` is a `Boundary[]`. **The path is a space's identity**, and boundaries sit in an array as first-class relations belonging to neither space.
+Adapt the `isIndoor` filter to your reporting policy for semi-outdoor spaces, voids or groups by `use`. For totals by level, see [`areaSchedule`](../reference/api/functions.md#form).
 
-The area is summed by hand because **what the total means differs per program.** Whether semi-outdoor counts, how voids are treated, whether it splits by `use` — those are the caller's decisions, and `areaM2` supplies the material for them.
-
-## 4. Do not mix the two answers
-
-**This is the mistake embedding invites most.**
+## 4. Separate errors, findings and incomplete results {#4-do-not-mix-the-two-answers}
 
 ```ts
 const errors = checkDiagnostics(model).filter((d) => d.severity === "error");
 for (const f of report.findings) console.log(`${f.level} [${f.rule.id}] ${f.outcome.message}`);
 ```
 
-- `checkDiagnostics` returns `Diagnostic { code, severity }` — it speaks only to **whether what is written contradicts itself as data.**
-- `assess` returns an `AssessmentReport` whose findings carry `{ rule, level }` — it speaks to **whether it is sound as architecture, under the profile you named.**
-
-**The field names alone make them different types.** Try to concatenate the arrays and the type falls apart. A green `check` does not mean a usable building — a building with no declared doors stays green and completely sealed. Never claim it works because it is green. What each one promises is on [The scope of the promise](../reference/scope.md).
-
-**And an empty `findings` is not by itself a pass.** Read `report.summary.state`: it is `complete` only when nothing was left indeterminate and nothing errored. A rule that could not run has told you less than a rule that passed, and the report keeps the two apart precisely so a caller cannot confuse them.
-
-**Split your exit codes the same way.** A broken composition and an architectural finding are two different events for the caller.
+Keep separate exit codes for data errors (`code` and `severity`) and profile findings (`rule` and `level`). An empty `findings` array can also mean that rules could not run. Check `report.summary.state` for `complete` before interpreting the result. See [assessment states](../reference/validate/index.md).
 
 ## 5. Catch the load failure
 
-Syntax and composition errors do not arrive as diagnostics. They are thrown, because they stop before a model exists at all.
+Catch syntax and composition failures before requesting diagnostics.
 
 ```ts
 import { SourceError } from "@kensnzk/koyu";
@@ -120,13 +101,11 @@ console.log(model.spaces.size);
 <absolute path>/broken.muro:2: Undefined grid line name: X1
 ```
 
-`SourceError` carries `line`, `raw` (the message without the position prefix) and `file` (when composing). Its `message` is the three joined together, so use `raw` when you want your own format.
-
-**Do not swallow it.** Letting it escape uncaught puts a raw stack trace in front of your user.
+`SourceError.message` includes the position. Use `raw` for custom formatting and keep `line`, `file` and `code` when available.
 
 ## Run it in a browser
 
-Where there is no file system, hand it the contents directly.
+Pass editor buffers keyed by path.
 
 ```ts
 import { parseFiles, checkDiagnostics } from "@kensnzk/koyu";
@@ -146,23 +125,17 @@ console.log(svgPlan(model, { level: "L1" }).slice(0, 60));
 <svg xmlns="http://www.w3.org/2000/svg" width="528" height="
 ```
 
-Each space triggers a `BND08` warning because the files leave its exterior boundary implicit.
+Each space triggers `BND08` because its exterior boundary is implicit. Call `parseFiles` again after an edit to compose from the updated buffers. Fetch remote inputs before calling a synchronous loader.
 
-`import` resolves inside that key space. Editor buffers can go straight in, so **re-composing and re-checking on every keystroke** is a design you can simply write. Composition starts from zero every time, but the largest bundled example (11 layers, 1,808 spaces, 141,448.56 m2 of floor) takes a fraction of a second, so there is no need to start with a cache.
+## Query geometry and measurements {#derive-form--never-recompute-it}
 
-To replace the reading itself, hand a loader to `parseWith`. HTTP, a database, and anything else, enter there.
+Use [`derive`](../reference/form/index.md) for walls, columns, stairs and openings, and `derive(model).slabs` for slabs. Use `svgPlan` or `svgAxo` for SVG and [`doorsBetween` or `neighbors`](../reference/api/functions.md#graph) for circulation.
 
-## Derive form — never recompute it
-
-The quadrilateral of a wall, the rectangle of a column, the prism of a stair, the position of an opening. **Do not write a program that computes these itself.** The moment the same rule has two implementations, the two drift apart.
-
-There is one entrance to form and it is `derive`. If all you want is SVG, `svgPlan` and `svgAxo` sit on top of it. What comes back in what shape is on [Form](../reference/form/index.md).
-
-Use `doorsBetween` and `neighbors` from `@kensnzk/koyu/graph` for routes and adjacency. Read `derive(model).slabs` for slabs. For daylight or site measurements, use `runAnalysis` from `@kensnzk/koyu/analysis` with `DAYLIGHT_ANALYSIS_ID` or `SITE_ANALYSIS_ID` from `@kensnzk/koyu/validate/builtin`. Supply the registry, profile and context explicitly.
+For daylight or site measurements, call [`runAnalysis`](../reference/api/functions.md#analysis) with `DAYLIGHT_ANALYSIS_ID` or `SITE_ANALYSIS_ID` from `@kensnzk/koyu/validate/builtin`. Supply a registry, profile and context.
 
 ## Pin the version
 
-The language version of what you read is on `model.version`. The accepted versions are in `SUPPORTED_LANGUAGE_VERSIONS`, and a file that declares no version is read with the semantics of `DEFAULT_LANGUAGE_VERSION`.
+Read `model.version` and compare it with the versions your program accepts.
 
 ```ts
 import { DEFAULT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS } from "@kensnzk/koyu";
@@ -173,16 +146,12 @@ console.log(DEFAULT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS.join(" "));
 1.1 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.0.0 2.1.0
 ```
 
-**The two numbers on that line are different facts.** `DEFAULT_LANGUAGE_VERSION` is how a file with **no** version line is read, and it is frozen at `1.1`; the newest accepted version is `2.1.0`. Reach for `NEWEST_LANGUAGE_VERSION` when you mean the latter.
-
-**The language version and the implementation version move separately.** The version in `package.json` is the implementation's; what a `.muro` file declares is the language's. What is promised not to break is on [The frozen surfaces](../reference/stability.md).
+`DEFAULT_LANGUAGE_VERSION` applies to files with no declaration. Use `NEWEST_LANGUAGE_VERSION` for the newest accepted language. Check [language support](../reference/api/index.md#depending-on-a-language-version-rather-than-a-package-range) separately from the package version.
 
 ## Send it out as canonical JSON
 
-Inside your own program, hold the `Model` as it is. But **anything you hand out, store or compare goes through `toCanonical`.** It produces one byte-stable string, which is what makes hashing, diffing and comparison work at all.
-
-Canonical JSON carries **only what was written.** A reader derives default walls in building mode and leaves unwritten faces unresolved in spatial mode. The whole format is on [Canonical JSON](../reference/json/index.md).
+Use `toCanonical` to store, hash or compare [canonical JSON](../reference/json/index.md). It omits derived walls. Consumers must apply the declared mode when reconstructing geometry.
 
 <a id="related"></a>
 
-**Related** · [Judgement — koyu validate](../reference/validate/index.md) · [Gatekeeping in CI](../reference/cli/ci.md)
+[Assessment](../reference/validate/index.md) · [CI](../reference/cli/ci.md)

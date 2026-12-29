@@ -1,13 +1,13 @@
 ---
 title: tower — site polygon, exception floors, bands
-mode: explanation
+mode: reference
 ---
 
 # tower — site polygon, exception floors, bands
 
 The excerpts omit the site, grid and referenced spaces. Use the [complete building entry](../../examples/tower/main.muro) to reproduce the example.
 
-`examples/tower/`. 453 lines / 9 files / 178 spaces / 543 boundaries / 4,785.92 m² of interior floor area / 941.16 m² semi-outdoor. An eleven-storey mixed-use building — retail below, housing above — on a corner site that is not rectangular. This is the example where **layers written separately are built as one building**.
+Retail occupies the lower floors of this eleven-storey building on an irregular corner site. The upper floors contain housing. The entry composes separately authored layers. See [model sizes](index.md#scale).
 
 `main.muro` is the base layer; the other eight are `assets`, `site-geometry`, `site`, `L1`, `L2`, `typical`, `L3` and `L11`.
 

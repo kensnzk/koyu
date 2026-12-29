@@ -7,7 +7,7 @@ mode: reference
 
 The header fragment omits the building. See [a complete example](../../../conformance/cases/syntax-name-name/main.muro) with the declarations that follow it.
 
-Both are optional; a file with neither still passes `check`. If you write one, you write it **once** — a second, different opinion is an error rather than a silent overwrite.
+Both lines are optional. A repeated `name` must give the same value. `unit mm` may repeat in any layer.
 
 ## name — the building name
 
@@ -46,9 +46,9 @@ An empty value is an error.
 ✖ nm.muro:line 1: name takes a value
 ```
 
-### Once
+### Repeating a building name {#once}
 
-A model has one building name. **Re-declaring the identical string is accepted; a different string is an error** — letting the later line win silently would make it unreadable which of the two was the building's name.
+koyu accepts identical names. A different name fails at the later declaration.
 
 ```muro-bad
 name A
@@ -61,7 +61,7 @@ grid Y 0 4000
 ✖ n2.muro:line 2: name is declared once (already "A" — in the base layer when composing)
 ```
 
-The discipline is the same when composing: **once across all layers**. It may sit in the entry or in an imported layer, but if two layers claim different names it is an error, and the provenance of the later one is shown. Keeping the foundation declarations (`koyu` / `name` / `unit` / [grid](grid.md) / [level](level.md)) together in the entry is the readable arrangement.
+An imported layer can supply the name. See [declaration locations](import.md#what-is-declared-exactly-once).
 
 ### The declaration `name` is not the attribute `name:`
 
@@ -112,4 +112,4 @@ grid Y 0 5600
 level L1 0 h:3600 slab:600
 ```
 
-For the version line, see [koyu &lt;version&gt;](version.md).
+See [version keywords and numbers](version.md) for the entry header.

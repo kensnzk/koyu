@@ -177,9 +177,9 @@ SEG05  line 12
 
 What the diagnostics enumerate is **the written declarations**, not the derived results. A column declaration that stands no columns is not silently excused because a different declaration on the same storey happened to stand one. The same holds for attributes: **the values of interpreted attributes are checked** — a value you wrote is never quietly dropped to a default because it went uninterpreted.
 
-## A syntax error is copied into SYN01
+## Input failures and the SYN01 fallback {#a-syntax-error-is-copied-into-syn01}
 
-When the file never became a model, not one semantic check has run. Only under `--json`, in order to return valid JSON, is that exception copied into a single `SYN01`.
+If loading fails, `check --json` returns a single diagnostic before structural checks run. [SYN01](syn.md) is the fallback when the input error lacks a specific code such as [VER06](ver.md#ver06).
 
 ```muro-bad
 grid X 0 3600
@@ -204,7 +204,7 @@ koyu check broken.muro --json
 ]
 ```
 
-`check` without `--json`, and every other subcommand, print the exception as it stands — `✖ <provenance>:line N: <body>` — and exit 1. **One syntax error makes the whole of `check --json` a single SYN01.**
+For this example, `check` without `--json` prints `✖ <provenance>:line N: <body>` and exits 1.
 
 ## Reading them from a program
 

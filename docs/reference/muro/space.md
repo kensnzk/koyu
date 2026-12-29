@@ -36,38 +36,27 @@ Paths change when things are renamed. To join against an external register acros
 
 ## Type — an open vocabulary
 
-The second positional is the type, and it is **optional**. `room`, `ldk`, `厨房`, `tenant` are all fine, and so is writing nothing at all.
+From 1.1 the optional second positional word names the space's purpose, for example `room`, `ldk`, `厨房` or `tenant`. If omitted, canonical JSON has no `type` key.
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2
 space /L1/b X1..X2 Y1..Y2
 ```
 
-**The type is the room's purpose** — what the room is for, in whatever word you use for it. Every other division of the building (a tenancy, a fire compartment, a department) is a namespaced [attribute](attributes.md), and a space may carry as many of those as it likes; the purpose is the one thing there is only ever one of.
+[`stats`](../cli/stats.md) groups by type and a plan can display it. Core does not infer geometry from the word. A typo such as `bedrom` creates a separate group. Rules can still select by type. For example, `parkign` misses the [parking rule](../validate/access.md#access-parking), which selects `parking` and `ramp`.
 
-**core reads no meaning from the type position.** The word appears in the aggregation axis ([stats](../cli/stats.md) subtotals by type) and in the lettering on a plan, and no shape follows from it. Misspelling it produces no error: write `bedrom` for `bedroom` and you get one more row under a new type.
+For additional categories such as tenancy, department or fire compartment, use [namespaced attributes](attributes.md).
 
-**Judgement may read it.** [`koyu.schematic.access.parking`](../validate/access.md#access-parking) takes its population from the words `parking` and `ramp`, so `parkign` drops that room out of the rule quietly. Nothing guards a free word — which is why the facts of composition are not written here.
+### Outside spaces and voids {#facts-of-composition-live-in-the-declaration}
 
-Write no type and the canonical form carries no `type` key. **No default word is fabricated.**
-
-### Facts of composition live in the declaration
-
-Being outside, and being a void, are written as [attributes](attributes.md) rather than as a type.
-
-| Declaration | Meaning |
-|---|---|
-| `outside:1` | Outside the building. May have no region. Add `road:` and it takes part in street frontage |
-| `void:1` | A void through the floor. Not counted in floor area, not passable, and neither floor nor ceiling is generated |
+Use `outside:1` for an exterior space. It may have no region. `road:` supplies the width for frontage calculations. Use `void:1` for a void without floor or ceiling. It is excluded from floor area and passage.
 
 ```muro-part
 space /out name:南側道路 road:6000 outside:1
 space /L2/hole X1..X2 Y1..Y2 name:吹抜け void:1
 ```
 
-These two used to be written in the type position. That position is an open vocabulary, so the moment one extra character was typed — `exteriorr` — the space stopped being outside and the **gross floor area went from 16.20 m2 to 32.40 m2 while `check` stayed green**. The guard against that was a watch that refused words one edit away from either, which is a hunch standing in for a rule; it could not even be widened, because two edits from `void` reaches `road` and `wood`, words a person may legitimately write.
-
-Moved into the attribute position, the spelling is guarded by the ledger instead ([ATT03](../diagnostics/att.md#att03) refuses an unknown key, [ATT02](../diagnostics/att.md#att02) refuses a value outside the domain). `outsid:1` is an error; `acme.outside:1` passes as carrier tier — because that is **the author spelling out "this word is mine and the tool does not read it"**. Being open and being trustworthy hold together as long as the boundary is declared ([scope](../scope.md)).
+[ATT03](../diagnostics/att.md#att03) rejects `outsid:1`. [ATT02](../diagnostics/att.md#att02) rejects a value outside the allowed set. `acme.outside:1` is carried without structural effect. See [earlier type spellings](../diagnostics/ver.md#ver05).
 
 ## Grid-intersection cells
 
@@ -131,54 +120,36 @@ An `area` indented under a `space` is an uncounted subdivision of the room: a ch
 
 ## Level spans
 
-If the **first segment** of the path has the form `L3..L10`, the line expands over the declared levels in ascending z. This is how a typical floor is written once.
+A first segment such as `L3..L10` expands over declared levels in ascending elevation. Paths on one line must share the same span. Each expanded space receives the indented `area` lines.
 
 ```muro-part
 space /L2..L9/B unit X2..X3 Y1..Y2 name:Bタイプ lease.category:exclusive
 ```
 
-Several paths on one line must name the same span. Indented `area` lines are attached to every expanded space.
+See [`stack`](stack.md) for connections across levels and [typical floors](../../howto/typical-floors.md) for a worked example.
 
 ## The attributes
 
-The keys writable on a space are the ones listed here plus any namespaced key containing a dot (`acme.sensor:23`). **A key that is in neither category is the error [ATT03](../diagnostics/att.md)** — the point is to stop `heigh:2400` from being read past in silence while `check` stays green.
+See the [space attribute table](attributes.md#space) for accepted keys and values. An unknown key without a namespace triggers [ATT03](../diagnostics/att.md).
 
 ```text
 ✖ s1.muro:line 4: /L1/a carries heigh:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.heigh:2400)
 ```
 
-They fall into three tiers. **Structure** is lifted into typed fields by the parser, **interpreted** is read for its value by core, and **carry** is never looked at and only transported. The tiers are set out in [the three tiers of attributes](attributes.md).
-
 ### Structure
 
-| Key | Value | Meaning |
-|---|---|---|
-| `level:` | a declared level name | States the level. The default is the first path segment. Needed for a grouping that spans levels (a maisonette) and whenever the path does not start with a level name (`/site/bldg`). An undeclared level stops with `Undeclared level: level:L9` |
-| `w:` | positive integer mm / `rest` | The dimension of a [band](band.md) member. Not writable on a `space` outside a band |
+Use `level:` when the first path segment does not name the correct level, as in `/site/bldg` or a dwelling spanning levels. The level must already exist. An unknown name stops parsing, for example `Undeclared level: level:L9`. Use `w:` only on a [band member](band.md).
 
 ### Interpreted
 
-| Key | Value | Meaning |
-|---|---|---|
-| `h:` | positive number, mm | Ceiling height. Defaults to the level's `h:`. Read by the height invariant and the section stack-up |
-| `road:` | positive number, mm | The width of an `exterior` space — the mark of a road. `site` derives frontage from it |
-| `daylight:` | `0` / `1` | Declares that the daylight check applies. Only a space with `1` gets `light`'s 1/7 test. Out of scope by default. Not inherited |
-| `ceiling:` | `0` / `1` | `0` hangs no ceiling (an exposed soffit). One is hung by default |
-| `uid:` | opaque token | Persistent identity across renames. Digits alone, or whitespace, is an error. Unique across the whole model, spanning space and zone |
-| `name:` | free word | Display name, shown in drawings and listings. Without it, the last path segment is used |
-| `stair:` `ramp:` `escalator:` | `N` / `E` / `S` / `W` | A vertical-circulation declaration. The key names the device, the value the direction of ascent |
-| `lift:` | `1` | A lift declaration (it has no direction) |
-| `form:` | `straight` / `return` | Whether the run turns back. Default `straight` |
-| `turn:` | `R` / `L` | Which way it turns back. Default `R` |
-| `entry:` | positive number, mm | The depth of the boarding floor. Default 1100 |
-| `landing:` | positive number, mm | The depth of an intermediate landing. Derived by default (the remainder from the target going) |
-| `riser:` | positive number, mm | The maximum riser. Default 180 |
-| `tread:` | positive number, mm | The target going. Default 300 |
-| `lane:` | positive number, mm | The width of one unit or lane. 1200 by default for an escalator |
-| `slope:` | positive number | The denominator of the permitted ramp gradient (`slope:6` = up to 1/6). A limit for the check, not a gradient to build |
-| `use:` | free word | **Retired after muro 1.2.** A file declaring 1.3 or later that writes it is [VER07](../diagnostics/ver.md#ver07). The room's purpose is the type position; any other division is a namespaced key |
+The [space table](attributes.md#space) gives the allowed values. In particular:
 
-**Values are checked too.** A non-number is [ATT01](../diagnostics/att.md) and a word outside the ledger's set is [ATT02](../diagnostics/att.md) (`daylight` is guarded by [DAY01](../diagnostics/day.md), and `form` and the directions of ascent by the [RUN](../diagnostics/run.md) family). What you wrote and the tool failed to interpret does not fall silently back to the default.
+- Height may come from the room, level, [ceiling profile](paths.md) or [detail](detail.md). See [effective height](../api/functions.md#model).
+- A missing display name defaults to the final path segment. A [`uid`](../identity.md) must be unique across spaces and zones.
+- See [run defaults](vertical-circulation.md#the-attributes) for devices and dimensions. For example, `slope:6` specifies a ramp limit of 1/6.
+- `use:` is retired after 1.2 ([VER07](../diagnostics/ver.md#ver07)). Use the type for purpose and namespaced keys for other groupings.
+
+[ATT01 and ATT02](../diagnostics/att.md) cover invalid numbers and values. `daylight` has [DAY01](../diagnostics/day.md). Form and ascent directions have [RUN diagnostics](../diagnostics/run.md).
 
 ```text
 $ npx tsx src/cli.ts check s3.muro --json
@@ -192,11 +163,7 @@ $ npx tsx src/cli.ts check s3.muro --json
 
 ### Carry
 
-| Key | Meaning |
-|---|---|
-| `floor:` | Floor finish. An [area](area.md) may override it over an interval |
-| `spec:` | The name of the thing. Carried, never interpreted |
-| `<namespace>.<key>:` | Anyone may write a dotted key, and core gives its content no meaning at all (`acme.sensor:23`, `bems.temp:22.5`) |
+An [`area`](area.md) can override the room's `floor:` finish over its extent. `spec:` and namespaced keys such as `acme.sensor:23` and `bems.temp:22.5` carry application data. See [inheritance](attributes.md#inheritance-and-override).
 
 ### Keys a space may not carry
 
@@ -207,6 +174,8 @@ Three worth naming.
 - `type:` belongs to a [boundary](boundary.md). A space's type is the second positional, not an attribute.
 
 ## daylight — the scope is declared
+
+Only an explicit `daylight:1` selects the space. The value is not inherited. [`light`](../cli/light.md) measures window and floor areas. The [schematic profile](../validate/daylight.md) tests the 1/7 ratio.
 
 ```muro
 muro 2.1.0
@@ -227,8 +196,6 @@ $ npx tsx src/cli.ts light d1.muro
   /L1/living	居間	window 4.32 m2 / floor 20.00 m2 = 1/4.6
 1 room in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
-
-A room without `daylight:` is outside the test. **The attribute names what the tool does, not a legal category** — what the 1/7 applies to is the author's call.
 
 ## ceiling — the ceiling is an approximation
 
@@ -263,7 +230,7 @@ Voids, the outside, semi-outdoor spaces and vertical circulation never get a cei
 
 ## Vertical circulation
 
-Stairs, ramps, escalators and lifts are declared with the key that names the device and the direction of ascent. **No riser count, going, landing or gradient is written** — they are derived from the region and the storey height.
+Select one device per space ([RUN01](../diagnostics/run.md)). A directional run uses a rectangular frame. A lift takes `lift:1` and a routed stair uses `stair:path`. See [vertical circulation](vertical-circulation.md) for dimensions and [named flights](vertical-circulation.md#named-flights-and-landings) for explicit riser counts.
 
 ```muro-part
 space /B2..B1/ramp ramp X3..X5 Y1..Y2 name:車路 ramp:E form:return slope:6
@@ -282,17 +249,11 @@ B1→L1	stair	避難階段	rise 3700mm	return	21 risers of 176mm, tread 300mm	go
 L1→R	lift	EV	/L1/ev
 ```
 
-One space carries one device (two is [RUN01](../diagnostics/run.md)), and the run needs a rectangular frame. **Which storeys it connects belongs to the vertical [boundary](boundary.md), not to the space** — the device declaration is a rule for generating form, not a topology. The whole set of rules is in [vertical circulation](vertical-circulation.md).
+A vertical [boundary](boundary.md) specifies the connection between storeys separately from the device geometry.
 
 ## What a space produces
 
-Writing a `space` produces things you did not write.
-
-- **Area** — measured to wall centerlines; `void` and `exterior` are outside the gross floor area.
-- **Boundaries** — spaces on the same level whose regions touch get a `wall` boundary derived for them unless one was declared.
-- **Semi-outdoor** — a space touching an `exterior` across an `open` or `air:1` boundary is treated as semi-outdoor, and neither ceiling nor roof is laid over it.
-- **Columns** — they stand at grid intersections that fall inside a space with floor.
-- **Floors, ceilings, roofs** — generated from the level's `slab:` and `h:`.
+[`stats`](../cli/stats.md) reports areas to wall centrelines. Indoor totals exclude voids and exterior and semi-outdoor spaces. A region adjoining an outside space across an open or `air:1` boundary is semi-outdoor.
 
 ```text
 $ npx tsx src/cli.ts stats v1.muro
@@ -309,9 +270,11 @@ Total 43.20 m2 (indoor floor area)
   room: 28.80 m2
 ```
 
+In building mode, undeclared shared edges default to walls. [Spatial mode](mode.md) leaves them unresolved. See [derived form](../form/index.md) for columns at supported grid crossings and for floors, ceilings and roofs.
+
 ## To subdivide, make the parent a zone
 
-Putting a `space` with a region beneath a `space` with a region makes their regions overlap, which is [GEO02](../diagnostics/geo.md).
+A parent region that overlaps the rooms below its path triggers [GEO02](../diagnostics/geo.md).
 
 ```muro-bad
 grid X 0 3600 7200
@@ -328,4 +291,4 @@ boundary /L1/A/ldk /out
 ✖ z1.muro:line 4: Space regions overlap: /L1/A and /L1/A/ldk
 ```
 
-To divide a dwelling into rooms, make the parent a [zone](zone.md). A zone has no geometry; it only groups by path prefix.
+Use a [zone](zone.md) to group members by path without another region. See [subdividing a dwelling](../../howto/subdivide-a-unit.md).

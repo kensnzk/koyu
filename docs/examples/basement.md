@@ -1,13 +1,13 @@
 ---
 title: basement — the minimal example of vertical circulation
-mode: explanation
+mode: reference
 ---
 
 # basement — the minimal example of vertical circulation
 
 The excerpts omit the level heights and the spaces linked by each run. Use the [complete building entry](../../examples/basement/main.muro) to reproduce the example.
 
-`examples/basement/main.muro`. 86 lines / 1 file / 15 spaces / 49 boundaries / 1,242.08 m² of interior floor area. Two basement levels and a car ramp. **It is not even a building** — it exists to settle how vertical circulation is written. In the spirit of two-rooms-one-door, it contains nothing but two basement levels, parking, one scissor ramp, a stair, a lift and an exit to grade.
+The basement model connects two underground storeys, parking, a scissor ramp, a stair, a lift and an exit to grade. See [model sizes](index.md#scale).
 
 ![basement B1](../img/basement-B1.svg)
 

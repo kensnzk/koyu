@@ -49,7 +49,7 @@ An `import` path is **relative to the file that writes it**, not to the working 
 
 ## 3. Layers have strength — later is stronger
 
-**The order of the `import` lines is the declaration of strength.** Flatten depth-first and that sequence is the layer order: the entry is index 0 and the weakest, and **each later layer is stronger**.
+Inspect the [depth-first import order](../reference/muro/import.md#the-layer-order-is-the-tree-flattened-depth-first). Put the strongest overrides in later layers.
 
 ```text
 $ npx tsx src/cli.ts layers main.muro
@@ -61,11 +61,11 @@ Layers (weakest first — later layers are stronger):
   4	as-built.muro
 ```
 
-**Strength is not reading order.** Declarations in the entry that sit below the `import` lines do not make the entry stronger — it stays index 0. If order decided it, moving an `import` line up or down would change the result.
+The entry stays at index 0 even below its imports.
 
 ## 4. Replace values from a stronger layer — over
 
-`over` replaces attributes on something that already exists. It takes spaces, zones, boundaries, levels and assets, and **the shape of the line decides which** — one path means a space (or a zone if no space has that path), two paths mean a boundary, `level` or `asset` followed by a name mean those.
+Choose an [override target](../reference/muro/over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line) and change only the required attributes.
 
 ```muro-part
 # as-built.muro — the survey laid over the plan
@@ -73,23 +73,21 @@ over /L1/office h:2600 spec:As-built
 over /L1/office /L1/core t:150
 ```
 
-**`over` is not a definition.** If the target has not already been composed, it errors.
+Import the target before the edit.
 
 ```text
 ✖ as-built.muro:line 6: No such target for over: /L1/nowhere (place it after the layer that defines it)
 ```
 
-**One layer holding two opinions about the same attribute is an error**, because which one wins would be undetermined.
+Set each attribute once per layer.
 
 ```text
 ✖ as-built.muro:line 6: One layer holds two opinions about h on /L1/office (which one wins is undetermined)
 ```
 
-How targets are named, and how far `over` reaches, is in [over / drop](../reference/muro/over-drop.md).
-
 ## 5. Sets compose through explicit edits — `+` / `-` / `=`
 
-**Nothing merges implicitly.** For anything where several layers can hold opinions about the same slot — openings, `seg`, `area`, columns — write the edit indented under `over`.
+Indent the named door, window, `seg` or `area` edit under `over`.
 
 ```muro-part
 over /L1/office /out
@@ -99,9 +97,7 @@ over /L2/office /L2/core
   - door D2                                  # remove
 ```
 
-**Identity is "the container plus a name unique within it".** An opening without a `name:` cannot be edited — there is no word that points at it. Anything added with `+` needs a `name:`. Naming as identity is covered in [Survive a rename](survive-a-rename.md).
-
-Compose a layer carrying `- door D2` and the door is gone.
+Give each added member a unique `name:` within its container. To remove the door, use `- door D2`.
 
 ```text
 $ npx tsx src/cli.ts doors main.muro /L2/office /out
@@ -110,6 +106,8 @@ $ npx tsx src/cli.ts doors main.muro /L2/office /out
 $ npx tsx src/cli.ts doors main.muro /L2/office /out   # after the - door D2 layer
 Cannot reach /out from /L2/office
 ```
+
+See [identity across renames](survive-a-rename.md).
 
 ## 6. Remove things whole — drop
 
@@ -136,12 +134,7 @@ $ npx tsx src/cli.ts diff main.muro dropped/main.muro
 
 ## 7. Definition and override are different statements
 
-| | Statement | Target exists | Target does not exist |
-|---|---|---|---|
-| **Define** | `space` `boundary` `zone` `asset` `level` `polygon` | **error** (duplicate) | defines it |
-| **Override** | `over` | overrides it | **error** |
-
-They are two statements, told apart by how they are written. Adding an opinion about something that does not exist is almost always a misspelling or a misunderstanding of the layer order.
+If `over` fails, verify the spelling and import order. Define a new target only if it is missing by design. See [definitions and overrides](../reference/muro/composition.md#rule-4--definition-and-override-are-distinguished).
 
 ## Check it
 
@@ -185,53 +178,34 @@ $ npx tsx src/cli.ts check L1.muro
 
 ## When layers collide
 
-Two layers declaring the same thing is an error, and the error names both origins as `file:line`. These are not diagnostics: they **stop before the model is assembled**, in the same place a JSON parser rejects broken JSON.
-
-**A duplicate space path**
+These errors stop composition. Use the two source locations to give distinct spaces distinct paths.
 
 ```text
 ✖ L2.muro:line 9: Duplicate space path: /L1/office (first seen in L1.muro at line 1)
 ```
 
-The path is the identity. A different space gets a different path.
-
-**Redeclaring `grid`, `name` or the version** — usually from making a layer runnable on its own. It is an error even when the values agree.
+Declare each grid axis once and put the version in the entry only. Repeated `name` declarations must agree.
 
 ```text
 ✖ L2.muro:line 1: grid X is declared once (in the base layer when composing)
 ```
 
-**A duplicate asset name** — from writing the joinery types once per layer.
+Define each asset once.
 
 ```text
 ✖ L2.muro:line 9: Duplicate asset name: W1 (first seen in assets.muro at line 2)
 ```
 
-Keep the assets in one layer. If a different size is needed, give it a different name or override the attribute at the reference (`window W1 h:1200`).
+For a second size, rename the asset or override the placement, for example `window W1 h:1200`.
 
 ## What does not compose
 
-- **Design variants.** Branching belongs to git.
-- **Nested asset references.** An asset does not reference an asset.
-- **Per-layer namespace prefixes.** The path hierarchy already is a namespace.
-- **Partial loading of a layer.** A layer composes whole.
+Use separate entries or branches for alternatives. Check [composition limits](../reference/muro/composition.md#what-is-not-composed) before reorganizing assets or paths.
 
 ## A worked division
 
-The bundled `examples/house/` splits into five files:
-
-| File | What it holds |
-|---|---|
-| `main.muro` | the base layer — version, name, unit, grid, levels, the `import`s, the relations that span storeys |
-| `assets.muro` | reusable opening and component assets as a layer |
-| `site.muro` | the site and exterior spaces, the boundary walls and the gate |
-| `L1.muro` | the ground floor's spaces and boundaries |
-| `L2.muro` | the first floor's spaces and boundaries |
-
-**Relations that span storeys — vertical boundaries and `stack` — belong to no storey's layer, so they go in the base layer.** A `boundary` may forward-reference its spaces, so those lines work whether they are written before or after the `import`s of `L1.muro` and `L2.muro`.
-
-**Keep the site outline in a layer of its own.** A `polygon` is a survey fact, not a product of the design. `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line.
+Use the [house file layout](../reference/muro/import.md#one-file-is-one-layer) as a starting point. Put cross-storey relations in the entry. A `boundary` may precede the imports of `L1.muro` and `L2.muro`. To reuse surveyed geometry, isolate the `polygon` as in `examples/tower/site-geometry.muro`.
 
 <a id="next"></a>
 
-**Related** · [Write a typical floor once](typical-floors.md) · [Describe a site](describe-a-site.md)
+[Typical floors](typical-floors.md) · [Site](describe-a-site.md)

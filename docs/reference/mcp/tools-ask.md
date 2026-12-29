@@ -5,8 +5,7 @@ mode: reference
 
 # Asking — doors / light / site / the drawings
 
-These tools return routes, measurements and drawings.
-Use [`validate`](tools-verify.md#validate) for a profile assessment.
+Use [`doors`](#doors), [`light`](#light) and [`site`](#site) with a building. Use [`drawings`](#drawings) and [`sheet`](#sheet) with a drawing entry. For a single building view see [SVG options](#standalone-svg-options).
 
 ## doors
 
@@ -109,9 +108,7 @@ Routes across storeys come out of the same question. A stair boundary carries no
 
 ### The population is what was declared
 
-**Only spaces written `daylight:1` come back.** Nothing is inferred from the type. "Ask the daylight question about this room" is the writer's declaration, not the implementation's guess.
-
-So a building that never writes `daylight:1` gets an empty array. **That means "nobody asked", not "there is enough daylight".**
+Only `daylight:1` selects a space. If none is selected, the result is an empty array.
 
 ```text
 []
@@ -123,7 +120,7 @@ So a building that never writes `daylight:1` gets an empty array. **That means "
 
 | What the window faces | Factor |
 |---|---|
-| `exterior` — straight outside | 1 |
+| An `outside:1` space | 1 |
 | A semi-outdoor space that is open above (garden, top-floor balcony) | 1 |
 | **A semi-outdoor space with something above it** (under an eave, under the balcony above) | **0.7** |
 | Indoors | 0 — not counted |
@@ -132,9 +129,7 @@ If neither the placement, its type nor an opening detail supplies a height, `lig
 
 ### It passes no judgement
 
-Comparing against `floorM2 / 7` is not this tool's job. **The one-seventh judgement is [`validate`](tools-verify.md#validate)'s `koyu.schematic.daylight.ratio`.** The counterpart of `missingH` is `koyu.schematic.daylight.unknown`.
-
----
+The [`validate` tool](tools-verify.md#validate) applies the schematic [daylight rules](../validate/daylight.md). `koyu.schematic.daylight.ratio` compares against `floorM2 / 7`. `koyu.schematic.daylight.unknown` reports unresolved heights.
 
 ## site
 
@@ -206,11 +201,7 @@ Comparing against `floorM2 / 7` is not this tool's job. **The one-seventh judgem
 
 ### It compares against no limit
 
-The coverage and floor-area limits of a zoning district are facts outside the description, so neither this tool nor `validate` holds them. **What comes back is numbers.**
-
-What `validate` says about the site is three things: whether the building escapes the site shape (`koyu.schematic.site.escape`), whether the declared and derived areas disagree (`koyu.schematic.site.area`), and whether road frontage falls under 2 m (`koyu.schematic.site.frontage`).
-
----
+The report supplies measurements. The [schematic site rules](../validate/site.md) check containment, declared area and road frontage. Neither tool supplies local zoning limits for coverage or floor-area ratios.
 
 ## drawings
 

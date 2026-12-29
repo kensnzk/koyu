@@ -5,58 +5,38 @@ mode: reference
 
 # The three tiers of attribute
 
-See [a complete example](../../../conformance/cases/syntax-attributes-use-zone-space/main.muro) for the surrounding declarations.
-
-**Attributes are written `key:value`. But the key is not free.**
-
-Which keys may be written is set by a ledger. A key that is not in the ledger and carries no namespace is the error `ATT03`.
+Write `key:value` on the appropriate element. See [line syntax](lines.md) and [a complete example](../../../conformance/cases/syntax-attributes-use-zone-space/main.muro).
 
 ```text
 /L1/a carries nmae:, which is not in the ledger (check the spelling, or add a namespace if
 the value is only carried — e.g. acme.nmae:居室)
 ```
 
-**That line exists to keep "not looked at" distinguishable from "looked at and fine".** With keys unguarded, `heigh:2400` silences the height invariant, `sit:1` silences the site check and `stiar:N` silences the vertical circulation — each of them while `check` stays green. koyu does not keep a state in which what you wrote does not take effect and the file is green.
-
-How a line is spelled (where the `:` falls, how values are typed, what a repeat does) is in [how a line is read](lines.md). This page is about which keys go where, and what happens to the values.
+Unknown keys such as `heigh:2400`, `sit:1` and `stiar:N` trigger [ATT03](../diagnostics/att.md#att03). Find the element in the [key tables](#the-ledger-element-by-element), then check [inheritance and overrides](#inheritance-and-override).
 
 ## The three tiers
 
-| Tier | Examples | How core treats it |
-|---|---|---|
-| **Structure** | the path, the region, the level, the other end of a relation, `type` `t` `air` `edge` `w` `at` `hinge` `swing` `d` `x` `y` | **Always read.** If it is broken the file is not read at all — it stops on the spot |
-| **Interpreted** | `outside` `void` `h` `road` `daylight` `site` `area` `style` `ceiling` `uid` `name` `stair` `riser` … | **Read.** The ledger defines the range of values, and a value outside it produces a diagnostic |
-| — | the **type** of a space (the second positional) | **Not read.** The room's purpose, written as a free word, appearing only in aggregation and in lettering |
-| **Carried** | `spec` `fire` `sound` `floor`, and any namespaced key | **Not read.** Carried, nothing more |
+- Structural keys become fields at parse time. For example, a nonnumeric boundary `t:` stops parsing with `The attribute t is written as a number`.
+- Interpreted values affect processing. A value outside the permitted domain can produce a diagnostic.
+- Carried values such as `spec:RC`, `fire:60`, `sound` and `floor` are retained. Use `spec` to name a material, leaving boundary type for topology.
 
-**Structure keys do not survive as attributes.** `type:`, `t:`, `air:`, `edge:`, `w:`, `at:`, `hinge:`, `swing:`, `d:`, `x:` and `y:` are lifted into fields of the element as the file is read, and their values are checked right there. So they never appear as `ATT01` or `ATT02` — a non-numeric `t:` stops earlier, with `The attribute t is written as a number`.
+The positional [space type](space.md#type--an-open-vocabulary) is a label outside the attribute table. A validation rule can select spaces by this label.
 
-**Carried values cannot be looked at.** `spec:RC` and `fire:60` are carried and given no meaning. What a wall is made of is a value of the thing-name key (`spec`); it is not a reason to add a boundary type.
+## Namespace syntax {#the-ledger-lists-what-may-be-written-not-what-core-reads}
 
-## The ledger lists what may be written, not what core reads
-
-**Being in the ledger does not mean core reads the key.** `spec`, `fire`, `sound` and `floor` are carried-tier words that are in the ledger — they are listed so that a settled meaning does not get two spellings, and their values are not interpreted.
-
-Conversely, a key that is not in the ledger **may still be written if it carries a namespace.**
+A declared key can be carried. Other application keys must match the [namespace pattern](../api/functions.md#vocabulary). Start with a lowercase letter. Use lowercase letters, digits, underscores and hyphens, with at least one dot and no empty segments.
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2 acme.sensor:23 bems.temp:22.5 survey.measured:2026-03-11
 ```
 
-A namespace is spelled **starting with a lowercase letter and containing at least one dot-separated segment** (`[a-z][a-z0-9_-]*` followed by one or more `.[a-z0-9_-]+`).
-
 | Written | Result |
 |---|---|
-| `acme.sensor:23` | carried. core gives the content no meaning whatever |
-| `bems.temp:22.5` | the same |
-| `Acme.sensor:23` | `ATT03` — a key starting with a capital is not read as a namespace |
-| `acme.Sensor:23` | `ATT03` — segments take no capitals |
-| `sensor:23` | `ATT03` — no dot |
-| `nmae:居室` | `ATT03` — a misspelling of `name`. **This is the case the rule exists for** |
+| `acme.sensor:23`, `bems.temp:22.5` | Carried |
+| `Acme.sensor:23`, `acme.Sensor:23` | ATT03 for an uppercase letter |
+| `sensor:23`, `nmae:居室` | ATT03 for an unknown key with no namespace |
 
-core holds no rule about the inside of a namespace, not even how to split it. **One dot anywhere makes it carried** — that is the whole rule.
-
-**Being able to write anything with a namespace is not the same as it meaning something.** `acme.uid:` can be written, but it is carried, and it does not give the space an identity.
+`acme.uid:` has no effect on identity. A dot by itself does not make a key valid.
 
 ## The three shapes a value check takes
 
@@ -108,7 +88,7 @@ and version constraints. The dictionary alone cannot validate a building.
 | `detail` | interpreted | [detail name](detail.md) | selects the ceiling height in place of `h` |
 | `use` | interpreted | free | **Retired after muro 1.2.** A file declaring 1.3 or later that writes it is [VER07](../diagnostics/ver.md#ver07); write a namespaced key of your own instead |
 | `road` | interpreted | positive number, mm | the width of an `outside:1` — the mark of a road. Read when frontage is derived |
-| `daylight` | interpreted | `0` / `1` | declares whether the daylight question applies |
+| `daylight` | interpreted | `0` / `1` | `1` includes the space in daylight measurements. Omitted or `0` excludes it. No inheritance |
 | `ceiling` | interpreted | `0` / `1` | `0` means no ceiling is built |
 | `uid` | interpreted | an opaque token | persistent identity across renames. Not digits alone, no whitespace |
 | `name` | interpreted | free | display name |
@@ -267,9 +247,9 @@ Metres are the one exception to millimetres in the whole notation, because these
 
 ### A zone hands a key down to the spaces beneath it
 
-The value comes from the **deepest zone** whose path is a prefix of the space's path, and **a declaration on the space wins.**
+[`effectiveAttr`](../api/functions.md#model) reads the key on the space first, then on the deepest ancestor zone that declares it. If neither supplies the key it returns `undefined`.
 
-**Which key travels is chosen by whatever asks for it.** Core hands nothing down of its own accord; the resolution runs when something names a key — [`koyu stats --by`](../cli/stats.md), the MCP `model_summary`, a validation rule reading the key it cares about. A space is therefore grouped along as many divisions at once as it carries.
+Each caller chooses a key, for example [`koyu stats --by`](../cli/stats.md), MCP `model_summary` or a validation rule. A space can belong to several groupings at once.
 
 ```muro
 muro 2.1.0

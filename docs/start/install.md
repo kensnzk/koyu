@@ -5,7 +5,7 @@ mode: howto
 
 # Installing koyu
 
-Choose an npm release, a local package or a source checkout. Check `koyu --version` for the newest muro version that the installed command reads.
+Choose [npm](#from-npm), [a local package](#from-a-local-package) or [a source checkout](#from-source). Check `koyu --version` for the newest muro version that the installed command reads.
 
 ## What you need
 

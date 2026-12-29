@@ -85,8 +85,7 @@ In [spatial mode](../reference/muro/mode.md) some boundaries can remain unresolv
 
 A [profile](../reference/validate/index.md) can change its criteria without
 changing the meaning of a `.muro` file. For example, `runs` gives stair
-dimensions and the profile evaluates their proportions. A rule only covers
-its applicable subjects. Check the assessment state for incomplete results.
+dimensions and the profile evaluates their proportions. Check [assessment states](../reference/validate/index.md) before interpreting an empty list of findings. A rule can be inapplicable or lack a required input.
 
 ## Diagnostic and assessment JSON {#even-the-types-are-separate}
 

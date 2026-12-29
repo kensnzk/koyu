@@ -8,6 +8,8 @@ mode: reference
 Each drawing entry names one building. A sheet can refer to another
 sheet or to an opening, member or joint from that building. Drawing files
 have their own version and do not enter the building layers or Form.
+See [view definitions](#drawing-definitions), [dimensions and references](#dimensions-selection-and-references), [schedules](#opening-schedule), [stairs](#stair-views) and [drawing checks](#drawing-checks).
+
 Use [sheet](cli/sheet.md) to inspect and print the set. The
 [Node API](api/index.md#drawing-sets) also accepts in-memory changes.
 

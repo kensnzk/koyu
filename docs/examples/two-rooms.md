@@ -1,6 +1,6 @@
 ---
 title: two-rooms — the smallest unit of the notation
-mode: explanation
+mode: reference
 ---
 
 # two-rooms — the smallest unit of the notation
@@ -16,7 +16,7 @@ The building in `examples/two-rooms.muro` has two rooms. Each has an exterior wi
 - **Indented [`door`](../reference/muro/door.md) / [`window`](../reference/muro/window.md)** — an opening belongs to a wall (a boundary), never to a space.
 - **`/out`** — the outside is a space too. The two explicit exterior boundaries carry the openings.
 - **`edge:S`** — an opening onto the outside has to pick a side. The perimeter of `/L1/b` splits into three of them. The four words are about axes: N=+Y, S=-Y, E=+X, W=-X.
-- **`daylight:1`** — whether the daylight check applies is never inferred from the type. Only the spaces that say so join the population `light` examines.
+- **`daylight:1`** — `light` measures the marked rooms. The [schematic profile](../reference/validate/daylight.md) evaluates the ratio.
 
 ## The whole file
 
@@ -83,7 +83,7 @@ npx tsx src/cli.ts graph examples/two-rooms.muro
   — 1 door → /L1/b  (spec:EW1 fire:60)
 ```
 
-Windows never appear as edges. A `window` is a vessel for daylight, not an opening for passage.
+Windows never appear as edges. A `window` contributes no passable connection.
 
 ### How is area counted
 
@@ -100,7 +100,7 @@ Total 32.40 m2 (indoor floor area)
   room: 32.40 m2
 ```
 
-### Is there enough daylight
+### How much effective window area does each room have? {#is-there-enough-daylight}
 
 ```sh
 npx tsx src/cli.ts light examples/two-rooms.muro

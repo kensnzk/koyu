@@ -56,15 +56,13 @@ npx tsx src/cli.ts check examples/house/L1.muro
 
 ## Reading the exit codes
 
-| Exit code | Meaning |
+| Exit code | Common meaning |
 |---|---|
-| 0 | Success — the answer to the question is yes |
-| 1 | Failure — there are errors, something is missing, it cannot be reached, or the input could not be read because of a syntax or composition error |
-| 2 | You called it wrong — a missing argument, an unknown subcommand, an undeclared level name, an unreadable number |
+| 0 | The command completed successfully. A measurement alone gives no verdict. |
+| 1 | A check failed, a result was unavailable, or reading the input failed. |
+| 2 | Missing or invalid arguments, such as an unknown command, level or scale. |
 
-**`2` is a problem with the command you typed, not with the model you wrote.** What `0` and `1` mean concretely differs per subcommand, so read the exit-code table on each page. [`diff`](diff.md) in particular has its own convention: `0` = no difference, `1` = differences, `2` = the input is broken.
-
-Never letting a calling mistake pass with exit 0 is deliberate. Handing in an unreadable scale does not produce a `width="NaN"` SVG announced as "generated".
+An invalid scale stops drawing before SVG generation. Check the command’s table for exceptions. [`diff`](diff.md) returns 0 for no differences, 1 for differences and 2 for invalid input. [`light`](light.md#exit-codes) also returns 2 for unevaluated daylight in spatial mode.
 
 ## --version
 
@@ -129,7 +127,7 @@ Unknown command: frobnicate
 | [`axo`](axo.md) | The axonometric (SVG) | `-o` `-d` `-l` `-s` `--no-walls` `--ceilings` `--style` `--language` | 0 / 1 / 2 |
 | [`section`](section.md) | A building section at a grid reference or a named local detail (SVG) | `--at` `--look` `--opening-details` `--detail` `--for` `--view` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
 | [`elevation`](elevation.md) | The elevation of one face (SVG) | `--face` `--frame` `--opening-details` `-s` `-o` `--style` `--language` | 0 / 1 / 2 |
-| [`sheet`](sheet.md) | Print a drawing set with frames and opening schedules (SVG, PDF) | `--id` `-o` `--pdf` | 0 / 1 / 2 |
+| [`sheet`](sheet.md) | List, check, compare or print drawing sets (SVG, PDF) | `--list` `--check` `--diff` `--json` `--id` `-o` `--out` `--pdf` | 0 / 1 / 2 |
 | [`doors`](doors.md) | How many doors from here to there | — | 0 / 1 / 2 |
 | [`graph`](graph.md) | What is this space next to, and how | — | 0 / 1 |
 | [`stats`](stats.md) | What are the areas | `--by` | 0 / 1 / 2 |
@@ -139,7 +137,7 @@ Unknown command: frobnicate
 | [`site`](site.md) | Site area, frontage, coverage, floor area ratio | — | 0 / 1 |
 | [`json`](json.md) | The canonical JSON a machine reads | — | 0 / 1 |
 
-Every command prints usage and returns exit 2 if the subcommand name or the file path is missing. The table above omits that shared 2.
+All subcommands return 2 for a missing file. The table omits that shared case. For `plan`, `section`, `elevation` and `axo`, see also [`--roof-sketches` and `--no-roof-sketches`](#roof-sketches).
 
 ## Consistency and assessment {#do-not-conflate-the-two-greens}
 

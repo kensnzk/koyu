@@ -71,13 +71,15 @@ Windows facing indoor spaces contribute nothing and trigger no missing-height wa
 
 | Exit code | Meaning |
 |---|---|
-| 0 | The numbers were produced — **including when nothing is in scope** |
+| 0 | Measurement completed, even with no windows or no spaces in scope |
 | 1 | The input could not be read |
 | 2 | Missing file path or daylight unevaluated in spatial mode |
 
+A room in scope with no windows has zero effective window area. The exit code gives no daylight verdict.
+
 ## Daylight assessment {#its-relation-to-validate}
 
-`light` exits 0 even if the effective area is zero. For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
+For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
 
 <a id="see-also"></a>
 

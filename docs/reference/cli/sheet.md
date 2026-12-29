@@ -28,6 +28,8 @@ koyu sheet test/fixtures/riverside-archive/drawings.muro -o out
 koyu sheet test/fixtures/riverside-archive/drawings.muro --id A-501 -o out
 ```
 
+## SVG output and drawing selection
+
 The entry is a drawing file. It references the building that supplies
 the geometry, project name and opening placements. Each result is a
 self-contained SVG with physical paper dimensions by default. Print at 100%.
@@ -53,6 +55,9 @@ Checking renders the entire set in memory. It reports `ok`, `errors`,
 When a selected section detail cannot replace a full opening cut,
 the command also reports the warning on standard error while writing
 SVG or PDF. The output keeps the ordinary opening.
+
+### Comparing two drawing sets
+
 A comparison reports changes to the building, source path, settings,
 and output pages. See [result fields](../api/index.md#drawing-sets).
 

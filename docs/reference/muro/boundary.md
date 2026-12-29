@@ -12,9 +12,7 @@ boundary /pathA /pathB [key:value...]
   door … / window … / seg … / line …      # one level of indentation
 ```
 
-`boundary` is not a line that places a wall. It is **a line declaring that a boundary relation exists between two spaces**. The wall centerline is written nowhere — it is derived from the allocations of the two spaces.
-
-So a boundary belongs to neither space. It is not owned by `/L1/a` or by `/L1/b`; it is a first-class relation joining the two.
+`boundary` relates two spaces. For a shared edge, their regions determine the wall centreline. Openings belong to the relation.
 
 ## Segments are derived, not written
 

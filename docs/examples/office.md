@@ -1,13 +1,13 @@
 ---
 title: office — storeys and a void
-mode: explanation
+mode: reference
 ---
 
 # office — storeys and a void
 
 The excerpts omit the office grid and the spaces on each level. Use the [complete building entry](../../examples/office.muro) to reproduce the example.
 
-`examples/office.muro`. 110 lines / 17 spaces / 43 boundaries / 419.84 m² of interior floor area. A small office of two floors plus a roof level. It is written at the resolution of a scheme design: no bulkheads, no door hardware — **an abstraction chosen, not detail omitted**.
+The office has two floors and a roof level. The example omits bulkheads and door hardware. See [model sizes](index.md#scale).
 
 ![office L1](../img/office-L1.svg)
 

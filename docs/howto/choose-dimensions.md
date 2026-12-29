@@ -1,6 +1,6 @@
 ---
 title: What koyu derives from the dimensions you write
-mode: howto
+mode: explanation
 ---
 
 # What koyu derives from the dimensions you write

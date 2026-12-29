@@ -5,26 +5,15 @@ mode: explanation
 
 # Walls as boundaries
 
-`boundary /L1/a /L1/b` is not a line that places a wall. It is a line that declares **that a relation — a boundary — exists between two spaces**. The wall centerline itself is written nowhere; it is derived as the shared edge of the two regions.
+In `boundary /L1/a /L1/b` the two paths identify a relation. If the rooms share a straight edge, the [wall line](../reference/muro/boundary.md) follows their regions when either grid changes.
 
-From that single fact a set of rules falls out together. There is no need to memorise three separate things. **Remember that it is a relation and the rest follows.** The notation is in [boundary](../reference/muro/boundary.md).
+## Shared attributes and vertical relations {#substance-rides-on-the-relation}
 
-## Substance rides on the relation
+A wall can have thickness, a specification and openings. Recording the shared properties on the boundary avoids conflicting versions for the two rooms. For example, a glass partition, curtain wall or railing can have its own specification. A type such as `open` describes passage.
 
-A boundary grants **the seat of a shared surface** between two spaces, and substance sits on that seat.
-
-- **Horizontally** — wall, curtain wall, railing, glass partition, open
-- **Vertically** — floor, ceiling, slab, roof, void, stair, ramp, lift, escalator
-
-Thickness, specification, fire rating, sound rating, slope, top height — every value belonging to the substance is held by the relation. Openings are placed as intervals along it.
-
-**Why not put it on the space?** Because a relation grants a seat and a space's attributes do not. Put substance on the space side and the derivation has to work out which surface it lands on, and that is where ambiguity enters. A state in which the slab between two storeys can be claimed separately by the space below as its ceiling and by the space above as its floor is not a source of truth. **With a relation, the owner is uniquely determined.**
-
-That decision has a consequence. **The exterior must be a space.** For a roof to be a relation the sky must exist as the other space; for a ground-bearing floor to be a relation the ground must. This is why `space /out outside:1` appears in `.muro` files.
+Between storeys, a stair, shaft or void describes a vertical relation. [Floor, ceiling and roof geometry](../reference/form/index.md) also needs the relevant levels and surface declarations. A named exterior such as `space /out outside:1` lets doors and windows refer to a particular outside space.
 
 ## Rule 1 — no boundary may be written between spaces that do not touch
-
-A relation declared where no segment can be derived is not a state that holds.
 
 ```muro-bad
 grid X 0 3600 7200
@@ -42,13 +31,11 @@ boundary /L1/b /out
 ✖ b1.muro:line 6: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
 ```
 
-These two rooms meet at a corner, but "touch" in koyu means **sharing an edge that has length**. A single corner point is not contact.
+A shared corner gives no length for a wall. The horizontal relation needs a shared edge.
 
 ## Rule 2 — one relation may split into several segments
 
-A boundary with a space that has no region — the exterior, typically — is the perimeter of the room minus the stretches where it meets other spaces. That usually falls on several sides. **One relation, several segments.**
-
-So an opening in an external wall must say which side it is on.
+A room can face an unbounded exterior on several sides. One relation then has several segments. Specify the intended side for the opening.
 
 ```muro-bad
 grid X 0 3600
@@ -64,7 +51,7 @@ boundary /L1/living /out
 ✖ b2.muro:line 7: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/living | /out)
 ```
 
-Compass directions come from the coordinate system. **N=+Y, S=−Y, E=+X, W=−X** — the names come from drawing with north up, and they stay words about axes however the building actually sits ([`azimuth`](../reference/muro/azimuth.md) is where the real bearing is written). And `edge` is **the side as seen from the rectangle of `a`** — the space written first.
+`edge` is relative to the first space. In model coordinates N is +Y, S is −Y, E is +X and W is −X. [Azimuth](../reference/muro/azimuth.md) supplies the real bearing.
 
 ```muro
 grid X 0 3600
@@ -76,11 +63,9 @@ boundary /L1/living /out t:150
   door w:900 edge:S
 ```
 
-Swap the order of the two paths and `edge:S` picks a different side. The convention is in [orientation](../reference/muro/orientation.md), and choosing an edge is covered in [positions](../reference/muro/positions.md).
+Reversing the two paths can change the selected side. See [orientation](../reference/muro/orientation.md) and [positions](../reference/muro/positions.md).
 
-## Rule 3 — the same pair of spaces may not carry two boundaries
-
-A relation has identity. Two lines for one relation means two answers to one question.
+## Boundaries with the same endpoints {#rule-3--the-same-pair-of-spaces-may-not-carry-two-boundaries}
 
 ```muro-bad
 grid X 0 3600 7200
@@ -99,22 +84,16 @@ boundary /L1/b /out
 ✖ b3.muro:line 7: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 6)
 ```
 
-Silently letting the later line win would mean **whether this is a wall or an opening is decided by line order**. That is not a source of truth.
+Two declarations for the same pair and the same edge restriction conflict. Different `edge:` restrictions can select distinct sides. Mixing a restricted boundary and an unrestricted one can trigger [BND05](../reference/diagnostics/bnd.md#bnd05).
 
 ## Because it is a relation, its identity need not be written
 
-`uid` may be written only on spaces and aggregates (`space` / `zone`). **A relation cannot carry a uid.**
-
-The reason is in the nature of a relation. A relation always lies between two spaces, so **fix both ends and the relation is fixed.** What the outside world wants to point at is a space; to point at a relation, point at its two ends.
-
-And there is a matter of count. Relations outnumber spaces — the bundled mixed-use complex has 425 spaces and 1,364 boundaries. Writing a uid per relation would erode the very goal of fitting a whole building into a machine's field of view.
-
-Identity as a whole is covered in [Identity](../reference/identity.md).
+Only spaces and zones carry `uid`. Use the endpoints and any edge restriction to identify the relation. See [identity](../reference/identity.md) and the [space and boundary counts](../examples/index.md#scale) for the mixed-use example.
 
 ## Ordering constraints are small
 
-A `boundary` may be written before the spaces it names — **relation declarations may refer forward.** Only `grid` and `level` must precede the lines that use them.
+A `boundary` can name spaces declared later. A grid or level must exist before use. See [declaration order](../reference/muro/import.md#forward-references).
 
 <a id="next"></a>
 
-**Related** · [Default boundaries](silence.md) · [How plans are generated](plan-is-not-a-section.md) · [Default boundaries](../reference/muro/defaults.md)
+[Default boundaries](silence.md) · [Plans](plan-is-not-a-section.md)

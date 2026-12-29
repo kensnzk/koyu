@@ -24,8 +24,7 @@ In the [two-room example](../examples/two-rooms.md), room A touches the
 outside but has no exterior door. The route to the outside passes through
 room B. [`graph`](../reference/cli/graph.md) shows the neighbours and their
 connections. [`doors`](../reference/cli/doors.md) finds a route through the
-fewest doors. In [spatial mode](../reference/muro/mode.md), an unresolved
-boundary leaves passage undetermined.
+fewest doors. In [spatial mode](../reference/muro/mode.md), contacts may stay unresolved and route queries are unavailable.
 
 ## Other elements {#the-claim-is-not-that-space-alone-describes-everything}
 

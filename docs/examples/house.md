@@ -1,13 +1,13 @@
 ---
 title: house — site, semi-outdoor, layer composition
-mode: explanation
+mode: reference
 ---
 
 # house — site, semi-outdoor, layer composition
 
 The excerpts omit the entry and its imported declarations. Use the [complete building entry](../../examples/house/main.muro) to reproduce the example.
 
-The same small detached house **written two ways**. `examples/house.muro` is one file of 89 lines; `examples/house/` is five files of 102 lines. Both give 13 spaces / 31 boundaries / 92.75 m² of interior floor area / 73.24 m² semi-outdoor, and the output of `stats`, `light` and `site` is identical between them.
+Compare the single file `examples/house.muro` with the five layers in `examples/house/`. Both produce the same `stats`, `light` and `site` results. See [model sizes](index.md#scale).
 
 ![house L1](../img/house-L1.svg)
 
@@ -26,7 +26,7 @@ The same small detached house **written two ways**. `examples/house.muro` is one
 
 What the composed version adds:
 
-- **[`import`](../reference/muro/import.md)** — `main.muro` is the base layer, declaring `koyu` / `name` / `unit` / `grid` / `level` once, and stacking `assets` / `site` / `L1` / `L2` on top. Boundaries that cross storeys (the stair, the void) live in the base layer.
+- **[`import`](../reference/muro/import.md)** — `main.muro` is the base layer, declaring `muro 2.1.0` / `name` / `unit` / `grid` / `level` once, and stacking `assets` / `site` / `L1` / `L2` on top. Boundaries that cross storeys (the stair, the void) live in the base layer.
 - **[`asset`](../reference/muro/asset.md)** — door and window types declared in one place, referenced by name from the openings, with instance attributes overriding.
 - **Wall end dimensions** — door and window jambs retain their specified gap from the segment start.
 
@@ -98,7 +98,7 @@ Site /site (敷地)
 
 The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. **An external wall of the building facing the road is not frontage.** What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
 
-### Is there enough daylight
+### How much effective window area does each room have? {#is-there-enough-daylight}
 
 ```sh
 npx tsx src/cli.ts light examples/house.muro

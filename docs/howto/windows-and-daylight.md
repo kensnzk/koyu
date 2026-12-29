@@ -1,9 +1,9 @@
 ---
-title: Open windows and pass the daylight check
+title: Measure window area and assess daylight
 mode: howto
 ---
 
-# Open windows and pass the daylight check
+# Measure window area and assess daylight
 
 See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
 

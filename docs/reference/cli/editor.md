@@ -5,7 +5,7 @@ mode: reference
 
 # The VS Code extension
 
-The extension uses the shared grammar and the CLI. Building entries run
+The editor uses the shared grammar for highlighting. See [CLI discovery](#how-it-finds-the-cli), [entry selection](#how-the-entry-is-chosen) and [settings](#settings). Building entries run
 `koyu check --json`. A drawing header selects `koyu sheet --check --json`.
 Set `koyu.drawingEntry` to the drawing entry for imported frames. An
 imported frame without an entry setting is skipped on save if it has
@@ -35,7 +35,7 @@ npx --yes @vscode/vsce package     # run inside editors/vscode
 
 ## How it finds the CLI
 
-**Colour needs nothing else. Red needs the `koyu` CLI.** The extension looks in this order, and normally you configure nothing.
+Diagnostics require the `koyu` CLI. The extension searches in this order.
 
 1. The `koyu.cliPath` setting, if not empty
 2. Walking up from the open file, `node_modules/.bin/koyu`
@@ -46,7 +46,7 @@ If none is found, one warning appears and you get colour only.
 
 ## How the entry is chosen
 
-In a building split into layers with `import`, checking one layer on its own is meaningless — it has neither `grid` nor `level`, so it fills with red. The extension picks the entry in this order.
+An imported layer can depend on grids or levels defined elsewhere. For a building, the extension selects the entry in this order.
 
 1. The `koyu.entry` setting (relative to the workspace, or absolute)
 2. **`main.muro` in the same directory as the open file** (when the open file is not itself `main.muro`)

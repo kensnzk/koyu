@@ -102,16 +102,14 @@ The escape test reads the **derived region**, not the written allocation. So an 
 
 ## Keep it in its own layer
 
-The standard practice is to put the site shape in its own file and stack it with `import`. Survey givens and design decisions are easier to follow through history when they are separate layers.
+The [site procedure](../../howto/describe-a-site.md) can use a separate survey layer.
 
 ```muro-part
 import ./site-geometry.muro
 ```
 
-Writing `polygon` twice for one path is a build error, across composed layers as well as within one file.
-
-[Diagnostic codes and fixes](../diagnostics/index.md)
+A second `polygon` for the same path fails composition, even in a different layer.
 
 <a id="neighbouring-pages"></a>
 
-**Related** · [space](space.md) · [koyu site](../cli/site.md) · [koyu validate](../cli/validate.md)
+[Space](space.md) · [Site report](../cli/site.md) · [Assessment](../cli/validate.md)

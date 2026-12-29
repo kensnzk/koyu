@@ -5,11 +5,7 @@ mode: reference
 
 # over / drop — overriding and removing
 
-Keep the relative paths of [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) when copying layers.
-
-`over` replaces attributes on something that already exists; `drop` removes something that already exists. The `+` / `-` / `=` lines written indented directly under `over` edit a **set** — openings, `seg`, `area`.
-
-All three are muro 1.0 words. Writing one in a file that declares `koyu 0.5` or earlier is stopped by `check` as **VER04** (an error).
+`over` changes an existing target. `drop` removes one. Use `+`, `-` and `=` under `over` for openings, `seg` and `area`. These edits require [version 1.0 or later](../diagnostics/ver.md#ver04). Keep the relative paths of [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) when copying layers.
 
 ## The kind of target is read from the shape of the line
 
@@ -42,25 +38,19 @@ over level L3 h:2600                 # a level
 over asset SD1 w:900 style:hinged    # an asset
 ```
 
-**`over` is not a definition.** If the target has not already been composed, it is an error.
+The target must already exist.
 
 ```text
 ✖ e1.muro:line 1: No such target for over: /L1/nowhere (place it after the layer that defines it)
 ```
 
-Adding an opinion to something that does not exist is usually a misspelling, or a mistaken idea of the layer order.
-
-`over` reaches the typed fields the parser lifts out of the attributes as well as the free ones — a boundary's `type`, `t`, `air` and `edge`, a level's `h`, `slab` and `underground`, and a space's `level` can all be overridden.
-
-**What `over` may write is exactly what its declaration may write.** A space's `level` really does move where it belongs ([space](space.md)), and an undeclared level is refused in the same words the declaration uses. Conversely, a word the declaration refuses `over` refuses too — `w:` belongs to the members of a band, so it cannot be written on a space through `over` either ([band](band.md)).
+`over` accepts the attributes of the target declaration, including typed fields. A boundary can change `type`, `t`, `air` or `edge`. Changing a [space's level](space.md) moves it to the named level, which must already exist. A [band member's](band.md) `w:` cannot be set on a space.
 
 ```text
 ✖ p.muro:line 1: w: may not be written on space (a space written by width sits indented under band)
 ```
 
-**The same word must not mean different things depending on how it was written** — otherwise [rule 5](composition.md), that an overridden model and one written that way from the start give the same canonical form, is broken.
-
-**Only three words may be overridden on a level.**
+A level accepts only `h`, `slab` and `underground` as overrides.
 
 ```text
 ✖ x.muro:line 1: Only h / slab / underground may be overridden on a level: spec
@@ -82,7 +72,7 @@ A wall that needs a thickness or a specification is declared as a `boundary` rat
 
 ### Strength
 
-Which layer's `over` wins is decided by the layer order. **Later layers are stronger.** One layer holding two opinions about the same attribute is an error. The rules are in [the rules of composition](composition.md).
+The [strongest layer](composition.md#rule-2--for-a-single-value-the-strongest-layers-opinion-wins) supplying an attribute wins. One layer cannot set it twice.
 
 ## Set edits — `+` / `-` / `=`
 
@@ -200,11 +190,7 @@ Give them different names and it passes. It is the same discipline as the set ed
 
 ## No trace of an override survives
 
-**Neither `over` nor `drop` survives into the composed model or the canonical JSON.** A building brought to `h:2400` by `over` and a building written with `h:2400` from the start yield the same canonical JSON. A dropped space is indistinguishable from one that was never written.
-
-What the canonical form answers is "is this the same building", not "how was it written".
-
-To find out which layer gave the final value, read the provenance recorded during composition.
+[Canonical JSON](../json/index.md) contains final values and omits removed elements. Inspect the source layer for each value with `layers --attrs`.
 
 ```text
 $ koyu layers main.muro --attrs
@@ -221,4 +207,4 @@ Attribute provenance:
 
 <a id="see-also"></a>
 
-**Related** · [import](import.md) · [boundary](boundary.md) · [koyu layers](../cli/layers.md)
+[Imports](import.md) · [Boundaries](boundary.md) · [Layers](../cli/layers.md)

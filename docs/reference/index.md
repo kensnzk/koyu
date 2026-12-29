@@ -12,17 +12,18 @@ For a specific task, use the [how-to guides](../howto/index.md).
 
 | Volume | What it answers |
 |---|---|
+| [Building notation](muro/index.md) | Declarations, indented lines and their parents |
 | [Drawing notation](drawing.md) | A drawing entry, its frames, views, references and print settings |
-| [Every .muro construct](muro/index.md) | How is this word spelled? What may it carry, and what happens if you leave it out? |
 
-One page per declaration: `space`, `zone`, `boundary`, `door`, `window`, `column`, `import`, `over`/`drop` and the rest. Each declaration's page owns its attributes and defaults; rules that span layers live in [composition](muro/composition.md).
+[Attribute values by owner](muro/attributes.md) · [Defaults](muro/defaults.md) · [Composition across layers](muro/composition.md)
 
 ## Checking
 
 | Volume | What it answers |
 |---|---|
 | [Diagnostic code index](diagnostics/index.md) | What does this `koyu check` code mean, and what do I change? |
-| [koyu validate](validate/index.md) | Architectural judgement under a named profile. **Not what `check` guarantees.** |
+| [Assessment rules](validate/index.md) | Inputs, outcomes, findings and profile thresholds |
+| [CI procedure](cli/ci.md) | Exit codes, automation and failure reporting |
 
 [Compare `check` and `validate`](../why/green-is-not-a-building.md).
 
@@ -32,7 +33,7 @@ One page per declaration: `space`, `zone`, `boundary`, `door`, `window`, `column
 |---|---|
 | [The koyu command](cli/index.md) | Arguments, flags, output and exit codes for every subcommand |
 | [koyu-mcp](mcp/index.md) | The tool surface an agent touches and the JSON-RPC contract |
-| [TypeScript API](api/index.md) | The public names of `@kensnzk/koyu` and the entry points |
+| [TypeScript API](api/index.md) | Import paths and [function signatures](api/functions.md) |
 
 ## What comes out
 

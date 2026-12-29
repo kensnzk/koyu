@@ -16,7 +16,7 @@ buildings and drawing sets.
 
 The server uses [JSON-RPC over stdio](protocol.md) on Node.js 22 or later.
 It needs no runtime packages, credentials or environment variables.
-Each tool requires `file`. Each call reads the entry and its imports from disk.
+Each tool requires `file`. Each call reads the requested files from disk. The server exposes building and drawing tools. The [offline documentation](../api/index.md#offline-documentation) has no public MCP search tool.
 Relative paths resolve from the server's working directory. Use an absolute entry path.
 In examples, `<abs>` abbreviates an absolute path.
 
@@ -28,7 +28,7 @@ Use a building entry for model queries and a drawing entry for sheets.
 ## Editing a building {#the-standard-loop}
 
 Commit the files first. `write_layer` replaces an entire layer and has no undo.
-Read `model_summary` and `layers`, then inspect `written` after every edit.
+Read `model_summary` and `layers` first. After [`write_layer`](tools-write.md#write_layer), inspect `written` to learn whether the file changed. The candidate version determines the default for `allowErrors`.
 Run `check` and review the affected routes, measurements or drawings.
 See the [worked example](../../howto/agent-loop.md).
 

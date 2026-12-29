@@ -11,7 +11,7 @@ The SYN entries in the diagnostic ledger are listed below.
 |---|---|---|
 | SYN01 | error | A syntax or composition error |
 
-**SYN01 is not an individual code.** It is a copy, gathered into one, of the exception the parser threw. Since the file never became a model, not one semantic check ran — with even a single syntax error, the result of `check` is exactly "one SYN01".
+When a syntax or composition error prevents loading, `check --json` returns one diagnostic. It preserves a specific input error code such as [VER06](ver.md#ver06) for a newer version. Otherwise it uses `SYN01`. Structural checks have not run.
 
 ## It appears only under --json
 
@@ -38,7 +38,7 @@ koyu check bad.muro --json
 ]
 ```
 
-A `check` without `--json`, and every other subcommand, print the exception as-is and exit 1.
+For this input, `check` without `--json` prints the exception and exits 1.
 
 ```sh
 koyu check bad.muro
@@ -48,7 +48,7 @@ koyu check bad.muro
 ✖ <absolute path>/bad.muro:line 4: Undefined grid line name: X9
 ```
 
-The single SYN01 exists only **so that valid JSON can still be returned**. A machine running `check --json` should not have syntax errors come back in a different shape from everything else.
+Read the diagnostic’s `code` before deciding whether to edit the file or upgrade the reader.
 
 ## Common bodies and their fixes
 
@@ -106,8 +106,8 @@ Openings, `seg` and `line` are written **indented** under a boundary; `area` and
 | Body | Cause | Fix |
 |---|---|---|
 | `Unsupported koyu version: 0.9 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)` | A version that does not exist | Use one the parser accepts |
-| `The koyu version is declared only in the base layer (the entry)` | A version in an imported layer | Move it to the base layer |
-| `The koyu version is declared once (already 1.0)` | The version written twice | Delete one |
+| `The version is declared only in the base layer (the entry)` | A version in an imported layer | Move it to the base layer |
+| `The version is declared once (already 1.0)` | The version written twice | Delete one |
 | `Cannot read file: ./assets.muro` | The `import`'s relative path is wrong | A path is resolved **relative to the file it is written in** |
 
 ## How far misspellings are caught
@@ -133,7 +133,7 @@ The [validation](../validate/index.md) face does read a few type words when it j
 
 ## The real work starts once syntax passes
 
-SYN01 disappearing means only that the file became a model. From there the remaining semantic checks run.
+After fixing the input, rerun `check` to get the structural diagnostics.
 
 ```sh
 koyu check house.muro --strict

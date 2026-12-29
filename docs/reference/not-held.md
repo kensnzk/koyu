@@ -5,24 +5,11 @@ mode: reference
 
 # What koyu does not hold
 
-Muro records the building and [local details](muro/detail.md). Koyu
-generates individual drawings from these declarations and the
-[drawing options](api/index.md#multiple-sheets-from-one-model).
-Sheet selections are outside the canonical building document.
+The canonical building contains declarations and [local details](muro/detail.md). A [drawing entry](drawing.md) selects views and sheets separately.
 
 ## Geometry derived from written dimensions
 
-Koyu [derives](form/index.md) the general plan, areas and circulation.
-A space refers to grid lines. A wall follows the boundary between spaces.
-A stair's step division follows its region and storey pitch.
-
-Surveyed site vertices belong in a [site polygon](muro/polygon.md). [Boundary lines](muro/line.md), [roof perimeters and surveyed panels](muro/roof.md), and [structural members](muro/members.md) accept grid-relative positions. A reader can derive their geometry again after a grid edit.
-
-**Why not hold it.** Geometry is increasingly obtainable from reality. Scanning, SLAM, photogrammetry — the ways to acquire form keep getting cheaper. There is no reason to write into the source what will simply be available.
-
-And there are things a point cloud never yields. **What kind of space this is. Whose boundary this is. Whether this door may be used. Since when.** Meaning, relation and identity cannot be observed. They have to be written.
-
-The source holds these relationships and the dimensions or observations needed to reproduce the shape. A reader generates the plan, meshes and quantities. That keeps the source light. Light enough that one whole building fits in a machine's field of view. **Lightness is not the goal; it is what falls out of the role.**
+Koyu [derives](form/index.md) plans, meshes, quantities and circulation from regions, dimensions and relationships. A grid edit can move a wall or change a stair's step division. Inputs include [surveyed site vertices](muro/polygon.md), [boundary lines](muro/line.md), [roof perimeters and panels](muro/roof.md) and [structural members](muro/members.md).
 
 ## Element placement
 
@@ -30,11 +17,7 @@ Muro describes placement for specific elements. A [column](muro/column.md) can f
 
 ## Architectural judgement as part of the source contract
 
-Neither the 1/7 of daylight, nor the 2m of frontage, nor a lower bound on a stair's going is **an invariant the composition must satisfy**.
-
-Judgement lives on [another face](validate/index.md). That face does not freeze, and it grows. Core returns numbers; validation draws lines through them. Break that division of labour and every added regulation or convention moves the language version.
-
-What a green `check` means is defined by [Scope](scope.md), and architectural validity is not in it.
+A [validation profile](validate/index.md) can test daylight, frontage and stair dimensions. These thresholds fall outside the [building consistency checks](scope.md).
 
 ## Limits of local geometry
 
@@ -45,20 +28,12 @@ for each drawn part or a front elevation from its other projections.
 
 ## Round-tripping
 
-**There is an exit but no round trip.** [Canonical JSON](json/index.md) is the exit for programs that have no `.muro` parser, but there is no function that reads it back. **The only way into the system is `parse`.**
-
-That is a choice for one original. Build a reader and there are two.
+Koyu writes [canonical JSON](json/index.md) for other programs. The public [parsers](api/functions.md#root) read muro. They cannot restore the authored layers from that JSON.
 
 ## Where it is nonetheless open
 
-Not holding something is not the same as forbidding it.
-
-**The [carried tier](scope.md) is open, with a namespace.** `acme.sensor:23`, `bems.temp:24.5`, `survey.measured:2026-03-11` — anything can be written and is carried through. Core declares that it **does not read** it.
-
-Being open and being trustworthy coexist as long as the boundary is declared. Without the declaration, **"not looked at" cannot be told apart from "looked at and fine"**, and "nothing wrong" in that state means nothing.
-
-That is why an unknown key without a namespace is an error ([ATT03](diagnostics/att.md)). **Being able to carry something without judging it is a legitimate state, and saying so explicitly is the condition of that freedom.**
+Applications can carry namespaced values such as `acme.sensor:23`, `bems.temp:24.5` and `survey.measured:2026-03-11`. See [attribute tiers](scope.md#the-three-attribute-tiers) for interpretation and unknown keys.
 
 <a id="neighbouring-pages"></a>
 
-**Related** · [Stability](stability.md) · [attributes](muro/attributes.md)
+[Stability](stability.md) · [Attributes](muro/attributes.md)

@@ -5,17 +5,11 @@ mode: howto
 
 # Common traps
 
-See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
-
-These are what people hit when they start writing, worked through from cause to fix.
-
-If all you want is to look up a message, [Look up a diagnostic by symptom](by-symptom.md) is the index. This page is where it sends you.
-
-Examples shorten absolute paths to filenames.
+Use these examples to reproduce and fix common errors. Start with the [symptom index](by-symptom.md) to find a message. See [a complete example](../../examples/two-rooms.muro) for surrounding declarations. Output excerpts shorten absolute paths.
 
 ## 1. Undefined grid line name
 
-`grid` is **one of the few lines whose declaration order matters.** A `boundary` may refer forward to a space, but `grid` and `level` must come before the lines that use them.
+Missing grid lines and references before declaration can produce the same message.
 
 ```muro-bad
 level L1 0
@@ -25,8 +19,6 @@ space /L1/a room X1..X2 Y1..Y2
 ```text
 ✖ nogrid.muro:line 2: Undefined grid line name: X1
 ```
-
-Getting only the order wrong gives the same wording.
 
 ```muro-bad
 space /L1/a room X1..X2 Y1..Y2
@@ -39,7 +31,7 @@ level L1 0
 ✖ order.muro:line 1: Undefined grid line name: X1
 ```
 
-**The fix.** Gather the groundwork declarations at the top of the file. When composing layers, put them in the entry.
+Put grids and levels before the lines using them. They can be in a layer imported before use.
 
 ```muro-part
 grid X 0 3600
@@ -47,11 +39,9 @@ grid Y 0 4000
 level L1 0
 ```
 
-Writing a grid name that does not exist, such as `X5`, gives the same wording. `grid X 0 3600 7200` makes exactly three lines: `X1`, `X2`, `X3`.
+Check spelling and range too. `grid X 0 3600 7200` defines only X1, X2 and X3.
 
 ## 2. The spaces do not touch
-
-Two rooms that meet at a corner do not touch. A boundary's centre-line segment is derived as the **shared edge** of the rectangles, so without a shared edge that has length, no segment comes out.
 
 ```muro-bad
 grid X 0 3600 7200
@@ -69,8 +59,6 @@ boundary /L1/b /out
 ✖ corner.muro:line 6: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
 ```
 
-The two rectangles sit like this.
-
 ```text
         X1        X2        X3
   Y3     +---------+---------+
@@ -80,13 +68,11 @@ The two rectangles sit like this.
   Y1     +---------+
 ```
 
-`●` is the only contact, and it has zero length.
-
-**The fix.** Extend one of the rectangles so an edge is shared, or delete the `boundary` line.
+The corner marked `●` has no length. Extend one rectangle to share an edge, or remove the boundary.
 
 ## 3. Pick an edge
 
-Whatever is left of a room's perimeter after the other spaces have taken their share becomes the boundary to the exterior. For a corner room that **splits across several edges** — south and west, say — and there is no way to decide where the opening goes.
+A corner room may face the exterior on several sides.
 
 ```muro-bad
 grid X 0 3600
@@ -102,18 +88,18 @@ boundary /L1/living /out t:150
 ✖ edge.muro:line 7: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/living | /out)
 ```
 
-**The fix.** Pick the edge with `edge:` when placing an opening in an exterior wall.
+Select the opening's segment with `edge:`.
 
 ```muro-part
 boundary /L1/living /out t:150
   door w:900 edge:S
 ```
 
-Compass directions are read **from the rectangle of the space written first**: `N`=+Y, `S`=−Y, `E`=+X, `W`=−X. They are words about axes, not about where the building really points — that is [`azimuth`](../reference/muro/azimuth.md), and it does not change which face `edge:N` picks. To confine the boundary line itself to one edge, write `edge:` on the `boundary`.
+Read the [direction](../reference/muro/orientation.md) from the first space. [Azimuth](../reference/muro/azimuth.md) leaves these axes unchanged. To restrict the entire boundary, set `edge:` on the boundary itself.
 
 ## 4. A region is given as two ranges
 
-A region is **two** ranges — one on X and one on Y. Write only one and you get this.
+A rectangular region needs a range on each axis.
 
 ```muro-bad
 grid X 0 3600
@@ -126,17 +112,17 @@ space /L1/a room X1..X2
 ✖ region.muro:line 4: A region is given as two ranges, X?..X? and Y?..Y?
 ```
 
-**The fix.** Write the range on the other axis too.
+Supply the missing range.
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2
 ```
 
-**A forgotten type is not the cause.** The type is optional ([space](../reference/muro/space.md)): `space /L1/a X1..X2 Y1..Y2` passes as a space with no label. The type is a free word and no tool reads it.
+The [space type](../reference/muro/space.md) is optional from 1.1. For example, `space /L1/a X1..X2 Y1..Y2` needs no label.
 
 ## 5. Space regions overlap
 
-The classic trap when dividing a dwelling unit into rooms. A `space` holds a region, so a child with a region under a parent with a region always overlaps.
+The parent dwelling and its rooms occupy the same floor area.
 
 ```muro-bad
 grid X 0 3600 7200
@@ -153,7 +139,7 @@ boundary /L1/home/ldk /out
 ✖ overlap.muro:line 4: Space regions overlap: /L1/home and /L1/home/ldk
 ```
 
-**The fix.** Write the grouping as a `zone`. A zone holds no geometry — it gathers members by path prefix — so nothing can overlap. The unit's area is summed from its members.
+Change the parent to a `zone`. It groups members by path and sums their indoor areas without adding another region.
 
 ```muro
 grid X 0 3600 7200
@@ -171,7 +157,7 @@ boundary /L1/home/bed /out
 ✔ Consistent — 3 spaces / 3 boundaries
 ```
 
-Deciding whether to divide at all is on [Counted and uncounted divisions](uncounted-divisions.md).
+See [counted and uncounted divisions](uncounted-divisions.md).
 
 ## 6. References an undefined space
 
@@ -191,11 +177,11 @@ boundary /L1/b /out
 ✖ ref.muro:line 6: References an undefined space: /L1/bath
 ```
 
-**The fix.** Correct the path. When composing layers, also check **whether the layer declaring that space is imported.** The error always names the layer it came from, so you can read which layer cannot see it.
+Check the path at the reported location and confirm that the entry imports the layer defining the space.
 
 ## 7. The level cannot be determined
 
-**Writing `/L1/` at the head of a path does not declare a level.** A `level` line is required separately.
+A path starting with `/L1/` cannot declare a level.
 
 ```muro-bad
 grid X 0 3600
@@ -207,9 +193,7 @@ space /L1/a room X1..X2 Y1..Y2
 ✖ nolevel.muro:line 3: /L1/a has a region, but its level cannot be determined (give it at the head of the path or with level:)
 ```
 
-The message points at path spelling, but what needs fixing is the missing `level` line. Its severity is `error` and the exit code is 1 — with no level there is no z, and not one solid comes out of that space.
-
-**The fix.** Add the `level` line, **before the `space` lines that use it.** Put it after and the same error stays.
+Declare `level` before its first use. Without a level elevation the space has no vertical position and this check exits 1.
 
 ```muro-part
 grid X 0 3600
@@ -218,11 +202,11 @@ level L1 0 h:2400 slab:150
 space /L1/a room X1..X2 Y1..Y2
 ```
 
-When paths do not carry the level at their head — grouping by use, as in `/home/bed1` — write `level:L1` on the space instead.
+For a path such as `/home/bed1`, specify `level:L1` on the space.
 
 ## 8. plan throws a stack trace
 
-**A green `check` does not stop `plan` from failing.** Drawing is not what `check` inspects.
+`check` can succeed without enough information to draw a plan.
 
 ```sh
 koyu plan nolevel.muro -o out.svg
@@ -232,25 +216,23 @@ koyu plan nolevel.muro -o out.svg
 Error: No level is defined
 ```
 
-The cause is that there is no `level` line at all. Add `level L1 0 h:2400 slab:150`.
-
-When levels are declared and it still fails, **no space on that level has a region.**
+Add a level, for example `level L1 0 h:2400 slab:150`. Then check for a space with a region on the selected level.
 
 ```text
 Error: There is no space with a region on level R
 ```
 
-Getting the level *name* wrong, on the other hand, comes back as a problem with how you called it rather than a stack trace. **Level names are case-sensitive.**
+An unknown level name gives a separate error.
 
 ```text
 Undeclared level: l2 (declared: L1 L2 R)
 ```
 
-The exit code is 2 and the declared level names are printed alongside. `koyu levels` shows them too.
+The command exits 2 and lists the declared names. Check case with `koyu levels`.
 
 ## 9. Green, and no way out
 
-Between touching spaces, a **wall with no door** is derived when nothing is declared. **Doors are never added automatically.** A two-storey house with only the envelope and the stair declared seals every room while `check` stays green.
+Building mode derives walls without adding doors.
 
 ```muro
 muro 1.5
@@ -278,34 +260,40 @@ boundary /L1/b /out edge:N
 Cannot reach /out from /L1/a
 ```
 
-`graph` shows the walls nobody wrote.
+Inspect both paths with `graph`. A missing endpoint gives the same route error.
 
 ```text
 /L1/a (居室A)
   | wall → /out  (spec:EW)
+  | wall → /out
+  | wall → /out
   | wall → /L1/b
 /L1/b (居室B)
   | wall → /out  (spec:EW)
+  | wall → /out
+  | wall → /out
   | wall → /L1/a
 /out (外部)
   | wall → /L1/a  (spec:EW)
   | wall → /L1/b  (spec:EW)
+  | wall → /L1/a
+  | wall → /L1/a
+  | wall → /L1/b
+  | wall → /L1/b
 ```
 
-The `| wall` lines without a `spec:` are the walls that were derived by default.
-
-**The fix.** Write a `boundary` for the pair you want passable, and indent a `door` under it. Declaring one stops the default derivation for that pair.
+In this file the internal wall is derived. The exterior walls are declared, including the ones without a `spec:`. Add a door to connect the rooms.
 
 ```muro-part
 boundary /L1/a /L1/b t:120 spec:LGS
   door w:800
 ```
 
-"Cannot reach" **comes back with identical wording when the start or end path does not exist.** Check the spelling with `graph` first.
+A route to `/out` also needs an exterior connection. See [the two-room example](../examples/two-rooms.md).
 
 ## 10. The exterior wall is there, but nobody named it
 
-**Every side of a space is a wall unless something says otherwise, the outside included.** What silence cannot supply is *which* outside — street, neighbour, garden — and that decides frontage, daylight and specification. So the wall is derived and [BND08](../reference/diagnostics/bnd.md#bnd08) asks for the name.
+[BND08](../reference/diagnostics/bnd.md#bnd08) identifies unnamed exterior contacts in building mode.
 
 ```muro-warn
 muro 1.5
@@ -322,9 +310,7 @@ space /L1/b room X2..X3 Y1..Y2 name:居室B
 ✔ Consistent — 2 spaces / 3 boundaries (2 warnings)
 ```
 
-Three boundaries: the wall between the rooms, and one around the outside of each. The shape is complete — it is the name that is missing.
-
-**The fix.** Declare an exterior space and write one boundary from each perimeter room. Splitting the exterior by direction or character makes `edge:` easier to write and opens up the site questions.
+There is one internal wall and an exterior boundary for each room. Name the adjoining outside spaces, such as a street or garden, and connect each exposed room.
 
 ```muro-part
 space /out name:外部 outside:1
@@ -332,24 +318,19 @@ boundary /L1/a /out t:150 spec:EW
 boundary /L1/b /out t:150 spec:EW
 ```
 
-**Half a declaration does not silence it.** Write `boundary /L1/a /out edge:S` and the south run is yours; north and west still take the default, and BND08 still names them. The outside is not a pair to be suppressed as a unit — it is whatever the rest of the perimeter faces.
+`boundary /L1/a /out edge:S` covers only the south run. The north and west contacts still trigger BND08.
 
 ## 11. An attribute has no effect
 
-An attribute key that is not in the ledger and has no namespace **is an error.** It never passes silently.
+A misspelled, unnamespaced key can trigger [ATT03](../reference/diagnostics/att.md).
 
 ```text
 ✖ att.muro:line 4: /L1/bath carries nmae:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.nmae:浴室)
 ```
 
-The **type** (the second positional argument of `space`), by contrast, **is an open vocabulary.** Only two types are read structurally; everything else is carried as a free word, unchecked and unwarned.
+From 1.1, labels such as `hall`, `wet`, `room`, `ldk`, `exterior` and `void` do not set structural flags. Use `outside:1` for exterior space and `void:1` for a void without a floor. See [VER05](../reference/diagnostics/ver.md#ver05) for earlier files.
 
-| Type | Interpretation |
-|---|---|
-| `exterior` | Exterior. May be written without a region. Not counted as floor area |
-| `void` | A void. Not counted as floor area, and not passable |
-
-`hall`, `wet`, `room` and `ldk` are all free words. **Nor does the type decide whether a room is judged for daylight.** Only rooms written with `daylight:1` enter the judgement.
+Set `daylight:1` to include the space in daylight measurements.
 
 ```muro-part
 space /L1/bath wet X1..X2 Y1..Y2 name:浴室 daylight:1
@@ -360,13 +341,13 @@ space /L1/bath wet X1..X2 Y1..Y2 name:浴室 daylight:1
 1 room in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-Drop the `daylight:1` and it leaves the judgement without one character of the type changing.
+Remove `daylight:1` without changing `wet`.
 
 ```text
 Nothing is in daylight scope (write daylight:1 on the rooms to be judged)
 ```
 
-**The fix.** The list of writable attributes is on [The three attribute tiers](../reference/muro/attributes.md). Which layer supplied a value is printed by `koyu layers --attrs`.
+Check the [attribute table](../reference/muro/attributes.md) and trace the winning value with `koyu layers --attrs`.
 
 ## 12. An empty file is green too
 
@@ -374,28 +355,28 @@ Nothing is in daylight scope (write daylight:1 on the rooms to be judged)
 ✔ Consistent — 0 spaces / 0 boundaries
 ```
 
-All `check` looks at is whether the written composition stands. **Green is not evidence that anything got written.**
+No declarations can mean no contradictions.
 
 ```text
 Total 0.00 m2 (indoor floor area)
 ```
 
-**The fix.** Look inside with `stats` (areas), `graph` (adjacency), `doors` (circulation), `light` (daylight) and `site` (the site).
+Confirm the contents with `stats` for areas, `graph` for adjacency, `doors` for routes, `light` for daylight and `site` for the site.
 
 ## 13. Two places give different boundary counts
 
+Use `rooms.muro` from [the exterior example](#10-the-exterior-wall-is-there-but-nobody-named-it) before adding `/out`. Compare the summary from `check` with `boundaries` in `json`.
+
 ```text
-✔ Consistent — 2 spaces / 1 boundary
+✔ Consistent — 2 spaces / 3 boundaries (2 warnings)
 ```
 
 ```text
   "boundaries": []
 ```
 
-**These are the same file.** `check` counts the composed model; canonical JSON stores **only what was written.** Default boundaries do not appear in canonical JSON.
-
-It is not a contradiction but a difference of role between two layers. A reader taking meaning out of canonical JSON applies `deriveDefaultBoundaries` first. To see the composed picture, `graph` answers.
+`check` counts the internal wall and two derived exterior boundaries. [Canonical JSON](../reference/json/index.md) stores only written boundaries. Use `graph` to see the composed relations.
 
 <a id="related"></a>
 
-**Related** · [Diagnostic code index](../reference/diagnostics/index.md) · [The scope of the promise](../reference/scope.md)
+[Code index](../reference/diagnostics/index.md) · [Scope](../reference/scope.md)

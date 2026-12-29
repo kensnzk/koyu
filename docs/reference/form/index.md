@@ -16,11 +16,15 @@ const form = derive(model);           // cut height defaults to 1200mm
 const low  = derive(model, { cut: 900 });
 ```
 
-`derive(model, {cut?, roofSketches?}) → Form` is **the one entry point to shape**. Measuring an area, locating a wall, getting the elements of a plan, assembling a solid — every one of them comes out of this single return value.
+See [`derive` and related functions](../api/functions.md#form) for arguments, [Form fields](#what-is-inside-form) for records and [quantities](#area-and-member-quantities) for units.
 
 Each call shares boundary and space lookups across levels. These lookups are local to the call and do not appear in the returned Form.
 
+## Local details in Form
+
 When a source declares [local details](../muro/detail.md), `Form.details` lists definitions that can be drawn without a host in name order. `Form.detailInstances` lists the details at placed openings in opening order, including their opening and boundary references, room, scope, wall thickness, optional insertion direction and resolved geometry. Both lists carry local points, paths, arc parameters, annotations and shared dimensions. A bound `FormOpening` or `FormSpace` carries its `detail` name. Only the selected dimensions affect the body list. An [opening elevation](../muro/detail.md#opening-elevations) adds local shapes with `view: "elevation"` and stores the left opening station in `elevationOrigin`.
+
+## Shaped storeys in Form
 
 For [shaped storeys](../muro/paths.md#supported-combinations), `Form.storeys` carries the resolved rooms, directed wall traces and bodies. A trace records stations, normals, opening intervals and the plan translation per unit height. For independent wall sections, `rows` supplies a line and face normals at each elevation. Interpolate corresponding stations between rows. Use `drift` for a translated run without rows. Read these bodies for the actual wall and slab geometry. A chord or an allocation box alone does not carry the finished shape.
 
@@ -98,21 +102,7 @@ Every outline `Form` returns is counter-clockwise (positive signed area), and re
 
 ## Form carries no appearance
 
-| What `Form` holds | What `Form` does not hold |
-|---|---|
-| **Coordinates** — pieces of a region, boundary segments, opening centres, component footprints, column sections, tread rectangles | **Colour, typeface, text size, line weight, line style** |
-| **Thickness** — walls, rails, slabs | **Words of annotation** — neither `UP` nor `12 risers @175 / 300 going` |
-| **z ranges** — walls, openings, columns, slabs, solids | **Drafting symbols** — the diagonal of a void, the two slashes of a break line, the circle of a grid bubble, the head of an arrow |
-| **Direction** — edge orientation, direction of rise, hinge and swing side, whether an arrow goes up | **Scale, page margin, viewBox** |
-| **Identity of the subject** — which space, area, asset, boundary or opening this shape belongs to | **SVG artwork, draw order, stacking, shading** |
-| **[Plan classification](plan.md)** — cut / below / above / swing / anchor / footprint | **The judgement of what to draw and what to leave out** |
-
-`svgPlan`, `svgAxo` and outside viewers take every coordinate and physical dimension from this
-`Form`. A drawing may join presentation resources such as component SVG bytes, but those supply no
-shape. **What may legitimately differ is the appearance, not the shape.** Two shapes out of one
-composition is a defect.
-
-That `Form` carries no appearance is machine-enforced: the `Form` of every bundled example is serialised to JSON and checked to contain no colour spelling, no `UP`/`DN`, and no drafting word (`stroke`, `fill`, `font`, `text`, `label`, `dasharray`). **Words beyond ASCII pass only where they ride on identity written in the source** — `name`, paths, types, level names. A space named in Japanese appears in Japanese in the `Form`, because that is the identity of the subject and not its appearance. Non-ASCII on any other key fails the test.
+`Form` preserves source identifiers, including non-ASCII names, paths, types and level names. It contains no colour, line style, label layout or drawing symbols. Renderers can join resources such as component SVG artwork without altering model geometry. See [plan marks](marks.md) and [scenes](scene.md).
 
 ## The frame is not in the Form either
 

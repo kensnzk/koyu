@@ -68,7 +68,8 @@ The same file can specify [roofs](reference/muro/roof.md),
 
 | Task | Pages |
 |---|---|
-| Write a building | [Install koyu](start/install.md) · [First building](start/index.md) · [How-to guides](howto/index.md) |
+| Learn by doing | [Install koyu](start/install.md) · [First building](start/index.md) · [Building and sheets](examples/joined-library.md) |
+| Complete a task | [How-to guides](howto/index.md) · [Examples by pattern](examples/by-pattern.md) · [Troubleshooting](howto/by-symptom.md) |
 | Look up a rule | [Notation](reference/muro/index.md) · [Commands](reference/cli/index.md) · [Diagnostics](reference/diagnostics/index.md) |
 | Use a program or agent | [First program](start/first-program.md) · [TypeScript API](reference/api/index.md) · [MCP server](reference/mcp/index.md) |
 | Understand the model | [Design choices](why/index.md) · [Scope](reference/scope.md) |

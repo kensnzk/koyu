@@ -5,13 +5,11 @@ mode: howto
 
 # Look up a diagnostic by symptom
 
-**Human-readable `check` output carries no diagnostic codes.** All you get is `file:line: message`. When what you have in hand is that message — or nothing but a feeling that something is off — start here.
-
-If you already have a code, the [diagnostic code index](../reference/diagnostics/index.md) is faster.
+Start with a message or unexpected result. For a known code, use the [diagnostic index](../reference/diagnostics/index.md). For complete inputs and repairs, see [common traps](troubleshooting.md).
 
 ## Get the code
 
-Save the [SUF01 example](../reference/diagnostics/suf.md#suf01) as `noh.muro`. `--json` prints the diagnostics with their codes.
+Save the [SUF01 example](../reference/diagnostics/suf.md#suf01) as `noh.muro`. Use `--json` for the code, position and message.
 
 ```sh
 koyu check noh.muro --json
@@ -32,9 +30,7 @@ koyu check noh.muro --json
 ]
 ```
 
-`message` is **the body only** — no position prefix. The position lives in `line` and `file`. The full reading procedure is on [Reading a diagnostic](../reference/diagnostics/reading.md).
-
-**There are only two severities.** `error` means the composition does not stand (exit code 1); `warning` means it stands but is suspect (exit code 0, or 1 under `--strict`). Severity is an invariant property of the code and never varies by case.
+`message` omits the position. Read `line` and `file` separately. See [diagnostic fields and exit codes](../reference/diagnostics/reading.md).
 
 ## 1. check stops with an error
 
@@ -85,32 +81,32 @@ The exit code stays 0 unless you pass `--strict`. **Some of these mean nothing g
 | `cuts nothing` | The drawn line matches the default adjacency line, or falls outside the allocation | Redraw it, or delete it | [LIN03](../reference/diagnostics/lin.md) |
 | `The area spills outside the region of` | An `area` runs past its parent space | Shrink its extent → [Counted and uncounted divisions](uncounted-divisions.md) | [SEG02](../reference/diagnostics/seg.md) |
 | No column stands for a column declaration | There is no floor at that grid crossing, or the space is semi-outdoor with no floor above | Revisit the declared grid lines, or the extent with a floor | [COL01](../reference/diagnostics/col.md) |
+| A default wall was derived where a room faces the outside | The exterior contact is unnamed | [Connect the room to an outside space](troubleshooting.md#10-the-exterior-wall-is-there-but-nobody-named-it) | [BND08](../reference/diagnostics/bnd.md#bnd08) |
 
 ## 3. check is green and it is still wrong
 
-**There is no diagnostic here.** `check` speaks only to whether what is written contradicts itself as data. Whether it works as a building is not its subject.
+Use a query to check the composed model when no error explains the result.
 
 | Symptom | Cause | Tool to confirm with |
 |---|---|---|
 | A room cannot reach the outside | The default between touching spaces is **a wall with no door**. Doors are never added automatically | `koyu doors` / `koyu graph` → [Common traps](troubleshooting.md#9-green-and-no-way-out) |
-| The exterior wall is there but nobody named what it faces | A perimeter run reached by no declared `boundary` gets the default wall | [BND08](../reference/diagnostics/bnd.md#bnd08) — write the boundary to name the outside |
 | An empty file is green | A composition with nothing written in it stands | Look inside with `koyu stats` / `koyu graph` |
 | A room you want in the area schedule is missing | `area` is an uncounted division. It appears in neither area nor room count | [Counted and uncounted divisions](uncounted-divisions.md) |
 | The boundary count from `check` and `boundaries` in the canonical JSON disagree | `check` counts the composed model; canonical JSON carries **only what was written** | Not a contradiction → [Common traps](troubleshooting.md#13-two-places-give-different-boundary-counts) |
-| An attribute has no effect | An unknown key is an error, but **a misspelled value is carried** | Trace the origin with `koyu layers --attrs` |
-| Changing the type does not change the daylight verdict | Daylight scope is decided by `daylight:1`, not by the type | `koyu light` |
+| An attribute has no effect | Unknown keys need a namespace. Core checks interpreted values but leaves carried values to callers. | [Check the key](troubleshooting.md#11-an-attribute-has-no-effect) and trace it with `koyu layers --attrs` |
+| Changing the type does not change daylight scope | Only `daylight:1` opts a space in | [Measure](../reference/cli/light.md) or [evaluate](../reference/validate/daylight.md) |
 
 ## 4. check says nothing — validate does
 
-Architectural judgement comes back separately from `koyu validate`. **It carries `chapter.rule` spellings, not `check` codes.**
+Match the finding to its rule ID in the [schematic profile](../reference/validate/index.md).
 
 | Symptom | Rule |
 |---|---|
-| Part of the perimeter has no boundary written to the outside | [BND08](../reference/diagnostics/bnd.md#bnd08) — a default wall stands there; say which outside it faces |
 | Window area falls short of 1/7 of the floor | [`koyu.schematic.daylight.ratio`](../reference/validate/daylight.md) |
 | A window has no resolved height, so the window area is incomplete | [`koyu.schematic.daylight.unknown`](../reference/validate/daylight.md) |
 | Stair treads are cramped, or riser and tread fall outside the usual band | [`koyu.schematic.stair.proportion`](../reference/validate/runs.md) |
-| A ramp is steeper than declared | [`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`](../reference/validate/runs.md) |
+| A ramp is steeper than declared | [`koyu.schematic.ramp.declared-slope`](../reference/validate/runs.md) |
+| An escalator slope is outside the usual range | [`koyu.schematic.escalator.usual-slope`](../reference/validate/runs.md) |
 | A vertical run has form but nothing connects the storeys | [`koyu.schematic.run.disconnected`](../reference/validate/runs.md) |
 | A room cannot reach the exterior | [`koyu.schematic.access.unreachable`](../reference/validate/access.md) |
 | A door opens only onto a void | [`koyu.schematic.access.voidonly`](../reference/validate/access.md) |
@@ -119,7 +115,7 @@ Architectural judgement comes back separately from `koyu validate`. **It carries
 | Declared and derived site area disagree | [`koyu.schematic.site.area`](../reference/validate/site.md) |
 | Road frontage is too short | [`koyu.schematic.site.frontage`](../reference/validate/site.md) |
 
-Every rule is on [Judgement — koyu validate](../reference/validate/index.md).
+For tenant access, parking, service routes or sliding-door storage, see the [access](../reference/validate/access.md) and [opening](../reference/validate/openings.md) rules.
 
 ## 5. The command itself fails
 
@@ -131,7 +127,7 @@ Every rule is on [Judgement — koyu validate](../reference/validate/index.md).
 | `Error: There is no space with a region on level R` with a stack trace | 1 | No space on that level has a region |
 | `Cannot reach /out from /L1/nope` | 1 | Unreachable. **The same wording appears when the start or end path does not exist.** Confirm the spelling with `koyu graph` |
 
-**A problem with how you called it exits 2; a problem with the composition exits 1.** The two are never mixed, so CI can treat them differently.
+Read the [command-specific exit codes](../reference/cli/index.md). For example, [`light`](../reference/cli/light.md#exit-codes) exits 2 when spatial mode prevents measurement.
 
 <a id="related"></a>
 

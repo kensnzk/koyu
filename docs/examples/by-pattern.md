@@ -86,7 +86,7 @@ The rules of the notation itself are in the [notation reference](../reference/mu
 | What you want | How to write it | The real thing |
 |---|---|---|
 | Divide the work into layers | `import ./L1.muro` from the base layer | `examples/house/main.muro` |
-| Know what the base layer holds | `koyu` / `name` / `unit` / `grid` / `level`, plus boundaries that cross storeys | `examples/tower/main.muro` |
+| See how the tower entry is organised | `muro 2.1.0` / `name` / `unit` / `grid` / `level`, plus boundaries that cross storeys | `examples/tower/main.muro` |
 | Isolate given geometry | Give the site shape a layer of its own | `examples/tower/site-geometry.muro` |
 | See how strong each layer is | [`koyu layers`](../reference/cli/layers.md) | — |
 | Override a value from a stronger layer | [`over` / `drop`](../reference/muro/over-drop.md) | Not used in the bundled examples |

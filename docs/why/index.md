@@ -33,6 +33,7 @@ for coverage limits, including engineering analysis.
 
 | Topic | Pages |
 |---|---|
+| Dimensions | [Effects of changing dimensions](../howto/choose-dimensions.md) |
 | Source data | [Derived values](source-and-derived.md) · [Attributes](open-vocabulary.md) · [Scope](../reference/scope.md) |
 | Processing | [Consistency and assessment](green-is-not-a-building.md) · [Dependencies](three-domains.md) · [Derivation](form-must-be-unique.md) · [Plans](plan-is-not-a-section.md) |
 | Other formats | [BIM, IFC and USD](bim-ifc-usd.md) · [Format comparison](vs-ifc.md) · [IFC4 coverage](ifc4-coverage.md) · [YAML and JSON](dsl-not-yaml.md) |

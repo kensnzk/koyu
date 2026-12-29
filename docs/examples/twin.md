@@ -1,13 +1,13 @@
 ---
 title: twin — a twin-tower redevelopment
-mode: explanation
+mode: reference
 ---
 
 # twin — a twin-tower redevelopment
 
 The excerpts omit the grids, levels and imported layers. Use the [complete building entry](../../examples/twin/main.muro) to reproduce the example.
 
-`examples/twin/`. 1,220 lines / 11 files / 1,808 spaces / 5,973 boundaries / 141,448.56 m² of interior floor area / 6,534.08 m² semi-outdoor. Two basement levels and thirty-four above; thirty-nine levels declared. **One building that splits into two towers while sharing its levels** — the largest example in this notation.
+Two towers share levels above a common base. The entry declares 39 levels for two basement storeys, 34 storeys above ground and the additional reference levels. See [model sizes](index.md#scale).
 
 ![twin L1](../img/twin-L1.svg)
 
@@ -146,13 +146,9 @@ npx tsx src/cli.ts validate examples/twin/main.muro --profile koyu.profile.schem
 
 Every rule — unreachability, gaps in the envelope, columns fouling doors, ramp slope, road frontage among them — ran across all 1,808 spaces and 5,973 boundaries. **It still does not say the building works.** [`validate`](../reference/cli/validate.md) delivers judgements, not guarantees.
 
-## What the order of magnitude means
+## Repeated storeys in the source and JSON {#what-the-order-of-magnitude-means}
 
-The eleven source files total 26,630 tokens (o200k_base). **A single building of 141,449 m² and thirty-four storeys fits whole into any model's context** — and rewriting one floor touches exactly one layer.
-
-The expanded [canonical JSON](../reference/json/index.md) is 450,040 tokens. **There is a seventeen-fold gap between the source and the machine format, and that gap is what "folding the repetition" actually is.**
-
-IFC4 and IFCX measured on the same scale are in [koyu measured against IFC](vs-ifc.md).
+The [source and JSON comparison](vs-ifc.md#it-still-fits-an-order-of-magnitude-up) counts all eleven input files. Repeated declarations expand into individual records in [canonical JSON](../reference/json/index.md). Editing a shared layer can change several floors at once.
 
 <a id="read-next"></a>
 

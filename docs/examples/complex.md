@@ -1,13 +1,13 @@
 ---
 title: complex — a very large mixed-use building
-mode: explanation
+mode: reference
 ---
 
 # complex — a very large mixed-use building
 
 The excerpts omit the building grid and imported storeys. Use the [complete building entry](../../examples/complex/main.muro) to reproduce the example.
 
-`examples/complex/`. 646 lines / 10 files / 425 spaces / 1,364 boundaries / 31,606.24 m² of interior floor area. Two basement levels and nineteen above, twenty-two levels in all, mixing retail, plant, offices and a hotel. One order of magnitude above [tower](tower.md), and **the example that exists to find out whether scale itself is the wall**.
+The complex combines retail, plant, offices and a hotel on two basement storeys and nineteen storeys above ground. See [model sizes](index.md#scale).
 
 ![complex L1](../img/complex-L1.svg)
 
@@ -159,17 +159,17 @@ By lease.category: common 12809.44 m2 (40.5%) / (unspecified) 2385.60 m2 (7.5%) 
 
 The 51.9% is derived, not declared: it is what counting by `lease.category` produces once the core, the plant level and the back of house are all in the description. The car park and its ramp are neither let nor common, so they carry no `lease.category` and land in `(unspecified)` — the type position already says `parking` and `ramp`, which is where the by-type lines above count them.
 
-## Was scale the wall
+## Features to check in the complex {#was-scale-the-wall}
 
-**The wall was not scale. It was four design decisions.**
+The complex combines the following features.
 
-- **Vertical circulation** — a stair, a ramp, an escalator and a lift are one relation; the device is only a difference in the rules that generate form.
-- **Diagonals** — space is the noun, a line is the verb, and a boundary is where they meet. Read the line and you see the diagonal; no vertex coordinate appears.
-- **Underground** — a declaration (`underground:1`), never an inference. Earth-retaining walls are carried by the `spec` vocabulary, so neither boundary kinds nor attributes had to grow.
-- **Columns** — an element with no written position, emerging from grid intersections crossed with floors.
+- Stair, ramp, escalator and lift connections share a boundary relation but produce different geometry.
+- A drawn line cuts a diagonal. Check the void on the storey above separately.
+- `underground:1` identifies basement levels. `spec` carries retaining-wall information.
+- Grid intersections and floor selections locate columns in this model.
 
-What actually broke on scaling up: a stair with no landing to arrive on (a door hit the treads directly), an escalator that stood up as a single 3.2 m-wide unit, a door overlapping a column, and the inertia of "we made it diagonal once, so the void above is diagonal too". Each was found by a person looking at the derived drawing, and each was fixed in the rules. Doors overlapping columns are now caught by [`validate`](../reference/cli/validate.md) as `koyu.schematic.column.blocksdoor`.
+Inspect landings where doors meet treads and the number of parallel escalators. [`validate`](../reference/cli/validate.md) checks for a door obstructed by a column under `koyu.schematic.column.blocksdoor`.
 
 <a id="read-next"></a>
 
-**Related** · [twin](twin.md) · [koyu measured against IFC](vs-ifc.md)
+**Related** · [twin](twin.md) · [Source measurements](vs-ifc.md#it-still-fits-an-order-of-magnitude-up)

@@ -5,9 +5,7 @@ mode: reference
 
 # koyu validate — architectural judgement
 
-Architectural assessment is unavailable for a [spatial model](../muro/mode.md).
-
-[`koyu check`](../cli/check.md) says only that what is written is not self-contradictory as data. Whether the daylight is sufficient, whether the stair can be climbed, whether a car can leave the garage, whether the building fits on its site — none of that is in there. **`koyu validate` says it, and this volume documents it.**
+The schematic profile evaluates a building on the supplied date. It checks such conditions as daylight, stair dimensions, access and containment. [Spatial models](../muro/mode.md) return incomplete assessments.
 
 ```sh
 koyu validate examples/tower/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -17,59 +15,39 @@ koyu validate examples/tower/main.muro --profile koyu.profile.schematic-screen -
 ✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
 ```
 
-Every bundled building (`two-rooms`, `office`, `house`, `mansion`, `tower`, `basement`, `complex`, `twin`) currently comes back with nothing caught.
+Read the [assessment state](#silence-is-not-a-pass) before interpreting an empty findings list.
 
-## Nothing runs that you did not name
+## Required profile and date {#nothing-runs-that-you-did-not-name}
 
-**There is no default profile, and no rule runs because it was imported.** A rule pack is a value: you compose a registry, name one profile and one context, and pass them in. Leave the profile out and the run stops before it starts — a judgement whose grounds were guessed cannot be reproduced, and one that quietly picked a jurisdiction is worse than one that refused.
-
-The date is explicit for the same reason. koyu never reads the clock to fill it in, so the same file judges the same way twice.
+Supply both the profile and the date. The CLI has no default profile and never substitutes the current date. API callers also pass a registry and a context.
 
 ```sh
 koyu validate main.muro                                          # exit 2 — no profile
 koyu validate main.muro --profile koyu.profile.schematic-screen  # exit 2 — no date
 ```
 
-## This pack is design lint, not code compliance
+## Schematic profile scope {#this-pack-is-design-lint-not-code-compliance}
 
-koyu ships the schematic-screen profile and its rule set.
-
-| | |
+| Setting | Value |
 |---|---|
-| rule set | `koyu.ruleset.schematic-screen@1` |
-| profile | `koyu.profile.schematic-screen@1` |
-| purpose | `design-lint` |
-| jurisdiction | none |
+| Rule set | `koyu.ruleset.schematic-screen@1` |
+| Profile | `koyu.profile.schematic-screen@1` |
+| Purpose | `design-lint` |
+| Jurisdiction | None |
 
-The names say what they are worth. Some of the constants below recall statute or custom, but **nothing here reads a jurisdiction, an effective date, a use-class condition, an exception or an administrative interpretation** — so no rule is named after a law, and none of them cites an authority. What this pack is good for is an early, reproducible screen at the resolution of a scheme design.
+The screen does not resolve local laws, effective dates, use-class exceptions or administrative interpretations. External packs use the same [rule interface](../api/functions.md#validate).
 
-A pack that does apply a law is somebody's to write, and it uses the same public SPI these rules use. See [the API reference](../api/index.md).
+## Diagnostic and finding fields {#the-two-greens-cannot-be-spoken-of-in-the-same-words}
 
-## The two greens cannot be spoken of in the same words
-
-So that a judgement is never read as a guarantee about the composition, **the two are different types**.
-
-| | structural diagnostic | architectural finding |
-|---|---|---|
-| type | `Diagnostic` | `AssessmentFinding` wrapping a `RuleOutcome` |
-| identifier | `code: "BND04"` | `rule: { id: "koyu.schematic.daylight.ratio", revision: "1" }` |
-| weight | `severity: "error" \| "warning"` | `level: "violation" \| "caution"` |
-| per subject | — | `status: "pass" \| "fail" \| "indeterminate"` |
-| entry point | `checkDiagnostics(model)` / [`koyu check`](../cli/check.md) | `assess(model, …)` / [`koyu validate`](../cli/validate.md) |
-| spelling | three capitals plus two digits | a dotted, namespaced identifier |
-| version | frozen | **not frozen** — rules are added, sharpened, dropped |
-
-The field names differ, so the two arrays cannot be confused; concatenate them and the type collapses. Nobody mistakes `SIT03` for `koyu.schematic.site.escape` — that is exactly why the spellings were split.
-
-**`level` is an invariant property of the rule.** The same rule is never a `violation` in one model and a `caution` in another. Changing the weight means minting a new rule identity.
+[Structural diagnostics](../diagnostics/index.md) carry a `code` such as `BND04` and a `severity` (`error` or `warning`). An `AssessmentFinding` identifies a rule such as `{ id: "koyu.schematic.daylight.ratio", revision: "1" }` and a rule set. It carries the rule’s `level` (`violation` or `caution`) and a failed `RuleOutcome`. A rule keeps its level across models. See [both JSON formats](../../why/green-is-not-a-building.md#even-the-types-are-separate).
 
 ## Assessment states for rules and subjects {#silence-is-not-a-pass}
 
-A bare list of failures cannot tell you whether a rule passed, never applied, or could not run at all. The report keeps them apart, and so does the exit code.
+`summary.state` is `incomplete` for an inconsistent model, an indeterminate or errored rule, or an indeterminate subject outcome. Otherwise it is `complete`. An inapplicable rule alone leaves the report complete.
 
 | rule state | meaning |
 |---|---|
-| `evaluated` | the rule had subjects and reached a verdict on each |
+| `evaluated` | the rule returned outcomes for its subjects. Individual outcomes may be indeterminate |
 | `not-applicable` | nothing in this building is the kind of thing the rule is about |
 | `indeterminate` | an input was missing, so no verdict was reached |
 | `error` | the rule or its analysis failed to run |
@@ -84,14 +62,13 @@ In the [CLI examples](../cli/validate.md#output), the house has both evaluated a
 
 ## Levels and exit codes
 
-| level | meaning | exit code |
-|---|---|---|
-| `violation` | the rule is not met | 1 |
-| `caution` | suspicious, or not fully counted | 0 |
+| Result | `validate` exit code |
+|---|---|
+| Consistent model, complete assessment and no violation, including cautions alone | 0 |
+| Violation, inconsistent model or incomplete assessment | 1 |
+| Missing or unknown profile, missing date or malformed context | 2 |
 
-`koyu validate` exits **0 only when the whole set ran and nothing was violated**. An indeterminate rule, a rule that errored, or an inconsistent model exits 1 — **not being able to judge is not the same as passing.** A missing or unknown profile, a missing date, or malformed context exits 2, like any other usage error. `--json` does not change the exit rule.
-
-This is **a different axis** from `check`'s `error` / `warning`. Validation can be green while the composition is broken, and the other way round.
+`--json` preserves these exit codes. A `violation` is a failed requirement. A `caution` signals a concern such as an incomplete measurement. See [CLI examples](../cli/validate.md#exit-codes).
 
 ## The ledger
 
@@ -138,10 +115,12 @@ An artifact carries measurements, evidence pointing back at the line that produc
 
 ## Thresholds
 
-The thresholds are **numbers on the architectural side**, not invariants the written composition must satisfy. That is why they are gathered in one place.
+The following [exported values](../api/functions.md#builtin) apply to this rule pack.
 
 | constant | value | which rule reads it |
 |---|---|---|
+| `DAYLIGHT_AREA_EPSILON` | 1e-9 m² | [`daylight.ratio`](daylight.md#daylight-ratio) |
+| `RAMP_SLOPE_EPSILON` | 1e-9 (ratio) | [`ramp.declared-slope`](runs.md#ramp-declared-slope) |
 | `DAYLIGHT_DIVISOR` | 7 | [`daylight.ratio`](daylight.md#daylight-ratio) |
 | `TREAD_MIN_MM` | 240mm | [`stair.proportion`](runs.md#stair-proportion) |
 | `STEP_RULE_MM` | 550–700mm | [`stair.proportion`](runs.md#stair-proportion) |
@@ -151,7 +130,7 @@ The thresholds are **numbers on the architectural side**, not invariants the wri
 | `SITE_AREA_TOLERANCE_M2` | ±0.05 m² | [`site.area`](site.md#site-area) |
 | `SITE_CONTAINMENT_TOLERANCE_MM` | 1mm (on the line counts as inside) | [`site.escape`](site.md#site-escape) |
 
-The 0.7 semi-outdoor daylight factor is not in this table. It is **a factor, not a threshold** — it belongs to the derivation of what a window faces. See [daylight](daylight.md).
+The 0.7 factor for covered semi-outdoor space enters the [daylight measurement](../cli/light.md).
 
 ## Calling validation
 
@@ -173,9 +152,7 @@ const report = assess(model, {
 const violations = report.findings.filter((f) => f.level === "violation");
 ```
 
-In the `koyu-mcp` server the `validate` tool takes the same `profile` and `asOf` and returns the same report. **Every judgement is callable over MCP** — a judgement a machine cannot call does not exist as far as the machine is concerned.
-
-One finding out of `--json` has this shape.
+The [MCP tool](../mcp/tools-verify.md#validate) takes `profile` and `asOf`. A JSON finding includes the failed outcome. Follow its evidence to the analysis and any source locations.
 
 ```json
 {
@@ -191,24 +168,10 @@ One finding out of `--json` has this shape.
 }
 ```
 
-The evidence behind each outcome names the analysis that produced it and the source line it came from, so a verdict can always be walked back to the declaration that caused it.
+## Earlier diagnostic codes {#if-you-arrived-here-holding-a-retired-diagnostic-code}
 
-## If you arrived here holding a retired diagnostic code
+Look up `RUN06`, `RUN07`, `RUN08`, `SIT03` and `SIT05` in the [replacement table](../diagnostics/retired.md#the-list).
 
-Some codes that `check` once emitted were architectural judgements, and moved to this surface. **The spellings are never reused**, because that would make old output unreadable.
+## Rule versions {#this-surface-does-not-freeze}
 
-| old code | rule today |
-|---|---|
-| `RUN06` | [`koyu.schematic.stair.proportion`](runs.md#stair-proportion) |
-| `RUN07` | [`koyu.schematic.ramp.declared-slope`](runs.md#ramp-declared-slope) / [`koyu.schematic.escalator.usual-slope`](runs.md#escalator-usual-slope) |
-| `RUN08` | [`koyu.schematic.run.disconnected`](runs.md#run-disconnected) |
-| `SIT03` | [`koyu.schematic.site.escape`](site.md#site-escape) |
-| `SIT05` | [`koyu.schematic.site.area`](site.md#site-area) |
-
-The full list of retired numbers is at [retired diagnostic codes](../diagnostics/retired.md).
-
-## This surface does not freeze
-
-The rules may be coarse, the jurisdiction may be absent, the precision may be short — this surface can still grow, and rules can still be dropped. **It is cheap precisely because it does not freeze.** Adding a judgement does not move the language version.
-
-There is exactly one condition on being allowed to be untidy here. **A judgement must never be confused with a guarantee about the composition.** That is why the types are separate, the spellings are separate, and this volume stands apart from the `check` volume.
+Rules and thresholds can change independently of the [language version](../stability.md). Record the profile and component revisions with the result.

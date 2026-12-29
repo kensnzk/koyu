@@ -179,7 +179,7 @@ koyu check bad.muro --json
 ]
 ```
 
-A file that could not be read because of a syntax error still returns valid JSON under `--json` (copied into a single `SYN01`), so a machine reader built on top of the CI log does not break.
+If a syntax error prevents loading, `check --json` still emits valid JSON. Inspect the [input diagnostic](../diagnostics/syn.md) before acting on its code.
 
 <a id="see-also"></a>
 

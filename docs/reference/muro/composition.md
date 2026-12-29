@@ -5,17 +5,11 @@ mode: reference
 
 # Composition — layer strength and the six rules
 
-Keep the relative paths of [a complete entry](../../../conformance/cases/composition-strength-order/main.muro) when copying layers.
-
-**Composition exists for time and for division of labour, not for size.** Writing in parts, writing an exception as a difference, laying as-built over the plan — these are what composition is for. Files are not split because a building is large.
-
-Composition keeps six rules. **It is usable only when all six hold.** The consequence of any one being absent is that the same input yields a different result, and that is not an original.
-
----
+Composition resolves declarations from an entry and its imports into one model. Keep the relative paths of [a complete entry](../../../conformance/cases/composition-strength-order/main.muro) when copying layers.
 
 ## Rule 1 — Layers carry a declared order of strength
 
-**The order of the `import` lines is the declaration of strength.** The tree of nested imports flattened depth-first is the layer order, and **later layers are stronger**. The entry is index 0 and the weakest. A layer imported twice keeps its first position — it is composed only once.
+The [import traversal](import.md#the-layer-order-is-the-tree-flattened-depth-first) assigns each layer an index. Higher indices are stronger.
 
 ```muro-part
 muro 2.1.0
@@ -25,7 +19,7 @@ import ./plan.muro        # layer 1
 import ./as-built.muro    # layer 2 — this one is stronger
 ```
 
-**Strength is not scan order.** A line in the entry written after the `import` lines is still at index 0. Deciding by scan order would mean that moving an `import` line up or down changes the result.
+The entry remains weakest even when its `over` follows the import.
 
 ```muro-part
 # main.muro — this over is scanned last, and is still the weakest opinion
@@ -33,9 +27,7 @@ import ./plan.muro
 over /L1/a h:9999
 ```
 
-If `plan.muro` says `space /L1/a room X1..X2 Y1..Y2 h:2500`, the composed `h` is **2500**. The layer that defined it (index 1) is stronger than the entry (index 0).
-
-`layers` prints the order.
+If `plan.muro` declares `space /L1/a room X1..X2 Y1..Y2 h:2500`, its `h:2500` wins at index 1. Inspect the order with `layers`.
 
 ```text
 $ koyu layers <entry.muro>
@@ -47,8 +39,6 @@ Layers (weakest first — later layers are stronger):
 
 ## Rule 2 — For a single value, the strongest layer's opinion wins
 
-Thickness, specification, use, storey height — every override is explained by one rule.
-
 ```muro-part
 over /L1/a h:2400 spec:as-built
 over /L1/a /L1/b t:150 type:open
@@ -56,26 +46,18 @@ over level L1 h:2900
 over asset SD1 w:900
 ```
 
-`over` takes a space, a zone, a boundary, a level, or an asset. **The kind of target follows from how the line is written** — one path is a space (a zone if no space has it), two paths a boundary, and `level` or `asset` followed by a name the corresponding element. The spelling and the constraints are in [over / drop](over-drop.md).
+Resolve each attribute separately. A stronger `h` leaves a weaker `spec` in place. In muro 2.0.0 and later a [door or window](asset.md) inherits the composed asset even if a stronger override follows placement. Explicit placement values take precedence.
 
-In muro 2.0.0 a [door or window reference](asset.md) inherits the composed
-type even when the placement precedes a stronger override. Explicit values
-on the placement still take precedence.
-
-Strength is compared **per attribute**. A stronger layer holding an opinion about `h` does not silence a weaker layer's `spec` if the stronger layer says nothing about `spec`.
-
-**It is an error for one layer to hold two opinions about the same attribute.** Which one wins would be undetermined, and that is the direct consequence of leaving no implicit resolution.
+A layer cannot supply the same attribute twice, even through a definition followed by `over`.
 
 ```text
 $ koyu check main.muro
 ✖ e3.muro:line 2: One layer holds two opinions about h on /L1/a (which one wins is undetermined)
 ```
 
-The same error appears when a definition and an `over` inside one layer touch the same attribute. An override is something one layer does **to another**.
-
 ## Rule 3 — Sets compose through declared edits
 
-**No implicit merge.** Everything about which several layers may hold an opinion at the same place — openings, `seg`, `area`, columns — belongs to this rule.
+Use [named set edits](over-drop.md) for openings, `seg` and `area`. Additions require a name unique within their container. Removals and replacements require one matching name.
 
 ```muro-part
 over /L1/a /L1/b
@@ -87,20 +69,17 @@ drop /L1/a /L1/b                         # a boundary
 drop column C1                           # a column declaration
 ```
 
-**Identity is "the containing object plus a name unique within it."** An element without `name:` cannot be the target of an edit — there is no word with which to point at it. An element added with `+` requires `name:`; a duplicate name inside the same container is an error, and so is a name that `-` or `=` cannot resolve uniquely.
-
-**Rule 3 makes ordinary what used to be treated as special.** Anything about which several layers may hold an opinion is resolved by a declared edit rather than an implicit winner. **What is special is the kind of value, not the rule.** No dedicated syntax is created.
+To remove a column declaration, use `drop column` with an unambiguous name.
 
 ## Rule 4 — Definition and override are distinguished
 
-| | Statement | When the target exists | When it does not |
-|---|---|---|---|
-| **Definition** | `space` `boundary` `zone` `asset` `level` `polygon` `column` `origin` `azimuth` | **error** (duplicate) | defines it |
-| **Override** | `over` | overrides it | **error** |
+A definition creates a target. A duplicate fails. [`over`](over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line) requires a target already composed.
 
-They are different statements, and which is which follows from how they are written. Adding an opinion to something that does not exist is usually a misspelling, or a mistaken idea of the layer order.
-
-**Not every definition can be overridden.** `over` takes a path, a level or an asset, so `polygon`, `origin` and `azimuth` are outside its reach: a site outline and the frame it sits in are given once and are not argued with layer by layer. To study the same design against a different given, write a second entry that imports the same design layer.
+| Target | Allowed change |
+|---|---|
+| Space, zone, declared boundary, level or asset | Override supported attributes |
+| Site `polygon`, `origin` or `azimuth` | Use another entry importing the same design |
+| Column declaration | Remove with `drop column` |
 
 ```text
 $ koyu check main.muro
@@ -114,11 +93,7 @@ $ koyu check main.muro
 
 ## Rule 5 — The same input always yields the same result
 
-The input includes **the declaration of the layers and their order**. The same entry always yields the same list of layers, and the same list of layers always yields the same model.
-
-**No trace of an override survives into the composed model or the canonical JSON.** A model brought to `h:2400` by `over` and a model written with `h:2400` from the start yield the same canonical JSON. What the canonical form answers is "is this the same building", not "how was it written".
-
-The same holds for `import`, `stack`, span expansion and bands: each is expanded into ordinary declarations during composition and leaves nothing in the machine format.
+The inputs include layer contents and import order. The same inputs yield the same model. [Canonical JSON](../json/index.md) stores the composed values, so overriding `h` to 2400 has the same result as writing `h:2400` directly. Imports, `stack`, spans and bands leave only their expanded declarations.
 
 ## Rule 6 — Provenance can be followed
 
@@ -143,16 +118,7 @@ The provenance key is `<kind>:<subject>:<attribute>`. The kind is one of `space`
 
 ## Collisions and errors
 
-A state in which the resolution of the composition is undetermined **stops before the model is assembled**. It sits at the same layer as a JSON parser rejecting broken JSON, and is not something reported afterwards as a diagnostic. Under `check --json` these appear as `SYN01`, carrying the line and — when composing — the file.
-
-| State | Treatment |
-|---|---|
-| Duplicate space path, zone path, asset name, or site shape | error (with both origins) |
-| Re-declaring `grid` / `name` / `koyu` | error (`name` may repeat with the same string) |
-| `over` with no target / `drop` with no target | error |
-| One layer holding two opinions about the same attribute | error |
-| A set edit with no name, an ambiguous name, or a duplicate name | error |
-| Importing the same file twice, or a cycle | idempotent (composed once) |
+[Duplicate definitions](import.md#what-is-declared-exactly-once), missing edit targets, repeated attribute values in one layer and unresolved or duplicate set names stop composition. `check --json` uses [SYN01](../diagnostics/syn.md) for these conflicts and includes the source location when available. Repeated imports and cycles contribute each file once.
 
 ## What is not composed
 
@@ -163,17 +129,13 @@ A state in which the resolution of the composition is undetermined **stops befor
 
 ## The words of composition are 1.0 words
 
-`over`, `drop` and the set edits `+` / `-` / `=` arrived in muro 1.0. Writing one of them in a file that declares `koyu 0.5` or earlier is stopped by `check` as **VER04** (an error).
-
-Read as code plus message, the diagnostics `check --json` returns look like this.
+[VER04](../diagnostics/ver.md#ver04) rejects `over`, `drop` and `+`, `-` or `=` edits before 1.0. An omitted [version](version.md) selects 1.1.
 
 ```text
 VER04  A koyu 0.5 file uses a 1.0 word: over /L1/a h:2500 (a composition override) — raise the version to koyu 1.0
 VER04  A koyu 0.5 file uses a 1.0 word: drop /L1/b (a composition removal) — raise the version to koyu 1.0
 ```
 
-A file with no version declaration is read as `1.1` — frozen, not following the newest — so it never sees this diagnostic. The accepted versions are `0.1`, `0.2`, `0.3`, `0.4`, `0.5`, `1.0`, `1.1`, `1.2`, `1.3`, `1.4`, `1.5`, `1.6`, `1.7`, `1.8`, `1.9`, `2.0`, `2.0.0` and `2.1.0`, and older-to-newer runs in that order.
-
 <a id="see-also"></a>
 
-**Related** · [import](import.md) · [stack](stack.md) · [koyu check](../cli/check.md) · [koyu layers](../cli/layers.md)
+[Imports](import.md) · [Stacks](stack.md) · [Checks](../cli/check.md)

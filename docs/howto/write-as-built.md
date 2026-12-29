@@ -5,15 +5,7 @@ mode: howto
 
 # Lay measurements over the plan
 
-Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
-
-The drawing says the partition is 120mm. On site it measured 150mm. The door was meant to be 900 and went in at 850, and the store room in the drawing was never built at all.
-
-**Do not edit the plan file.** The moment you do, the distinction between "this is what the design decided" and "this is what the site did" disappears. They are two different facts, with different dates and different responsibility attached.
-
-This is what composition in koyu is for. **Leave the plan as the plan, and lay the measurements on top.**
-
-`<dir>/` abbreviates the absolute directory.
+Keep the plan intact. Record a partition changing from 120 to 150 mm, a door from 900 to 850 mm and an unbuilt store room in a separate layer. Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
 ## Three files
 
@@ -78,9 +70,7 @@ over /L1/office /L1/hall t:150 spec:LGS150-実測
 over level L1 h:2660
 ```
 
-**The shape of the line decides what kind of thing is being targeted.** Two paths means a boundary; `level` followed by a name means a level; one path means a space (or a zone, if no space has that path). No word is needed to say "this is a boundary".
-
-**The comparison runs per attribute.** The boundary line above holds an opinion about `t` and `spec` only. Anything else the plan wrote survives, because the stronger layer said nothing about it.
+The two paths select the boundary. Only `t` and `spec` change. For other targets, see [override syntax](../reference/muro/over-drop.md).
 
 ### Sets are edited explicitly
 
@@ -192,7 +182,7 @@ koyu diff plan-only.muro main.muro
 
 ## The overrides leave no trace
 
-Neither `over` nor `drop` appears in the composed model or in the [canonical JSON](../reference/json/index.md). A boundary set to `t:150` by an override and a boundary written as `t:150` from the start give the same canonical JSON.
+An override to `t:150` and a direct declaration of `t:150` produce the same [canonical JSON](../reference/json/index.md).
 
 ```text
       "kind": "wall",
@@ -202,7 +192,7 @@ Neither `over` nor `drop` appears in the composed model or in the [canonical JSO
       },
 ```
 
-**The canonical form answers "is this the same building", not "how was it written".** When you need to know how it was written, that is when you reach for `layers --attrs`.
+Use `layers --attrs` to inspect the value's source.
 
 ## Three holes that are easy to step in
 
@@ -212,7 +202,7 @@ Neither `over` nor `drop` appears in the composed model or in the [canonical JSO
 ✖ <dir>/miss.muro:line 1: No such target for over: /L1/nowhere (place it after the layer that defines it)
 ```
 
-**You cannot add an opinion to something that is not there.** The cause is almost always one of two things: a misspelled path, or a mistaken idea about the layer order. `over` does not define. Defining is what `space` and `boundary` do, and the two are different statements.
+Check spelling and import order. `over` requires a target that already exists.
 
 ### One layer holds two opinions about one attribute
 
@@ -220,20 +210,16 @@ Neither `over` nor `drop` appears in the composed model or in the [canonical JSO
 ✖ <dir>/bad.muro:line 2: One layer holds two opinions about t on boundary /L1/office|/L1/hall
 ```
 
-Which one wins is undetermined, so it stops. **Overriding is something you do from another layer.** A definition and an `over` touching the same attribute inside one layer gives the same error.
+Move the override to a separate layer. This also applies if a definition already sets the attribute.
 
 ### Default walls cannot be overridden
 
-Where two spaces touch, a wall is derived even with nothing declared. That default boundary is built **after every layer has been composed**, so an `over`, which runs during composition, cannot see it.
-
-Any wall you intend to give a measured thickness or spec must be declared as a `boundary` in the plan layer. Walls left to the default cannot be touched from the as-built layer.
+Building mode derives default walls after composition. To change a wall's thickness or specification in a survey layer, declare its `boundary` in the plan first.
 
 ## Throw the as-built layer away
 
-Delete the `import ./as-built.muro` line and the plan is back exactly as it was. **The measurements never touched the plan, so there is nothing to restore.**
-
-Layers stack the same way for anything else — a renovation layer, a fit-out layer, a services-replacement layer. Order is strength, so a layer added later beats the ones before it.
+Remove `import ./as-built.muro` to recover the plan. Use the same approach for renovation, fit-out or services replacement.
 
 <a id="related"></a>
 
-**Related** · [Composition — layer strength and six rules](../reference/muro/composition.md) · [import](../reference/muro/import.md) · [koyu layers](../reference/cli/layers.md) · [koyu diff](../reference/cli/diff.md)
+[Composition](../reference/muro/composition.md) · [Imports](../reference/muro/import.md) · [Layers](../reference/cli/layers.md) · [Differences](../reference/cli/diff.md)

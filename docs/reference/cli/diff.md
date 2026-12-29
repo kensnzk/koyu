@@ -5,11 +5,7 @@ mode: reference
 
 # koyu diff
 
-Compares two models **in the language of composition**. Line order, formatting, and the difference between a bare `wall` declaration and leaving it out (the default wall) are not differences. This is not a text diff; it is a diff of meaning.
-
-Switching between spatial and building readings is a semantic change. JSON reports `mode`
-with `from` and `to` values of `"spatial"` or `"building"`; text reports a `mode` change.
-In spatial mode, removing a declared wall leaves an unresolved face and is also a difference.
+Compare composed models. See [ignored differences](#what-is-not-a-difference) for formatting, declaration order and implicit building walls. A change between building and spatial mode appears as `mode` in text and as `mode.from` and `mode.to` in JSON (`"building"` or `"spatial"`). Removing a declared wall in spatial mode leaves an unresolved face and counts as a change.
 
 ## koyu diff arguments {#arguments}
 
@@ -156,11 +152,10 @@ With no differences the same skeleton comes out; every array is simply empty.
 
 ## What is not a difference
 
-- **Order of independent declarations and formatting.** The order of columns, band members, path steps and stair parts carries meaning. The order of grid selectors within a column does not.
-- **Equivalent geometry.** Rotating or reversing a polygon's vertex list preserves its shape. Swapping the sides of an undirected wall with no edge, opening or segment also produces no change.
-- **A bare `wall` declaration versus leaving it out.** The default between touching spaces is a wall, so `boundary /L1/a /L1/b` written or omitted gives the same effective boundary. Boundaries are compared as effective sets.
-- **How the building was split into layers.** What is compared is the composed model.
-- **The trace of `over`.** A model set to `h:2400` by an `over` and a model written with `h:2400` from the start are the same.
+- Formatting and independent declaration order have no effect. Column order, band member order, path steps and stair parts matter. Grid selector order within one column does not.
+- Rotating or reversing the vertex list preserves a polygon. An undirected wall with no edge, opening or segment can swap endpoints.
+- In building mode a bare `boundary /L1/a /L1/b` between touching rooms can match their implicit wall. The comparison uses the effective set.
+- File splits and overrides are ignored when the composed values match. For example, a direct `h:2400` matches an override producing that value.
 
 ## Renames
 
