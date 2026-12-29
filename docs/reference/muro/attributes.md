@@ -239,7 +239,7 @@ origin carries eastign:, which is not in the ledger (origin reads epsg / easting
 | `elevation` | structure | The height of `z = 0`, **in metres**. Written with `vertical` |
 | `vertical` | structure | The EPSG code of the vertical CRS `elevation` is measured in |
 
-Metres are the one exception to millimetres in the whole notation, because these are not lengths inside the model — they are a point in a foreign frame. [`azimuth`](azimuth.md) takes no `key:value` at all, so it has no ledger entry.
+Metres are the one exception to millimetres in the whole notation, because these are not lengths inside the model — they are a point in a foreign frame. [`azimuth`](origin.md#azimuth) takes no `key:value` at all, so it has no ledger entry.
 
 ## Inheritance and override
 

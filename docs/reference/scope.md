@@ -16,11 +16,9 @@ npx tsx src/cli.ts check examples/two-rooms.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-## The definition of green
+## Consistency checks {#consistency}
 
 A successful plain `check` means the model has no structural errors. Warnings remain possible. [Strict mode](cli/check.md) also fails on warnings. The result covers declared invariants and interpreted values within the selected mode.
-
-## Three domains
 
 Core diagnostics (`code`, `severity`) describe consistency. Validation findings (`rule`, `level` and a failed outcome) depend on a profile. Drawing checks inspect sheets. See [dependencies](../why/three-domains.md) and [stability](stability.md) for version guarantees.
 
@@ -30,16 +28,16 @@ The [code index](diagnostics/index.md) gives the complete list, including warnin
 
 | Check | Diagnostics |
 |---|---|
-| Uniqueness of paths and identity | [UID01–04](diagnostics/uid.md) / [ZON02](diagnostics/zon.md) / duplicate-path errors during composition |
-| Existence of referents | [REF01](diagnostics/ref.md) / undefined asset / the zone a `polygon` belongs to ([SIT04](diagnostics/sit.md)) |
-| Levels are defined | [LVL01](diagnostics/lvl.md) / [VRT02](diagnostics/vrt.md) |
+| Uniqueness of paths and identity | [UID01–04](diagnostics/uid.md) / [ZON02](diagnostics/zon.md#zon02) / duplicate-path errors during composition |
+| Existence of referents | [REF01](diagnostics/ref.md#ref01) / undefined asset / the zone a `polygon` belongs to ([SIT04](diagnostics/sit.md#sit04)) |
+| Levels are defined | [LVL01](diagnostics/lvl.md#lvl01) / [VRT02](diagnostics/vrt.md#vrt02) |
 | Overlapping regions (in plan) | [GEO01 / GEO02](diagnostics/geo.md) |
 | Overlapping regions (in section) | [HGT01 / HGT02](diagnostics/hgt.md) |
 | Composition resolves | composition errors |
 | **Sufficiency of what shape needs** | [SUF01–04](diagnostics/suf.md) |
 | Soundness of relations | [BND01–06](diagnostics/bnd.md) / [VRT01–06](diagnostics/vrt.md) |
 | Uniqueness of derivation (openings, `seg`s, lines, columns, run shapes) | [OPN01–08](diagnostics/opn.md) / [SEG01–08](diagnostics/seg.md) / [LIN01–03](diagnostics/lin.md) / [COL01–02](diagnostics/col.md) / [RUN01–03 / RUN05](diagnostics/run.md) |
-| Value domains of interpreted attributes | [ATT01–03](diagnostics/att.md) / [DAY01](diagnostics/day.md) |
+| Value domains of interpreted attributes | [ATT01–03](diagnostics/att.md) / [DAY01](diagnostics/day.md#day01) |
 | Soundness of the givens | [SIT01 / SIT02](diagnostics/sit.md) |
 
 Overlapping volumes and overlapping plan regions are both geometric contradictions. A successful check establishes no regulatory height or setback limit.
@@ -72,7 +70,7 @@ Imported [DXF and PDF frames](drawing.md#existing-drawing-frames)
 supply paper artwork for SVG and PDF output. The processor reads no building information
 from these resources.
 
-## What is not guaranteed
+## Limits of check {#check-limits}
 
 A consistent model can still have insufficient daylight, poor access or a door obstruction. `check` cannot certify area ratios, frontage, egress, envelope performance, stair usability, constructability or the meaning of carried values. [`validate`](cli/validate.md) covers only the selected rules.
 
@@ -84,11 +82,9 @@ npx tsx src/cli.ts validate examples/two-rooms.muro --profile koyu.profile.schem
 ✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
 ```
 
-## Consistency and access {#do-not-claim-it-works-because-it-is-green}
-
 In building mode, default walls can seal a building with no doors. [BND08](diagnostics/bnd.md#bnd08) identifies unnamed exterior contacts. Use [`doors`](cli/doors.md) to test a route. See the [sealed two-storey example](../why/green-is-not-a-building.md).
 
-## Questions do not say pass or fail
+## Measurements and profile rules {#measurements}
 
 [The schematic profile](validate/index.md) uses some of the following observations. Only the listed rules supply the corresponding findings.
 
@@ -109,10 +105,17 @@ The 1/7 ratio, 2 m frontage and 240 mm tread are profile criteria.
 |---|---|---|
 | Structural | Path, region, level, boundary endpoints, kind | Resolve the model and check structural constraints |
 | Interpreted | `h`, `ceiling`, `daylight`, `road`, `site`, `style` | Check the [declared value domain](muro/attributes.md) and use the value |
-| Carried | `acme.sensor`, `bems.temp`, `survey.measured` | Preserve the value without assessing its meaning |
+| Carried | `acme.sensor:23`, `bems.temp:24.5`, `survey.measured:2026-03-11` | Preserve the value without assessing its meaning |
 
-Unknown keys require a [namespace](api/functions.md#vocabulary). A typo such as `heigh:2400` therefore triggers [ATT03](diagnostics/att.md). [`koyu stats --by lease.category`](cli/stats.md) can group by an effective carried value using string equality. Its meaning belongs to the caller.
+Unknown keys require a [namespace](api/functions.md#vocabulary). A typo such as `heigh:2400` therefore triggers [ATT03](diagnostics/att.md#att03). [`koyu stats --by lease.category`](cli/stats.md) can group by an effective carried value using string equality. Its meaning belongs to the caller.
 
-<a id="neighbouring-pages"></a>
+## Limits of the building source {#limits}
 
-[Stability](stability.md) · [Identity](identity.md) · [Limits](not-held.md) · [Checks](cli/check.md) · [Diagnostics](diagnostics/index.md)
+The building holds declarations and [local details](muro/detail.md). A [drawing entry](drawing.md) separately selects views and sheets.
+
+| Subject | Limit |
+|---|---|
+| Derived results | [Plans, meshes, quantities and routes](form/index.md) follow the inputs. A grid edit can move a wall or change a stair's step division. Written geometry includes [site vertices](muro/origin.md#polygon), [boundary lines](muro/line.md), [roofs](muro/roof.md) and [members](muro/members.md). |
+| Placement | A [column](muro/column.md) can use floor-supported crossings or one grid-relative centre. A [component](muro/asset.md) uses a named area. There is no general transform for arbitrary 3D objects. |
+| Detail geometry | [Paths and profiles](muro/paths.md) describe curved boundaries, sloping ceilings and local level changes. Replacing a portion of a cut does not imply a full solid or a front elevation. |
+| Exchange | [Canonical JSON](json/index.md) contains the composed model. The public [parsers](api/functions.md#root) read muro and cannot reconstruct the authored layers from that JSON. |

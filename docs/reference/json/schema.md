@@ -25,7 +25,7 @@ The key order is fixed.
 | `name` | if `name` was written | the name of the building |
 | `unit` | **always** | currently `"mm"` only |
 | `origin` | if [`origin`](../muro/origin.md) was written | `{ epsg, easting, northing, elevation?, vertical? }` — **metres**, not millimetres |
-| `azimuth` | if [`azimuth`](../muro/azimuth.md) was written | a number: the true bearing of +Y, clockwise from true north, `0 ≤ v < 360` |
+| `azimuth` | if [`azimuth`](../muro/origin.md#azimuth) was written | a number: the true bearing of +Y, clockwise from true north, `0 ≤ v < 360` |
 | `grid` | **always** | X and Y coordinate arrays, plus `slopeY` when the Y grid has a nonzero slope |
 | `frames` | if a `frame` is declared | frame name → origin reference, rotation and two station arrays |
 | `axes` | if an `axis` is declared | axis name → pair of primary grid-point references |
@@ -325,6 +325,4 @@ A [stair part](index.md#stair-rows) selects `flight` or `landing` by
 width. A constant width remains a number. Inline wall routes use the
 same keys as paths.
 
-<a id="neighbouring-pages"></a>
-
-**Related** · [koyu json](../cli/json.md) · [boundary](../muro/boundary.md) · [space](../muro/space.md) · [seg](../muro/seg.md) · [area](../muro/area.md) · [column](../muro/column.md)
+**Related** · [koyu json](../cli/json.md) · [boundary](../muro/boundary.md) · [space](../muro/space.md) · [seg](../muro/boundary.md#seg) · [area](../muro/area.md) · [column](../muro/column.md)

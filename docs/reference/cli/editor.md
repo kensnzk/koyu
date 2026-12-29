@@ -128,6 +128,4 @@ Note that **some themes give both kinds of attribute the same colour** (VS Code'
 
 If `check` returns exit code 2 (usage), or output that will not parse as JSON, **it does not quietly go green.** It writes what came back into the `koyu` output channel and puts `koyu: check が走りませんでした (出力パネル: koyu)` in the status bar.
 
-<a id="see-also"></a>
-
-**Related** · [koyu check](check.md) · [Diagnostics](../diagnostics/index.md) · [The koyu command](index.md)
+**Related** · [koyu check](check.md) · [Diagnostics](../diagnostics/index.md)

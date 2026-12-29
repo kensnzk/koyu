@@ -172,6 +172,4 @@ The server **silently discards broken lines.** A line that is not readable as JS
 
 Inside JSON, a multi-line `content` is spelled with `\n` (backslash, then n), not an actual newline. **The moment a raw newline lands inside the line, that line becomes two broken lines.**
 
-<a id="related"></a>
-
 **Related** · [Protocol](../reference/mcp/protocol.md) · [The standard loop for letting an agent write](agent-loop.md) · [Write — write_layer / new_uids](../reference/mcp/tools-write.md) · [koyu-mcp](../reference/mcp/index.md)

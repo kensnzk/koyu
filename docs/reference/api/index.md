@@ -296,4 +296,4 @@ const svg = svgPlan(model, { level: "L1", drawingStyle: "blueprint" });
 
 [Stability](../stability.md) distinguishes core data and geometry from the analysis protocol, individual analysis revisions, validation rules and drawing appearance. Core diagnostics carry `code` and `severity`. Assessment findings identify `rule` and `level`.
 
-Compare `toCanonical` for model data and `derive` for geometry. SVG colours, symbols, line styles and typefaces can change. To supply your own rendering, use [plan marks](../form/marks.md) or a [scene](../form/scene.md).
+Compare `toCanonical` for model data and `derive` for geometry. SVG colours, symbols, line styles and typefaces can change. To supply your own rendering, use [plan marks](../form/marks.md) or a [scene](../form/index.md#scene).

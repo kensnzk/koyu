@@ -5,7 +5,7 @@ mode: reference
 
 # asset — a reusable opening or component type
 
-The `asset` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-asset-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-asset-example/main.muro) for the surrounding declarations.
 
 ```text
 asset <name> door|window|component [key:value...]
@@ -235,7 +235,5 @@ import ./assets.muro
 ```
 
 [Import traversal](import.md#the-layer-order-is-the-tree-flattened-depth-first) loads it once even through repeated imports.
-
-<a id="neighbouring-pages"></a>
 
 [Window](window.md) · [Boundary](boundary.md) · [Checks](../cli/check.md)

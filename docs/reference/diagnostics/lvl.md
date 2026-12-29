@@ -5,13 +5,7 @@ mode: reference
 
 # LVL — levels
 
-The LVL entries in the diagnostic ledger are listed below.
-
-| Code | Severity | What it says |
-|---|---|---|
-| LVL01 | error | Two levels share the same `z` |
-
-A level is a name paired with a `z` — a height in mm above the datum. `z` is **the only value that gives order**, and everything in section is derived from it: storey heights, what is above what, vertical adjacency, how far walls and columns rise. When two levels sit at the same `z`, that order is undetermined.
+Each `level` pairs a name with an elevation `z` in millimetres above the datum. Only `z` orders levels for storey heights, vertical adjacency and wall and column extents.
 
 ## LVL01 — the levels have the same z {#lvl01}
 
@@ -33,7 +27,7 @@ Levels L1 and L2 have the same z
 Without an order in `z`, none of the following is settled.
 
 - **Storey height.** It is never written; it is the difference to the next level's `z`. Between neighbours at the same `z` it comes out as 0.
-- **What is above what.** A `type:stair` / `shaft` / `void` boundary may only be written between **adjacent** levels ([VRT02](./vrt.md)), and adjacent means adjacent in `z` order.
+- **What is above what.** A `type:stair` / `shaft` / `void` boundary may only be written between **adjacent** levels ([VRT02](./vrt.md#vrt02)), and adjacent means adjacent in `z` order.
 - **How far walls and columns rise.** That is the storey height itself.
 
 **Where the diagnostic points** — the message names the two neighbours in `z` order, and the line points at the **later** one; `related` carries the line of the earlier one. A group of levels at the same `z` produces one diagnostic per adjacent pair.
@@ -86,8 +80,6 @@ That is not LVL01. It is a syntax error, caught by the parser before composition
 Duplicate level: L1
 ```
 
-A range declaration that re-creates an existing name produces the same body. Under `check --json` it appears as [SYN01](./syn.md).
+A range declaration that re-creates an existing name produces the same body. Under `check --json` it appears as [SYN01](./syn.md#syn01).
 
-<a id="related"></a>
-
-**Related** · [SUF — sufficiency](./suf.md) · [HGT — the height invariant](./hgt.md) · [koyu check](../cli/check.md)
+**Related** · [SUF — sufficiency](./suf.md) · [HGT — the height invariant](./hgt.md)

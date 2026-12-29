@@ -22,10 +22,10 @@ ledger["BND07"]; // undefined — retired
 |---|---|---|---|
 | BND07 | warning | These touch, but no boundary is declared | No replacement. In building mode a shared edge defaults to a wall. |
 | ENV01 | warning | A hole in the envelope — a stretch of perimeter facing nothing | In building mode an uncovered perimeter run gets a default wall. An unnamed exterior now triggers [BND08](bnd.md#bnd08) (warning) |
-| HGT03 | warning | The storey above has no `slab`, so the height check cannot run | [SUF03](suf.md) (warning) |
-| HGT04 | warning | The ceiling height is unknown, so the height check cannot run | [SUF01](suf.md) (error) |
-| HGT05 | warning | A space with a region whose level cannot be determined | [SUF02](suf.md) (error) |
-| RUN04 | warning | No level above, so the run's shape cannot be generated | [SUF04](suf.md) (warning) |
+| HGT03 | warning | The storey above has no `slab`, so the height check cannot run | [SUF03](suf.md#suf03) (warning) |
+| HGT04 | warning | The ceiling height is unknown, so the height check cannot run | [SUF01](suf.md#suf01) (error) |
+| HGT05 | warning | A space with a region whose level cannot be determined | [SUF02](suf.md#suf02) (error) |
+| RUN04 | warning | No level above, so the run's shape cannot be generated | [SUF04](suf.md#suf04) (warning) |
 | RUN06 | warning | The derived steps are cramped (a narrow going, or 2R+T outside the comfortable band) | `koyu.schematic.stair.proportion` (caution) |
 | RUN07 | warning | The derived slope departs from the declaration or the usual band | `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` (caution) |
 | RUN08 | warning | The run has a shape but no vertical boundary connecting the storeys | `koyu.schematic.run.disconnected` (caution) |
@@ -36,7 +36,7 @@ The `koyu.schematic.*` identifiers refer to [validation rules](../validate/index
 
 ## Why the judgements left the core
 
-[REF01](ref.md) identifies a missing reference. Former RUN06 evaluates stair proportions, so its replacement belongs to a [validation profile](../validate/index.md). A rule can change without changing the language.
+[REF01](ref.md#ref01) identifies a missing reference. Former RUN06 evaluates stair proportions, so its replacement belongs to a [validation profile](../validate/index.md). A rule can change without changing the language.
 
 ```sh
 koyu validate examples/tower/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -49,7 +49,3 @@ koyu validate examples/tower/main.muro --profile koyu.profile.schematic-screen -
 ## Undeclared contact between spaces {#bnd07-alone-has-no-replacement}
 
 BND07 has no successor. A building derives walls at undeclared shared edges. In [spatial mode](../muro/mode.md) the contact stays unresolved. To test access, use [`doors`](../cli/doors.md) or [the access rules](../validate/access.md).
-
-## Back to the index
-
-See the [current diagnostic codes](index.md).

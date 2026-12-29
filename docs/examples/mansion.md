@@ -5,7 +5,7 @@ mode: reference
 
 # mansion — writing the typical floor once
 
-The excerpts omit the levels, parent zones and repeated rooms. Use the [complete building entry](../../examples/mansion.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/mansion.muro).
 
 This ten-storey building has 43 dwellings and internal corridors. A single typical floor describes repeated storeys. See [model sizes](index.md#scale).
 
@@ -15,19 +15,9 @@ This ten-storey building has 43 dwellings and internal corridors. A single typic
 
 ![mansion L10](../img/mansion-L10.svg)
 
-## What it shows first
+## Source excerpts {#source}
 
-- **Range declaration of levels** — `level L3..L9 6700 pitch:2900 h:2400 slab:500`. Seven levels in arithmetic progression on one line.
-- **Span expansion of paths** — a first segment of `L2..L9` expands across the declared levels in z order. `space`, `zone` and `boundary` all expand, and **indented doors come along to every expansion**.
-- **[`stack`](../reference/muro/stack.md)** — `stack ev L1..L10 type:shaft` draws vertical boundaries across every consecutive level pair at once. Nine lift shafts and nine stair connections in two lines.
-- **Mixed granularity** — only type A is divided into rooms; B through E stay whole dwellings. `zone /L2..L9/A` keeps the vocabulary of net floor area, so divided and undivided dwellings are counted on the same footing.
-- **Daylight across a balcony** — a coefficient of 0.7 if something sits above the balcony, 1.0 if nothing does. **One line produces a different answer on different storeys.**
-- **An external stair** — a single boundary of `spec:手すり air:1` makes it semi-outdoor, and the stair moves out of the interior floor area into a separate line.
-- **Openings decomposed** — a full-height sliding assembly is written as a sliding leaf (`door`) and a fixed light (`window`). An opening is for passage or for daylight; one opening never claims both.
-
-## Excerpts
-
-Eight typical floors start here. `/L2..L9/` expands eight times.
+`level L3..L9 6700 pitch:2900 h:2400 slab:500` declares seven levels. The path segment `L2..L9` repeats spaces, zones, boundaries and indented doors across eight levels in elevation order. `zone /L2..L9/A` totals individual rooms alongside whole dwellings B–E.
 
 ```muro-part
 zone /L2..L9/A name:Aタイプ lease.category:exclusive
@@ -37,16 +27,14 @@ space /L2..L9/A/balcony balcony X1..X2 Y1-1400..Y1 name:バルコニー
 space /L2..L9/B unit X2..X3 Y1..Y2               name:Bタイプ lease.category:exclusive
 ```
 
-Vertical circulation is the last two lines.
+[`stack ev L1..L10 type:shaft`](../reference/muro/stack.md) links the `/L?/ev` spaces on nine consecutive pairs of levels. The external stair adds nine more connections.
 
 ```muro-part
 stack ev L1..L10 type:shaft
 stack stair L1..L10 type:stair
 ```
 
-`stack ev L1..L10 type:shaft` reads as "for all nine pairs L1↔L2, L2↔L3, …, L9↔L10, draw a `shaft` boundary between the `/L?/ev` spaces". The external stair likewise. **Two lines raise eighteen vertical boundaries.**
-
-The opening onto the balcony is written as passage and daylight separately.
+The balcony assembly uses a sliding door for passage and a fixed window for daylight.
 
 ```muro-part
 boundary /L2..L9/A/ldk /L2..L9/A/balcony t:180 spec:EW fire:60
@@ -55,11 +43,9 @@ boundary /L2..L9/A/ldk /L2..L9/A/balcony t:180 spec:EW fire:60
 boundary /L2..L9/A/balcony /out t:120 spec:手すり air:1 h:1100
 ```
 
-That last line (`spec:手すり air:1`) is what makes the balcony semi-outdoor. The railing is physically there and blocks neither air nor light.
+The railing's `air:1` makes the balcony semi-outdoor. The external stair uses the same condition. The daylight factor is 0.7 under cover and 1.0 in the open.
 
-## Questions worth putting to it
-
-### How many doors from the fifth-floor LDK to the outside
+## Fifth-floor route to the exterior {#fifth-floor-route-to-the-exterior}
 
 The external stair is `type:stair`, so it is passable, and it carries no doors — so descending any number of storeys adds none.
 
@@ -73,7 +59,7 @@ npx tsx src/cli.ts doors examples/mansion.muro /L5/A/ldk /out
 
 The route passes through eight spaces and three doors.
 
-### Can one written line give different answers on different storeys
+## Daylight across balconies {#daylight-across-balconies}
 
 It can. The typical-floor window is written once, but the verdict is issued for all 51 rooms after expansion.
 
@@ -96,7 +82,7 @@ npx tsx src/cli.ts light examples/mansion.muro
 
 The full-height window is 2.6 × 2.2 = 5.72 m². On floors 2 through 8 it counts as 4.00 m²; on the ninth it stays at 5.72. **Nothing sits above the ninth-floor balcony.** There is nowhere to write a roof, and "what is above" is read off the arrangement of spaces on the levels overhead.
 
-### Can a divided and an undivided dwelling be counted together
+## Dwelling totals {#dwelling-totals}
 
 They can. The zone keeps the word "one dwelling".
 
@@ -127,7 +113,5 @@ By lease.category: common 662.40 m2 (28.0%) / exclusive 1704.00 m2 (72.0%)
 ```
 
 The 162.16 m² of semi-outdoor is the balconies and the external stair. **Whether they count is a matter of regulatory detail, so they are never folded into the total.**
-
-<a id="read-next"></a>
 
 **Related** · [tower](tower.md) · [basement](basement.md)

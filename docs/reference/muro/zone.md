@@ -5,7 +5,7 @@ mode: reference
 
 # zone — the counted aggregation
 
-The `zone` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-zone-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-zone-example/main.muro) for the surrounding declarations.
 
 ```muro-part
 zone /L3..L10/A name:Aタイプ lease.category:exclusive
@@ -52,7 +52,7 @@ A zone carries as many such keys as you write on it, and none of them crowds out
 
 ## To divide into rooms, make the parent a zone
 
-When splitting a dwelling into rooms, **the parent must not be a `space`.** Putting a space with a region beneath a space with a region makes the two regions overlap, which is the error [GEO02](../diagnostics/geo.md).
+When splitting a dwelling into rooms, **the parent must not be a `space`.** Putting a space with a region beneath a space with a region makes the two regions overlap, which is the error [GEO02](../diagnostics/geo.md#geo02).
 
 ```muro-bad
 grid X 0 3600 7200
@@ -73,7 +73,7 @@ Rewrite `space /L1/A unit X1..X3 Y1..Y2` as `zone /L1/A name:Aタイプ` and it 
 
 ## The attributes
 
-The keys writable on a zone are the ones listed here, plus any namespaced key containing a dot. A key in neither category is the error [ATT03](../diagnostics/att.md). A division of the building — a tenancy, a fire compartment, a department — is written as a namespaced key.
+The keys writable on a zone are the ones listed here, plus any namespaced key containing a dot. A key in neither category is the error [ATT03](../diagnostics/att.md#att03). A division of the building — a tenancy, a fire compartment, a department — is written as a namespaced key.
 
 | Key | Value | Meaning |
 |---|---|---|
@@ -118,8 +118,8 @@ Site /site (敷地)
 Three things to read in that.
 
 - **`area:` is a declared survey figure, reconciled against the derived area.** A disagreement is reported not by `koyu check` but by `koyu validate` as `koyu.schematic.site.area` — nothing about the composition is broken; a given and a form disagree, which is an architectural matter.
-- The shape of the site is written separately, by [polygon](polygon.md). Without a polygon for the `site:1` zone, the derived area comes from the union of the spaces on the site and the building's horizontal projection. A polygon with no corresponding zone is the warning [SIT04](../diagnostics/sit.md).
-- **`/site` is not a level name, so the spaces beneath it inherit no level.** Drop the `level:L1` above and it becomes the error [SUF02](../diagnostics/suf.md).
+- The shape of the site is written separately, by [polygon](origin.md#polygon). Without a polygon for the `site:1` zone, the derived area comes from the union of the spaces on the site and the building's horizontal projection. A polygon with no corresponding zone is the warning [SIT04](../diagnostics/sit.md#sit04).
+- **`/site` is not a level name, so the spaces beneath it inherit no level.** Drop the `level:L1` above and it becomes the error [SUF02](../diagnostics/suf.md#suf02).
 
 ## Level spans
 
@@ -134,8 +134,8 @@ zone /L3..L10/A name:Aタイプ lease.category:exclusive
 | Situation | What comes out |
 |---|---|
 | The same zone path declared twice | a parse error (`Duplicate zone path: /L1/A`) |
-| No space beneath it | [ZON01](../diagnostics/zon.md) — warning |
-| A space and a zone at the same path | [ZON02](../diagnostics/zon.md) — warning |
+| No space beneath it | [ZON01](../diagnostics/zon.md#zon01) — warning |
+| A space and a zone at the same path | [ZON02](../diagnostics/zon.md#zon02) — warning |
 | `uid:` all digits / containing whitespace / duplicated | [UID01 / UID02 / UID03](../diagnostics/uid.md) — errors |
 
 ```text

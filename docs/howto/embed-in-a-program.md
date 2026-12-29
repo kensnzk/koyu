@@ -152,6 +152,4 @@ console.log(DEFAULT_LANGUAGE_VERSION, SUPPORTED_LANGUAGE_VERSIONS.join(" "));
 
 Use `toCanonical` to store, hash or compare [canonical JSON](../reference/json/index.md). It omits derived walls. Consumers must apply the declared mode when reconstructing geometry.
 
-<a id="related"></a>
-
 [Assessment](../reference/validate/index.md) · [CI](../reference/cli/ci.md)

@@ -216,6 +216,4 @@ required observations, including drawing and PDF checks. They need the
 failing observations prevent a pass. The tests measure the documented
 inputs and outcomes. Execution counts alone cannot establish conformance.
 
-<a id="neighbouring-pages"></a>
-
-**Related** · [What koyu does not hold](not-held.md)
+**Related** · [What koyu does not hold](scope.md#limits)

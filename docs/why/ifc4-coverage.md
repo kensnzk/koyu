@@ -5,11 +5,11 @@ mode: explanation
 
 # IFC4 coverage
 
-A table that uses the IFC4 schema as a mirror to lay out **what koyu can write, what it cannot yet, and what it deliberately will not**. It is for reference, not a contract — the contract is held by [Scope](../reference/scope.md) and [What koyu does not hold](../reference/not-held.md).
+A table that uses the IFC4 schema as a mirror to lay out **what koyu can write, what it cannot yet, and what it deliberately will not**. It is for reference, not a contract — the contract is held by [Scope](../reference/scope.md) and [What koyu does not hold](../reference/scope.md#limits).
 
 The table compares concepts represented in Muro. IFC writing is a separate capability.
 
-If the terminology is unfamiliar, read [BIM, IFC and USD basics](bim-ifc-usd.md) first.
+If the terminology is unfamiliar, read [BIM, IFC and USD basics](vs-ifc.md#ifc) first.
 
 | Symbol | Meaning |
 |---|---|
@@ -31,7 +31,7 @@ Core derives element geometry from Muro's grid references, dimensions and author
 | `IfcProject` / `IfcBuilding` / `IfcBuildingStorey` | ● | the `name` declaration, the path hierarchy, [`level`](../reference/muro/level.md) (z / h / slab, level spans). The section stack-up is `koyu levels` |
 | `IfcSpace` | ● | [`space`](../reference/muro/space.md) — **promoting this from secondary to primary is the whole subject** |
 | `IfcSpatialZone` / `IfcZone` | ● | [`zone`](../reference/muro/zone.md) (counted aggregation). Groupings across storeys use the `level:` attribute |
-| `IfcSite` | ◐ | `zone … site:1` plus exterior spaces at grade plus [`polygon`](../reference/muro/polygon.md) (given geometry). Frontage, coverage ratio and floor area ratio are derived by `koyu site`. Remaining: geodetic coordinates and true north, the finer rules of footprint measurement |
+| `IfcSite` | ◐ | `zone … site:1` plus exterior spaces at grade plus [`polygon`](../reference/muro/origin.md#polygon) (given geometry). Frontage, coverage ratio and floor area ratio are derived by `koyu site`. Remaining: geodetic coordinates and true north, the finer rules of footprint measurement |
 | `IfcExternalSpatialElement` | ● | `/out` may be split into several `exterior` spaces by orientation or character (roads carry a width in `road:`). Granularity is free; a monolith works too |
 | `IfcRelAggregates` | ● | the path hierarchy itself ([Paths and area aggregation](paths.md)) |
 
@@ -111,8 +111,6 @@ An IFC "entity" lands in one of three places in koyu.
 
 **Widening coverage without adding entities is the bet of this design, and this table is the arithmetic check on it.**
 
-And **coverage percentage is not a value.** Add and you fall out of the machine's field of view, and the goal breaks ([Level of detail](resolution.md)). The ○ rows are not "holes to be filled some day" but **candidates to be judged by the five questions** ([Extending attributes](open-vocabulary.md)).
-
-<a id="next"></a>
+And **coverage percentage is not a value.** Add and you fall out of the machine's field of view, and the goal breaks ([Level of detail](resolution.md#detail)). The ○ rows are not "holes to be filled some day" but **candidates to be judged by the five questions** ([Extending attributes](open-vocabulary.md)).
 
 **Related** · [Comparison with IFC and USD](vs-ifc.md)

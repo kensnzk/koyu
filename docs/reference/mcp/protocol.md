@@ -74,10 +74,7 @@ The list has no continuation cursor.
 
 ### MCP argument types
 
-Use the [tool table](index.md#tools) to determine which keys each call
-accepts and requires. For a given key every tool advertises the same
-JSON input domain. A slash separates allowed strings. Brackets denote
-an array. A point has both coordinates in millimetres.
+The same key has the same JSON input domain across tools. A slash separates allowed strings and brackets mark arrays. Point coordinates are in millimetres.
 
 | Keys | Input domain |
 |---|---|
@@ -195,6 +192,4 @@ There is no space with a region on level L9
 
 Everything else (`resources/read`, `prompts/get`, `completion/complete`, `logging/setLevel`, `roots/list`, …) is `-32601`.
 
-<a id="see-also"></a>
-
-**Related** · [koyu-mcp](index.md) · [Client setup](../../howto/install-mcp.md) · [Reading](tools-read.md) · [Writing](tools-write.md) · [Verifying](tools-verify.md) · [Asking](tools-ask.md)
+**Related** · [Client setup](../../howto/install-mcp.md) · [Reading](tools-read.md) · [Writing](tools-write.md) · [Verifying](tools-verify.md) · [Asking](tools-ask.md)

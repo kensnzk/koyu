@@ -118,7 +118,7 @@ The provenance key is `<kind>:<subject>:<attribute>`. The kind is one of `space`
 
 ## Collisions and errors
 
-[Duplicate definitions](import.md#what-is-declared-exactly-once), missing edit targets, repeated attribute values in one layer and unresolved or duplicate set names stop composition. `check --json` uses [SYN01](../diagnostics/syn.md) for these conflicts and includes the source location when available. Repeated imports and cycles contribute each file once.
+[Duplicate definitions](import.md#what-is-declared-exactly-once), missing edit targets, repeated attribute values in one layer and unresolved or duplicate set names stop composition. `check --json` uses [SYN01](../diagnostics/syn.md#syn01) for these conflicts and includes the source location when available. Repeated imports and cycles contribute each file once.
 
 ## What is not composed
 
@@ -135,7 +135,5 @@ The provenance key is `<kind>:<subject>:<attribute>`. The kind is one of `space`
 VER04  A koyu 0.5 file uses a 1.0 word: over /L1/a h:2500 (a composition override) — raise the version to koyu 1.0
 VER04  A koyu 0.5 file uses a 1.0 word: drop /L1/b (a composition removal) — raise the version to koyu 1.0
 ```
-
-<a id="see-also"></a>
 
 [Imports](import.md) · [Stacks](stack.md) · [Checks](../cli/check.md)

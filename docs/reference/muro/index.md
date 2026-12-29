@@ -36,8 +36,8 @@ A line that starts flush is a declaration in its own right.
 | [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to an element, on the grid or at a contact between elements |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
 | [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
-| [`name 街角の複合ビル`](name.md) | The rest of the line supplies the building name. Repetitions must agree. |
-| [`unit mm`](name.md) | the unit of length. Only millimetres are accepted |
+| [`name 街角の複合ビル`](lines.md#building) | The rest of the line supplies the building name. Repetitions must agree. |
+| [`unit mm`](lines.md#building) | the unit of length. Only millimetres are accepted |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
 | [`frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000`](grid.md) | a rotated pair of grid families |
 | [`axis D0 X2,Y1 X1,Y2`](grid.md) | an axis through two grid intersections |
@@ -49,9 +49,9 @@ A line that starts flush is a declaration in its own right.
 | [`stack ev L1..L11 type:shaft`](stack.md) | a vertical stack, declared at once. Puts a vertical boundary on each consecutive pair of levels |
 | [`zone /L3..L10/A lease.category:exclusive`](zone.md) | a counted aggregation. No geometry; gathers the spaces under a path prefix |
 | [`asset SD1 door w:800 h:2000`](asset.md) | a reusable opening definition, or a component footprint and plan SVG reference |
-| [`polygon /site -2600,-7000 …`](polygon.md) | the site shape. Site vertices use world coordinates |
+| [`polygon /site -2600,-7000 …`](origin.md#polygon) | the site shape. Site vertices use world coordinates |
 | [`origin epsg:6677 easting:… northing:…`](origin.md) | where the model's `(0,0,0)` sits in a coordinate reference system. **In metres.** Once |
-| [`azimuth Y 347.5`](azimuth.md) | the true bearing of the +Y axis, clockwise from true north. Once |
+| [`azimuth Y 347.5`](origin.md#azimuth) | the true bearing of the +Y axis, clockwise from true north. Once |
 | [`beam /frame/b1 level:L2 …`](members.md) | a horizontal member with two grid-relative endpoints and a rectangular section |
 | [`foundation /frame/f1 level:L1 …`](members.md) | a pad, strip or mat with its own extent, thickness and top elevation |
 | [`column 800 B2..L1`](column.md) | columns at floor-supported grid intersections, or a run sharing one explicit centre |
@@ -78,7 +78,7 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 | [`outline`, `hole`, `face`, `surface`, `tolerance`](roof.md) | `roof` | projected perimeter, opening in the roof, surveyed sloping panel control row or vertical residual limit |
 | [`door w:900 from-end:150`](door.md) | `boundary` / `stack` | an opening that is passed through |
 | [`window w:1800 h:1200 edge:S`](window.md) | `boundary` / `stack` | an opening that admits light. Not passed through |
-| [`seg w:1800 from-start:150 spec:ガラス`](seg.md) | `boundary` / `stack` | an uncounted segmentation of a boundary |
+| [`seg w:1800 from-start:150 spec:ガラス`](boundary.md#seg) | `boundary` / `stack` | an uncounted segmentation of a boundary |
 | [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a two-point cut |
 | [`attach foot Base at:0.5 span:900`](detail.md#wall-connections) | `boundary` | a local connection, optionally restricted to one view |
 | [`section L3 w:600 d:700`](column.md) | explicit `column` | changes the rectangular section on the named storeys |
@@ -128,7 +128,7 @@ By contrast, **a boundary may refer to its spaces before they are written.** `bo
 
 Write `muro 2.1.0` once in the entry for the current language. The [version line](version.md) uses `muro` from 1.2 and `koyu` through 1.1. Omitting it selects 1.1.
 
-Across the entry and its imports, each grid axis, [origin](origin.md) and [azimuth](azimuth.md) can occur once. A repeated `name` must match the original value. See [declaration locations and duplicates](import.md#what-is-declared-exactly-once) for `unit mm`, levels, paths, assets and site shapes.
+Across the entry and its imports, each grid axis, [origin](origin.md) and [azimuth](origin.md#azimuth) can occur once. A repeated `name` must match the original value. See [declaration locations and duplicates](import.md#what-is-declared-exactly-once) for `unit mm`, levels, paths, assets and site shapes.
 
 ## Defining and overriding are different statements
 

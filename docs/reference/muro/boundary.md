@@ -1,9 +1,9 @@
 ---
-title: boundary — the boundary between two spaces
+title: "boundary — relations, openings and seg intervals"
 mode: reference
 ---
 
-# boundary — the boundary between two spaces
+# boundary — relations, openings and seg intervals
 
 In a [spatial model](mode.md), an undeclared contact stays unresolved.
 
@@ -207,27 +207,89 @@ To throw a vertical boundary from storey to storey in one breath, rather than a 
 
 ## Diagnostics
 
-| Code | Severity | What it says |
+[`check --json`](../cli/check.md) distinguishes [missing endpoints](../diagnostics/ref.md#ref01), [horizontal boundary conflicts](../diagnostics/bnd.md), [vertical relations](../diagnostics/vrt.md), [openings](../diagnostics/opn.md) and [attribute errors](../diagnostics/att.md).
+
+## seg — specification along a wall {#seg}
+
+```text
+boundary /pathA /pathB …
+  seg w:3000 [at:… | from-start:… | from-end:…] [edge:…] [attributes…]
+```
+
+Indent `seg` under a boundary to change a specification or fire rating along a named wall interval. Unlike an [opening](door.md), it leaves the wall intact. It changes neither area nor connectivity and adds no edge to `koyu doors`.
+
+### Interval placement {#seg-position}
+
+| Attribute | Required | Meaning |
 |---|---|---|
-| REF01 | error | references an undefined space path |
-| BND01 | error | a boundary between a space and itself |
-| BND02 | error | duplicate boundary for the same pair (identical down to the edge restriction). A `wall` / `open` contradiction is caught here too |
-| BND03 | error | a `wall` boundary to a space on a different level |
-| BND04 | error | the spaces do not touch — not one segment can be derived |
-| BND05 | warning | the same pair carries both an edge-restricted and an unrestricted boundary (the segments overlap) |
-| BND06 | warning | the segment has zero length — no edge remains on the perimeter |
-| VRT01 | error | a vertical boundary not written between spaces that have both a region and a level |
-| VRT02 | error | a vertical boundary between non-adjacent levels |
-| VRT03 | error | a vertical boundary between spaces that do not overlap in plan |
-| VRT04 | warning | the space above a `void` boundary is not `type:void` |
-| VRT05 | warning | an opening on a vertical boundary (not interpreted) |
-| VRT06 | warning | a `seg` on a vertical boundary (not interpreted) |
-| ATT01 / ATT02 / ATT03 | error | an attribute value is not a number / not in the ledger's vocabulary / the key itself is not in the ledger |
+| `w` | **yes** | length of the interval in mm along the segment |
+| `at` | no | centre ratio 0..1 (default 0.5) |
+| `from-start` / `from-end` | no | gap to the nearer interval edge in mm, mutually exclusive with each other and `at` |
+| `edge` | no | choose a side where the boundary has several segments |
 
-Codes do not appear in the human-readable output of `check`. Add `--json` and they do.
+On a [fitted boundary](paths.md#fitted-storeys) in muro 2.0.0,
+width, end gaps and centre ratio use the length along the base
+path. The interval follows the boundary at the plan cut. Its
+`FormSeg` carries the two distances in `stations` and a polygon
+in `footprint`. Use a ratio or end gap.
 
-[Diagnostic codes and fixes](../diagnostics/index.md)
+Missing `w` fails during parsing.
 
-<a id="neighbouring-pages"></a>
+```text
+✖ seg requires a width w:(mm)
+```
 
-**Related** · [space](space.md) · [door](door.md) · [window](window.md) · [seg](seg.md) · [line](line.md) · [koyu check](../cli/check.md)
+As for openings, filter segments by `edge`, require one result and check that the width fits.
+
+```text
+✖ There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/a | /out)
+✖ The seg width 9000 exceeds the boundary segment length 3600
+```
+
+### Specification override {#seg-override}
+
+```muro
+muro 2.1.0
+name 分節の書き方
+unit mm
+
+grid X 0 8000
+grid Y 0 5000
+level L1 0 h:2700 slab:200
+
+space /L1/office office X1..X2 Y1..Y2 name:事務室
+  area X1..X1+2000 Y1..Y2 name:土間 floor:モルタル
+space /out name:外部 outside:1
+
+boundary /L1/office /out t:180 spec:RC edge:S
+  seg w:3000 at:0.5 spec:カーテンウォール fire:60
+  window w:2400 h:2000 at:0.5 name:嵌め殺し
+boundary /L1/office /out t:180 spec:RC edge:N
+boundary /L1/office /out t:180 spec:RC edge:E
+boundary /L1/office /out t:180 spec:RC edge:W
+  door w:900 h:2100 name:出入口
+```
+
+The `spec:RC` south wall changes specification along a centred 3000 mm interval. Its window can overlap that interval. Neither the `seg` nor the [`area`](area.md) changes the 8000 × 5000 room area.
+
+```text
+  /L1/office	事務室	office	40.00 m2
+```
+
+### Interval attributes {#seg-attributes}
+
+| Attribute | Tier |
+|---|---|
+| `w` `at` `from-start` `from-end` `edge` | structure — parse lifts these into typed fields |
+| `name` | interpreted |
+| `spec` `fire` `sound` | carried — carried and nothing more |
+
+An unrecognised key needs a namespace, for example `acme.finish:tile`. Core carries the value without interpreting it.
+
+```text
+✖ seg (/L1/a | /out) carries finish:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.finish:タイル)
+```
+
+Names must be unique within the boundary ([UID04](../diagnostics/uid.md#uid04)).
+
+[SEG03–SEG08](../diagnostics/seg.md#seg03) cover an open boundary, missing or ambiguous segments, excess width, wrong axis and an off-segment position. A vertical boundary gives [VRT06](../diagnostics/vrt.md#vrt06). Both open and vertical boundaries ignore the interval with a warning. [SEG01 and SEG02](../diagnostics/seg.md#seg01) concern areas with no host region or an extent outside it.

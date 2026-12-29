@@ -5,7 +5,7 @@ mode: reference
 
 # twin — a twin-tower redevelopment
 
-The excerpts omit the grids, levels and imported layers. Use the [complete building entry](../../examples/twin/main.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/twin/main.muro).
 
 Two towers share levels above a common base. The entry declares 39 levels for two basement storeys, 34 storeys above ground and the additional reference levels. See [model sizes](index.md#scale).
 
@@ -24,17 +24,9 @@ The composition:
 
 98 hotel rooms and 36 residential units — both real counts, obtained from the band expansion.
 
-## What it shows first
+## Source excerpts {#source}
 
-- **Two towers on one level.** `level L6..L20 …` is declared once, and the offices of tower A and the hotel of tower B sit on the same levels as different plates. **There is no "tower" element** — only the path prefixes (`/L8/aoff1` versus `/L8/hs01`) and the fact that the plates are apart in plan say so.
-- **Floors absent from the public numbering.** `level M1` and `level M2` are inserted between L5 and L6, and between L20 and L21. A level that appears on no lift button nonetheless exists in the height stack-up.
-- **Lift zoning written as the presence or absence of a lobby.** The guest shafts of tower B (`bev1..3`) run B1..L18, but the lift lobbies (`bhall1` / `bhall2`) exist only on B1..L1 and L5..L18. **Passing through the three podium levels is expressed as the absence of a lobby space.**
-- **The same plate, core and floor-to-floor with only the use changing.** L6–L12 of tower B is hotel, L13–L18 residential. What changes is the division and the `daylight:` declaration.
-- **A fourteen-vertex site** with frontage on three roads.
-
-## Excerpts
-
-The level declarations in the base layer. Plant levels are wedged outside the public numbering.
+The `level L6..L20 …` range serves both towers. Distinct paths (`/L8/aoff1` and `/L8/hs01`) and disjoint plates distinguish the towers. M1 sits between L5 and L6, M2 between L20 and L21.
 
 ```muro-part
 level L5 21300 h:5500 slab:900
@@ -45,7 +37,7 @@ level L21..L34 100000 h:2800 slab:1400 pitch:4200
 level R1 158800 h:3000 slab:900
 ```
 
-The topology of vertical circulation. Twenty-nine lines raise every shaft in both towers.
+Twenty-nine lines define the shafts. Tower A's low-rise bank (`aevL…`) runs B1..L20 and its high-rise bank (`aevH…`) L1..L34.
 
 ```muro-part
 stack aevLs1 B1..L20 type:shaft
@@ -56,9 +48,9 @@ stack bst1 B2..L18 type:stair
 stack ramp B2..L1 type:stair
 ```
 
-The low-rise bank of tower A (`aevL…`) runs B1..L20 and the high-rise bank (`aevH…`) runs L1..L34, **passing through the podium and the low-rise band**. Passing is written as "the shaft is there but no lift lobby is" — not as an operating plan for the equipment, but as the presence or absence of a space.
+Tower B's `bev1..3` shafts continue through B1..L18. The `bhall1` and `bhall2` lobbies exist only on B1..L1 and L5..L18. This models the stops through lobby spaces without an equipment schedule.
 
-The hotel floors and the residential floors of tower B carry different judgements in the same shape of band.
+Tower B keeps the same plate, core and storey height. Its hotel floors (L6–L12) and residential floors (L13–L18) divide five bays differently and use different `daylight:` values.
 
 ```muro-part
 band X X14..X19 Y6..Y7
@@ -72,9 +64,7 @@ band X X14..X19 Y6..Y7
   space /L13..L18/rs02 unit w:8400 name:住戸S02 lease.category:exclusive daylight:1
 ```
 
-The same five-bay band: ten hotel rooms above, five dwellings below. **The `daylight:` values are opposite because whether a room is in scope for daylight changes with its use.**
-
-The typical office floor of tower A is written twice — the low band and the high band are separated by M2.
+The examples show ten hotel rooms and five dwellings respectively. M2 separates the two typical office ranges in tower A.
 
 ```muro-part
 space /L6..L20/aoff1 room X3..X11 Y6..Y7 name:貸室南 lease.category:rentable
@@ -83,9 +73,7 @@ space /L21..L34/aoff1 room X3..X11 Y6..Y7 name:貸室南 lease.category:rentable
 
 ![twin L8](../img/twin-L8.svg)
 
-## Questions worth putting to it
-
-### From a thirtieth-floor office to the south road
+## Thirtieth-floor route to the road {#thirtieth-floor-route-to-the-road}
 
 ```sh
 npx tsx src/cli.ts doors examples/twin/main.muro /L30/aoff1 /road-s
@@ -97,7 +85,7 @@ npx tsx src/cli.ts doors examples/twin/main.muro /L30/aoff1 /road-s
 
 **`/M2/ast1` and `/M1/ast1` appear on the route.** The plant levels are absent from the public floor numbers, but the escape stair naturally passes through them. Nothing is derived that was not written — the stairs on the plant levels were written, so they show up on the route.
 
-### How much of the floor area earns
+## Rentable area {#rentable-area}
 
 ```sh
 npx tsx src/cli.ts stats examples/twin/main.muro --by lease.category
@@ -115,7 +103,7 @@ By lease.category: common 60487.47 m2 (42.8%) / (unspecified) 14868.00 m2 (10.5%
 
 `(unspecified)` is the car park, which is neither let nor common and so carries no `lease.category`. Its area is counted like any other, which is why the buckets add up to Total.
 
-### How is the site read
+## Three roads and the fourteen-vertex site {#three-roads-and-the-fourteen-vertex-site}
 
 ```sh
 npx tsx src/cli.ts site examples/twin/main.muro
@@ -134,7 +122,7 @@ Site /site (敷地)
 
 Frontage on three roads, and the declared survey figure of 23,167.40 m² matches the shoelace area of the fourteen vertices.
 
-### Does it pass the architectural verdicts
+## Profile assessment {#profile-assessment}
 
 ```sh
 npx tsx src/cli.ts validate examples/twin/main.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
@@ -146,10 +134,8 @@ npx tsx src/cli.ts validate examples/twin/main.muro --profile koyu.profile.schem
 
 Every rule — unreachability, gaps in the envelope, columns fouling doors, ramp slope, road frontage among them — ran across all 1,808 spaces and 5,973 boundaries. **It still does not say the building works.** [`validate`](../reference/cli/validate.md) delivers judgements, not guarantees.
 
-## Repeated storeys in the source and JSON {#what-the-order-of-magnitude-means}
+## Repeated storeys and JSON {#repeated-storeys-and-json}
 
 The [source and JSON comparison](vs-ifc.md#it-still-fits-an-order-of-magnitude-up) counts all eleven input files. Repeated declarations expand into individual records in [canonical JSON](../reference/json/index.md). Editing a shared layer can change several floors at once.
 
-<a id="read-next"></a>
-
-**Related** · [complex](complex.md) · [Examples by feature](by-pattern.md)
+**Related** · [complex](complex.md) · [Examples by feature](index.md#features)

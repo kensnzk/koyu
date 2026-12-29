@@ -5,13 +5,6 @@ mode: reference
 
 # Vertical circulation — stair proportion, slopes, run connection
 
-| rule | level |
-|---|---|
-| [`koyu.schematic.stair.proportion`](#stair-proportion) | caution |
-| [`koyu.schematic.ramp.declared-slope`](#ramp-declared-slope) | caution |
-| [`koyu.schematic.escalator.usual-slope`](#escalator-usual-slope) | caution |
-| [`koyu.schematic.run.disconnected`](#run-disconnected) | caution |
-
 For a basic run such as `stair:N`, `ramp:E` or `escalator:S`, koyu derives the
 geometry from the space, finished floor levels and run settings. For a
 [named stair route](../muro/vertical-circulation.md#named-flights-and-landings),
@@ -201,7 +194,5 @@ between the two levels.
 The test is blunt: it asks whether the space is an endpoint of some `type:stair` or `type:shaft` boundary, and does not ask whether it connects to the right level.
 
 **Fix** — write `stack s L1..L2 type:stair`. Conversely, if you want the connection without a generated shape (a lift shaft, say), drop the vertical-circulation attribute and keep the vertical boundary.
-
-<a id="see-also"></a>
 
 **Related** · [`koyu runs`](../cli/runs.md) · [Reachability](access.md)

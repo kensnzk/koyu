@@ -5,7 +5,7 @@ mode: reference
 
 # area — an uncounted subdivision and component host
 
-The `area` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-area-json/main.muro).
+See [a complete example](../../../conformance/cases/syntax-area-json/main.muro) for the surrounding declarations.
 
 ```muro-part
 space /L1/hall hall X1..X2 Y1..Y2 name:エントランスホール floor:オーク
@@ -76,7 +76,7 @@ The ramp covers the triangle on the X ≥ Y side of the room. Its crest
 lies on D2, where X + Y is 4000 mm. The ceiling follows the same three
 axes except inside the circular segment, where it drops to 2300 mm.
 
-Spilling outside the parent's region is the warning [SEG02](../diagnostics/seg.md). The test is made against the **derived** region rather than the declared cells, so a finish placed on the part that a [drawn line](line.md) cut away is caught here.
+Spilling outside the parent's region is the warning [SEG02](../diagnostics/seg.md#seg02). The test is made against the **derived** region rather than the declared cells, so a finish placed on the part that a [drawn line](line.md) cut away is caught here.
 
 An `area` cannot be written on a space with no region (an `exterior`, say). That one is an error.
 
@@ -104,7 +104,7 @@ $ npx tsx src/cli.ts check a2.muro --json
 ## Attributes
 
 The following keys may be written on an `area`, plus any namespaced key containing a dot. A key
-in neither category is the error [ATT03](../diagnostics/att.md).
+in neither category is the error [ATT03](../diagnostics/att.md#att03).
 
 | Key | Tier | Meaning |
 |---|---|---|
@@ -209,7 +209,7 @@ Neither floor needs `h`. Both omit the ceiling and the air volume.
 
 ### The name is the identity
 
-When an `area` carries a name, that name becomes **the only way to point at that subdivision inside its space** — it is what the set edits of composition look it up by. A duplicated name within one space is therefore the error [UID04](../diagnostics/uid.md).
+When an `area` carries a name, that name becomes **the only way to point at that subdivision inside its space** — it is what the set edits of composition look it up by. A duplicated name within one space is therefore the error [UID04](../diagnostics/uid.md#uid04).
 
 ```text
 ✖ s4.muro:line 6: Duplicate area name within space /L1/a: 同名 (s4.muro:line 5, s4.muro:line 6) — the name is what identifies it inside its container
@@ -310,4 +310,4 @@ $ npx tsx src/cli.ts json a1.muro
 
 ## The counterpart on a boundary
 
-Where a finish changes along a boundary, the counterpart is `seg`: the stretch where a wall turns to glass, or where the dado is a different material. Where it goes and what governs it is in [seg](seg.md). `area` holds an extent inside a room; `seg` holds an interval along a boundary.
+Where a finish changes along a boundary, the counterpart is `seg`: the stretch where a wall turns to glass, or where the dado is a different material. Where it goes and what governs it is in [seg](boundary.md#seg). `area` holds an extent inside a room; `seg` holds an interval along a boundary.

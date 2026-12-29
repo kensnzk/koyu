@@ -141,6 +141,4 @@ import is available only in file composition (parseFile / parseFiles / CLI)
 
 Use [`parseFile`](../api/functions.md#node) on disk, [`parseFiles` or `parseWith`](../api/functions.md#root) for virtual files or a custom loader.
 
-<a id="see-also"></a>
-
 [Stacks](stack.md) · [Checks](../cli/check.md) · [Layer order](../cli/layers.md)

@@ -1,9 +1,9 @@
 ---
-title: Reading — model_summary / layers / spaces / canonical_json
+title: "MCP tools for inspecting and comparing models"
 mode: reference
 ---
 
-# Reading — model_summary / layers / spaces / canonical_json
+# MCP tools for inspecting and comparing models
 
 Keep the relative paths of [a complete entry](../../../examples/house/main.muro) when copying layers.
 
@@ -13,20 +13,7 @@ For a [spatial model](../muro/mode.md), `model_summary` includes `mode: "spatial
 only declared boundaries. `canonical_json` retains the mode. Space areas describe allocation,
 not confirmed enclosed floor area.
 
-## At a glance
-
-| Tool | What comes back | When to call it |
-|---|---|---|
-| [`model_summary`](#model_summary) | A summary of the whole building | **First, once.** It tells you what to read next |
-| [`layers`](#layers) | The full text of every layer | Before editing, to read the original |
-| [`spaces`](#spaces) | The list of spaces | To enumerate paths, areas and originating layers |
-| [`canonical_json`](#canonical_json) | One composed model | To hand to a machine, connect outward, or diff |
-
----
-
 ## model_summary
-
-> Summary of the building: name, levels, layer composition, zones, reusable assets, placed components, areas, and check counts. Call this first. Pass by:["lease.category"] to also get floor area grouped by those attribute keys
 
 ```json
 {"name": "model_summary", "arguments": {"file": "<abs>/examples/two-rooms.muro"}}
@@ -35,7 +22,7 @@ not confirmed enclosed floor area.
 | Argument | Required | Contents |
 |---|---|---|
 | `file` | yes | The entry `.muro` path |
-| `by` | no | Attribute keys to group indoor floor area by. **There is no default key**: omit it and nothing is grouped |
+| `by` | no | Indoor area grouping keys, for example `["lease.category"]`. Omit for ungrouped totals. |
 
 `design` summarises the declared version, frames, path steps, shaped
 boundaries, profiled spaces, roof sources, detail names, attachment
@@ -122,16 +109,16 @@ Pass `by` and one `byM2` entry appears per key.
 | `check` | Just the `{errors, warnings}` counts. No messages |
 | `sitePolygons` | Paths of zones that have a `polygon`. **The key is absent when there are none** |
 | `origin` | The written [`origin`](../muro/origin.md) — `epsg`, `easting`, `northing`, and `elevation`/`vertical` if given. **In metres.** Absent when not written |
-| `azimuth` | The written [`azimuth`](../muro/azimuth.md): the true bearing of +Y, clockwise from true north. **Absent means the model has no bearing — it does not mean zero** |
+| `azimuth` | The written [`azimuth`](../muro/origin.md#azimuth): the true bearing of +Y, clockwise from true north. **Absent means the model has no bearing — it does not mean zero** |
 | `hint` | A fixed sentence aimed at the agent |
 
-### How the counting works
+### Counts and areas {#counts}
 
-**`boundaries` is the count after derivation.** The default between touching spaces is a wall, so boundaries appear even where no `boundary` line was written — which means the count can exceed the number of `boundary` lines `layers` gives you. For the written side of the composition, use [`canonical_json`](#canonical_json).
+In building mode, `boundaries` includes derived walls. Compare [`canonical_json`](#canonical_json) for written relations.
 
-**`totalFloorM2` counts indoor only.** `exterior`, `void`, and anything judged semi-outdoor are excluded; the semi-outdoor share is reported separately in `semiOutdoorM2`. `floorsM2` likewise lists indoor rooms only, and a level with no indoor room gets no key at all.
+`totalFloorM2` and `floorsM2` include indoor spaces only. They exclude outside, void and semi-outdoor spaces. Levels with no indoor rooms have no key. `semiOutdoorM2` reports the separate total.
 
-**`zones[].areaM2` means two different things.** For a site zone (`site:1`) that has a `polygon`, it is the polygon's area. Otherwise it is the sum of the **indoor** floor areas of the spaces under that path. So a site zone whose members are gardens and paths reads `0`.
+`zones[].areaM2` uses the polygon area for a `site:1` zone with a polygon. Otherwise it sums indoor area under the path. The gardens and paths under `/site` in `examples/house/main.muro` sum to zero, while [`site`](tools-ask.md#site) returns `126.24`.
 
 ```text
  "zones": [
@@ -149,9 +136,7 @@ Pass `by` and one `byM2` entry appears per key.
  ],
 ```
 
-(The `zones` portion of the same output against `examples/house/main.muro`. Everything under `/site` is garden and path, so the indoor sum is 0. To ask for the site area itself, call [`site`](tools-ask.md#site) — it returns `126.24`.)
-
-Run it against an example that has a `polygon` and the polygon's area comes straight through, along with `sitePolygons`.
+In `examples/tower/main.muro` the result includes the polygon area and `sitePolygons`.
 
 ```text
  "zones": [
@@ -177,11 +162,7 @@ Run it against an example that has a `polygon` and the polygon's area comes stra
  "azimuth": 352.4,
 ```
 
-(Excerpts of the same output against `examples/tower/main.muro`.)
-
-**Nothing is derived from `origin` or `azimuth`.** They are handed back exactly as written, for whatever places the model on a map — koyu itself computes no projection and no meridian convergence. The formula that needs both is on the [`origin`](../muro/origin.md) page.
-
----
+`origin` and `azimuth` pass through unchanged. Consumers handle [projection and convergence](../muro/origin.md#convergence).
 
 ## layers
 
@@ -190,13 +171,11 @@ completion order, then building layers in strength order. Each row
 also carries `kind`, either `drawing` or `building`. The rest of this
 section describes a building entry.
 
-> Returns every layer (.muro file) taking part in the composition, in strength order (later layers are stronger), with its source — this is how you read the original
-
 ```json
 {"name": "layers", "arguments": {"file": "<abs>/main.muro"}}
 ```
 
-`file` only, required. What comes back is an array of `{file, source}`, where `source` is the file's full text, unaltered.
+Supply the required `file` only. Building layers arrive as `{file, source}` in increasing strength order, each with its full unmodified text.
 
 Take these two files.
 
@@ -238,11 +217,7 @@ Calling it with `main.muro` as the entry gives this.
 ]
 ```
 
-### The order is strength order
-
-**The array is in composition strength order** — index 0 is the entry and the weakest; later layers are stronger. Nothing is sorted. `main.muro` comes first above because it is the entry; by absolute path `L1.muro` would come first.
-
-**This order is what decides whose opinion wins**, so it is the one an agent needs ([the rules of composition](../muro/composition.md)). [`koyu layers`](../cli/layers.md) prints the same order for a human, and on the same two files it says:
+The entry is always layer 0 and weakest. Later layers are stronger. The example lists `main.muro` before `L1.muro` in [composition order](../muro/composition.md), matching [`koyu layers`](../cli/layers.md).
 
 ```text
 Layers (weakest first — later layers are stronger):
@@ -250,19 +225,9 @@ Layers (weakest first — later layers are stronger):
   1	<abs>/tiny/L1.muro
 ```
 
-Which layer supplied the winning value of which attribute is what `koyu layers --attrs` shows. **That surface does not exist over MCP.**
-
-### Only composed layers are visible
-
-A file no `import` reaches does not come back. A `.muro` sitting in the directory that nobody imports never appears in `layers`, and [`check`](tools-verify.md#check) never looks inside it either.
-
-The entry itself is always included.
-
----
+Only the entry and reachable imports participate in `layers` and [`check`](tools-verify.md#check). Attribute provenance requires the CLI's `layers --attrs`.
 
 ## spaces
-
-> List of spaces: path, type, level, area, semi-outdoor flag, and originating layer. Optionally filtered by level
 
 ```json
 {"name": "spaces", "arguments": {"file": "<abs>/examples/two-rooms.muro"}}
@@ -337,11 +302,7 @@ Narrowing by `level` puts site and building spaces side by side.
 
 `layer` is the key to deciding where an edit goes. The path printed there is exactly what [`write_layer`](tools-write.md#write_layer) takes as its `layer` argument.
 
----
-
 ## canonical_json
-
-> The canonical JSON (machine format — one composed model, byte-stable). The ground for diffing and for external connections
 
 ```json
 {"name": "canonical_json", "arguments": {"file": "<abs>/examples/two-rooms.muro"}}
@@ -426,7 +387,5 @@ the [drawing comparison](../cli/sheet.md#inspect-without-writing)
 plus the same semantic difference under `model`. Compare the sets
 before changing title block metadata if only geometry effects matter.
 A mixed pair fails.
-
-<a id="see-also"></a>
 
 **Related** · [Writing tools](tools-write.md) · [Verification tools](tools-verify.md) · [Asking — doors / light / site / plan_svg](tools-ask.md) · [koyu stats](../cli/stats.md)

@@ -9,21 +9,17 @@ For each space with a region and `daylight:1`, `light` reports effective window 
 
 For a [spatial model](../muro/mode.md), the command reports on stderr that daylight is unevaluated and exits 2.
 
-## koyu light arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu light <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu light flags {#flags}
+## Output {#output}
 
-None.
-
-## koyu light output {#output}
-
-The [daylight example](../../howto/windows-and-daylight.md#check-it) prints one line per room in scope, then a summary.
+The [daylight example](../../howto/windows-and-daylight.md#compare) prints one line per room in scope, then a summary.
 
 ```sh
 koyu light daylight.muro
@@ -67,7 +63,7 @@ Windows facing the exterior or an uncovered semi-outdoor space count in full.
 For a [covered semi-outdoor space](../../howto/windows-and-daylight.md#daylight-borrowed-through-a-semi-outdoor-space), the factor is 0.7.
 Windows facing indoor spaces contribute nothing and trigger no missing-height warning.
 
-## koyu light exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -81,6 +77,4 @@ A room in scope with no windows has zero effective window area. The exit code gi
 
 For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
 
-<a id="see-also"></a>
-
-**Related** · [koyu stats](stats.md) · [.muro reference](../muro/index.md) · [The koyu command](index.md)
+**Related** · [koyu stats](stats.md)

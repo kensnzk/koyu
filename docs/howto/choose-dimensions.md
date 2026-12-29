@@ -1,21 +1,15 @@
 ---
-title: What koyu derives from the dimensions you write
+title: "Dimensions, derived quantities and area totals"
 mode: explanation
 ---
 
-# What koyu derives from the dimensions you write
+# Dimensions, derived quantities and area totals
 
-**`check` says nothing about whether a dimension is realistic.** A 2m-wide lift and a 30m-deep tenancy both come out green, because neither contradicts anything else in the composition ([What check guarantees](../reference/cli/check.md)).
+A 2 m lift width or a 30 m tenancy depth can pass [`check`](../reference/cli/check.md). The designer chooses dimensions under local requirements. These examples show how stair geometry, window ratios and area subtotals change with the inputs.
 
-What the dimensions do decide is everything koyu derives from them, and that is not always the thing you wrote. A stair enclosure decides the step. A floor depth decides whether glazing can reach the daylight ratio. A `lease.category:` decides what `stats` can count. This page shows those three, so that a dimension can be chosen against what it actually produces.
+## Stair enclosure and tread depth {#stair}
 
-**Which dimensions are right is not koyu's question.** They follow from the regulations and the building conventions you design under, and this repository has no view on them.
-
-## The size of the stair enclosure decides the step
-
-You do not write riser counts or treads. You write the size of the enclosure, and [`koyu runs`](../reference/cli/runs.md) derives the step from it. **The tread is derived towards a target of 300mm, and the landing absorbs whatever is left over.** Too short an enclosure never reaches the target, and the tread starves.
-
-For a 4,200 rise in a 2,800-wide return stair, varying only the depth in the direction of climb:
+[`runs`](../reference/cli/runs.md) derives the riser count and tread depth. It targets a 300 mm tread and assigns spare length to the landing. The six return stairs below share a 4200 mm rise and a 2800 mm width. Only the depth along the climb varies.
 
 ```text
 4000	L1→L2	stair	S	rise 4200mm	return	24 risers of 175mm, tread 164mm	going 3600mm	/L1/s
@@ -26,24 +20,24 @@ For a 4,200 rise in a 2,800-wide return stair, varying only the depth in the dir
 7000	L1→L2	stair	S	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L1/s
 ```
 
-[`koyu validate`](../reference/cli/validate.md) flags a cramped step as `koyu.schematic.stair.proportion` (a caution). Of those six, 4,000 and 4,600 are caught; 5,000 and above pass. The thresholds it applies are Japanese practice, and the rule page says so.
+[`validate`](../reference/cli/validate.md) reports `koyu.schematic.stair.proportion` cautions at 4000 and 4600 mm. The remaining examples pass this [schematic rule](../reference/validate/runs.md), which reflects Japanese practice.
 
 ```text
 ⚠ [koyu.schematic.stair.proportion] s4000.muro:line 11: Cramped step: /L1/s — derived tread 164mm, 2×riser+tread 514mm (wants tread ≥ 240mm and pace 550–700mm; deepen the shaft along travel, fold it with form:return, or raise riser:)
 ⚠ [koyu.schematic.stair.proportion] s4600.muro:line 11: Cramped step: /L1/s — derived tread 218mm, 2×riser+tread 568mm (wants tread ≥ 240mm and pace 550–700mm; deepen the shaft along travel, fold it with form:return, or raise riser:)
 ```
 
-**A taller storey needs a deeper enclosure to reach the same tread.** Keep the width at 2,800 and raise the storey to 6,900 — a ground-floor entrance — and 7,000 of depth is what it takes to reach a 253mm tread.
+A taller storey needs a deeper enclosure for the same tread. At 6900 mm rise and 2800 mm width, 7000 mm depth gives a 253 mm tread.
 
 ```text
 L1→L2	stair	S	rise 6900mm	return	39 risers of 177mm, tread 253mm	going 9600mm	/L1/s
 ```
 
-[`koyu levels`](../reference/cli/levels.md) prints the stack of storey heights as a section. If a ceiling plus the slab above it exceeds the storey height, `check` stops you.
+[`levels`](../reference/cli/levels.md) shows whether the ceiling and the slab above fit the storey height.
 
-## Depth decides whether daylight can be reached
+## Floor depth and window ratio {#depth}
 
-**One-seventh is a ratio of areas, so past a certain depth no amount of glazing reaches it.** Put a single 5,600 × 2,600 curtain wall panel into an 8,400-wide plate and vary only the depth — 10.2m and 16.8m — then run [`koyu light`](../reference/cli/light.md):
+For a fixed 5600 × 2600 mm panel and 8400 mm room width, [`light`](../reference/cli/light.md) gives these ratios at depths of 10.2 and 16.8 m.
 
 ```text
   /L1/shallow	Depth-10200	window 14.56 m2 / floor 85.68 m2 = 1/5.9
@@ -51,13 +45,11 @@ L1→L2	stair	S	rise 6900mm	return	39 risers of 177mm, tread 253mm	going 9600mm	
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-Widening the window cannot close that gap on its own, because the floor grows with the depth as well. The procedure for the openings themselves is in [Open windows and pass the daylight check](windows-and-daylight.md).
+The deeper room falls below one seventh. With fixed window height, even full-width glazing has a depth limit. For a window facing a semi-outdoor space, the exterior boundary (`open` or `air:1`) and any cover above also affect the [measurement](windows-and-daylight.md).
 
-**The edge carrying `air:1` is what makes a space semi-outdoor.** The daylight coefficient and the outdoor test both follow from it.
+## Area totals by category {#totals}
 
-## What you write on a space decides what can be counted
-
-The proportion of a building that is let is not a figure koyu keeps. Write which spaces are let and which are common as a `lease.category:` on the space or on the zone above it, then ask [`koyu stats`](../reference/cli/stats.md) to count by that key.
+Set `lease.category:` on a space or its zone. [`stats`](../reference/cli/stats.md) groups by this key only when requested. The excerpt omits the type breakdown.
 
 ```text
 $ npx tsx src/cli.ts stats examples/twin/main.muro --by lease.category
@@ -67,11 +59,7 @@ Semi-outdoor 6534.08 m2 (balconies, external stairs and the like — whether the
 By lease.category: common 60487.47 m2 (42.8%) / (unspecified) 14868.00 m2 (10.5%) / rentable 63462.21 m2 (44.9%) / exclusive 2630.88 m2 (1.9%)
 ```
 
-(The breakdown by type between those lines is left out.)
-
-**A space carrying no `lease.category` is not dropped.** The car park in that model is neither let nor common, so it carries none and lands in `(unspecified)` — which is why the parts still add up to Total. Nothing is grouped unless you name the key, and nothing silently leaves the total when you do.
-
-The site is the same shape of fact: [`koyu site`](../reference/cli/site.md) reports the ratios it can derive and declines the ones it cannot, because which zoning district this is was never written.
+The car park has no category, so its area appears in `(unspecified)` and remains in the total. Compute the let proportion from these totals. [`site`](../reference/cli/site.md) reports ratios derivable from site data without assuming a zoning district.
 
 ```text
 $ npx tsx src/cli.ts site examples/twin/main.muro
@@ -84,7 +72,3 @@ Site /site (敷地)
   Building footprint (horizontal projection, rough): 9596.16 m2 → building coverage ratio 41.4%
   Total floor area: 141448.56 m2 → floor area ratio 610.5%
 ```
-
-<a id="next"></a>
-
-**Related** · [Connect storeys](connect-storeys.md) · [Write a typical floor once](typical-floors.md)

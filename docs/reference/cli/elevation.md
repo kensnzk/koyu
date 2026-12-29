@@ -7,13 +7,11 @@ mode: reference
 
 Writes the elevation of one face as SVG. **An elevation is a section whose plane stands outside the mass** — so it cuts nothing, and everything is seen head-on.
 
-## koyu elevation arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [--opening-details <selection>] [-s <scale>] [-o <out.svg>] [--style <name>] [--language en|ja]
 ```
-
-## koyu elevation flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -25,11 +23,11 @@ koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [--opening-details
 | `-s <n>` / `--scale <n>` | px per mm. Defaults to `0.05` |
 | `-o <path>` / `--out <path>` | Where to write. Defaults to `out/elevation-<face>.svg`, or `out/elevation-<frame>-<face>.svg` with a frame |
 
-There is no `--at`. The plane is placed at the near extreme of the mass along the line of sight, which is derived rather than named — and naming one is [refused rather than ignored](#a-calling-mistake-is-returned-as-a-calling-mistake).
+There is no `--at`. The plane is placed at the near extreme of the mass along the line of sight, which is derived rather than named — and naming one is [refused rather than ignored](#invalid-arguments).
 
 [Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
-## koyu elevation output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts elevation examples/house/main.muro --face S -o out/house-elevation-S.svg
@@ -55,7 +53,7 @@ The projection is orthographic, so moving the plane further back changes no coor
 
 Use the wing's frame to measure the facade head-on. The elevation projects the whole building; the frame sets the view direction and the grid labels.
 
-## A calling mistake is returned as a calling mistake
+## Invalid arguments {#invalid-arguments}
 
 ```sh
 npx tsx src/cli.ts elevation examples/house/main.muro --at X2
@@ -73,16 +71,12 @@ npx tsx src/cli.ts elevation examples/house/main.muro --face SW
 -f is one of N / E / S / W: SW
 ```
 
-A flag that was silently ignored would draw a different building from the one asked for, so both stop.
-
-## koyu elevation exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
 | 0 | It was written |
 | 1 | There was nothing to draw, or the input could not be read |
 | 2 | `--face` named no compass point, or `--at` was given |
-
-<a id="see-also"></a>
 
 **Related** · [koyu section](section.md) · [koyu axo](axo.md) · [The section](../form/section.md) · [orientation and the a side](../muro/orientation.md)

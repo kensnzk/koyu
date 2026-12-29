@@ -5,21 +5,17 @@ mode: reference
 
 # koyu levels
 
-A section drawing in text. Lists the levels in descending `z` and breaks each storey height down into ceiling height and floor build-up.
+Lists levels in descending `z` order and breaks down storey heights into ceiling, slab and remaining clearance.
 
-## koyu levels arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu levels <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu levels flags {#flags}
-
-None.
-
-## koyu levels output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts levels examples/house/main.muro
@@ -84,7 +80,7 @@ Per-space ceiling height: /L1/hall h:6700
 
 Spaces without a region, and spaces not on a level, do not appear here.
 
-## koyu levels exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -100,6 +96,4 @@ npx tsx src/cli.ts levels nolevels.muro
 No level is defined
 ```
 
-<a id="see-also"></a>
-
-**Related** · [koyu stats](stats.md) · [koyu plan](plan.md) · [.muro reference](../muro/index.md)
+**Related** · [koyu stats](stats.md) · [koyu plan](plan.md)

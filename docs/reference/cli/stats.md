@@ -15,23 +15,19 @@ Room totals use [datum areas](../form/regions.md#curved-boundaries)
 rounded per room before addition. A sloping floor contributes the plan
 area. A change of plan cut height leaves the totals unchanged.
 
-## koyu stats arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu stats <entry.muro> [--by <key>]...
 koyu stats <entry.muro> --geometry
 ```
 
-Takes one entry path.
-
-## koyu stats flags {#flags}
-
 | Flag | Meaning |
 |---|---|
 | `--geometry` | Emit the geometric area and quantity schedule as JSON. See [Form quantities](../form/index.md#area-and-member-quantities). |
 | `--by <key>` | Add a line totalling floor area by the effective value of `<key>`. Repeatable, and there is no default — see [Totalling by an attribute key](#by). |
 
-## koyu stats output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts stats examples/house/main.muro
@@ -149,7 +145,7 @@ npx tsx src/cli.ts stats examples/office.muro --by
 --by takes an attribute key: --by lease.category
 ```
 
-## koyu stats exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -157,8 +153,4 @@ npx tsx src/cli.ts stats examples/office.muro --by
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | `--by` was given no key / no file path was given (usage is printed) |
 
-**`stats` never passes judgement.** Whether the area is too large or too small, it returns 0. The floor area ratio comes out as a number from [`koyu site`](site.md), and the verdict from [`koyu validate`](validate.md).
-
-<a id="see-also"></a>
-
-**Related** · [koyu levels](levels.md) · [.muro reference](../muro/index.md) · [The koyu command](index.md)
+Area totals carry no assessment. See [`site`](site.md) for floor area ratio and [`validate`](validate.md) for the available rules.

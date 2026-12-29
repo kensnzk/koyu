@@ -1,13 +1,11 @@
 ---
-title: Identity — uid
+title: "Identity by uid, path or local name"
 mode: reference
 ---
 
-# Identity — uid
+# Identity by uid, path or local name
 
-See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
-
-Being able to point, today, at the same space a sensor bound three years ago. **That is what a uid is for.**
+A `uid` is optional. Use one to keep an external reference, such as a sensor binding, valid across a [rename](../howto/survive-a-rename.md). See [a complete example](../../examples/spatial/main.muro).
 
 ```muro-part
 space /L5/A/ldk ldk X1..X2 Y1..Y2 name:LDK uid:u-7f3k9m2qx4b8dhtv
@@ -20,79 +18,37 @@ space /L5/A/ldk ldk X1..X2 Y1..Y2 name:LDK uid:u-7f3k9m2qx4b8dhtv
 | **A space or zone with a uid** | **the uid is authoritative.** Rename the path and it is still the same thing |
 | **A space or zone without one** | matched by path. Rename it and the correspondence is cut |
 | **A relation (boundary)** | **derived from its two ends.** A relation cannot carry a uid |
-| **Openings, `seg`s, `area`s, columns** | derived from their container plus a name unique inside it ([UID04](diagnostics/uid.md) rejects duplicates). The container is the boundary for openings and `seg`s, the space for `area`s, and the whole model for columns |
+| **Openings, `seg`s, `area`s, columns** | derived from their container plus a name unique inside it ([UID04](diagnostics/uid.md#uid04) rejects duplicates). The container is the boundary for openings and `seg`s, the space for `area`s, and the whole model for columns |
 
-**A relation cannot carry a uid because a relation always lies between two spaces.** Fix both ends and the relation is fixed. Writing a uid per relation would make relations outnumber spaces, which cuts away the very goal — that one building fits in a machine's field of view.
-
-> **Take responsibility for identity, not for content.**
-
-## A uid is not required
-
-**It is optional so that the writer can choose the strength of the guarantee.** Attach one only to the spaces that must be pointed at across time. Inside the repository, paths are enough. A uid is what you need when binding to a ledger or a sensor outside.
-
-## The set of things that may carry one is closed
-
-**Only `space` and `zone` may carry `uid`, and that list is closed.**
-
-- On any other element it is [ATT03](diagnostics/att.md) — a key not in the ledger
-- On a `level` it is a syntax error
-
-**There is no path by which it is silently ignored.**
-
-Namespaced, `acme.uid:` can be written — but that is the [carried tier](scope.md), which core does not read. **It does not amount to having given the thing identity.**
+Only `space` and `zone` accept `uid`. Other attribute bags reject it with [ATT03](diagnostics/att.md#att03). On `level` it is a syntax error. A namespaced key such as `acme.uid:` is [carried data](scope.md) and has no effect on matching.
 
 ## Spelling
+
+A user-supplied token must be nonempty and contain no whitespace ([UID02](diagnostics/uid.md#uid02)). All digits would lose leading zeros during numeric conversion ([UID01](diagnostics/uid.md#uid01)).
 
 ```text
 u-7f3k9m2qx4b8dhtv
 ```
 
-The prefix `u-` plus 16 characters, 18 in all. The alphabet is lowercase Crockford base32, which omits the confusable `i`, `l`, `o` and `u`. **The `u` of the prefix is not in the alphabet**, so a generated uid contains exactly one `u` and it is the first character.
+Generated tokens have 18 characters. The prefix `u-` prevents numeric conversion. The remaining 16 lowercase Crockford base32 characters exclude `i`, `l`, `o` and `u` and encode 80 random bits. Neither kind, path nor content is encoded.
 
-16 characters × 5 bits = **80 bits**.
+## Generation and uniqueness {#generation}
 
-The prefix exists to make an all-digit spelling **structurally impossible** (numeric coercion would lose the distinction between tokens, so an all-digit uid is rejected by [UID01](diagnostics/uid.md)). Whitespace cannot be written either.
-
-**The kind is not encoded in the spelling.** A uid is opaque; nothing should be readable from it.
-
-## Generated at random, attached deliberately
-
-**A uid is derived neither from the path nor from the content of the model.** Derive it and a rename changes the token, which destroys the very meaning of a uid — surviving renames. When a machine makes one, it is **random**.
+[`newUids`](api/index.md) and the MCP tool [`new_uids`](mcp/tools-write.md#new_uids) return fresh tokens. Assignment is explicit, including in `write_layer`.
 
 ```ts
 import { newUids } from "@kensnzk/koyu/model";
 const [a, b] = newUids(model, 2);
 ```
 
-Over MCP, `new_uids`.
-
-**Attaching one is a deliberate act.** Until the writer writes it or calls `newUids` / `new_uids`, **no tool writes a uid.** `write_layer` does not either. Nothing attaches one on its own, so you call it exactly when the need to point across a rename arises.
-
-## How far "no collision" reaches
-
-**The guarantee has two tiers.** They must not be conflated.
-
-| Against | Guarantee |
-|---|---|
-| **A composed model** | **no collision.** The generator checks as it builds, and `check`'s [UID03](diagnostics/uid.md) proves it |
-| **Layers not yet composed, other repositories** | **probabilistic only.** At 80 bits, a million tokens still collide with probability below 10⁻¹² |
-
-**If you need certainty, compose and run `check`.** UID03 is the only thing that actually proves uniqueness.
+The generator avoids collisions within the composed model. Across repositories or uncomposed layers, a million independent tokens have a collision probability below 10⁻¹². Run `check` after composition to detect duplicates across all spaces and zones ([UID03](diagnostics/uid.md#uid03)).
 
 ## A name must point at one thing
 
-Since identity is "container plus a name unique inside it", **one name pointing at two things is a break in identity.** A set edit during composition (`= window W1` / `- column C1`) has no way to decide which one it means.
+A [set edit](muro/over-drop.md) requires one instance with the given name. Duplicate names within a container give [UID04](diagnostics/uid.md#uid04). Composition also rejects an ambiguous target in `= window W1`, `- column C1` or `drop`.
 
-This is checked ([UID04](diagnostics/uid.md)) and also refused on the composition side. A `drop` or `=` aimed at an ambiguous name **refuses** rather than silently picking one.
-
-**A name inherited from an asset is not a claim of identity.**
+An asset name identifies a type. Two instances of the same asset may share a wall. Only `name:` on the opening itself identifies that instance.
 
 ```muro-part
 asset W1 window w:2600 h:2200 sill:0 name:掃き出し窓
 ```
-
-That `name` names a type, and putting two of the same unit into one wall is ordinary design. **The only claim of identity is a name written on the opening's own line.**
-
-<a id="neighbouring-pages"></a>
-
-**Related** · [Stability](stability.md) · [name](muro/name.md) · [space](muro/space.md) · [zone](muro/zone.md) · [over / drop](muro/over-drop.md)

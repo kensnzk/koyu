@@ -5,7 +5,7 @@ mode: reference
 
 # complex — a very large mixed-use building
 
-The excerpts omit the building grid and imported storeys. Use the [complete building entry](../../examples/complex/main.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/complex/main.muro).
 
 The complex combines retail, plant, offices and a hotel on two basement storeys and nineteen storeys above ground. See [model sizes](index.md#scale).
 
@@ -22,18 +22,9 @@ The composition:
 | Basement | B1–B2 | Parking, plant, loading. One scissor ramp |
 | Core | B2–L19 | Two stairs and two lift banks. **Nine lines** |
 
-## What it shows first
+## Source excerpts {#source}
 
-- **[Lines](../reference/muro/line.md) — writing a diagonal.** The corner cuts of the podium are written `line X1,Y5+2000 X2,Y6`. There are no vertex coordinates anywhere — a line is drawn in the language of grid references, and the boundary is cut along it.
-- **[Columns](../reference/muro/column.md) — an element with no written position.** `column 900 B2..L6` says only a size and a range of levels. Columns stand at grid intersections that have a floor on that level. **It is the same rule that makes walls emerge from boundaries, applied to a point element.**
-- **Escalators** — a space with `escalator:N`, plus `stack es L1..L5 type:stair`.
-- **An atrium** — `stack atrium L1..L5 type:void` raises a five-storey void in two lines.
-- **That the daylight population is declared, not typed** — the hotel rooms carry `daylight:0`, the offices are out of scope too, and only residential uses are in.
-- **That a core across ten-odd storeys folds** into level spans.
-
-## Excerpts
-
-The core layer. **Twenty-one levels of core in nine lines.**
+Nine lines repeat the core over 21 levels. Check the stairs, lavatories, tea point and risers off the lift lobby with [`doors`](../reference/cli/doors.md). Contact alone creates no doorway.
 
 ```muro-part
 space /B2..L19/ps shaft X4..X4+1400 Y4..Y5 name:PS・EPS lease.category:common
@@ -47,9 +38,7 @@ space /B2..L19/st2 stair X4+21300..X7 Y4..Y5 name:階段2 lease.category:common 
 space /B2..L19/hall corridor X4..X7 Y4-3200..Y4 name:EVホール lease.category:common
 ```
 
-**The lift lobby runs the full width, and the stairs, lavatories, tea point and risers all open directly off it.** Which space opens onto which stands up only as far as the boundaries were written: two spaces that merely touch have a wall between them and no door is derived. `koyu doors` is what settles whether the arrangement is the one that was meant — the plan alone will not say.
-
-Diagonals appear only where the line is given (the site boundary).
+The podium follows a site diagonal with [`line X1,Y5+2000 X2,Y6`](../reference/muro/line.md).
 
 ```muro-part
 boundary /L1/w04 /out t:300 spec:カーテンウォール
@@ -58,9 +47,7 @@ boundary /L1/bohE /out t:300 spec:カーテンウォール
   line X7+4000,Y6 X8,Y5+2000
 ```
 
-A designed diagonal — a passage cutting through the mall — was written once and thrown away. Running a diagonal through a mall of regular tenancies was something done because the notation could, not because it was a design decision. **The number of lines should equal the number of design decisions, and the only diagonals left in this example follow given lines.**
-
-Columns carry a size and a range of levels, nothing more.
+[`column 900 B2..L6`](../reference/muro/column.md) uses floor-supported grid intersections. Sizes decrease on upper storeys.
 
 ```muro-part
 column 900 B2..L6
@@ -68,9 +55,7 @@ column 800 L7..L13
 column 700 L14..L19
 ```
 
-They taper as they rise. No position is written anywhere.
-
-Hotel rooms are divided by bands. **Six levels × thirteen rooms = seventy-eight rooms expand from thirteen lines of band declaration.**
+Thirteen band members on six levels produce 78 hotel rooms. `daylight:0` excludes them from daylight measurements regardless of window size. The offices are also outside the declared scope.
 
 ```muro-part
 band X X2..X8 Y2..Y2+9000
@@ -80,13 +65,9 @@ band X X2..X8 Y2..Y2+9000
   space /L14..L19/r08 room w:rest name:客室08 lease.category:rentable daylight:0
 ```
 
-`daylight:0` is the designer's judgement that the 1/7 rule does not apply to this room. It is not a statement about window size — a room of identical dimensions is in scope as a habitable room in an apartment building and out of scope as a hotel guest room. **The writer makes the judgement and the tool obeys it.**
-
 ![complex L14](../img/complex-L14.svg)
 
-## Questions worth putting to it
-
-### How many risers fit in the same stair enclosure
+## Riser counts by storey {#riser-counts-by-storey}
 
 A different floor-to-floor height means a different number. Neither riser count nor tread appears in the source.
 
@@ -116,7 +97,7 @@ L1→L2	stair	階段2	rise 6600mm	return	37 risers of 178mm, tread 300mm	going 1
 
 **The same stair enclosure takes 24 risers in the basement and 37 at the entrance level.** The rectangle of `/B2..L19/st1` is written once; all that changed is the z of the levels. Treads settle at 300 mm, and the remainder becomes landing.
 
-### How is the site read
+## Site measurements {#site-measurements}
 
 A ten-vertex corner site with roads to the south and east.
 
@@ -136,7 +117,7 @@ Site /site (敷地)
 
 No site area is declared (`area:`), so only `derived` appears. Declare it and the two are reconciled.
 
-### How much of the floor area is rentable
+## Rentable area {#rentable-area}
 
 ```sh
 npx tsx src/cli.ts stats examples/complex/main.muro --by lease.category
@@ -159,17 +140,8 @@ By lease.category: common 12809.44 m2 (40.5%) / (unspecified) 2385.60 m2 (7.5%) 
 
 The 51.9% is derived, not declared: it is what counting by `lease.category` produces once the core, the plant level and the back of house are all in the description. The car park and its ramp are neither let nor common, so they carry no `lease.category` and land in `(unspecified)` — the type position already says `parking` and `ramp`, which is where the by-type lines above count them.
 
-## Features to check in the complex {#was-scale-the-wall}
+## Connections and door clearance {#connections-and-door-clearance}
 
-The complex combines the following features.
+`escalator:N` with `stack es L1..L5 type:stair` links the podium floors. `stack atrium L1..L5 type:void` creates the five-storey atrium. Check the void above a diagonal separately. `underground:1` marks basements and `spec` describes retaining walls.
 
-- Stair, ramp, escalator and lift connections share a boundary relation but produce different geometry.
-- A drawn line cuts a diagonal. Check the void on the storey above separately.
-- `underground:1` identifies basement levels. `spec` carries retaining-wall information.
-- Grid intersections and floor selections locate columns in this model.
-
-Inspect landings where doors meet treads and the number of parallel escalators. [`validate`](../reference/cli/validate.md) checks for a door obstructed by a column under `koyu.schematic.column.blocksdoor`.
-
-<a id="read-next"></a>
-
-**Related** · [twin](twin.md) · [Source measurements](vs-ifc.md#it-still-fits-an-order-of-magnitude-up)
+Inspect landings at doors and the number of parallel escalators. [`validate`](../reference/cli/validate.md) checks for door obstructions with `koyu.schematic.column.blocksdoor`.

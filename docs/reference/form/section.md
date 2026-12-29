@@ -20,7 +20,7 @@ elevationForm(form, "S");
 
 ## It reads a Form, and assembles no matter
 
-`sectionForm` takes a `Form` — not a `Model`. Every body it cuts was already raised by [`derive`](index.md), and the constructors it calls to raise the rest (`band`, `columnRect`, `runPrism`) are [the published ones](index.md#constructors-of-matter). So it cannot invent shape, and **"there is one entry point to shape" still holds**: this re-frames what came out of that entry, exactly as the plan does for a horizontal plane.
+`sectionForm` takes a `Form` — not a `Model`. Every body it cuts was already raised by [`derive`](index.md), and the constructors it calls to raise the rest (`band`, `columnRect`, `runPrism`) are [the published ones](index.md#constructors). So it cannot invent shape, and **"there is one entry point to shape" still holds**: this re-frames what came out of that entry, exactly as the plan does for a horizontal plane.
 
 A section is therefore not a field of `Form`. Every entry of `Form` is total — one plan per level, every space, every boundary — while a cutting plane is chosen by the caller and unbounded. `derive(model)` stays a function of the model alone, byte for byte.
 
@@ -155,7 +155,7 @@ An elevation of a wall face has the gaps in it before any drawing starts, becaus
 
 A space contributes `cut` and never `beyond`: a space is air, and from outside you see the matter that bounds it. Two more spaces produce nothing at all.
 
-- **One with no ceiling height determined** has no volume — [SUF01](../diagnostics/suf.md) already says so as an error.
+- **One with no ceiling height determined** has no volume — [SUF01](../diagnostics/suf.md#suf01) already says so as an error.
 - **One that is outside or semi-outdoor.** A storey's ceiling height reaches it, so it carries a z range, but no ceiling is derived over it ([Matter](bodies.md)) and there is nothing above it to bound the air. Cutting one would paint a garden as a room.
 
 ## An elevation is a section whose plane misses the mass
@@ -242,7 +242,5 @@ this comparison.
 
 Use `jointDetails` on a plan or section sheet to select placements by
 predicate or boolean. Hiding the drawing keeps dimensional assignments.
-
-<a id="neighbouring-pages"></a>
 
 **Related** · [How plans are generated](../../why/plan-is-not-a-section.md)

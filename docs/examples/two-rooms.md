@@ -9,18 +9,9 @@ The building in `examples/two-rooms.muro` has two rooms. Each has an exterior wi
 
 ![two-rooms L1](../img/two-rooms.svg)
 
-## What it shows first
+## Building source {#source}
 
-- **[`space`](../reference/muro/space.md)** — a path for identity, a type as the second positional, a region as a union of rectangles.
-- **[`boundary`](../reference/muro/boundary.md)** — that a wall is not a thing but a **relation between two spaces**. The wall centerline segment is written nowhere; it is derived from the two rectangles.
-- **Indented [`door`](../reference/muro/door.md) / [`window`](../reference/muro/window.md)** — an opening belongs to a wall (a boundary), never to a space.
-- **`/out`** — the outside is a space too. The two explicit exterior boundaries carry the openings.
-- **`edge:S`** — an opening onto the outside has to pick a side. The perimeter of `/L1/b` splits into three of them. The four words are about axes: N=+Y, S=-Y, E=+X, W=-X.
-- **`daylight:1`** — `light` measures the marked rooms. The [schematic profile](../reference/validate/daylight.md) evaluates the ratio.
-
-## The whole file
-
-Only the introductory comments are omitted.
+The file below omits introductory comments. Each [space](../reference/muro/space.md) has a path. Here the two rooms use a type and rectangular regions. Each [door](../reference/muro/door.md) or [window](../reference/muro/window.md) is indented under its boundary. `/out` names the exterior.
 
 ```muro
 muro 2.1.0
@@ -45,13 +36,11 @@ boundary /L1/b /out t:150 spec:EW1 fire:60
   window w:2600 h:1100 edge:E name:腰窓
 ```
 
-**The wall between the rooms looks written, but what is actually written is only the relation.** `boundary /L1/a /L1/b` says no more than "A and B meet at a wall". The start and end of the segment fall out of the fact that the two rectangles overlap along X2 over the interval Y1..Y2. The thickness 120 is split 60 to either side of the centerline, and both rooms measure 3600 × 4500 = 16.20 m² at the centerline.
+The rectangles meet along X2 over Y1..Y2. The 120 mm wall extends 60 mm each side of the centreline, so each room measures 3600 × 4500 mm (16.20 m²). Removing `boundary /L1/a /L1/b` and its door leaves a default wall without passage in building mode.
 
-Removing the interior `boundary` and its indented door leaves a derived wall on X2 in building mode. The rooms then have no passage between them.
+Three edges of `/L1/b` face `/out`. `edge:S` selects −Y. The other faces are N (+Y), E (+X) and W (−X). `daylight:1` selects rooms for measurement. The [schematic profile](../reference/validate/daylight.md) assesses the ratio.
 
-## Questions worth putting to it
-
-### How many doors to get outside
+## Exit route {#exit-route}
 
 Room A has no door to the outside, so the answer goes through room B.
 
@@ -63,7 +52,7 @@ npx tsx src/cli.ts doors examples/two-rooms.muro /L1/a /out
 2 doors — /L1/a → /L1/b → /out
 ```
 
-### What does the adjacency look like as a whole
+## Adjacency {#adjacency}
 
 The distinction between "a wall" and "one door" is exactly the weight on the graph edge.
 
@@ -85,7 +74,7 @@ npx tsx src/cli.ts graph examples/two-rooms.muro
 
 Windows never appear as edges. A `window` contributes no passable connection.
 
-### How is area counted
+## Room areas {#room-areas}
 
 ```sh
 npx tsx src/cli.ts stats examples/two-rooms.muro
@@ -100,7 +89,7 @@ Total 32.40 m2 (indoor floor area)
   room: 32.40 m2
 ```
 
-### How much effective window area does each room have? {#is-there-enough-daylight}
+## Effective window area {#effective-window-area}
 
 ```sh
 npx tsx src/cli.ts light examples/two-rooms.muro
@@ -113,7 +102,5 @@ npx tsx src/cli.ts light examples/two-rooms.muro
 ```
 
 The 2.86 m² of window came from 2600 × 1100. **The number 2.86 appears nowhere in the source.**
-
-<a id="read-next"></a>
 
 **Related** · [office](office.md) · [koyu measured against IFC](vs-ifc.md)

@@ -1,60 +1,49 @@
 ---
-title: Comparison with IFC and USD
+title: "Muro, BIM, IFC and USD"
 mode: explanation
 ---
 
-# Comparison with IFC and USD
+# Muro, BIM, IFC and USD
 
-[BIM, IFC and USD basics](bim-ifc-usd.md) introduces the terms. This comparison looks at which information a reader gets directly from a declaration and which information it has to derive.
+BIM (Building Information Modeling) combines building geometry and attributes. In tools such as Revit and Archicad, access to the authoring database depends on the tool's interface and API. A muro project exposes the declarations as text.
 
-## Where each one stands
+## Space and identity in muro {#space-and-identity}
 
-In muro, spaces and boundaries are inputs. The processor derives adjacency, routes and drawings. Paths locate declarations, [`uid`](../reference/identity.md) can preserve identity across renames, and [layers](composition-is-for-time.md) compose changes. IFC space boundaries, IndoorGML’s dual graph and BOT interfaces offer related ways to describe topology.
+Muro records spaces and boundaries. Koyu derives adjacency, routes and drawings. Paths locate declarations, [`uid`](../reference/identity.md) can preserve identity across renames and [layers](composition-is-for-time.md) compose changes.
 
-## The same two rooms in three worlds
+## Two rooms and their doors {#two-rooms}
 
-The [measured comparison](../examples/vs-ifc.md#what-the-measurements-say) distinguishes the bundled two-room model, which includes windows, from the windowless input used for comparison with IFC4 and IFCX. The IFC4 file describes extruded elements. The IFCX file carries meshes. The muro file describes the rooms and the relations from which koyu derives the geometry.
+In the [two-room comparison](../examples/vs-ifc.md#what-the-measurements-say), IFC4 uses extrusions and IFCX uses meshes. Muro records rooms and connections. A door belongs to the boundary between two named spaces, so [the route query](../examples/vs-ifc.md#they-can-answer-different-questions) can count doors directly. The comparison omits the windows in the bundled example.
 
-### Can it answer the question?
+[Reproduce the measurements](../examples/vs-ifc.md#reproducing-it) to regenerate and validate the comparison files. The first two commands overwrite those files.
 
-A door on a boundary connects the two named spaces. Consequently the route query can count doors without reconstructing connectivity from solids.
-
-```sh
-npx tsx src/cli.ts doors examples/two-rooms.muro /L1/a /out
-```
-
-```text
-2 doors — /L1/a → /L1/b → /out
-```
-
-An imported shape is only reproducible in muro if its geometry and relations can be expressed by the notation. See [the IFC4 example](../examples/vs-ifc.md#they-can-answer-different-questions) for the relationship chain.
-
-## Measuring an order of magnitude up
-
-In `complex`, nine `space` lines cover the core from B2 to L19. The hotel, podium and offices also repeat rooms across storeys. Expansion changes the number of records in the [canonical JSON](../reference/json/index.md) without requiring a separate declaration for each room. See [the measurements](../examples/vs-ifc.md#it-still-fits-an-order-of-magnitude-up).
+In `complex`, nine `space` lines cover the core from B2 to L19. Storey ranges also repeat hotel, podium and office rooms. [Compare source size with expanded canonical JSON](../examples/vs-ifc.md#it-still-fits-an-order-of-magnitude-up).
 
 ## Mapping space relations to BOT {#bot--the-shape-is-close-so-the-projection-is-trivial}
 
-A one-way projection can represent spaces as `bot:Space`, storeys as `bot:Storey`, boundaries as `bot:Interface` and adjacency as `bot:adjacentZone`. This mapping describes topology. It does not promise an importer or a lossless conversion.
+An ontology defines entities and relationships. A one-way projection to the Building Topology Ontology (BOT) can map spaces to `bot:Space`, storeys to `bot:Storey`, boundaries to `bot:Interface` and adjacency to `bot:adjacentZone`. IndoorGML uses cellular space and a dual graph. CityGML and PLATEAU describe cities in 3D.
 
 ## Layering and USD {#usd--borrow-the-mechanism-only}
 
-Muro uses layered edits at paths, references to other layers and namespaced attributes. It supplies its own meanings for spaces, boundaries and levels. Meshes are derived. Alternative designs can live on separate Git branches.
+OpenUSD (Universal Scene Description) composes layers at paths such as `/World/Building/Room`. A stronger layer can override a value without changing its source. Muro also uses layer references, path-based edits and namespaced attributes. It defines architectural meanings for spaces, boundaries and levels, then derives meshes. Git branches can hold alternative designs.
 
 ## Interoperability limits {#the-interoperability-policy--build-an-exit-not-a-round-trip}
 
-[Canonical JSON](../reference/json/index.md), identifiers and graph queries support read-only projections. Importers must handle source-specific information outside core. See [conversion limits](../reference/not-held.md) before assuming round-trip fidelity.
+[Canonical JSON](../reference/json/index.md), identifiers and graph queries support read-only projections. An importer must handle source-specific data outside core. Only shapes and relations expressible in muro can be reproduced. See [IFC4 coverage](ifc4-coverage.md) and [conversion limits](../reference/scope.md#limits).
 
-## Reproducing this
+## IFC exchange files {#ifc}
 
-The [measurement procedure](../examples/vs-ifc.md#reproducing-it) gives the inputs and counting method. These commands overwrite the two comparison files with deterministic output.
+Industry Foundation Classes (IFC) is buildingSMART's open standard for exchanging building models. In a STEP Physical File (`.ifc`), entities refer to each other by instance numbers.
 
-```sh
-npx tsx examples/comparison/gen-ifc4.ts > examples/comparison/two-rooms.ifc
-npx tsx examples/comparison/gen-ifcx.ts > examples/comparison/two-rooms.ifcx
-npx tsx examples/comparison/validate-ifc.ts examples/comparison/two-rooms.ifc
+```text
+#42=IFCWALLSTANDARDCASE('1a2b3c...',#5,'Wall-001',$,$,#43,#51,$);
+#43=IFCLOCALPLACEMENT(#12,#44);
 ```
 
-<a id="next"></a>
+Re-exporting can renumber instances, obscuring changes in a text diff. A common data environment (CDE) can track file revisions.
 
-**Related** · [IFC4 coverage](ifc4-coverage.md) · [Level of detail](resolution.md) · [Notation format comparison](dsl-not-yaml.md) · [Canonical JSON](../reference/json/index.md)
+`IfcSpace` represents a room or region. An export may omit spaces or omit connection geometry from `IfcRelSpaceBoundary`. See the [IFC4 example](../examples/vs-ifc.md#what-is-inside-the-ifc4-version) for the exported entities and omissions.
+
+### IFC5 and IFCX
+
+The [IFCX example](../examples/vs-ifc.md#what-is-inside-the-ifcx-version) uses an experimental JSON format for IFC5. A node has the form `{ path, children?, inherits?, attributes? }`. `children` maps names to UUIDs. `inherits` can reference a prototype, such as a window type. Attributes use namespaces such as `bsi::ifc::prop::FireRating`. Nodes at the same path can overlay one another within or across files.

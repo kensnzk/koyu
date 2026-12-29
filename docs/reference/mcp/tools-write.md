@@ -1,9 +1,9 @@
 ---
-title: Writing — write_layer / new_uids
+title: "MCP tools for replacing layers and generating identifiers"
 mode: reference
 ---
 
-# Writing — write_layer / new_uids
+# MCP tools for replacing layers and generating identifiers
 
 Keep the relative paths of [a complete entry](../../../examples/house/main.muro) when copying layers.
 
@@ -94,8 +94,6 @@ prepare the files together in a working copy.
   it into place. Atomicity applies to one file. Keep a recoverable
   version and coordinate concurrent editors separately.
 
----
-
 ## new_uids
 
 Use a `uid` to keep a reference to a space or zone across renames.
@@ -124,10 +122,6 @@ and leaves the files unchanged.
 }
 ```
 
-<a id="this-tool-writes-nothing"></a>
-<a id="call-it-only-when-identity-is-actually-needed"></a>
-<a id="run-check-afterwards"></a>
-
 | Property | Behaviour |
 |---|---|
 | Format | `u-` and 16 lowercase letters or digits, excluding `i`, `l`, `o` and `u` (80 random bits) |
@@ -144,7 +138,5 @@ An out-of-range count returns this error.
 ```text
 count is an integer between 1 and 1000
 ```
-
-<a id="see-also"></a>
 
 **Related** · [Reading tools](tools-read.md) · [Verification tools](tools-verify.md) · [The protocol](protocol.md) · [import](../muro/import.md) · [over / drop](../muro/over-drop.md) · [Diagnostic codes](../diagnostics/index.md)

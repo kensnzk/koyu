@@ -5,17 +5,15 @@ mode: reference
 
 # koyu axo
 
-Writes an axonometric as SVG. Floors, roofs, walls, columns and vertical runs are projected as they are. **No runtime and no WebGL are needed** — the output is SVG, so you confirm the solid with the same generate-and-look move you use for the plan.
+Writes an axonometric SVG of floors, roofs, walls, columns and vertical runs. No WebGL viewer is required.
 
-## koyu axo arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu axo <entry.muro> [-o <out.svg>] [--style <name>] [--language en|ja] [-d NE|NW|SE|SW] [-l <levels>] [-s <scale>] [--no-walls] [--ceilings]
 ```
 
-Takes one entry path. The drawing goes to a file; stdout gets one line naming where it went.
-
-## koyu axo flags {#flags}
+The command writes the SVG to a file and prints its path to stdout.
 
 | Flag | Default | Effect |
 |---|---|---|
@@ -32,7 +30,7 @@ A range does not require digits at its endpoints. A name like `R` works as an en
 
 [Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
-## koyu axo output {#output}
+## Output {#output}
 
 For fitted storeys and profiled walls, the projection orders faces by
 depth. Where faces cross, the drawing splits the projected polygons
@@ -57,11 +55,11 @@ npx tsx src/cli.ts axo examples/complex/main.muro -l L1..L3 -d NE -s 0.5 --ceili
 Generated the axonometric: out/axo2.svg
 ```
 
-## A calling mistake is returned as a calling mistake
+## Invalid arguments {#invalid-arguments}
 
-All three valued flags check what they are given. **Neither an empty SVG nor a `NaN` SVG is ever written silently.**
+Invalid arguments exit 2 before an empty SVG or one containing `NaN` can be written.
 
-An undeclared level name stops, with the declared names attached.
+An unknown level lists the declared levels.
 
 ```sh
 npx tsx src/cli.ts axo examples/complex/main.muro -l ZZ9
@@ -71,7 +69,7 @@ npx tsx src/cli.ts axo examples/complex/main.muro -l ZZ9
 Undeclared level: ZZ9 (declared: B2 B1 L1 L2 L3 L4 L5 L6 L7 L8 L9 L10 L11 L12 L13 L14 L15 L16 L17 L18 L19 R)
 ```
 
-A scale that is not a number, or is zero or less, stops.
+The scale must be a positive number.
 
 ```sh
 npx tsx src/cli.ts axo examples/complex/main.muro -s abc
@@ -81,7 +79,7 @@ npx tsx src/cli.ts axo examples/complex/main.muro -s abc
 -s takes a positive number: abc
 ```
 
-Any direction outside the four stops.
+The direction must be one of the four accepted values.
 
 ```sh
 npx tsx src/cli.ts axo examples/complex/main.muro -d UP
@@ -91,9 +89,7 @@ npx tsx src/cli.ts axo examples/complex/main.muro -d UP
 -d is one of NE / NW / SE / SW: UP
 ```
 
-All three exit 2.
-
-## koyu axo exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -101,6 +97,4 @@ All three exit 2.
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | Undeclared level name / unreadable scale / unknown direction / no file path given |
 
-<a id="see-also"></a>
-
-**Related** · [koyu plan](plan.md) · [koyu levels](levels.md) · [koyu runs](runs.md) · [The koyu command](index.md)
+**Related** · [koyu plan](plan.md) · [koyu levels](levels.md) · [koyu runs](runs.md)

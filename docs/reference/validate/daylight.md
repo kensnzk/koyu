@@ -5,35 +5,13 @@ mode: reference
 
 # Daylight — daylight.ratio / daylight.unknown
 
-| rule | level |
-|---|---|
-| [`koyu.schematic.daylight.ratio`](#daylight-ratio) | violation |
-| [`koyu.schematic.daylight.unknown`](#daylight-unknown) | caution |
+The schematic profile assesses each space with a region and `daylight:1`. Select a whole dwelling or individual rooms. Types such as `room` or `storage` do not select them. The default is `0` (excluded). Other values such as `daylight:yes` give [DAY01](../diagnostics/day.md#day01).
 
-**The scope of the daylight question is declared, never inferred.** A `room` is not necessarily a habitable room, and a `storage` may well be required to have a window. The one-seventh judgement applies to the spaces you wrote `daylight:1` on, and nowhere else. At what grain the question is asked — a whole dwelling, or each room it is divided into — is decided by where you write `daylight:1`.
+## Measured area and required area {#areas}
 
-The only values `daylight:` accepts are `1` (in scope) and `0` (out of scope). Write `daylight:yes` and [`koyu check`](../cli/check.md) makes it an error on the spot — a value it cannot interpret must not fall silently back to a default, taking the judgement with it.
+[`light`](../cli/light.md) measures floor area to wall centrelines and sums effective window area in m² using the [exposure coefficients](../muro/window.md#the-daylight-coefficient). The schematic profile requires at least one seventh of that floor area.
 
-## The numbers, and where the threshold enters
-
-Floor area and effective window area are **numbers**, not judgements. [`koyu light`](../cli/light.md) returns those numbers; this volume applies the threshold.
-
-- **Floor area** — the area of the region, measured to wall centrelines (m²).
-- **Effective window area** — for every `window` written on a boundary of that space, `w × h × factor`, summed (m²).
-- **Required area** — floor area ÷ 7.
-
-The factor depends on **what the window faces**. That is a derivation of form, not an architectural judgement.
-
-| what the window faces | factor |
-|---|---|
-| an exterior space (`exterior`) | 1.0 |
-| a semi-outdoor space with a floor above it — under an eave or an upper balcony | 0.7 |
-| a semi-outdoor space open to the sky — a garden, a top-floor balcony | 1.0 |
-| an indoor neighbour | 0 (not counted) |
-
-Being semi-outdoor is derived too: a space that meets an exterior across a `type:open` boundary, or across an `air:1` boundary (a railing or anything else that does not screen), is semi-outdoor. "Has a floor above" means some space on any level overlaps it from above.
-
-**The judgement is coarse.** No correction factor is applied, no use-based proportions are considered, and no distinction is drawn between buildings the rule applies to and those it does not. It is an early warning at the resolution of a scheme design, not a compliance verdict.
+It applies no further corrections, use-specific ratios or building applicability tests. Its findings do not establish regulatory compliance.
 
 ## `koyu.schematic.daylight.ratio` — insufficient daylight {#daylight-ratio}
 
@@ -125,7 +103,3 @@ Here the south window alone (2.88 m²) already clears one seventh, so no `koyu.s
 Only windows on boundaries **whose factor is not zero** are counted. A window facing an indoor neighbour without `h:` says nothing, because it was never going to be counted.
 
 **Fix** — write `h:` on that window. If it has nothing to do with daylight (an inspection hatch in a cupboard, say), drop `daylight:1` from the space instead.
-
-<a id="see-also"></a>
-
-**Related** · [The validation ledger](index.md)

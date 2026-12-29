@@ -1,22 +1,17 @@
 ---
-title: Subdivide a dwelling into rooms
+title: "Divide rooms and surfaces"
 mode: howto
 ---
 
-# Subdivide a dwelling into rooms
+# Divide rooms and surfaces
 
-See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+Use spaces for separate area rows or routes. Use [`area` or `seg`](#divisions) for a change of finish or specification inside one room or wall.
 
-Break a dwelling written as one space into living room, bedrooms and wet block — without breaking the area figure for the dwelling as a whole.
+Start with a dwelling declared as a single `space` that passes [`check`](../reference/cli/check.md). Note its region, including all `X?..X? Y?..Y?` rectangles. See [a complete example](../../examples/mansion.muro).
 
-## Before you start
+## 1. Replace the parent space with a zone {#parent-zone}
 
-- The dwelling exists as a single `space` and [`koyu check`](../reference/cli/check.md) passes with zero errors.
-- You know the dwelling's region (the union of its `X?..X? Y?..Y?` rectangles).
-
-## The first trap — a parent with a region cannot hold children with regions
-
-Keep the dwelling's `space` line and add child spaces, and parent and children overlap.
+Leaving a parent `space` at `/L3/A` overlaps its child `/L3/A/ldk`.
 
 ```muro-bad
 muro 1.5
@@ -43,23 +38,17 @@ boundary /L3/A/bed1 /out
 ✖ unit.muro:line 10: Space regions overlap: /L3/A and /L3/A/bed1
 ```
 
-**Being a parent in the path does not excuse counting the area twice.** `/L3/A` and `/L3/A/ldk` are parent and child in the path, and two overlapping spaces in the plan.
-
-## 1. Replace the parent with a `zone`
-
-Change the dwelling's line from `space` to `zone`. A zone carries no geometry: it is an **aggregation that gathers the spaces under a path prefix**. It takes neither a region nor a type.
+Replace the parent with a [zone](../reference/muro/zone.md). It gathers spaces by path prefix and takes neither a type nor a region.
 
 ```muro-part
 zone /L3/A name:Type-A lease.category:exclusive
 ```
 
-Forget to delete the `space` line and a space sits at the same path as a zone — ZON02, a warning.
+Keeping both declarations at the same path gives ZON02.
 
 ```text
 ⚠ unit-clash.muro:line 10: A space shares its path with a zone (settle on one of them): /L3/A
 ```
-
-What a zone gathers, which attributes it passes down and how it is totalled are in [zone](../reference/muro/zone.md).
 
 ## 2. Tile the dwelling's region with the children
 
@@ -75,9 +64,9 @@ space /L3/A/hall hall    X1+8000..X2 Y1+4000..Y2 name:Entry
 
 L-shaped rooms are unions of rectangles, written with `+`.
 
-## 3. Write doors between the rooms
+## 3. Connect rooms and the entrance {#doors}
 
-The default between two spaces that touch is a wall with no door. You need not write the partitions themselves, but **without a door nobody passes**.
+Write doors on the default walls. If the rooms meet along two edges of an L, select one with `edge:N/E/S/W`.
 
 ```muro-part
 boundary /L3/A/ldk /L3/A/bed1 t:120 spec:LGS
@@ -86,18 +75,14 @@ boundary /L3/A/hall /L3/A/wet t:120 spec:LGS
   door w:700
 ```
 
-Where the same two rooms meet along two edges of an L, pick the edge with `edge:N/E/S/W`.
-
-## 4. Reconnect to the outside through the entry
-
-Once the dwelling is subdivided, what touches the corridor or the outside is no longer the dwelling but **the individual rooms**. Move the front door onto the boundary between the entry hall and the corridor.
+Move the front door to the new boundary between the entry hall and the corridor.
 
 ```muro-part
 boundary /L3/A/hall /L3/corridor t:180 spec:RC
   door w:900 name:A-front-door
 ```
 
-## Check it
+## Check totals and routes {#totals}
 
 ```muro
 muro 1.5
@@ -142,9 +127,7 @@ $ npx tsx src/cli.ts check unit.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-The exterior counts as a space. The model has ten declared boundaries, including the five exterior relations. The five other boundaries are [default walls](../reference/muro/defaults.md#boundary) between touching spaces.
-
-[`koyu stats`](../reference/cli/stats.md) still speaks in the language of the dwelling after the subdivision.
+The exterior counts as a space. Of ten explicit boundaries, five face the exterior. Another five are [default walls](../reference/muro/defaults.md#boundary).
 
 ```text
 $ npx tsx src/cli.ts stats unit.muro --by lease.category
@@ -167,24 +150,18 @@ By zone (counted aggregation):
 By lease.category: exclusive 61.44 m2 (70.6%) / common 25.60 m2 (29.4%)
 ```
 
-The `By zone` line is the dwelling's area, and the exclusive/common split falls out without another line of source. `lease.category:exclusive` is inherited by every space under the zone.
+[`stats`](../reference/cli/stats.md) preserves the dwelling total under `By zone`. Rooms inherit `lease.category:exclusive`. The type breakdown now includes `ldk`, `bedroom`, `wet` and `hall`. In `examples/tower/typical.muro`, A has rooms while B through F remain `unit` spaces.
 
-Whether you can walk from the corridor to each room is [`koyu doors`](../reference/cli/doors.md)'s answer.
+Move `daylight:1` to each [room in scope](windows-and-daylight.md). Check the route from the corridor with [`doors`](../reference/cli/doors.md).
 
 ```text
 $ npx tsx src/cli.ts doors unit.muro /L3/A/bed1 /L3/corridor
 3 doors — /L3/A/bed1 → /L3/A/ldk → /L3/A/hall → /L3/corridor
 ```
 
-## What changes when you subdivide
+## Rooms of known widths {#band}
 
-- **Daylight scope does not follow the type.** Only `daylight:1` decides what is judged. If the dwelling carried `daylight:1` before the split, **move that declaration onto the rooms** — otherwise the daylight judgement disappears the moment you subdivide. Which rooms are in scope is the designer's decision, not something the words `ldk` or `bedroom` settle. The procedure is in [Open windows and pass the daylight check](windows-and-daylight.md).
-- **The by-type breakdown in `stats` gets finer.** What was one `unit` becomes `ldk`, `bedroom`, `wet` and `hall`. Only the by-zone line absorbs the change of grain.
-- **Grains may be mixed.** Subdivide some dwellings and leave others whole. The bundled `examples/tower/typical.muro` takes type A down to rooms and leaves B through F as single `unit` spaces.
-
-## When the sizes and the order are what you know
-
-If what is settled is the **size and the order** of the rooms rather than their positions, write a `band` instead of regions. A band expands into ordinary spaces at read time, so everything after this — the zone parent, the boundaries, the openings, the checks — is unchanged.
+For known sizes in a fixed order, use a [band](../reference/muro/band.md). Its members expand into ordinary spaces. If all sizes are explicit, their sum must match the band width.
 
 ```muro-part
 band X X1+3200..X2+3200 Y1+4000..Y2
@@ -192,8 +169,144 @@ band X X1+3200..X2+3200 Y1+4000..Y2
   space /L3..L10/A/hall hall w:1600 name:Entry
 ```
 
-Give every member a size and the total is reconciled against the band's width at read time — a free arithmetic check on your typing. The grammar is in [band](../reference/muro/band.md).
+## Counted and uncounted divisions {#divisions}
 
-<a id="next"></a>
+The first 2 m of the office has a mortar finish. Compare two ways to record it. See [a complete example](../../examples/office.muro) for the grid and storeys.
 
-**Related** · [Find spaces you cannot reach](find-unreachable.md) · [Write a typical floor once](typical-floors.md)
+| Declaration | Use | Effect |
+|---|---|---|
+| [`space`](../reference/muro/space.md) | Separate route, ceiling height, daylight scope or `lease.category:` | One area row and a graph node per space |
+| [`zone`](../reference/muro/zone.md) | A dwelling, department or site | Subtotal and inherited attributes, no geometry |
+| [`area`](../reference/muro/area.md) | Floor finish, furniture or equipment footprint | No new room, area row or route |
+| [`seg`](../reference/muro/boundary.md#seg) | Partial wall specification or fire rating | No new room, area row or passage |
+
+### Writing it uncounted
+
+Indent the threshold under the office and specify a curtain wall over part of the exterior boundary.
+
+```muro
+muro 1.9
+name 数えない分節
+unit mm
+
+grid X 0 8000
+grid Y 0 5000
+
+level L1 0 h:2700 slab:200
+
+space /L1/office office X1..X2 Y1..Y2 name:事務室 floor:タイルカーペット
+  area X1..X1+2000 Y1..Y2 name:土間 floor:モルタル
+space /out name:外部 outside:1
+
+boundary /L1/office /out t:180 spec:RC edge:S
+  seg w:3000 from-start:2500 spec:カーテンウォール
+  door w:900 h:2100 from-start:550 name:D1
+boundary /L1/office /out edge:E
+boundary /L1/office /out edge:N
+boundary /L1/office /out edge:W
+```
+
+```text
+✔ Consistent — 2 spaces / 4 boundaries
+```
+
+Only the parent region supplies the area, regardless of the number of patches.
+
+```text
+L1
+  /L1/office	事務室	office	40.00 m2
+  Subtotal 40.00 m2
+Total 40.00 m2 (indoor floor area)
+  office: 40.00 m2
+```
+
+The graph has one office node and a door to the outside.
+
+```text
+/L1/office (事務室)
+  — 1 door → /out  (spec:RC)
+/out (外部)
+  — 1 door → /L1/office  (spec:RC)
+```
+
+### Writing it counted
+
+Replace the parent with a zone and split the floor into two spaces.
+
+```muro
+muro 1.9
+name 数える分節
+unit mm
+
+grid X 0 8000
+grid Y 0 5000
+
+level L1 0 h:2700 slab:200
+
+zone /L1/office name:事務室
+space /L1/office/doma  hall   X1..X1+2000 Y1..Y2 name:土間 floor:モルタル
+space /L1/office/floor office X1+2000..X2 Y1..Y2 name:執務 floor:タイルカーペット
+space /out name:外部 outside:1
+
+boundary /L1/office/doma /L1/office/floor type:open
+
+boundary /L1/office/doma /out t:180 spec:RC edge:S
+  door w:900 h:2100 name:D1
+boundary /L1/office/floor /out t:180 spec:RC edge:S
+boundary /L1/office/doma /out edge:N
+boundary /L1/office/doma /out edge:W
+boundary /L1/office/floor /out edge:E
+boundary /L1/office/floor /out edge:N
+```
+
+```text
+✔ Consistent — 3 spaces / 7 boundaries
+```
+
+The schedule now has two rows with the same 40.00 m² subtotal.
+
+```text
+L1
+  /L1/office/doma	土間	hall	10.00 m2
+  /L1/office/floor	執務	office	30.00 m2
+  Subtotal 40.00 m2
+Total 40.00 m2 (indoor floor area)
+By zone (counted aggregation):
+  /L1/office	事務室	40.00 m2
+  hall: 10.00 m2
+  office: 30.00 m2
+```
+
+The route query can start on the working floor.
+
+```text
+1 door — /L1/office/floor → /L1/office/doma → /out
+```
+
+```muro-part
+boundary /L1/office/doma /L1/office/floor type:open
+```
+
+Without `type:open` or a door, the default wall seals the working floor.
+
+### Area attributes and extent {#area-limits}
+
+Use `name:`, `floor:`, `spec:` or namespaced attributes on an area. For local elevations and component placement see [area keys](../reference/muro/area.md#attributes). Room keys such as `daylight:` and `h:` are invalid. For example, add `h:2200`.
+
+```text
+✖ ar.muro:line 11: area (/L1/office) carries h:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.h:2200)
+```
+
+The parent must have a region, so `/out` cannot host this patch. Boundaries, doors and windows belong to spaces. Use one extent per area, with separate lines for several rectangles instead of a `+` union. Muro 2.0 also allows [polygon and path extents](../reference/muro/area.md#region). An area name must be unique in its space for later layer edits.
+
+### Wall intervals and reversing a split {#wall-intervals}
+
+```muro-part
+boundary /L1/office /out t:180 spec:RC edge:S
+  seg w:3000 from-start:2500 spec:カーテンウォール
+  door w:900 h:2100 from-start:550 name:D1
+```
+
+This `seg` replaces `spec` over 3000 mm of the south wall. Placement uses the opening checks for `w`, `at` and `edge` in the same order. It makes no hole and leaves `doors` unchanged. Use a door for passage.
+
+To reverse the split, merge the spaces, remove the redundant zone and indent the threshold as an `area`. Both edits appear in [canonical JSON](../reference/json/index.md) and `koyu diff`.

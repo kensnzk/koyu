@@ -155,24 +155,4 @@ A key outside the ledger cannot be written unless it carries a namespace contain
 
 `name` is **a name unique inside that boundary**, and it is the key to the opening's identity. Two openings on one boundary with the same name is UID04. A name inherited from an [asset](asset.md) is the name of a type, though, and does not count as a claim of identity — hanging the same leaf twice on one wall does not collide.
 
-## Diagnostics
-
-| Code | Severity | What it says |
-|---|---|---|
-| OPN01 | error | `hinge` is on the wrong axis |
-| [OPN11](../diagnostics/opn.md#opn11) | error | The written or inherited door height raises the head above the storey, including when the sill is omitted |
-| OPN02 | error | two openings overlap on one segment |
-| OPN03 | warning | a door on an `open` boundary — no effect on passage (it is always passable) |
-| OPN04 | error | there is no boundary segment to place the opening on |
-| OPN05 | error | there is more than one segment and none is chosen |
-| OPN06 | error | the opening is wider than the segment |
-| OPN07 | error | an absolute position on the wrong axis, or on a diagonal segment |
-| OPN08 | error | part of the opening runs off the segment |
-| VRT05 | warning | an opening on a vertical boundary — not interpreted |
-| UID04 | error | duplicate `name` within one boundary |
-
-[Diagnostic codes and fixes](../diagnostics/index.md)
-
-<a id="neighbouring-pages"></a>
-
-**Related** · [seg](seg.md) · [koyu check](../cli/check.md)
+See [opening checks](../diagnostics/opn.md) for placement, hinge direction, clearance and binding. A vertical boundary ignores openings ([VRT05](../diagnostics/vrt.md#vrt05)). A repeated name within the same boundary gives [UID04](../diagnostics/uid.md#uid04).

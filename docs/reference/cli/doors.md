@@ -5,24 +5,19 @@ mode: reference
 
 # koyu doors
 
-Gives the route from one space to another **through the fewest doors** on the space graph. It is the escape-and-circulation question.
+Finds a route through the fewest doors. In [spatial mode](../muro/mode.md), the command reports an unevaluated query on stderr and exits 2.
 
-A [spatial model](../muro/mode.md) leaves this question unevaluated. The command prints a
-not-evaluated message on stderr and exits 2; it does not return a negative building result.
-
-## koyu doors arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu doors <entry.muro> <pathA> <pathB>
 ```
 
-After the entry path, give the departure and arrival space paths. Both are required.
+Both the departure and arrival space paths are required.
 
-## koyu doors flags {#flags}
+No flags.
 
-None.
-
-## koyu doors output {#output}
+## Output {#output}
 
 One line: the number of doors, and the spaces passed through.
 
@@ -76,7 +71,7 @@ Boundaries you never wrote are used too. The default between touching spaces is 
 
 When you get "cannot reach", check the spelling with [`koyu graph`](graph.md) first. The exterior is not necessarily one space — in `examples/house` it is split into `/out/road`, `/out/n`, `/out/e` and `/out/w`, and there is no space called `/out`.
 
-## koyu doors exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -95,7 +90,3 @@ Usage: koyu doors <file> /pathA /pathB
 ## One pair at a time
 
 `doors` answers about the one pair you gave it. **To ask whether any room at all fails to reach the outside, use [`koyu validate`](validate.md)** — `koyu.schematic.access.unreachable` tests reachability to the exterior for every room that has a region.
-
-<a id="see-also"></a>
-
-**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)

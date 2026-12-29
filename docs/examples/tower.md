@@ -5,7 +5,7 @@ mode: reference
 
 # tower — site polygon, exception floors, bands
 
-The excerpts omit the site, grid and referenced spaces. Use the [complete building entry](../../examples/tower/main.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/tower/main.muro).
 
 Retail occupies the lower floors of this eleven-storey building on an irregular corner site. The upper floors contain housing. The entry composes separately authored layers. See [model sizes](index.md#scale).
 
@@ -13,25 +13,15 @@ Retail occupies the lower floors of this eleven-storey building on an irregular 
 
 ![tower L1](../img/tower-L1.svg)
 
-## What it shows first
+## Source excerpts {#source}
 
-- **[`polygon`](../reference/muro/polygon.md) — the site shape.** The one shape in this notation written with free vertices off the grid. A site is not a product of design but survey input, so it is admitted as an exception. The convention is to isolate it in its own layer — `site-geometry.muro` is effectively one line.
-- **Writing an exception floor as a difference.** `typical.muro` supplies the dwellings on L3..L10 and the core on L3..L11; `L3.muro` writes **only the difference** — a terrace on the podium roof in place of the south balconies — in 31 lines.
-- **Different spans per element.** Dwellings are `/L3..L10/`, the core `/L3..L11/`, balconies `/L4..L10/`. All three used within one file.
-- **Frontage on two roads** — a corner site with a 12 m road south and a 6 m road east. Frontage is derived as the sum of boundary segment lengths.
-- **Deriving what is above.** There is nowhere to write a roof or a canopy; it is read from the overlap of spaces on the levels above.
-- **[`band`](../reference/muro/band.md) — dividing by dimension and order.** The two bedrooms, the wet core and the entrance hall of type A are written as a sequence of widths, not as regions.
-- **`style:auto`** — an automatic door, which changes how the leaf is drawn in plan.
-
-## Excerpts
-
-The site-shape layer. Strip the comments and the body is one line.
+`site-geometry.muro` supplies the surveyed [`polygon`](../reference/muro/origin.md#polygon). The 12 m south road and 6 m east road have frontage equal to the lengths of their respective boundary segments.
 
 ```muro-part
 polygon /site -2600,-7000 38000,-7000 38000,19600 2000,21000 -2600,15000
 ```
 
-Bands on the typical floor. Write dimension and order; let position be derived.
+The [bands](../reference/muro/band.md) divide type A into bedrooms, a wet core and an entrance hall. Both omit `w:rest`, so the widths must fill the band exactly. Expansion gives the same [canonical JSON](../reference/json/index.md) as explicit positions.
 
 ```muro-part
 band Y X1..X1+3200 Y1..Y2
@@ -43,9 +33,7 @@ band X X1+3200..X2+3200 Y1+4000..Y2
   space /L3..L10/A/hall hall w:1600 name:玄関
 ```
 
-Both are **closed bands** — no `w:rest`, so the sum of the widths is reconciled against the width of the band at parse time, which catches a mistyped dimension. A band expands into ordinary spaces and survives neither in the model nor in the [canonical JSON](../reference/json/index.md). **It yields byte-identical canonical JSON to the version written with positions.**
-
-The exception-floor layer (the opening of `L3.muro`). It never touches the typical dwellings; it adds terraces and reglazes.
+`typical.muro` spans dwellings over `/L3..L10/`, core over `/L3..L11/` and balconies over `/L4..L10/`. The 31 lines in `L3.muro` add terraces and change glazing without replacing dwellings. `style:auto` selects an automatic door symbol.
 
 ```muro-part
 space /L3/tA terrace X1..X3 Y1-4600..Y1 name:テラスA
@@ -59,8 +47,6 @@ boundary /L3/A/ldk /L3/tA t:100 spec:サッシ
 boundary /L3/tA /L3/tB t:60 spec:隔て板 air:1
 boundary /L3/tA /out/road-s edge:S t:120 spec:パラペット+手すり air:1 h:1200
 ```
-
-The consequence shows up in the drawings.
 
 ![tower L3](../img/tower-L3.svg)
 
@@ -88,9 +74,7 @@ The penthouses and the shared roof terrace on the top floor.
 
 ![tower L11](../img/tower-L11.svg)
 
-## Questions worth putting to it
-
-### From the ninth-floor LDK to the south road
+## Ninth-floor route to the road {#ninth-floor-route-to-the-road}
 
 The route runs out of the tower, through the podium, across the landscape and onto the road as one continuous path across storeys.
 
@@ -102,7 +86,7 @@ npx tsx src/cli.ts doors examples/tower/main.muro /L9/A/ldk /out/road-s
 4 doors — /L9/A/ldk → /L9/A/hall → /L9/corridor → /L9/st2 → /L8/st2 → /L7/st2 → /L6/st2 → /L5/st2 → /L4/st2 → /L3/st2 → /L2/st2 → /L1/st2 → /site/west → /site/walk → /out/road-s
 ```
 
-### Do the site figures agree
+## Site measurements {#site-measurements}
 
 The declared survey figure matches the shoelace area of the polygon.
 
@@ -122,9 +106,9 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-### Where does "under a canopy" come from
+## Terrace cover and daylight {#terrace-cover-and-daylight}
 
-The L3 terraces are 4600 mm deep, and the strip nearest the building falls under the L4 balconies. So they are judged covered, and the daylight coefficient stays at 0.7. The result: the LDK window area on L3 and on L5 both come out at 6.01 m².
+The L4 balconies cover the inner strip of the 4600 mm L3 terraces. On both L3 and L5 the LDK windows have a 0.7 factor and 6.01 m² effective area.
 
 ```sh
 npx tsx src/cli.ts light examples/tower/main.muro
@@ -137,10 +121,4 @@ npx tsx src/cli.ts light examples/tower/main.muro
   /L11/PB	ペントハウスB	window 15.07 m2 / floor 89.60 m2 = 1/5.9
 ```
 
-(Four lines from the measurements for 66 rooms. The output ends in `66 rooms in daylight scope`.)
-
-**Even the presence of a roof is not declared.** What sits above a terrace is settled by whether the horizontal projection of a space on a level above overlaps it.
-
-<a id="read-next"></a>
-
-**Related** · [complex](complex.md) · [basement](basement.md)
+These four lines come from measurements for 66 rooms. The last line starts with `66 rooms in daylight scope`. This example derives cover from overlap with upper spaces. Muro also supports [explicit roofs and canopies](../reference/muro/roof.md).

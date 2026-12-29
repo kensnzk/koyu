@@ -20,7 +20,7 @@ there is none          : pitch = the tallest ceiling height on this storey + ROO
 
 The top storey pitch aligns with the top of an inferred horizontal roof. A declared sloping roof supplies its own elevations. The wall and column height calculation still follows storey datums.
 
-**If no ceiling height can be determined, neither can the pitch, and no wall and no column stands on that level.** [SUF01](../diagnostics/suf.md) already says so as an error.
+**If no ceiling height can be determined, neither can the pitch, and no wall and no column stands on that level.** [SUF01](../diagnostics/suf.md#suf01) already says so as an error.
 
 `levelPitch(model, level)` answers this on its own.
 
@@ -40,7 +40,7 @@ An `type:open` boundary has a segment but **no matter** — `FormBoundary.materi
 An opening and a `seg` are both "an interval on a boundary segment", and both are placed by the same rule. **The order matters.**
 
 1. Take the boundary's segments (the boundary's own `edge:` is already applied). If the band carries `edge:`, narrow further
-2. No segment at all: it cannot be placed ([OPN04](../diagnostics/opn.md) / [SEG04](../diagnostics/seg.md))
+2. No segment at all: it cannot be placed ([OPN04](../diagnostics/opn.md#opn04) / [SEG04](../diagnostics/seg.md#seg04))
 3. Two or more segments: a face must be chosen (OPN05 / SEG05)
 4. Band wider than the segment: it cannot be placed (OPN06 / SEG06). Equal is fine
 5. Clamp the centre ratio (default 0.5) to keep the interval inside the segment. An end gap fixes the nearer edge in mm and must leave room for the full width (OPN08 / SEG08).
@@ -264,7 +264,5 @@ A roof whose sampled surface turns back in plan has `folded: true`. Its
 `faces`. Near a bend the upper body's bottom rises to the lower body's
 top if their thicknesses overlap. A side can taper to a point. Use the
 body rings for volume and the [roof faces](../muro/roof.md) for surface area.
-
-<a id="neighbouring-pages"></a>
 
 **Related** · [Constants and tolerances](constants.md) · [door](../muro/door.md) · [level](../muro/level.md)

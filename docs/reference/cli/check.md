@@ -5,17 +5,13 @@ mode: reference
 
 # koyu check
 
-Checks that what is written holds together as data. It is the gate to pass after every edit, and it is what you put in CI.
+Checks structural consistency. Use the entry file so all imported layers participate.
 
-## koyu check arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu check <entry.muro> [--json] [--strict]
 ```
-
-Takes one entry path. For a building split with `import`, pass the base layer's file.
-
-## koyu check flags {#flags}
 
 | Flag | Effect |
 |---|---|
@@ -24,7 +20,7 @@ Takes one entry path. For a building split with `import`, pass the base layer's 
 
 They combine. `--json --strict` writes the JSON and still returns 1 for warnings alone.
 
-## koyu check output {#output}
+## Output {#output}
 
 With no errors you get the green line, plus a line saying what that green means.
 
@@ -39,7 +35,7 @@ npx tsx src/cli.ts check examples/two-rooms.muro
 
 The command counts relations in the composed model, including implicit boundaries. One relation can yield several drawing segments. A building gets [default walls](../muro/defaults.md#boundary) where a [spatial model](../muro/mode.md) keeps the relation unresolved. For the count on the written side, use [`koyu json`](json.md).
 
-For `warn.muro` use the [sealed building](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) without `slab:150`. Warnings keep the green line and add a count; each warning comes out first, marked `⚠`.
+For `warn.muro` use the [sealed building](ci.md#sealed) without `slab:150`. Warnings keep the green line and add a count; each warning comes out first, marked `⚠`.
 
 ```sh
 npx tsx src/cli.ts check warn.muro
@@ -133,7 +129,7 @@ An unreadable file takes the same path. There is no position, so neither `line` 
 
 Without `--json` the same file produces a single `✖` line instead of JSON. Either way the exit code is 1.
 
-## koyu check exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -143,11 +139,9 @@ Without `--json` the same file produces a single `✖` line instead of JSON. Eit
 
 `--json` does not change the exit code. It writes the diagnostics as JSON and still returns 0 or 1 on the same test.
 
-## What check does not say
+## A consistent but sealed building {#sealed}
 
-What `check` guarantees stops at "what is written holds together as data". **It says nothing whatsoever about whether the building is usable.**
-
-The default between touching spaces is a wall, and a wall is impassable without a door. So a building with no doors at all comes out green while perfectly sealed. The same goes for windows: none at all is still green.
+Default walls can seal a building. A file with no doors or windows can still pass [`check`](../scope.md).
 
 ```muro
 muro 1.5
@@ -172,8 +166,4 @@ npx tsx src/cli.ts check sealed.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Hand the same file to [`koyu validate`](validate.md) and three violations come out. **Never claim it works on the strength of the green.**
-
-<a id="see-also"></a>
-
-**Related** · [Diagnostics](../diagnostics/index.md) · [Gating CI](ci.md) · [The koyu command](index.md)
+For this input, [`validate`](validate.md) reports three violations.

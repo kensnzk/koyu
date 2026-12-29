@@ -5,17 +5,7 @@ mode: reference
 
 # The site — site.escape / site.area / site.frontage
 
-| rule | level |
-|---|---|
-| [`koyu.schematic.site.escape`](#site-escape) | violation |
-| [`koyu.schematic.site.area`](#site-area) | caution |
-| [`koyu.schematic.site.frontage`](#site-frontage) | violation |
-
-The site is the zone carrying `site:1`, and its shape is given by the `polygon` at the same path. **The soundness of the shape itself** — duplicate vertices, self-intersection, a polygon with no corresponding zone — is what [`koyu check`](../cli/check.md) says. Broken given data yields no shape at all, so that belongs to reading the source.
-
-What this chapter holds are **judgements about the relation between the building and the site**.
-
-Coverage and floor-area ratios are numbers, so [`koyu site`](../cli/site.md) returns them. Comparing them against a limit needs a fact that was never written — which zoning district this is — so there is no judgement for it.
+A `site:1` zone and a `polygon` at the same path define the site. [`check`](../cli/check.md) reports duplicate vertices, self-intersection or a polygon without its zone. The schematic profile assesses the building against this site. [`site`](../cli/site.md) reports coverage and floor-area ratios. The model supplies no zoning district for comparison with statutory limits.
 
 ## `koyu.schematic.site.escape` — it escapes the site outline {#site-escape}
 
@@ -148,7 +138,3 @@ Site /site (敷地)
   Building footprint (horizontal projection, rough): 0.00 m2 → building coverage ratio 0%
   Total floor area: 0.00 m2 → floor area ratio 0%
 ```
-
-<a id="see-also"></a>
-
-**Related** · [The validation ledger](index.md)

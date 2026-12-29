@@ -5,24 +5,15 @@ mode: reference
 
 # basement — the minimal example of vertical circulation
 
-The excerpts omit the level heights and the spaces linked by each run. Use the [complete building entry](../../examples/basement/main.muro) to reproduce the example.
+Run the queries on the [complete building entry](../../examples/basement/main.muro).
 
 The basement model connects two underground storeys, parking, a scissor ramp, a stair, a lift and an exit to grade. See [model sizes](index.md#scale).
 
 ![basement B1](../img/basement-B1.svg)
 
-## What it shows first
+## Source excerpts {#source}
 
-- **[Vertical circulation](../reference/muro/vertical-circulation.md) is a space.** A ramp and a stair have area, can be walked, and form part of an escape route. Reduce them to connections and they fall out of the aggregation.
-- **The stair and ramp both use `form:return`.** Koyu derives the stair's riser count and tread from the finished rise, enclosure and direction. A [spiral stair](../reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs) uses `stair:path` and an explicit riser count on the flight.
-- **`slope:` declares a limit.** Validation compares it with the actual ramp slope.
-- **Underground is a declaration.** `level B2 -7400 … underground:1`. It is never inferred from a negative z.
-- **Earth-retaining walls live in the `spec` vocabulary.** `spec:RC土圧壁`. No new boundary kind — the name of a thing is what `spec` carries.
-- **[`column`](../reference/muro/column.md)** — one line, `column 800 B2..L1`. The positions of the columns appear nowhere.
-
-## Excerpts
-
-Levels and columns. Being underground is said with an attribute.
+`level B2 -7400 … underground:1` marks a basement explicitly. Negative elevation alone does not. [`column 800 B2..L1`](../reference/muro/column.md) places a grid array.
 
 ```muro-part
 level B2 -7400 h:2600 slab:800 underground:1
@@ -33,7 +24,7 @@ level R 4900 slab:500
 column 800 B2..L1
 ```
 
-The two basement levels. The same layout is written once as `/B2..B1/`.
+`/B2..B1/` repeats the layout. Ramp and stair spaces contribute area and routes. The first ramp flight rises east (`ramp:E`) and the first stair flight north (`stair:N`). Both use `form:return`. The lift uses `lift:1`.
 
 ```muro-part
 space /B2..B1/park parking X1..X3 Y1..Y3 name:駐車場
@@ -42,9 +33,7 @@ space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 lease.category:
 space /B2..B1/ev shaft X3+2600..X3+5200 Y2..Y2+5400 name:EV lease.category:common lift:1
 ```
 
-The first flight of the ramp rises east (`ramp:E`) and the first flight of the stair rises north (`stair:N`). Each turns back at a landing. The lift takes `lift:1`.
-
-The vertical relations are three lines.
+Both passable runs use `type:stair`. Finished rise, enclosure and direction determine the stair division. A [spiral stair](../reference/muro/vertical-circulation.md#variable-width-and-spiral-stairs) uses `stair:path` with an explicit count. Validation compares the ramp gradient with `slope:`.
 
 ```muro-part
 stack ramp B2..L1 type:stair
@@ -52,9 +41,7 @@ stack st B2..L1 type:stair
 stack ev B2..L1 type:shaft
 ```
 
-A ramp and a stair are the same relation — "you can get between these levels". The difference between the devices is a difference in the rules that generate form, so they share the boundary kind `stair`.
-
-The perimeter is earth. It is said in the `spec` vocabulary rather than by adding boundary kinds.
+`spec` describes the retaining wall.
 
 ```muro-part
 boundary /B2..B1/park /out edge:W t:500 spec:RC土圧壁
@@ -62,7 +49,7 @@ boundary /B2..B1/park /out edge:S t:500 spec:RC土圧壁
 boundary /B2..B1/ramp /out edge:E t:500 spec:RC土圧壁
 ```
 
-The vehicle shutter is a `door`, exactly like a door for people. Only the dimensions and the asset name differ.
+The vehicle shutter uses `door` with its own dimensions and asset.
 
 ```muro-part
 asset VG1 door w:6000 h:3000 style:rolling-shutter name:Vehicle-shutter
@@ -70,9 +57,7 @@ boundary /L1/ramp /road edge:E t:200 spec:RC
   door VG1 name:Vehicle-entrance
 ```
 
-## Questions worth putting to it
-
-### How many risers, what tread, what slope
+## Stair dimensions and ramp slope {#stair-dimensions-and-ramp-slope}
 
 None of it is in the source. [`runs`](../reference/cli/runs.md) answers.
 
@@ -94,7 +79,7 @@ The 3700 mm rise and the default 180 mm riser limit give 21 risers of about 176 
 
 `slope:6` declares "do not make this steeper than 1/6". The derived 1/7.2 is shallower, so [`validate`](../reference/cli/validate.md) says nothing.
 
-### Can a car get out of the car park
+## Route out of the car park {#route-out-of-the-car-park}
 
 ```sh
 npx tsx src/cli.ts doors examples/basement/main.muro /B2/park /out
@@ -106,7 +91,7 @@ npx tsx src/cli.ts doors examples/basement/main.muro /B2/park /out
 
 That is the route for a **person** — it goes `/L1/ramp → /L1/st → /out`, out through the stair door. The opening wide enough for a vehicle (the ramp shutter) opens onto `/road`, and is reached separately. Write it so that cars cannot get out and validation catches it as `koyu.schematic.access.parking`.
 
-### Do the heights fit
+## Storey clearance {#storey-clearance}
 
 ```sh
 npx tsx src/cli.ts levels examples/basement/main.muro
@@ -122,8 +107,4 @@ B2	z:-7400	h:2600	slab:800
   ↑ storey height 3700 = ceiling 2600 + slab 800 + 300 left over
 ```
 
-`left over` is the remainder. The invariant **ceiling height + the slab above ≤ the floor-to-floor height** holds, and what is left becomes plenum. Break it and `check` stops with an error.
-
-<a id="read-next"></a>
-
-**Related** · [complex](complex.md) · [Examples by feature](by-pattern.md)
+`left over` is the plenum after subtracting the ceiling height and upper slab from the storey height. A collision triggers an error.

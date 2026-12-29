@@ -18,7 +18,7 @@ See [a complete example](../../../conformance/cases/syntax-orientation-example/m
 
 These directions refer to the model axes on the primary grid. See [positions and regions](positions.md) for grid references.
 
-[`azimuth`](azimuth.md) gives the true bearing of the +Y axis. It does not change which face `edge:` selects. Given `azimuth Y a`, the true bearings of axis-aligned faces are *a*, *a*+90, *a*+180 and *a*+270 for `N`, `E`, `S` and `W`.
+[`azimuth`](origin.md#azimuth) gives the true bearing of the +Y axis. It does not change which face `edge:` selects. Given `azimuth Y a`, the true bearings of axis-aligned faces are *a*, *a*+90, *a*+180 and *a*+270 for `N`, `E`, `S` and `W`.
 
 ```muro
 muro 2.1.0

@@ -5,7 +5,7 @@ mode: reference
 
 # Local details and shared dimensions
 
-The `detail` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/detail-opening/main.muro).
+See [a complete example](../../../conformance/cases/detail-opening/main.muro) for the surrounding declarations.
 
 Choose [standalone parts](#standalone-parts), [opening projections](#opening-projections) or [elevations](#opening-elevations). For placement, use [host coordinates](#host-coordinates) and [contacts](#contacts-between-elements). For drawing output, see [plan replacement](#local-replacement-in-a-plan) and [section replacement](#local-replacement-in-a-building-section).
 

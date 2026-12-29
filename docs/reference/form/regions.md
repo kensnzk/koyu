@@ -64,7 +64,7 @@ A line is **vertical** when `|Δy| ≥ |Δx|` (exactly 45° and a degenerate poi
 | Re-dividing two spaces (both sides have a region) | the **intersection** of the two bounding boxes | the **union** of the two bounding boxes |
 | Cutting the envelope (one side has no region) | **the interval of the segment itself** | the **whole** bounding box of the side that has a region |
 
-If either side of the window is not greater than the [tolerance](constants.md) `EPS`, the window has no substance and the line cuts nothing ([LIN01](../diagnostics/lin.md)).
+If either side of the window is not greater than the [tolerance](constants.md) `EPS`, the window has no substance and the line cuts nothing ([LIN01](../diagnostics/lin.md#lin01)).
 
 ## Which side is kept
 
@@ -99,8 +99,8 @@ What a line did is recorded at the moment it does it. The public type `DrawnLine
 | Value | Meaning | Diagnostic |
 |---|---|---|
 | `"cut"` | it really cut the shape | — |
-| `"nothing"` | it cut nothing — same as the default adjacency line, or the allocation lies outside its reach | [LIN03](../diagnostics/lin.md) (warning) |
-| `"undetermined"` | which side to keep is undecidable — equal bias on both sides, or an exact bisection | [LIN01](../diagnostics/lin.md) (error) |
+| `"nothing"` | it cut nothing — same as the default adjacency line, or the allocation lies outside its reach | [LIN03](../diagnostics/lin.md#lin03) (warning) |
+| `"undetermined"` | which side to keep is undecidable — equal bias on both sides, or an exact bisection | [LIN01](../diagnostics/lin.md#lin01) (error) |
 
 It is not recomputed later, because by then the counterpart is **the already-cut shape** and the population no longer matches. `effect` is a consequence of derivation, not written composition, so it does not appear in canonical JSON.
 
@@ -137,6 +137,4 @@ Total 31.50 m2 (indoor floor area)
 
 The allocation is still 36 m². **The area comes from the pieces.**
 
-<a id="neighbouring-pages"></a>
-
-**Related** · [Form](index.md) · [Boundary segments](boundaries.md) · [space](../muro/space.md)
+**Related** · [Boundary segments](boundaries.md) · [space](../muro/space.md)

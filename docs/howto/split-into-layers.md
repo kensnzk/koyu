@@ -5,20 +5,11 @@ mode: howto
 
 # Split a building into layers
 
-Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
-
-Cut one `.muro` into layers and compose them with `import`. Divide the writing, write exceptions as differences, and let collisions fail the build.
-
-**Composition is for time and for division of labour, not for size.** You do not split a building because it is large. You split it to share the writing, to write an exception as a difference, and to lay as-built over plan.
-
-## Before you start
-
-- One `.muro` file passes [`koyu check`](../reference/cli/check.md) with zero errors.
-- You have some idea of the unit of division: storeys, site, joinery, as-built.
+Split a file that passes [`check`](../reference/cli/check.md) by responsibility, for example storeys, site, joinery or measured changes. Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
 ## 1. Choose the base layer (the entry)
 
-The facts about the whole building — the version, `name`, `unit`, `grid`, `level` — are declared **exactly once** by the base layer. The file that gathers them is the entry.
+Keep the version, `name`, `unit`, grids and levels together in the entry.
 
 ```muro-part
 # main.muro
@@ -34,9 +25,9 @@ level L2 4200 h:2800 slab:400
 level R 8400 slab:400
 ```
 
-## 2. Cut the rest into layers and import them
+## 2. Import layers {#imports}
 
-Spaces, boundaries, zones, assets and site outlines may live in any layer. Cut along the division of labour.
+Put spaces, boundaries, zones, assets and site outlines in the appropriate layers.
 
 ```muro-part
 import ./assets.muro
@@ -45,9 +36,7 @@ import ./L2.muro
 import ./as-built.muro
 ```
 
-An `import` path is **relative to the file that writes it**, not to the working directory at run time. Import the same file twice, or import in a cycle, and composition still happens once: it is idempotent.
-
-## 3. Layers have strength — later is stronger
+Resolve each import relative to the importing file. Repeated imports and cycles load each file once.
 
 Inspect the [depth-first import order](../reference/muro/import.md#the-layer-order-is-the-tree-flattened-depth-first). Put the strongest overrides in later layers.
 
@@ -63,7 +52,7 @@ Layers (weakest first — later layers are stronger):
 
 The entry stays at index 0 even below its imports.
 
-## 4. Replace values from a stronger layer — over
+## 3. Override values {#over}
 
 Choose an [override target](../reference/muro/over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line) and change only the required attributes.
 
@@ -85,7 +74,9 @@ Set each attribute once per layer.
 ✖ as-built.muro:line 6: One layer holds two opinions about h on /L1/office (which one wins is undetermined)
 ```
 
-## 5. Sets compose through explicit edits — `+` / `-` / `=`
+If `over` fails, verify the spelling and import order. Define a new target only if it is missing by design. See [definitions and overrides](../reference/muro/composition.md#rule-4--definition-and-override-are-distinguished).
+
+## 4. Edit sets with `+`, `-` or `=` {#sets}
 
 Indent the named door, window, `seg` or `area` edit under `over`.
 
@@ -109,7 +100,7 @@ Cannot reach /out from /L2/office
 
 See [identity across renames](survive-a-rename.md).
 
-## 6. Remove things whole — drop
+## 5. Remove a target with `drop` {#drop}
 
 ```muro-part
 drop /L2/office        # a space, and its relations with it
@@ -132,13 +123,9 @@ $ npx tsx src/cli.ts diff main.muro dropped/main.muro
 − boundary /L2/office | /out edge:W
 ```
 
-## 7. Definition and override are different statements
+## Check the entry and trace overrides {#check-entry}
 
-If `over` fails, verify the spelling and import order. Define a new target only if it is missing by design. See [definitions and overrides](../reference/muro/composition.md#rule-4--definition-and-override-are-distinguished).
-
-## Check it
-
-`check` the entry. Imports are followed automatically and the composed building comes back. **This is the gate on the build of the whole building.**
+Check the entry to include every imported layer.
 
 ```text
 $ npx tsx src/cli.ts check main.muro
@@ -146,7 +133,7 @@ $ npx tsx src/cli.ts check main.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Which layer supplied which value is what `--attrs` answers. The same thing is on the API as `model.attrSrc`, keyed `<kind>:<target>:<attribute>` with the layer index as the value.
+Inspect the source of each override with `--attrs`. The API exposes the layer index in `model.attrSrc`, keyed by `<kind>:<target>:<attribute>`.
 
 ```text
 $ npx tsx src/cli.ts layers main.muro --attrs
@@ -163,18 +150,14 @@ Attribute provenance:
   space:/L1/office:spec	← 4 as-built.muro
 ```
 
-**The machine form keeps no trace of the overriding.** A model set to `h:2600` by an `over` and a model that said `h:2600` from the start give the same canonical JSON. The canonical form answers "is this the same building", not "how was it written".
+A direct `h:2600` and the same value set by `over` produce the same canonical JSON. It omits override history.
 
-## Do not check a layer on its own
-
-A layer file has no `grid` and no `level`, so it cannot be read alone.
+An isolated layer fails if it refers to grids or levels defined in the entry.
 
 ```text
 $ npx tsx src/cli.ts check L1.muro
 ✖ L1.muro:line 1: Undefined grid line name: X1
 ```
-
-**Always check the entry.**
 
 ## When layers collide
 
@@ -198,14 +181,10 @@ Define each asset once.
 
 For a second size, rename the asset or override the placement, for example `window W1 h:1200`.
 
-## What does not compose
-
 Use separate entries or branches for alternatives. Check [composition limits](../reference/muro/composition.md#what-is-not-composed) before reorganizing assets or paths.
 
 ## A worked division
 
 Use the [house file layout](../reference/muro/import.md#one-file-is-one-layer) as a starting point. Put cross-storey relations in the entry. A `boundary` may precede the imports of `L1.muro` and `L2.muro`. To reuse surveyed geometry, isolate the `polygon` as in `examples/tower/site-geometry.muro`.
 
-<a id="next"></a>
-
-[Typical floors](typical-floors.md) · [Site](describe-a-site.md)
+[Typical floors](add-a-storey.md#repeat) · [Site](describe-a-site.md)

@@ -9,9 +9,9 @@ mode: howto
 
 ## Writing a building
 
-- [Start with a spatial model](try-spatial-model.md) or [describe the site](describe-a-site.md).
-- [Add a storey](add-a-storey.md), [connect storeys](connect-storeys.md) or [repeat typical floors](typical-floors.md).
-- [Subdivide a unit](subdivide-a-unit.md), [choose counted divisions](uncounted-divisions.md) or [add windows and measure daylight](windows-and-daylight.md).
+- [Start with a spatial model](try-spatial-model.md) or [describe a site](describe-a-site.md).
+- [Add a storey](add-a-storey.md), [connect levels](add-a-storey.md#connect) or [repeat a floor](add-a-storey.md#repeat).
+- [Subdivide a dwelling](subdivide-a-unit.md), [choose a counted or uncounted division](subdivide-a-unit.md#divisions) or [add windows and measure daylight](windows-and-daylight.md).
 
 ## Revising a building
 
@@ -27,11 +27,7 @@ mode: howto
 
 ## When you are stuck
 
-| Symptom | Page |
-|---|---|
-| An error appeared and you do not know its code | [Look up a diagnostic by symptom](by-symptom.md) |
-| You want the common traps up front | [Common trouble](troubleshooting.md) |
-| You already have the code | [Diagnostic code index](../reference/diagnostics/index.md) |
+[Look up a message or symptom](by-symptom.md) · [Compare failing and corrected files](troubleshooting.md) · [Find a code](../reference/diagnostics/index.md)
 
 <a id="writing-a-page"></a>
 

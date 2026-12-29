@@ -226,6 +226,4 @@ With `rail`, a 70 mm wide guard rises 1100 mm on the receiving floor
 along both rims and the low end of this opening. The exit stays open.
 A guard that folds or closes the inner radius is invalid.
 
-<a id="neighbouring-pages"></a>
-
 **Related** · [The plan](plan.md) · [Constants and tolerances](constants.md) · [vertical-circulation](../muro/vertical-circulation.md) · [runs judgements](../validate/runs.md) · [koyu runs](../cli/runs.md)

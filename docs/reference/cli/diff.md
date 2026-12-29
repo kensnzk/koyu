@@ -7,21 +7,19 @@ mode: reference
 
 Compare composed models. See [ignored differences](#what-is-not-a-difference) for formatting, declaration order and implicit building walls. A change between building and spatial mode appears as `mode` in text and as `mode.from` and `mode.to` in JSON (`"building"` or `"spatial"`). Removing a declared wall in spatial mode leaves an unresolved face and counts as a change.
 
-## koyu diff arguments {#arguments}
+## Usage and flags {#usage}
 
 ```text
 koyu diff <a.muro> <b.muro> [--json]
 ```
 
-For [drawing comparisons](sheet.md#inspect-without-writing), use `sheet --diff`. Here the first is the "before", the second the "after", and both are composed as entries.
-
-## koyu diff flags {#flags}
+Both arguments are building entries, before then after. For drawing sets use [`sheet --diff`](sheet.md#inspect-without-writing).
 
 | Flag | Effect |
 |---|---|
 | `--json` | Writes the `ModelDiff` to stdout as JSON |
 
-## koyu diff output {#output}
+## Output {#output}
 
 With no differences, one line.
 
@@ -161,7 +159,7 @@ With no differences the same skeleton comes out; every array is simply empty.
 
 Something whose `uid` matches while its path differs is reported as a **rename**, not as a removal plus an addition. Renaming an element that has no `uid` looks like a removal plus an addition.
 
-## koyu diff exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -169,9 +167,7 @@ Something whose `uid` matches while its path differs is reported as a **rename**
 | 1 | There are differences |
 | 2 | The input is broken by a syntax or composition error / the second file was not given |
 
-**Only `diff` reads 0/1 this way.** [`check`](check.md)'s 0/1 is "does it hold together"; `diff`'s 0/1 is "are they the same". Do not swap them when both are in CI.
-
-Broken input gives 2, not 1: the question of whether they differ went unanswered, so calling it "there are differences" would be a lie.
+In CI, distinguish a difference (1) from an input failure (2).
 
 ```sh
 npx tsx src/cli.ts diff broken.muro after.muro
@@ -181,7 +177,7 @@ npx tsx src/cli.ts diff broken.muro after.muro
 ✖ <absolute path>/broken.muro:line 2: Undefined grid line name: Y1
 ```
 
-Forgetting the second file prints usage.
+A missing second file prints usage.
 
 ```sh
 npx tsx src/cli.ts diff before.muro
@@ -214,6 +210,4 @@ No differences
 
 **This trick does not work for a model split into layers.** `diff` composes the layers from the entry, so a single extracted file placed elsewhere cannot resolve its relative `import`s. To compare split models, check out the old tree whole with `git worktree` and pass both base-layer paths.
 
-<a id="see-also"></a>
-
-**Related** · [koyu json](json.md) · [koyu layers](layers.md) · [The koyu command](index.md)
+**Related** · [koyu json](json.md) · [koyu layers](layers.md)

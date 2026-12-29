@@ -5,14 +5,6 @@ mode: reference
 
 # Reachability — access.*
 
-| rule | level |
-|---|---|
-| [`koyu.schematic.access.unreachable`](#access-unreachable) | violation |
-| [`koyu.schematic.access.voidonly`](#access-voidonly) | violation |
-| [`koyu.schematic.access.throughtenant`](#access-throughtenant) | caution |
-| [`koyu.schematic.access.parking`](#access-parking) | violation |
-| [`koyu.schematic.access.backofhouse`](#access-backofhouse) | caution |
-
 In building mode, a room enclosed by walls can pass `check` without a way out. The
 [schematic profile](index.md) checks access separately. In [spatial mode](../muro/mode.md)
 these rules are indeterminate.
@@ -254,7 +246,5 @@ boundary /L1/c /out
 boundary /L1/e /out
 boundary /L2/e /out
 ```
-
-<a id="see-also"></a>
 
 **Related** · [Columns](column.md)

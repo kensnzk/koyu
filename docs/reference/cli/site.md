@@ -5,23 +5,19 @@ mode: reference
 
 # koyu site
 
-Gives site area, road frontage, building coverage ratio and floor area ratio. They are derived from the composition rather than declared — the volume-study numbers of schematic design.
+Reports site area, road frontage, coverage and floor area ratio.
 
 For curved rooms the footprint uses the union of sampled outlines at
 the storey datums. A site without a polygon uses the same projection
 including site spaces. Floor totals use the [room areas](stats.md).
 
-## koyu site arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu site <entry.muro>
 ```
 
-Takes one entry path.
-
-## koyu site flags {#flags}
-
-None.
+No flags.
 
 ## Site and road declarations {#the-two-declarations-it-needs}
 
@@ -32,7 +28,7 @@ None.
 
 Either declaration is enough for a report. With neither, the command exits 1. Use both to measure frontage along a site boundary.
 
-## koyu site output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts site examples/house/main.muro
@@ -49,7 +45,7 @@ Site /site (敷地)
 | Line | Contents |
 |---|---|
 | `Frame` | Only when [`origin`](../muro/origin.md) is declared. The EPSG code, the easting and northing **in metres**, and the height of `z = 0` if written |
-| `Bearing` | Only when [`azimuth`](../muro/azimuth.md) is declared. **The bearing in figures and again in words** |
+| `Bearing` | Only when [`azimuth`](../muro/origin.md#azimuth) is declared. **The bearing in figures and again in words** |
 | `Site` | The site zone's path and display name |
 | `Site shape` | Only when a `polygon` is declared. The vertex count |
 | `Site area` | Both figures as `declared … / derived …` when `area:` is written; otherwise one figure as `Site area (derived):` |
@@ -97,7 +93,7 @@ npx tsx src/cli.ts site examples/mansion.muro
 There is no site (write site:1 on a zone and road:<width> on the road)
 ```
 
-## koyu site exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -110,7 +106,3 @@ There is no site (write site:1 on a zone and road:<width> on the road)
 ## About the coarseness
 
 The rules for what counts toward the building footprint are rough. Overhangs, the treatment of basements and garage relief are all ignored. Total floor area is the same figure as [`koyu stats`](stats.md)'s indoor floor area, so semi-outdoor and outdoor are not in it.
-
-<a id="see-also"></a>
-
-**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)

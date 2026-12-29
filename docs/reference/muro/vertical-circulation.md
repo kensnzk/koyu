@@ -390,6 +390,4 @@ $ koyu validate core.muro --profile koyu.profile.schematic-screen --as-of 2026-0
 
 The stair's region is 2800 × 6600mm and the rise is 4200mm. Taking the 1100mm boarding band off leaves 5500mm; a target tread of 300mm leaves a 2200mm landing as the remainder, so each flight is 3300mm, the 24 risers come out at 175mm, and the tread is 300mm. **None of those numbers is written anywhere.**
 
-<a id="see-also"></a>
-
 **Related** · [stack](stack.md) · [space](space.md) · [boundary](boundary.md) · [koyu check](../cli/check.md) · [koyu validate](../cli/validate.md)

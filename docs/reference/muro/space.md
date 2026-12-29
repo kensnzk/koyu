@@ -5,7 +5,7 @@ mode: reference
 
 # space — spaces
 
-The `space` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-space-ceiling/main.muro).
+See [a complete example](../../../conformance/cases/syntax-space-ceiling/main.muro) for the surrounding declarations.
 
 A [spatial model](mode.md) can describe allocated space before heights, slabs or boundaries are known.
 
@@ -91,12 +91,12 @@ space /L1/L ldk X1..X3 Y1..Y2 + X1..X2 Y2..Y3 name:L字
 
 - A descending spelling (`X2..X1`) is another way of writing the same rectangle and is normalized to ascending order.
 - A zero-width region is an error.
-- **Rectangles overlapping within one space is [GEO01](../diagnostics/geo.md); spaces on the same level overlapping is [GEO02](../diagnostics/geo.md)**, both errors.
+- Overlapping rectangles in one space give [GEO01](../diagnostics/geo.md#geo01). Overlapping spaces on one level give [GEO02](../diagnostics/geo.md#geo02). Both are errors.
 - The region may be omitted. `exterior` spaces, and spaces that exist only to be aggregated, are written without one. A space with no region cannot carry a [subdivision](area.md).
 
-A space with a region needs a [level](level.md) and a ceiling height. Without either, not one solid can be produced, which is the error [SUF02](../diagnostics/suf.md) or [SUF01](../diagnostics/suf.md).
+A region needs a [level](level.md) in both modes. Without one, the space has no elevation ([SUF02](../diagnostics/suf.md#suf02)). For an indoor space with a region and known level, an unknown effective height prevents ceiling generation and gives [SUF01](../diagnostics/suf.md#suf01) in building mode. A floor with a slab can still be generated. The height check excludes voids, exterior and semi-outdoor spaces and all [spatial models](mode.md).
 
-How grid references and offsets are spelled is in [positions and regions](positions.md).
+See [grid references and offsets](positions.md).
 
 ## Writing by dimension — band members
 
@@ -126,11 +126,11 @@ A first segment such as `L3..L10` expands over declared levels in ascending elev
 space /L2..L9/B unit X2..X3 Y1..Y2 name:Bタイプ lease.category:exclusive
 ```
 
-See [`stack`](stack.md) for connections across levels and [typical floors](../../howto/typical-floors.md) for a worked example.
+See [`stack`](stack.md) for connections across levels and [typical floors](../../howto/add-a-storey.md#repeat) for a worked example.
 
 ## The attributes
 
-See the [space attribute table](attributes.md#space) for accepted keys and values. An unknown key without a namespace triggers [ATT03](../diagnostics/att.md).
+See the [space attribute table](attributes.md#space) for accepted keys and values. An unknown key without a namespace triggers [ATT03](../diagnostics/att.md#att03).
 
 ```text
 ✖ s1.muro:line 4: /L1/a carries heigh:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.heigh:2400)
@@ -142,14 +142,12 @@ Use `level:` when the first path segment does not name the correct level, as in 
 
 ### Interpreted
 
-The [space table](attributes.md#space) gives the allowed values. In particular:
-
 - Height may come from the room, level, [ceiling profile](paths.md) or [detail](detail.md). See [effective height](../api/functions.md#model).
 - A missing display name defaults to the final path segment. A [`uid`](../identity.md) must be unique across spaces and zones.
 - See [run defaults](vertical-circulation.md#the-attributes) for devices and dimensions. For example, `slope:6` specifies a ramp limit of 1/6.
 - `use:` is retired after 1.2 ([VER07](../diagnostics/ver.md#ver07)). Use the type for purpose and namespaced keys for other groupings.
 
-[ATT01 and ATT02](../diagnostics/att.md) cover invalid numbers and values. `daylight` has [DAY01](../diagnostics/day.md). Form and ascent directions have [RUN diagnostics](../diagnostics/run.md).
+[ATT01 and ATT02](../diagnostics/att.md) cover invalid numbers and values. `daylight` has [DAY01](../diagnostics/day.md#day01). Form and ascent directions have [RUN diagnostics](../diagnostics/run.md).
 
 ```text
 $ npx tsx src/cli.ts check s3.muro --json
@@ -166,8 +164,6 @@ $ npx tsx src/cli.ts check s3.muro --json
 An [`area`](area.md) can override the room's `floor:` finish over its extent. `spec:` and namespaced keys such as `acme.sensor:23` and `bems.temp:22.5` carry application data. See [inheritance](attributes.md#inheritance-and-override).
 
 ### Keys a space may not carry
-
-Three worth naming.
 
 - `site:` and `area:` belong to a [zone](zone.md). On a space they are ATT03.
 - `underground:` belongs to a [level](level.md). On a space it is ATT03.
@@ -230,7 +226,7 @@ Voids, the outside, semi-outdoor spaces and vertical circulation never get a cei
 
 ## Vertical circulation
 
-Select one device per space ([RUN01](../diagnostics/run.md)). A directional run uses a rectangular frame. A lift takes `lift:1` and a routed stair uses `stair:path`. See [vertical circulation](vertical-circulation.md) for dimensions and [named flights](vertical-circulation.md#named-flights-and-landings) for explicit riser counts.
+Select one device per space ([RUN01](../diagnostics/run.md#run01)). A directional run uses a rectangular frame. A lift takes `lift:1` and a routed stair uses `stair:path`. See [vertical circulation](vertical-circulation.md) for dimensions and [named flights](vertical-circulation.md#named-flights-and-landings) for explicit riser counts.
 
 ```muro-part
 space /B2..B1/ramp ramp X3..X5 Y1..Y2 name:車路 ramp:E form:return slope:6
@@ -274,7 +270,7 @@ In building mode, undeclared shared edges default to walls. [Spatial mode](mode.
 
 ## To subdivide, make the parent a zone
 
-A parent region that overlaps the rooms below its path triggers [GEO02](../diagnostics/geo.md).
+A parent region that overlaps the rooms below its path triggers [GEO02](../diagnostics/geo.md#geo02).
 
 ```muro-bad
 grid X 0 3600 7200

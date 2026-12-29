@@ -5,34 +5,15 @@ mode: reference
 
 # RUN — vertical circulation
 
-See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
-
-The live RUN entries are listed below. RUN04, RUN06, RUN07 and RUN08 are **retired numbers**.
-
-| Code | Severity | What it says |
-|---|---|---|
-| RUN01 | error | One space carries more than one vertical-circulation declaration |
-| RUN02 | error | The value is not a direction of rise |
-| RUN03 | error | The run has no rectangular frame, or the level is undetermined |
-| RUN04 | — | **retired** |
-| RUN05 | error | `form` is invalid, or the shape cannot be settled |
-| RUN06 RUN07 RUN08 | — | **retired** |
-
-A vertical [boundary](../muro/stack.md) connects spaces on different levels. Use `type:stair` for a passable connection and `type:shaft` for a lift shaft. The space declares the device and determines its shape.
-
-For a directional stair, ramp or escalator, give the direction of ascent in the enclosure's grid (`N`, `E`, `S` or `W`). A lift takes `lift:1`. For the stair below, koyu derives the riser count from the finished rise and the riser limit.
+Use [`type:stair` for passage or `type:shaft` for a lift](../muro/stack.md). The space specifies the device. Directional stairs, ramps and escalators use the enclosure's ascent direction (`N`, `E`, `S` or `W`). A lift takes `lift:1`. See [a complete example](../../../examples/basement/main.muro).
 
 ```muro-part
 space /L1/s stair X1..X2 Y1..Y2 stair:N
 ```
 
-**To specify an exact riser count on a curved stair**, use [named flights](../muro/vertical-circulation.md#named-flights-and-landings) from muro 2.0 onward. First declare a centre-line path such as `/curve` with an arc or cubic curve. Write `stair:path` on the rectangular stair space and indent `flight F /curve width:1200 risers:18` beneath it. The 18 risers divide the path into 17 equal goings.
+Here the finished rise and riser limit determine the count. From muro 2.0, [named flights](../muro/vertical-circulation.md#named-flights-and-landings) can set the count. Declare an arc or cubic path `/curve`, set `stair:path` on the rectangular space and indent `flight F /curve width:1200 risers:18` for 18 risers and 17 equal goings. A [spiral](../muro/vertical-circulation.md#variable-width-and-spiral-stairs) that closes or crosses itself needs one flight, an upper slab and explicit clearance.
 
-A [spiral](../muro/vertical-circulation.md#variable-width-and-spiral-stairs) that closes or passes above itself requires a single flight, an upper slab and explicit clearance.
-
-RUN asks only whether **a unique shape follows from the declaration**. Whether the resulting shape is comfortable to climb is an architectural judgement, and `koyu validate` says that separately.
-
-**One space produces at most one RUN diagnostic.** The tests run in the order below, and the first hit ends the scan for that space.
+The first matching RUN condition ends the scan for that space. [Validation](../validate/runs.md) assesses the proportions separately. See [retired codes](retired.md) for RUN04, RUN06, RUN07 and RUN08.
 
 ## RUN01 — more than one vertical-circulation declaration {#run01}
 
@@ -124,7 +105,7 @@ No region was written at all.
 The level of the vertical circulation cannot be determined: /house/s
 ```
 
-The level cannot be settled. [SUF02](./suf.md) fires alongside this — another consequence of the same space.
+The level cannot be settled. [SUF02](./suf.md#suf02) fires alongside this — another consequence of the same space.
 
 ## RUN05 — invalid form {#run05}
 
@@ -197,7 +178,7 @@ The ramp rises 3000 mm over a going of 9800 mm. The resulting slope is steeper t
 
 ## The four retired numbers
 
-**RUN04 merged into [SUF04](./suf.md).** "No level above, so not one shape is generated" is a matter of sufficiency, not of vertical circulation. The code belongs to SUF, but the scan is the same single pass, so the diagnostic still comes out in declaration order among the vertical circulations.
+**RUN04 merged into [SUF04](./suf.md#suf04).** "No level above, so not one shape is generated" is a matter of sufficiency, not of vertical circulation. The code belongs to SUF, but the scan is the same single pass, so the diagnostic still comes out in declaration order among the vertical circulations.
 
 **RUN06, RUN07 and RUN08 moved to validation.** All three said whether a *derived* shape was usable — an architectural judgement, not a question of whether what was written holds together.
 
@@ -238,6 +219,4 @@ Validation — 0 violations / 1 caution
   koyu.profile.schematic-screen@1 — 6 evaluated / 11 not applicable / 0 indeterminate / 0 error
 ```
 
-<a id="related"></a>
-
-**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)
+**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md)

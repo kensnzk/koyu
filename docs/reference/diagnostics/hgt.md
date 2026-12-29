@@ -5,15 +5,7 @@ mode: reference
 
 # HGT — the height invariant
 
-The HGT entries say that **written values contradict each other**.
-
-| Code | Severity | What it says |
-|---|---|---|
-| HGT01 | error | Ceiling height plus the slab above exceeds the storey height — it eats into the floor above |
-| HGT02 | error | A ceiling height that pierces a storey is declared under a partial void |
-| HGT06 | error | A detail references a space without a ceiling |
-
-**This is the sectional counterpart of overlapping in plan.** `check` calls two regions overlapping on one level a contradiction ([GEO02](./geo.md)); on exactly the same footing it calls a lower ceiling punching through the floor above a contradiction. Both are about written data failing to hold together, not about whether the building is any good. That is why HGT stays on the `check` side.
+HGT checks for conflicting dimensions in section. Compare [overlap in plan](geo.md#geo02) and [missing inputs](suf.md).
 
 ## The invariant
 
@@ -187,6 +179,4 @@ space /out outside:1 detail:C
 
 A [ceiling detail](../muro/detail.md) needs a space with a level and a region where the processor derives a ceiling. Remove the reference on an exterior, semi-outdoor space, void or vertical run.
 
-<a id="related"></a>
-
-**Related** · [VRT — vertical boundaries](./vrt.md) · [koyu check](../cli/check.md) · [koyu validate](../cli/validate.md)
+**Related** · [VRT — vertical boundaries](./vrt.md)

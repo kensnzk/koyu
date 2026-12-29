@@ -5,34 +5,9 @@ mode: reference
 
 # OPN — opening diagnostics
 
-An opening (`door`, `window` and the rest) rides **on a segment** of a boundary. The segment is derived from the layout of the spaces, so with no segment there is nowhere to put it, and with several segments there is no telling which. These checks catch the placement and the consistency of what was placed.
+An opening needs one boundary segment. Its `at` gives the centre (default `at:0.5`). On a [curved run](../muro/paths.md), OPN02 compares centre distances along the path, OPN06 checks the width against the run length and OPN08 measures the gap from the selected end.
 
-Omitted, it is `at:0.5` (the middle). `at` points at the opening's **center**.
-
-| Code | severity | One line |
-|---|---|---|
-| [OPN01](#opn01) | error | The wrong axis for `hinge` |
-| [OPN02](#opn02) | error | The openings overlap |
-| [OPN03](#opn03) | warning | An opening on an open boundary has no effect on passage |
-| [OPN04](#opn04) | error | There is no boundary segment on which to place the opening |
-| [OPN05](#opn05) | error | There is more than one boundary segment — ambiguous |
-| [OPN06](#opn06) | error | The opening is wider than the boundary segment |
-| [OPN07](#opn07) | error | The wrong axis for an explicit opening position |
-| [OPN08](#opn08) | error | An explicit opening position runs off the segment |
-| [OPN09](#opn09) | error | The opening operation belongs to the other opening kind |
-| [OPN10](#opn10) | error | A curtain-wall panel count is incompatible or fractional |
-| [OPN11](#opn11) | error | The wall must contain the specified opening height |
-| [OPN12](#opn12) | error | A detail disagrees with its host or lacks the selected scope or seams |
-| [OPN13](#opn13) | error | An opening crosses the finished floor or ceiling of an adjacent space |
-| [OPN14](#opn14) | warning | An opening dimension overrides a different written value |
-
-A `seg` follows the same placement rules, and [SEG04–SEG08](seg.md) correspond one to one with OPN04–OPN08. An opening on a vertical boundary (`stair`, `shaft`, `void`) is not interpreted, which [VRT05](vrt.md#vrt05) says. How to get a code is on [Reading a diagnostic](reading.md).
-
-**An opening that could not be placed receives no further check.** One that failed on any of OPN04–OPN08 is not examined for its `hinge` axis (OPN01), and drops out of the population for overlap (OPN02). You cannot ask the direction or the distance of something that has no position.
-
-For a [curved run](../muro/paths.md), OPN02 compares centre distances measured along the path. OPN06 checks width against the same run length and OPN08 measures the gap from the selected end of that run.
-
-Each example produces one diagnostic and exits 1 with `koyu check --strict`.
+OPN04–OPN08 prevent placement. Koyu skips the hinge-axis check (OPN01) and overlap comparison (OPN02) for that opening. See also [vertical boundaries](vrt.md#vrt05) and [`seg` placement](seg.md#seg04).
 
 ## OPN01 — the wrong axis for hinge {#opn01}
 

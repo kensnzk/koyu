@@ -95,7 +95,7 @@ boundary /L1/living /out t:150
   door w:900 edge:S
 ```
 
-Read the [direction](../reference/muro/orientation.md) from the first space. [Azimuth](../reference/muro/azimuth.md) leaves these axes unchanged. To restrict the entire boundary, set `edge:` on the boundary itself.
+Read the [direction](../reference/muro/orientation.md) from the first space. [Azimuth](../reference/muro/origin.md#azimuth) leaves these axes unchanged. To restrict the entire boundary, set `edge:` on the boundary itself.
 
 ## 4. A region is given as two ranges
 
@@ -157,7 +157,7 @@ boundary /L1/home/bed /out
 ✔ Consistent — 3 spaces / 3 boundaries
 ```
 
-See [counted and uncounted divisions](uncounted-divisions.md).
+See [counted and uncounted divisions](subdivide-a-unit.md#divisions).
 
 ## 6. References an undefined space
 
@@ -322,7 +322,7 @@ boundary /L1/b /out t:150 spec:EW
 
 ## 11. An attribute has no effect
 
-A misspelled, unnamespaced key can trigger [ATT03](../reference/diagnostics/att.md).
+A misspelled, unnamespaced key can trigger [ATT03](../reference/diagnostics/att.md#att03).
 
 ```text
 ✖ att.muro:line 4: /L1/bath carries nmae:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.nmae:浴室)
@@ -376,7 +376,5 @@ Use `rooms.muro` from [the exterior example](#10-the-exterior-wall-is-there-but-
 ```
 
 `check` counts the internal wall and two derived exterior boundaries. [Canonical JSON](../reference/json/index.md) stores only written boundaries. Use `graph` to see the composed relations.
-
-<a id="related"></a>
 
 [Code index](../reference/diagnostics/index.md) · [Scope](../reference/scope.md)

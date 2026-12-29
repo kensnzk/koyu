@@ -32,7 +32,7 @@ with [sheet](sheet.md).
 
 ## Comparing placements in a muro 1.9 entry
 
-Copy the [sealed building](ci.md#a-check-only-ci-quietly-stops-looking-at-the-judgement) to `old.muro` and change the first line to `muro 1.9`.
+Copy the [sealed building](ci.md#sealed) to `old.muro` and change the first line to `muro 1.9`.
 This entry declares no openings. The comparison exits 0.
 
 ```sh

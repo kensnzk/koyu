@@ -5,7 +5,7 @@ mode: howto
 
 # Describe a site and get coverage and plot ratio
 
-To track survey changes independently, keep the site [polygon](../reference/muro/polygon.md) in a separate file and [import it](split-into-layers.md) from the building entry.
+To track survey changes independently, keep the site [polygon](../reference/muro/origin.md#polygon) in a separate file and [import it](split-into-layers.md) from the building entry.
 
 See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
 
@@ -77,7 +77,7 @@ When the surveyed shape matters, write a `polygon`. **It is the one line in the 
 polygon /site -2000,-3000 9000,-3000 9000,11000 -2000,11000
 ```
 
-Keep the polygon in a layer of its own. That keeps given geometry from mixing with designed description; the bundled tower does exactly this — `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line. The grammar is in [polygon](../reference/muro/polygon.md).
+Keep the polygon in a layer of its own. That keeps given geometry from mixing with designed description; the bundled tower does exactly this — `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line. The grammar is in [polygon](../reference/muro/origin.md#polygon).
 
 ## Check it
 
@@ -249,6 +249,4 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-<a id="next"></a>
-
-**Related** · [Split a building into layers](split-into-layers.md) · [Open windows and pass the daylight check](windows-and-daylight.md) · [Find spaces you cannot reach](find-unreachable.md)
+**Related** · [Open windows and pass the daylight check](windows-and-daylight.md) · [Find spaces you cannot reach](find-unreachable.md)

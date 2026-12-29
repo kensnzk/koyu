@@ -88,8 +88,8 @@ The rows follow the order the rule set declares them in. **That is not the order
 | [`koyu.schematic.access.parking`](access.md#access-parking) | violation | a car cannot get out of the parking |
 | [`koyu.schematic.access.backofhouse`](access.md#access-backofhouse) | caution | a vertical run is not reachable from a common corridor without crossing back-of-house |
 | [`koyu.schematic.column.blocksdoor`](column.md#column-blocksdoor) | violation | a derived column overlaps a derived door |
-| [`koyu.schematic.opening.storage-leaves-space`](openings.md#opening-storage-leaves-space) | violation | a sliding leaf parks outside the space selected for its operation |
-| [`koyu.schematic.opening.storage-overlaps-opening`](openings.md#opening-storage-overlaps-opening) | violation | a parked sliding leaf covers another aperture on the same wall axis |
+| [`koyu.schematic.opening.storage-leaves-space`](column.md#opening-storage-leaves-space) | violation | a sliding leaf parks outside the space selected for its operation |
+| [`koyu.schematic.opening.storage-overlaps-opening`](column.md#opening-storage-overlaps-opening) | violation | a parked sliding leaf covers another aperture on the same wall axis |
 | [`koyu.schematic.site.escape`](site.md#site-escape) | violation | the building escapes the site outline |
 | [`koyu.schematic.site.area`](site.md#site-area) | caution | the declared and derived site areas disagree |
 | [`koyu.schematic.site.frontage`](site.md#site-frontage) | violation | the road frontage is under 2 m |

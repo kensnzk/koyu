@@ -167,6 +167,4 @@ stack ev L1..L3 type:shaft
 
 Relations that cross storeys belong to no single storey's layer, so when the building is split across files they naturally sit in the entry ([import](import.md)).
 
-<a id="see-also"></a>
-
 **Related** · [boundary](boundary.md) · [space](space.md)

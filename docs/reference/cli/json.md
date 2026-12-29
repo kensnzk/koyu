@@ -5,21 +5,17 @@ mode: reference
 
 # koyu json
 
-Writes the composed model to stdout as canonical JSON. It is the ground under diffing and external integration, and the key order is stable.
+Writes [canonical JSON](../json/index.md) to stdout with stable key order, indentation and a trailing newline.
 
-## koyu json arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu json <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu json flags {#flags}
-
-None. The output is always pretty-printed and goes to stdout, with no decoration beyond the trailing newline.
-
-## koyu json output {#output}
+## Output {#output}
 
 ```sh
 npx tsx src/cli.ts json examples/two-rooms.muro
@@ -166,7 +162,7 @@ npx tsx src/cli.ts json derived.muro
 
 The excerpt shows the two declared boundaries. [`check`](check.md) also counts the derived wall between the rooms. A consumer of canonical JSON must derive that wall from the room geometry.
 
-## koyu json exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -176,6 +172,4 @@ The excerpt shows the two declared boundaries. [`check`](check.md) also counts t
 
 **`json` does not run `check`.** An inconsistent model still yields canonical JSON, as long as composition succeeded.
 
-<a id="see-also"></a>
-
-**Related** · [Canonical JSON](../json/index.md) · [koyu diff](diff.md) · [The public API](../api/index.md)
+**Related** · [koyu diff](diff.md) · [The public API](../api/index.md)

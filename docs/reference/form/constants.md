@@ -62,6 +62,4 @@ Three dimensions are solved on the spot rather than held as constants. **The lif
 
 Read `DERIVATION_CONSTANTS` and `TOLERANCES` from [`@kensnzk/koyu/form`](../api/functions.md#form) when reproducing [derived geometry](index.md).
 
-<a id="neighbouring-pages"></a>
-
 [Omitted values](../muro/defaults.md)

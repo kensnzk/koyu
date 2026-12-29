@@ -9,9 +9,6 @@ mode: reference
 [Connect an MCP client](../../howto/install-mcp.md) to read, edit and inspect
 buildings and drawing sets.
 
-<a id="what-it-is"></a>
-<a id="registering-it"></a>
-
 ## Server and file paths {#it-is-stateless}
 
 The server uses [JSON-RPC over stdio](protocol.md) on Node.js 22 or later.
@@ -22,8 +19,6 @@ In examples, `<abs>` abbreviates an absolute path.
 
 Use a building entry for model queries and a drawing entry for sheets.
 `check`, `diff`, `layers` and `write_layer` accept both.
-
-<a id="commit-before-you-let-it-write"></a>
 
 ## Editing a building {#the-standard-loop}
 
@@ -59,12 +54,6 @@ See the [worked example](../../howto/agent-loop.md).
 `?` marks an optional argument. See [SVG options](tools-ask.md#standalone-svg-options)
 for language, scale and selection.
 
-<a id="do-not-conflate-the-two-greens"></a>
-
 [`check`](tools-verify.md#check) reports consistency.
 [`validate`](tools-verify.md#validate) requires `profile` and `asOf`.
 Check `summary.state` even when `findings` is empty.
-
-<a id="see-also"></a>
-
-**Related** · [Protocol](protocol.md) · [Notation](../muro/index.md)

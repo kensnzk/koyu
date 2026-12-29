@@ -124,6 +124,4 @@ A mark's `written` gives its place in **canonical boundary order** — the order
 
 `pair` gives the two spaces a boundary-derived mark relates, for a consumer that would rather key by them.
 
-<a id="neighbouring-pages"></a>
-
-**Related** · [The scene](scene.md) · [Matter](bodies.md)
+**Related** · [The scene](index.md#scene) · [Matter](bodies.md)

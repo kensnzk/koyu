@@ -5,17 +5,7 @@ mode: reference
 
 # LIN — drawn lines
 
-The LIN entries are listed below.
-
-| Code | Severity | What it says |
-|---|---|---|
-| LIN01 | error | The drawn line does not separate the two spaces |
-| LIN02 | error | A line is drawn on a vertical boundary |
-| LIN03 | warning | The drawn line cuts nothing |
-
-**`line` gives a boundary its realisation as an act of design rather than as a derivation from adjacency.** Normally a boundary's segment is derived as the shared edge of two allocations. Write a `line` and **the written line itself** becomes the boundary instead, and the allocations on both sides are re-divided across it. Angled walls, cut corners and trapezoidal rooms are written this way.
-
-A `line` is written indented under its boundary, and **one boundary carries one line**. Its endpoints are written in grid-reference words — neither raw coordinates nor angles are introduced.
+Indent one `line` under the boundary to replace the shared edge and redistribute the regions on both sides. Use grid references for its endpoints. Examples include angled walls, cut corners and trapezoidal rooms.
 
 ```muro
 grid X 0 3000 6000
@@ -172,8 +162,6 @@ Writing a second `line` under the same boundary is not a diagnostic but a syntax
 One boundary carries one line: /L1/a | /L1/b
 ```
 
-If the same pair of spaces needs two cut corners, write two boundaries. A boundary that carries a line takes the line's spelling into its identity, so two of them on the same pair are not [BND02](./bnd.md).
+If the same pair of spaces needs two cut corners, write two boundaries. A boundary that carries a line takes the line's spelling into its identity, so two of them on the same pair are not [BND02](./bnd.md#bnd02).
 
-<a id="related"></a>
-
-**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md) · [SYN — syntax and composition](./syn.md) · [koyu check](../cli/check.md)
+**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md) · [SYN — syntax and composition](./syn.md)

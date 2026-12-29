@@ -5,12 +5,7 @@ mode: reference
 
 # CMP — area-hosted components
 
-All CMP codes are errors.
-
-| Code | Severity | What it says |
-|---|---|---|
-| CMP01 | error | A component definition or placement cannot be resolved |
-| CMP02 | error | The transformed physical footprint leaves its named host area |
+[Components](../form/plan.md#components) use the physical footprint after placement in a named area.
 
 ## CMP01 — the component definition or placement cannot be resolved {#cmp01}
 
@@ -72,6 +67,4 @@ footprint lies outside the host rectangle or the derived region of its parent sp
 rotation. koyu never shrinks, moves or rotates a component automatically. When one further
 90-degree rotation fits, the diagnostic says so as a suggestion; it still does not apply it.
 
-<a id="related"></a>
-
-**Related** · [asset](../muro/asset.md) · [area](../muro/area.md) · [Area-hosted components](../form/components.md)
+**Related** · [asset](../muro/asset.md) · [area](../muro/area.md)

@@ -205,6 +205,4 @@ Attribute provenance:
   space:/L1/a:spec	← 2 as-built.muro
 ```
 
-<a id="see-also"></a>
-
 [Imports](import.md) · [Boundaries](boundary.md) · [Layers](../cli/layers.md)

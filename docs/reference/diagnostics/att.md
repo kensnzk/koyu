@@ -5,17 +5,7 @@ mode: reference
 
 # ATT — attributes
 
-The ATT entries in the diagnostic ledger are errors.
-
-| Code | Severity | What it says |
-|---|---|---|
-| ATT01 | error | An interpreted attribute's value is not a positive number |
-| ATT02 | error | An interpreted attribute's value is outside its fixed set |
-| ATT03 | error | A key not in the ledger was written without a namespace |
-
-**What you wrote but koyu could not interpret is never dropped in silence.** That is the one claim behind all three.
-
-The silence costs most when the attribute is **the entrance to another check**. Write `site:yes` and every judgement about the site stops running; write `h:35OO` and the height invariant ([HGT01](./hgt.md)) disappears; write `heigh:2400` and one wrong letter does the same. In each case only the answer goes missing.
+Invalid values can hide missing inputs for other checks. For example, `site:yes` cannot select a site, and `h:35OO` or `heigh:2400` cannot supply a height for [HGT01](hgt.md#hgt01).
 
 ## The three tiers
 
@@ -105,7 +95,7 @@ site on zone /site is one of 0 / 1: site:yes
 
 **Fix** — use the ledger's spelling. `site:1` declares that this zone is the site, and it is the entrance to the site's area, frontage and containment judgements as well as to `koyu site`. Write `site:yes` and that entrance stays shut while `check` goes green.
 
-`daylight` is not in this table; its value domain is guarded separately by [DAY01](./day.md).
+`daylight` is not in this table; its value domain is guarded separately by [DAY01](./day.md#day01).
 
 ## ATT03 — the attribute is not in the ledger {#att03}
 
@@ -187,8 +177,6 @@ An `asset` is read against the opening's ledger. The two are identified delibera
 level carries spec:, which is not in the ledger (level reads h / slab / pitch / underground)
 ```
 
-Under `check --json` this appears as [SYN01](./syn.md).
+Under `check --json` this appears as [SYN01](./syn.md#syn01).
 
-<a id="related"></a>
-
-**Related** · [SIT — the site shape](./sit.md) · [koyu check](../cli/check.md)
+**Related** · [SIT — the site shape](./sit.md)

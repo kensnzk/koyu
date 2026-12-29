@@ -5,9 +5,9 @@ mode: reference
 
 # VRT — vertical-boundary diagnostics
 
-See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../../examples/basement/main.muro) for the levels and spaces.
 
-Adjacency between storeys is **not declared**. It is derived from overlap in plan, and the default is a floor. Only the exceptions are written, and there are three.
+Overlap in plan determines vertical adjacency. A floor is the default. The exceptions have no horizontal segment, so vertical checks replace horizontal placement checks.
 
 | `type:` | Meaning | Passage |
 |---|---|---|
@@ -15,20 +15,7 @@ Adjacency between storeys is **not declared**. It is derived from overlap in pla
 | `shaft` | A lift or services shaft — the space is continuous | Impassable to people |
 | `void` | A void — there is no floor here | Impassable to people |
 
-A boundary carrying one of these is a **vertical boundary**. It has no segment in plan, so it **receives none of the horizontal checks** — segments, openings, `seg`s. Instead these six ask whether it stands up as a relation between storeys.
-
-| Code | severity | One line |
-|---|---|---|
-| [VRT01](#vrt01) | error | A vertical boundary needs a region and a level on both sides |
-| [VRT02](#vrt02) | error | A vertical boundary spans one step between adjacent levels |
-| [VRT03](#vrt03) | error | The spaces of a vertical boundary do not overlap in plan |
-| [VRT04](#vrt04) | warning | The space above a void boundary is not `type:void` |
-| [VRT05](#vrt05) | warning | An opening on a vertical boundary is not interpreted |
-| [VRT06](#vrt06) | warning | A `seg` on a vertical boundary is not interpreted |
-
-A boundary across storeys that forgot its `type:` is not a vertical boundary at all, and [BND03](bnd.md#bnd03) says so. How to get a code is on [Reading a diagnostic](reading.md).
-
-Each example produces one diagnostic and exits 1 with `koyu check --strict`.
+A cross-storey boundary without a vertical `type:` gives [BND03](bnd.md#bnd03). Each VRT example gives one diagnostic and exits 1 under `koyu check --strict`.
 
 ## VRT01 — a vertical boundary needs a region and a level on both sides {#vrt01}
 

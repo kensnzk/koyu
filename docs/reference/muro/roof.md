@@ -5,7 +5,7 @@ mode: reference
 
 # Roofs and canopies
 
-The `roof` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/roof-frame-dimensions/main.muro).
+See [a complete example](../../../conformance/cases/roof-frame-dimensions/main.muro) for the surrounding declarations.
 
 A roof has a path and a reference storey. Its perimeter follows grid lines and offsets. Its heights are in millimetres above that storey's datum. The same declaration can cover the building, a lower wing or an entrance beyond the building footprint. Available from Muro 1.7.
 

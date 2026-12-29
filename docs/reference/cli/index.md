@@ -86,9 +86,9 @@ When a file will not open because it declares something newer, this line is what
 
 The same three facts are on `package.json` as the `muro` field (`reads` / `newest` / `undeclared`), for anything that needs them without running the binary, and in the MCP server's `serverInfo`.
 
-## There is no --help
+## Usage and --help {#help}
 
-**No `--help` flag is implemented.** A call that omits the subcommand name or the file path prints usage, but that is the "you called it wrong" path, and **the exit code is 2**. Typing `--help` takes the same path, because `--help` does not fill the subcommand and file-path positions.
+There is no dedicated `--help` flag. A missing subcommand or required file prints usage and exits 2, as does `--help`.
 
 ```sh
 npx tsx src/cli.ts --help
@@ -102,9 +102,9 @@ Usage: koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet
   diff:  koyu diff <a.muro> <b.muro> [--json] — the difference in the language of composition (0=no difference / 1=differences / 2=the input is broken)
 ```
 
-**That usage text is not exhaustive.** [`plan`](plan.md)'s `-l` / `-o`, [`axo`](axo.md)'s flags, and [`doors`](doors.md)'s path arguments are absent from it. Each command's page below writes out every flag it has.
+The usage summary omits `-l` and `-o` for [`plan`](plan.md), the [`axo`](axo.md) flags and the two space paths for [`doors`](doors.md). Follow the subcommand links for full syntax.
 
-An unknown subcommand is also exit 2.
+An unknown subcommand also exits 2.
 
 ```sh
 npx tsx src/cli.ts frobnicate examples/two-rooms.muro
@@ -185,6 +185,4 @@ The `plan`, `section`, `elevation` and `axo` commands accept `--style <name>`. U
 koyu plan examples/two-rooms.muro -l L1 --style blueprint -o out/plan-blue.svg
 ```
 
-<a id="see-also"></a>
-
-**Related** · [The VS Code extension](editor.md) · [koyu-mcp](../mcp/index.md) · [The public API](../api/index.md) · [.muro reference](../muro/index.md)
+**Related** · [The VS Code extension](editor.md) · [koyu-mcp](../mcp/index.md) · [The public API](../api/index.md)

@@ -5,30 +5,15 @@ mode: reference
 
 # SIT — the site shape
 
-The live SIT entries are listed below. SIT03 and SIT05 are **retired numbers**.
-
-| Code | Severity | What it says |
-|---|---|---|
-| SIT01 | error | The site shape has a duplicate vertex |
-| SIT02 | error | The site shape is self-intersecting |
-| SIT03 | — | **retired** |
-| SIT04 | warning | No zone corresponds to the `polygon` |
-| SIT05 | — | **retired** |
-| SIT06 | warning | `origin` is written without `azimuth` |
-
-**The site is the one thing in koyu whose shape is written.** Every building shape is derived from allocations and relations, but a site outline comes from a survey — it is a **given** — so `polygon` carries its vertices directly.
-
-The same is true of where that shape sits on the earth. [`origin`](../muro/origin.md) and [`azimuth`](../muro/azimuth.md) are given by survey as well, and SIT06 watches the one way the pair can be written incompletely.
-
-`polygon` has exactly one form.
+`polygon` records surveyed vertices in millimetres.
 
 ```text
 polygon /zone-path x,y x,y x,y ...
 ```
 
-Coordinates are in mm and there must be three or more vertices. **The polygon is treated as closed**, so never repeat the first point at the end. An unreadable vertex or fewer than three points is a syntax error, stopped by the parser on the spot.
+Give at least three readable vertices or parsing fails. The outline closes automatically. Omit the repeated starting point.
 
-The three live codes look only at **the soundness of the given** — whether it holds together as a shape, and whether a zone corresponds to it. Judgements about the **relation** between building and site are not in `koyu check` at all (see "retired numbers" below).
+SIT checks the outline, its zone and the pairing of [`origin`](../muro/origin.md) and [`azimuth`](../muro/origin.md#azimuth). See [site assessment](../validate/site.md) for the relationship between building and site and [retired codes](retired.md) for SIT03 and SIT05.
 
 ## SIT01 — the site shape has a duplicate vertex {#sit01}
 
@@ -215,6 +200,4 @@ The area comparison tolerates **±0.05 m²**. The containment test looks at the 
 
 `koyu validate` also carries a minimum road frontage (`koyu.schematic.site.frontage` — 2000mm). It asks nothing of a model where no site is declared: drawing a line under a number that could not be derived would turn "not written" into "in violation".
 
-<a id="related"></a>
-
-**Related** · [ZON — zones](./zon.md) · [ATT — attributes](./att.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)
+**Related** · [ZON — zones](./zon.md) · [ATT — attributes](./att.md)

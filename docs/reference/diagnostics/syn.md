@@ -5,15 +5,9 @@ mode: reference
 
 # SYN — syntax and composition
 
-The SYN entries in the diagnostic ledger are listed below.
-
-| Code | Severity | What it says |
-|---|---|---|
-| SYN01 | error | A syntax or composition error |
-
 When a syntax or composition error prevents loading, `check --json` returns one diagnostic. It preserves a specific input error code such as [VER06](ver.md#ver06) for a newer version. Otherwise it uses `SYN01`. Structural checks have not run.
 
-## It appears only under --json
+## SYN01 and the JSON output {#syn01}
 
 ```muro-bad
 grid X 0 3600
@@ -112,7 +106,7 @@ Openings, `seg` and `line` are written **indented** under a boundary; `area` and
 
 ## How far misspellings are caught
 
-**A misspelled attribute key is caught.** `nmae:居室A` is not carried through as a free attribute; it is an [ATT03](./att.md) error. A key not in the ledger cannot be written without a dot-separated namespace (`acme.nmae`).
+**A misspelled attribute key is caught.** `nmae:居室A` is not carried through as a free attribute; it is an [ATT03](./att.md#att03) error. A key not in the ledger cannot be written without a dot-separated namespace (`acme.nmae`).
 
 **A misspelled type (the second positional) is not caught.** The type is an open vocabulary, so writing `bedroom` as `bedrom` is not an error.
 
@@ -141,6 +135,4 @@ koyu check house.muro --strict
 
 `--strict` makes warnings exit 1 as well. That is the one to put in a CI gate.
 
-<a id="related"></a>
-
-**Related** · [VER — the language version](./ver.md) · [LIN — drawn lines](./lin.md) · [koyu check](../cli/check.md)
+**Related** · [VER — the language version](./ver.md) · [LIN — drawn lines](./lin.md)

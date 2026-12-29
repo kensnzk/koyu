@@ -86,7 +86,7 @@ The sheet’s solid drawing ink marks cut walls, slabs, columns and vertical cir
 
 **`--at=X3` does nothing.** Separate a flag from its value with a space. This is the same wart [`plan`](plan.md) carries on `-l`.
 
-## A calling mistake is returned as a calling mistake
+## Invalid arguments {#invalid-arguments}
 
 ```sh
 npx tsx src/cli.ts section examples/house/main.muro
@@ -127,7 +127,5 @@ elevations. An isolated tangent at a tapered tread corner does not
 activate a step replacement.
 
 **An empty SVG is never written out silently and announced as "generated".**
-
-<a id="see-also"></a>
 
 **Related** · [koyu elevation](elevation.md)

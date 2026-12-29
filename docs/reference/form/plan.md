@@ -17,7 +17,7 @@ form.plans   // one per level
 Area-hosted components sit beside that classified set in `form.components`. They have physical
 footprints but no vertical extent, so the model does not claim whether the cut plane cuts them.
 Their plan SVG remains presentation and is joined to the footprint only by the drawing layer. See
-[Area-hosted components](components.md).
+[Area-hosted components](#components).
 
 ## Entities
 
@@ -131,6 +131,26 @@ cut belongs to the cut polygon. At a three-way junction on a curved
 wall, the tangent face continues across the participating wall ends.
 Outside the connection the wall follows its sampled path.
 
-<a id="neighbouring-pages"></a>
+**Related** · [The section](section.md) · [koyu plan](../cli/plan.md) · [koyu axo](../cli/axo.md)
 
-**Related** · [Form](index.md) · [The section](section.md) · [koyu plan](../cli/plan.md) · [koyu axo](../cli/axo.md)
+## Area-hosted components {#components}
+
+A named [`area`](../muro/area.md) referencing a [`component` asset](../muro/asset.md) produces one `FormComponent`.
+
+```text
+interface FormComponent {
+  space: string;
+  area: string;
+  asset: string;
+  level: string;
+  centre: Pt;
+  w: number;
+  d: number;
+  rotation: number;
+  footprint: Pt[];
+}
+```
+
+`space` and `area` identify the host. `asset` identifies the reusable definition. `w` and `d` give its fixed physical size in millimetres. `centre`, `rotation` and `footprint` include alignment and offsets in model coordinates. Rotation is in degrees counterclockwise from +X. The footprint runs counterclockwise.
+
+`Form.components` is omitted when empty. Otherwise entries follow canonical space and area identity order. [`svgPlan`](../cli/plan.md) joins artwork by asset name. The record contains no SVG bytes, SVG path, category, colour, line style, height, vertical position, section symbol or elevation symbol.

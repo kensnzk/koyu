@@ -182,6 +182,4 @@ Under `<`, 𠮟 sorts before 﨑; in UTF-8, 﨑 comes first. Both are real Japan
 
 **The shortest round-tripping representation.** `0.30` comes out as `0.3`. Nothing is rounded, padded, or unit-converted. Magnitudes that need an exponent (`1e+23`, `1e-7`) come out in exponent form.
 
-<a id="neighbouring-pages"></a>
-
 **Related** · [koyu json](../cli/json.md) · [Stability](../stability.md)

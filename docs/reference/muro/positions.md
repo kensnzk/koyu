@@ -7,7 +7,7 @@ mode: reference
 
 See [a complete example](../../../conformance/cases/syntax-positions-example/main.muro) for the surrounding declarations.
 
-Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](seg.md), measure along the selected boundary segment.
+Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](boundary.md#seg), measure along the selected boundary segment.
 
 This page covers grid references, offsets, ranges, regions and points. Compass words (`N` `E` `S` `W`) are in [orientation and the a side](orientation.md); how a line is tokenised is in [how a line is read](lines.md).
 

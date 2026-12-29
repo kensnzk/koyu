@@ -5,13 +5,6 @@ mode: reference
 
 # COL — columns
 
-The COL entries in the diagnostic ledger are warnings.
-
-| Code | Severity | What it says |
-|---|---|---|
-| COL01 | warning | Not one column stands for this declaration — the intersections have no floor |
-| COL02 | warning | Other column declarations supersede every placement for this declaration |
-
 A column array derives positions from its grid and floor. A column with an explicit centre takes its position from the authored grid references.
 
 ```muro
@@ -129,8 +122,6 @@ boundary /L1/a /out
 
 **On a level whose storey height is undetermined, columns never reach the derivation at all.** A column rises from the floor to the full storey height, so with no storey height there is no solid to make. With a level above, the storey height is the difference in `z`; for the top storey it is fixed by "the tallest of the level's own `h:` and the effective ceiling heights of the spaces on it, plus 200mm". If not one ceiling height is determined, that number does not exist.
 
-What speaks in that state is not COL01 but [SUF01](./suf.md) — the column declaration is catching its intersections correctly, so COL has nothing to say. If a building comes out with neither columns nor walls, suspect SUF01 first.
+What speaks in that state is not COL01 but [SUF01](./suf.md#suf01) — the column declaration is catching its intersections correctly, so COL has nothing to say. If a building comes out with neither columns nor walls, suspect SUF01 first.
 
-<a id="related"></a>
-
-**Related** · [UID — identity](./uid.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)
+**Related** · [UID — identity](./uid.md) · [VER — the language version](./ver.md)

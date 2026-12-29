@@ -1,9 +1,9 @@
 ---
-title: Verifying — check / validate
+title: "MCP tools for consistency checks and assessments"
 mode: reference
 ---
 
-# Verifying — check / validate
+# MCP tools for consistency checks and assessments
 
 [`check`](#check) returns diagnostics with `code` and `severity`.
 [`validate`](#validate) reports findings with `rule` and `level` for the
@@ -15,11 +15,7 @@ for coverage.
 With a drawing entry the response is the [sheet check](../cli/sheet.md#inspect-without-writing)
 including page names and review counts. The following applies to a building.
 
-> The gatekeeper of the build: composes the layers and checks structural consistency. Errors and warnings carry layer:line. Call it after every edit. **This says nothing about architectural soundness** — that is the validate tool
-
-`file` only, required. **Call it after every edit.**
-
-### When it is green
+Pass only the required `file` after every edit. The building check composes the layers and returns structural diagnostics with source positions. For architectural assessment use [`validate`](#validate).
 
 ```text
 {
@@ -34,15 +30,15 @@ including page names and review counts. The following applies to a building.
 
 | Field | Contents |
 |---|---|
-| `ok` | Whether `errors` is empty. **`warnings` do not make `ok` false** |
-| `spaces` | How many spaces after composition |
-| `boundaries` | How many boundaries **after derivation** |
-| `errors` `warnings` | Arrays of strings carrying their provenance |
-| `diagnostics` | The structured diagnostics. **The same count as `errors` plus `warnings`.** The order is scan order, and `errors` / `warnings` are that list split in two by severity — so **never concatenate them and match by index** |
+| `ok` | True if `errors` is empty, even with warnings |
+| `spaces` | Space count after composition |
+| `boundaries` | Boundary count after derivation |
+| `errors`, `warnings` | Messages with positions, grouped by severity |
+| `diagnostics` | Structured entries in scan order. Their count equals the combined counts above. |
 
-**If you want to stop on warnings, look yourself.** There is no flag here corresponding to the CLI's `--strict`. Read `warnings.length` and decide.
+There is no `--strict` flag. To stop on warnings, inspect `warnings.length`.
 
-### When there are warnings
+### Warnings and errors {#check-results}
 
 ```muro-warn
 muro 1.5
@@ -80,8 +76,6 @@ boundary /L1/b /out
 ```
 
 `ok` stays `true`.
-
-### When there are errors
 
 ```muro-bad
 muro 1.5
@@ -130,7 +124,7 @@ boundary /L1/b /out
 }
 ```
 
-**The strings in `errors` and the entries in `diagnostics` point at the same things.** The first is the human form with the position glued onto the front of the message; the second is the machine form. `errors` plus `warnings` has the same count as `diagnostics`, which comes out in scan order — so only when there are no warnings, as here, does the order of `errors` match the order of `diagnostics`. **An agent reads `diagnostics`.**
+Use `diagnostics` for ordered results. Concatenating `errors` and `warnings` loses scan order when severities mix.
 
 ### The shape of a diagnostic
 
@@ -144,9 +138,7 @@ boundary /L1/b /out
 | `path` | when the subject is a space or zone | The subject paths |
 | `related` | when the diagnostic has a counterpart | `{line, file}` for the other end |
 
-**`severity` is an attribute of the code.** The same code is never an `error` sometimes and a `warning` other times. The table from a code to its cause and its fix is on [Diagnostic codes](../diagnostics/index.md).
-
-**The order is scan order.** Nothing regroups them by code family. The same model always yields the same order.
+Each [diagnostic code](../diagnostics/index.md) fixes its severity. Scan order is deterministic for the same model.
 
 ### Building and drawing input errors {#syntax-and-composition-errors-do-not-arrive-here}
 
@@ -158,11 +150,9 @@ If the server cannot read or compose a building, `check` returns `isError: true`
 
 For this building error, [`koyu check --json`](../cli/check.md) returns a single `SYN01` diagnostic. The [MCP tool error](protocol.md) carries no `diagnostics` array.
 
-### What check does not say
+### Example with no exit {#sealed}
 
-`check` guarantees only that what is written holds together as data. **It has not looked at whether the building is usable.**
-
-The default between touching spaces is a wall, and a wall is impassable without a door. So a building with no door written at all stays sealed and green.
+A sealed building with no doors can pass `check`. The same input produces three violations under `validate`.
 
 ```muro-fail
 muro 1.5
@@ -188,10 +178,6 @@ boundary /L1/b /out
  "diagnostics": []
 }
 ```
-
-Hand the same file to `validate` and three violations come out.
-
----
 
 ## validate
 
@@ -267,9 +253,7 @@ keeping only `rule`, `level` and `outcome.message` on each finding.
 
 **No `ok` comes back.** This tool declares no overall pass or fail. Reading the report and deciding is the caller's job.
 
-### Silence is not a pass
-
-The whole reason the report is this shape is that a bare list of failures cannot tell four different situations apart.
+### Assessment states {#states}
 
 | `summary.rules` | Meaning |
 |---|---|
@@ -278,7 +262,7 @@ The whole reason the report is this shape is that a bare list of failures cannot
 | `indeterminate` | An input was missing, so no verdict was reached |
 | `error` | The rule or its analysis failed to run |
 
-`summary.state` is `complete` only when nothing was left indeterminate and nothing errored. **An agent that treats an empty `findings` as "the building is fine" without reading `summary.state` is reading it wrong.**
+Read `summary.state` even when `findings` is empty. A complete assessment requires no indeterminate results or execution errors.
 
 ### The shape of a finding
 
@@ -359,17 +343,4 @@ The same report fields for the window example follow.
 
 The window has no `h:`, so the effective window area could not be fully counted (`caution`), and what could be counted does not reach 1/7 (`violation`). **Both come out at once.**
 
-### The rules that can come back
-
-`level` is fixed per rule. The current identities, levels, grounds and fixes live in the
-[validation rule ledger](../validate/index.md); this MCP page does not copy that changing list.
-
-### This surface grows
-
-**`validate`'s rules are not frozen.** Rules get added, and rules can be dropped. That is a different footing from `check`'s diagnostic codes, which are a frozen surface.
-
-So if you gate CI on a finding count, either **accept going red when a rule is added**, or filter by rule name.
-
-<a id="see-also"></a>
-
-**Related** · [Writing tools](tools-write.md) · [Asking — doors / light / site / plan_svg](tools-ask.md)
+The [validation rules](../validate/index.md) fix each finding level. The set of rules can change independently of the diagnostic codes. In CI, filter by rule identifier if adding an unrelated finding should leave the result unchanged.

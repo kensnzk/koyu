@@ -66,10 +66,6 @@ npx tsx src/cli.ts validate sealed.muro --profile koyu.profile.schematic-screen 
 Validation — 2 violations / 0 cautions
 ```
 
-<a id="what-green-does-and-does-not-guarantee"></a>
-<a id="what-green-entitles-you-to-claim"></a>
-<a id="an-empty-file-is-green-too"></a>
-
 ## Scope of a successful check
 
 Even an empty file can pass. `check` verifies the [consistency of the
@@ -77,15 +73,11 @@ declarations](../reference/scope.md), including references and overlapping
 regions in plan or section. It cannot establish that a design is complete.
 In [spatial mode](../reference/muro/mode.md) some boundaries can remain unresolved.
 
-<a id="why-split--the-quality-demanded-is-different"></a>
-<a id="coarseness-in-practice"></a>
-<a id="judgement-is-a-surface-that-grows"></a>
-
 ## Measurements and profile rules {#core-returns-numbers-judgement-draws-lines}
 
 A [profile](../reference/validate/index.md) can change its criteria without
 changing the meaning of a `.muro` file. For example, `runs` gives stair
-dimensions and the profile evaluates their proportions. Check [assessment states](../reference/validate/index.md) before interpreting an empty list of findings. A rule can be inapplicable or lack a required input.
+dimensions and the profile evaluates their proportions. Check [assessment states](../reference/validate/index.md#silence-is-not-a-pass) before interpreting an empty list of findings. A rule can be inapplicable or lack a required input.
 
 ## Diagnostic and assessment JSON {#even-the-types-are-separate}
 
@@ -137,7 +129,5 @@ npx tsx src/cli.ts validate caution.muro --profile koyu.profile.schematic-screen
  }
 }
 ```
-
-<a id="next"></a>
 
 **Related** · [Default boundaries](silence.md) · [Version guarantees](../reference/stability.md)

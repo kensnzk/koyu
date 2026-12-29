@@ -46,9 +46,8 @@ For a specific task, use the [how-to guides](../howto/index.md).
 
 | Page | What it answers |
 |---|---|
-| [What check guarantees](scope.md) | What a green `check` means, and what it does not |
+| [What check guarantees](scope.md) | Structural checks and [limits of the building source](scope.md#limits) |
 | [Frozen surfaces](stability.md) | What you may depend on across versions. The language version and the implementation version |
 | [Identity](identity.md) | `uid` — where you may write it, when you need it, what it guarantees |
-| [What koyu does not hold](not-held.md) | What is deliberately impossible |
 
 If a word is unfamiliar, see the [glossary](../glossary.md).

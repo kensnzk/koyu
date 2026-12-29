@@ -5,27 +5,9 @@ mode: reference
 
 # BND — boundary diagnostics
 
-See [a complete example](../../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+In building mode, shared edges and exposed faces default to walls. In [spatial mode](../muro/mode.md) an undeclared contact stays unresolved. Declare `boundary` to specify `type:open` or `air:1`, attach attributes, openings or `seg` intervals, or identify the outside space. See [a complete example](../../../examples/two-rooms.muro).
 
-In a [spatial model](../muro/mode.md), a missing boundary leaves the contact unresolved.
-
-A boundary is not a thing but **a relation between two spaces**. The wall centerline segment is derived from that relation and the layout of both spaces, so a way of writing under which the relation does not stand produces no segment at all. These seven catch that.
-
-A boundary between two touching spaces **is derived as a wall whether or not you write it**, and so is the boundary between a space and the outside. You write a `boundary` to declare an exception (`type:open`, `air:1`), to hang an attribute, an opening or a `seg` on it, or — outside — to say *which* outside a face looks at.
-
-| Code | severity | One line |
-|---|---|---|
-| [BND01](#bnd01) | error | A boundary between a space and itself |
-| [BND02](#bnd02) | error | A duplicate boundary |
-| [BND03](#bnd03) | error | A wall boundary to a space on a different level |
-| [BND04](#bnd04) | error | The spaces do not touch, so no boundary can be derived |
-| [BND05](#bnd05) | warning | Edge-restricted and unrestricted boundaries coexist on one pair |
-| [BND06](#bnd06) | warning | No edge remains on the perimeter, so the segment is of zero length |
-| [BND08](#bnd08) | warning | A face onto the outside got a default wall, because no boundary says what it looks at |
-
-`BND07` is a [retired number](retired.md). How to get a code is on [Reading a diagnostic](reading.md).
-
-Each example produces one diagnostic and exits 1 with `koyu check --strict`.
+The BND examples each give one diagnostic and exit 1 under `koyu check --strict`. [BND07 is retired](retired.md).
 
 ## BND01 — a boundary between a space and itself {#bnd01}
 

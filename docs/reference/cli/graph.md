@@ -5,23 +5,17 @@ mode: reference
 
 # koyu graph
 
-Unspecified boundaries stay unresolved in a [spatial model](../muro/mode.md).
+Lists neighbours, boundary kinds and door counts for each space. In [spatial mode](../muro/mode.md), unspecified contacts remain unresolved.
 
-Lists adjacency space by space, with the kind of each boundary and the number of doors. It is the map you read before [`koyu doors`](doors.md) gives an answer.
-
-## koyu graph arguments {#arguments}
+## Usage {#usage}
 
 ```text
 koyu graph <entry.muro>
 ```
 
-Takes one entry path.
+No flags.
 
-## koyu graph flags {#flags}
-
-None.
-
-## koyu graph output {#output}
+## Output {#output}
 
 Spaces come out in declaration order, each followed by its neighbours.
 
@@ -88,7 +82,7 @@ The default between touching spaces is a wall, so **a contact you did not write 
 
 A space that lists no neighbours at all touches nothing. Suspect a mistake in its position, or the wrong level.
 
-## koyu graph exit codes {#exit-codes}
+## Exit codes {#exit-codes}
 
 | Exit code | Meaning |
 |---|---|
@@ -96,8 +90,4 @@ A space that lists no neighbours at all touches nothing. Suspect a mistake in it
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | No file path was given (usage is printed) |
 
-**`graph` never passes judgement.** However many impassable walls there are, it returns 0. For a verdict, use [`koyu doors`](doors.md) or [`koyu validate`](validate.md).
-
-<a id="see-also"></a>
-
-**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)
+Closed walls do not cause failure. For reachability use [`doors`](doors.md) or [`validate`](validate.md).

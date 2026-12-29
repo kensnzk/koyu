@@ -5,24 +5,7 @@ mode: reference
 
 # VER — the language version
 
-The header fragment omits the building. See [a complete example](../../../examples/two-rooms.muro) with the declarations that follow it.
-
-All VER codes are errors.
-
-| Code | Severity | What it says |
-|---|---|---|
-| VER01 | error | A koyu 0.1 file has a touching pair with no boundary declared |
-| VER02 | error | A koyu 0.3-or-earlier file has a habitable-room type with no `daylight` |
-| VER03 | error | A koyu 0.4-or-earlier file uses 0.5 vocabulary |
-| VER04 | error | A koyu 0.5-or-earlier file uses 1.0 vocabulary |
-| VER05 | error | A file through 1.0 uses a retired structural type, omits the type or uses outside: or void: |
-| VER06 | error | The file declares a version newer than this build reads |
-| VER07 | error | The file declares a version in which a key it writes is retired |
-| VER08 | error | A pre-1.5 file uses opening presentation introduced in muro 1.5 |
-| VER09 | error | A pre-1.5 file uses component assets or placement introduced in muro 1.5 |
-| VER10 | error | Spatial mode requires muro 1.6 |
-| VER11 | error | Explicit roofs and structural members require muro 1.7 |
-| VER12 | error | Rotated frames, sloped Y grids, named axes and grid cells require muro 1.8 |
+See [a complete example](../../../examples/two-rooms.muro) for the declarations after the header. The [version reference](../muro/version.md) lists accepted spellings.
 
 ## Declaring the version
 
@@ -210,7 +193,7 @@ This file is written in muro 9.9, and this build of koyu (0.36.0) reads up to 2.
 
 The version exceeds this build's newest supported version. Parsing stops and `check --json` reports a single diagnostic. Check the spelling and compare `koyu --version` with the file's requirements. A later build may support the requested version. VER06 cannot confirm that such a build exists.
 
-An unknown keyword or a gap in the supported version range, such as `koyu 0.6`, gives [SYN01](syn.md). Check the spelling against the [syntax index](../muro/index.md).
+An unknown keyword or a gap in the supported version range, such as `koyu 0.6`, gives [SYN01](syn.md#syn01). Check the spelling against the [syntax index](../muro/index.md).
 
 ```text
 Unsupported koyu version: 0.6 (this tool supports 0.1, 0.2, 0.3, 0.4, 0.5, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 2.0.0, 2.1.0)
@@ -347,7 +330,5 @@ A `frame:` attribute on a column or pad foundation also requires this edition, i
 ## Why declare a version at all
 
 Declare a version to preserve earlier semantics or use vocabulary introduced after 1.1. Check [migration requirements](../muro/version.md) before changing the header.
-
-<a id="related"></a>
 
 [Vertical circulation](run.md) · [Drawn lines](lin.md) · [Columns](col.md) · [Syntax and composition](syn.md) · [`koyu check`](../cli/check.md)

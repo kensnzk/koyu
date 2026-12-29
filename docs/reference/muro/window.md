@@ -5,7 +5,7 @@ mode: reference
 
 # window — the opening that brings in light
 
-The `window` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-window-w-h/main.muro).
+See [a complete example](../../../conformance/cases/syntax-window-w-h/main.muro) for the surrounding declarations.
 
 ```text
 boundary /pathA /pathB …
@@ -134,9 +134,7 @@ is ATT02 instead.
 
 ## The daylight coefficient
 
-`light` looks only at **spaces with a region that carry `daylight:1`**. Nothing is inferred from the type — write `room` or write `bedroom`, and without the declaration the space is out of scope.
-
-Effective window area is discounted by **what lies beyond the window**.
+For a space with a region and `daylight:1`, [`light`](../cli/light.md) sums `w × h × coefficient` over windows with a resolved height. The coefficient depends on the space across the boundary.
 
 | What the window faces | Coefficient |
 |---|---|
@@ -145,9 +143,9 @@ Effective window area is discounted by **what lies beyond the window**.
 | semi-outdoor open to the sky (a garden, a top-floor balcony) | 1.0 |
 | anything else (indoors to indoors) | 0 — not counted |
 
-Whether a space is semi-outdoor, and whether it is covered from above, are both derived rather than declared. A space with a region that meets the outside across an `open` or `air:1` boundary is semi-outdoor.
+A semi-outdoor space has a region and meets the exterior across a `type:open` or `air:1` boundary, such as a railing. Any overlapping space on a higher level counts as cover. A zero coefficient excludes the window even from missing-height warnings.
 
-The judgement itself — effective window area ≥ floor area ÷ 7 — is passed by `koyu validate` under **`koyu.schematic.daylight.ratio`** (violation), not by `check`. It is a rough early warning with no correction factor applied, and it looks at neither use-class proportions nor which buildings the rule applies to. Where the 1/7 lands is decided by the author, in choosing where to write `daylight:1`.
+See the [schematic daylight assessment](../validate/daylight.md#areas) for the one-seventh threshold and its limits.
 
 ## Attribute tiers
 
@@ -162,12 +160,8 @@ A window uses the same ledger as a door. `hinge`, `swing` and `style` may all be
 Hinged window styles draw their arcs, but a window remains impassable regardless of what is drawn.
 A key outside the ledger needs a namespace containing a dot (`acme.glazing:low-e`) or it is ATT03.
 
-## Diagnostics
-
 See [opening diagnostics](../diagnostics/opn.md) for position, clearance and
 binding errors and warnings. A window on an `open` boundary triggers
 [OPN03](../diagnostics/opn.md#opn03).
-
-<a id="neighbouring-pages"></a>
 
 **Related** · [koyu validate](../cli/validate.md)

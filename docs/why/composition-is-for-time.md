@@ -110,6 +110,4 @@ Use separate entries or branches for alternatives. The [composition limits](../r
 
 A small edit can stay local. The office layer in the [mixed-use example](../examples/complex.md) is 41 lines, about 6% of the [total source](../examples/index.md#scale). Check the entry to see the effect on the rest of the building.
 
-<a id="next"></a>
-
 [Inspect layer order](../reference/cli/layers.md)

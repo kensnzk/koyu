@@ -5,15 +5,7 @@ mode: reference
 
 # DAY — the daylight scope
 
-The DAY entries in the diagnostic ledger are listed below.
-
-| Code | Severity | What it says |
-|---|---|---|
-| DAY01 | error | `daylight` carries a value that is neither 0 nor 1 |
-
-`daylight` is a **binary declaration** — whether the daylight test applies to this space — and it is the **sole entrance** to `koyu light`. Nothing is inferred from the type: write `bedroom` or write `room`, and without `daylight:1` the space is not in scope.
-
-So a wobble in the spelling of the value is **a total loss of the verdict**. Let `daylight:yes` through as a free attribute and the space drops silently out of scope, and `light` returns output indistinguishable from "every room passes". DAY01 exists for that one reason.
+Only `daylight:1` selects a space for `koyu light`. Invalid spellings such as `daylight:yes` would otherwise omit the space from the measurement.
 
 ## DAY01 — daylight is either 1 or 0 {#day01}
 
@@ -89,6 +81,4 @@ For each eligible window, koyu multiplies the resolved width and height by the [
 
 The verdict itself — whether 1/7 is met — is an architectural judgement, so it lives in `koyu validate` as `koyu.schematic.daylight.ratio`, not in `check`. `check` says only whether the declaration can be read.
 
-<a id="related"></a>
-
-**Related** · [ATT — attributes](./att.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)
+**Related** · [ATT — attributes](./att.md) · [VER — the language version](./ver.md)

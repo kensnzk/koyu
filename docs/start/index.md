@@ -13,7 +13,7 @@ For a coordinated set of sheets, see the [joined library](../examples/joined-lib
 
 ## Getting ready
 
-All you need is Node.js (22 or newer). This page works from a clone of the repository. Installing from npm and the other routes are in [Installing koyu](install.md).
+Use Node.js 22 or later and a repository clone. For npm and other options see [Installing koyu](install.md).
 
 ```sh
 git clone https://github.com/kensnzk/koyu.git
@@ -22,13 +22,11 @@ npm install
 mkdir -p out
 ```
 
-The only file you will write from here on is `out/house.muro`. `out/` is in `.gitignore`, so nothing you put there dirties the repository. Run every command from the root of the repository.
-
-The endpoint of each stage is kept under `examples/steps/`, from `01-one-room.muro` through `06-finished.muro`. Compare against them whenever you lose your way.
+Run commands from the repository root. Edit `out/house.muro` in `out/`, which is listed in `.gitignore`. Compare each stage with `examples/steps/01-one-room.muro` through `06-finished.muro`.
 
 ## Stage 1 — one room
 
-Create `out/house.muro` and write these four lines.
+Create `out/house.muro`.
 
 ```muro-warn
 grid X 0 3600 5400
@@ -37,18 +35,11 @@ level L1 0 h:2400 slab:150
 space /L1/ldk ldk X1..X2 Y1..Y2
 ```
 
-Here is what the four lines say.
+- The two [grids](../reference/muro/grid.md) name the X positions `X1`, `X2`, `X3` from left to right and the Y positions `Y1`, `Y2`.
+- The [level](../reference/muro/level.md) sets the floor elevation to 0 mm, ceiling height to 2400 mm and floor thickness to 150 mm.
+- The [space](../reference/muro/space.md) has path `/L1/ldk`, type `ldk` and a rectangular region between the named grid lines. The path places it on L1. Without a version line the file uses muro 1.1, where the type is optional.
 
-- `grid X 0 3600 5400` — declares the **grid lines** of the X axis. They are named `X1`, `X2`, `X3` automatically, left to right. In this example the room refers to grid lines by name.
-- `grid Y 0 4000` — the same for the Y axis. `Y1` and `Y2` come into being.
-- `level L1 0 h:2400 slab:150` — puts a level called `L1` at height 0 mm. `h:` is its nominal ceiling height, `slab:` the thickness of its floor construction.
-- `space /L1/ldk ldk X1..X2 Y1..Y2` — puts down one space. `/L1/ldk` is this space's **path** (its identity itself), the `ldk` that follows is its **type**, and the rest is its region.
-
-The type is optional from language version 1.1. This file has no version line, so it uses 1.1. Because the path begins with `L1`, this space belongs to level `L1`.
-
-Write `grid` and `level` before any line that uses them. A `boundary` may refer to a space declared later.
-
-Check it.
+Declare grids and levels before use. A boundary can refer to a space declared later. Check the file.
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -60,9 +51,7 @@ npx tsx src/cli.ts check out/house.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-**One boundary, and nobody wrote one.** Every side of a space is a wall unless something says otherwise, so the room came with four. The warning is not about the walls; it is about the one thing silence could not supply — *which* outside they face. Stage 4 answers it.
-
-Produce the plan.
+The four exterior walls belong to one default boundary. The warning identifies the missing outside declaration. Leave it until stage 4.
 
 ```sh
 npx tsx src/cli.ts plan out/house.muro
@@ -76,15 +65,11 @@ Open `out/house-L1.svg` in a browser.
 
 ![Plan of a single room: grid lines X1 X2 Y1 Y2, and the room closed by four walls](../img/start-01-one-room.svg)
 
-**Four walls, and not one of them written.** A wall is not a possession that hangs off a space — it is the relation between two of them, and it is derived from where the spaces are. Here the other side is the outdoors, which is always there whether or not you have named it.
+`check` tests consistency. Even an empty file passes with `✔ Consistent — 0 spaces / 0 boundaries`. In stage 5 you will test access separately.
 
-What `check` looks at is only whether what is written is consistent. An empty file passes too, with `✔ Consistent — 0 spaces / 0 boundaries`. Green does not mean "a correct building" — stage 5 takes that head-on.
+## Stage 2 — the shared wall {#stage-2}
 
-To look things up: [grid](../reference/muro/grid.md), [level](../reference/muro/level.md), [space](../reference/muro/space.md).
-
-## Stage 2 — two rooms, and the wall you did not write
-
-Add one `space` line. Change nothing else.
+Add the hall and check again.
 
 ```muro-warn
 grid X 0 3600 5400
@@ -93,8 +78,6 @@ level L1 0 h:2400 slab:150
 space /L1/ldk ldk X1..X2 Y1..Y2
 space /L1/hall hall X2..X3 Y1..Y2
 ```
-
-Check it.
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -107,9 +90,7 @@ npx tsx src/cli.ts check out/house.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-**Boundaries went from 1 to 3.** You wrote no boundary line at all. The new one is the wall between the two rooms; the other two are their outsides, which each shrank by the side they now share.
-
-Produce the plan again and open it.
+The count rises from one to three boundaries. Each room faces the outside and they share a wall along X2. Redraw the plan.
 
 ```sh
 npx tsx src/cli.ts plan out/house.muro
@@ -117,21 +98,17 @@ npx tsx src/cli.ts plan out/house.muro
 
 ![Plan of two rooms, with a black band standing on grid line X2, dividing ldk from hall](../img/start-02-two-rooms.svg)
 
-One line has appeared inside the SVG.
+Find the new wall in the SVG.
 
 ```text
 <path d="M 261.5 281.5 L 261.5 86.5 L 266.5 86.5 L 266.5 281.5 Z" fill="#101619"/>
 ```
 
-That is the new wall — the one between the rooms. The only line you added was one `space`.
-
-This example uses building mode. A shared edge without a boundary declaration gives a wall. A floor needs a slab thickness. In [spatial mode](../reference/muro/mode.md), an undeclared contact remains unresolved. See [the defaults](../reference/muro/defaults.md).
-
-What the defaults are is in [Default boundaries](../reference/muro/defaults.md); how a wall centreline segment is raised from a shared edge is in [The form of boundaries](../reference/form/boundaries.md).
+In building mode, a shared edge [defaults to a wall](../reference/muro/defaults.md) and a floor needs a slab thickness. In [spatial mode](../reference/muro/mode.md), undeclared contacts stay unresolved. See [wall centrelines](../reference/form/boundaries.md).
 
 ## Stage 3 — a door
 
-The derived wall stands there as a thing, so without a door there is no way through. To cut a hole, you must **declare** that boundary. Add two lines, `boundary` and `door`, at the end (blank lines added for legibility).
+Declare the [boundary](../reference/muro/boundary.md) between the two paths. The shared edge locates the wall. Set its thickness with `t:120` and indent a [door](../reference/muro/door.md) under it. Each door needs a width (`w:`).
 
 ```muro-warn
 grid X 0 3600 5400
@@ -145,11 +122,7 @@ boundary /L1/ldk /L1/hall t:120
   door w:800 h:2000
 ```
 
-A `boundary` is a relation joining two space paths. You do not write a line segment — it is derived from how the two spaces are laid out. `t:120` is the wall thickness in mm.
-
-The `door` line is **indented**. An indented line belongs to the parent line just above it, and that is the only nesting this notation has. A `door` needs a width, `w`.
-
-Check it and produce the drawing.
+Check the file and redraw.
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -164,11 +137,11 @@ npx tsx src/cli.ts plan out/house.muro
 Generated the plan: out/house-L1.svg
 ```
 
-The boundary count is still 3. The wall that was derived between the rooms has simply been replaced by a wall that is declared — and the two warnings are still waiting for stage 4.
+The declaration replaces a default wall, so the count stays at three. Both exterior warnings remain.
 
 ![Plan of two rooms; an opening in the middle of the wall, with a swing door drawn as a quarter-circle arc](../img/start-03-door.svg)
 
-Ask the model whether the door gets you through.
+Check the route through the door.
 
 ```sh
 npx tsx src/cli.ts doors out/house.muro /L1/ldk /L1/hall
@@ -178,15 +151,11 @@ npx tsx src/cli.ts doors out/house.muro /L1/ldk /L1/hall
 1 door — /L1/ldk → /L1/hall
 ```
 
-**You declare a boundary only when you have something to say about it** — thickness, specification, an opening. If you have nothing to say, do not write it. The wall is there either way.
-
-To look things up: [boundary](../reference/muro/boundary.md), [door](../reference/muro/door.md), [Opening positions](../reference/muro/positions.md).
+To change the position of the door, see [opening positions](../reference/muro/positions.md).
 
 ## Stage 4 — the outside
 
-The walls facing the weather have been standing since stage 1. What has been missing is their other side: **which** outside they look at. That is what `check` has been asking for, and it is not something any default can decide — a street, a neighbour's plot and a garden all want different things from the same wall.
-
-The outside is a space. Declare it with `space /out outside:1` and it needs no region. Then write the boundaries that name it — and, now that you have a face to hang things on, the window and the front door.
+Add `space /out outside:1` without a region. Declare its boundaries with both rooms, then add the window and front door.
 
 ```muro-bad
 grid X 0 3600 5400
@@ -206,7 +175,7 @@ boundary /L1/hall /out t:150
   door w:900 h:2000
 ```
 
-Checking it fails.
+Check the file before choosing the sides for the openings.
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -217,11 +186,9 @@ npx tsx src/cli.ts check out/house.muro
 ✖ …/out/house.muro:line 15: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/hall | /out)
 ```
 
-(Errors give their location as an absolute path; the front of it is elided with `…` here. This is [OPN05](../reference/diagnostics/opn.md#opn05).)
+[OPN05](../reference/diagnostics/opn.md#opn05) reports several candidate segments. Here `…` shortens the absolute path. The exterior boundary follows the perimeter except where other rooms touch it. For `/L1/ldk` that leaves north, south and west.
 
-This is where the outside differs from the inside. A room-to-room boundary is a single shared edge, but a room-to-outside boundary is **the perimeter minus the stretches that touch other spaces**, and it breaks into several edges. `/L1/ldk` faces the outside on three sides — north, south and west — so the notation cannot tell where you want the window.
-
-Pick an edge with `edge:`. The compass points are these.
+Select the [edge](../reference/muro/orientation.md) from the first space in the boundary.
 
 | Symbol | Direction | On the drawing |
 |---|---|---|
@@ -230,9 +197,7 @@ Pick an edge with `edge:`. The compass points are these.
 | `E` | +X | right |
 | `W` | -X | left |
 
-`N` is +Y and `E` is +X — the names come from drawing with north up. The `edge` direction is read **from the rectangle of the space written first**.
-
-Put the window and the front door on the south face: add `edge:S` on lines 13 and 15. Add `daylight:1` to `ldk` at the same time — you will use it at the end of this stage.
+Add `edge:S` to the [window](../reference/muro/window.md) and front door on lines 13 and 15. Add `daylight:1` to `ldk` on line 5.
 
 ```muro
 grid X 0 3600 5400
@@ -265,9 +230,9 @@ Generated the plan: out/house-L1.svg
 
 ![Plan with an envelope: the whole perimeter is enclosed by black bands, and the south face carries a window centreline and a swinging front door](../img/start-04-exterior.svg)
 
-The black bands went from one to ten: the internal wall split in two by its door, plus the six perimeter edges with two of the southern ones each split in two by the window and the front door. **The walls did not arrive with the declaration** — they have been there since stage 1. What arrived is the window, the front door, the 150mm thickness, and the name `/out`, and the two warnings are gone because every run of the perimeter now has a boundary saying what it faces.
+Both warnings disappear because every exterior segment now faces `/out`. The plan shows ten wall sections. The internal door splits the shared wall into two. The two openings split six exterior edges into eight sections, each 150 mm thick.
 
-Now that there is a window, you can ask about daylight. **koyu does not guess which rooms should be judged** — spelling a type `ldk` or `bedroom` is no grounds for judging anything. You write `daylight:1` on the rooms you want judged, which is what went onto line 5.
+Measure the window area.
 
 ```sh
 npx tsx src/cli.ts light out/house.muro
@@ -278,13 +243,11 @@ npx tsx src/cli.ts light out/house.muro
 1 room in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-`hall` does not appear because `daylight:1` was written only on `ldk`. Type plays no part whatsoever: rewriting `hall` as `room` does not bring it into scope, and adding `daylight:1` while leaving it `hall` does. **No space type is read at all** — being outside and being a void live in the declarations `outside:1` and `void:1`, and the type position is a free label.
+Only `ldk` has `daylight:1`. Renaming the type `hall` to `room` has no effect. Adding `daylight:1` to the hall includes it. Likewise, `outside:1` and `void:1` set those roles explicitly. See the [daylight rules](../reference/validate/daylight.md) for assessment.
 
-To look things up: [Orientation and edge](../reference/muro/orientation.md), [window](../reference/muro/window.md), [The daylight rules](../reference/validate/daylight.md).
+## Stage 5 — access to the second storey {#stage-5}
 
-## Stage 5 — a second storey, and the green trap
-
-Put a second storey on. Add one `level` line, two spaces, one stair boundary, and two envelope boundaries upstairs.
+Add L2 at 2800 mm with a 400 mm floor slab, two upstairs rooms and their exterior boundaries. Paths starting with `/L2/` place the rooms on L2.
 
 ```muro
 grid X 0 3600 5400
@@ -313,11 +276,7 @@ boundary /L2/bed /out t:150
 boundary /L2/hall /out t:150
 ```
 
-Spaces whose path begins `/L2/…` belong to `L2`. The `2800` in `level L2 2800` is the height of L2's floor, and `slab:400` is the thickness of its floor construction.
-
-`boundary /L1/hall /L2/hall type:stair` is the stair. Spaces on consecutive levels become adjacent automatically wherever their plans overlap, and the default reading is "there is a floor" — you declare only the exceptions. `stair` is passable, `shaft` connects without being passable, and `void` means the absence of a floor.
-
-Check it.
+Where rooms on consecutive storeys overlap, a floor separates them by default. The `type:stair` boundary connects the halls for passage. A `shaft` connects without passage and a `void` removes the floor. See [vertical circulation](../reference/muro/vertical-circulation.md).
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -328,7 +287,7 @@ npx tsx src/cli.ts check out/house.muro
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Look at how the heights stack up.
+Read the storey heights with [`levels`](../reference/cli/levels.md).
 
 ```sh
 npx tsx src/cli.ts levels out/house.muro
@@ -340,9 +299,7 @@ L1	z:0	h:2400	slab:150
   ↑ storey height 2800 = ceiling 2400 + slab 400
 ```
 
-A section in text. If ceiling height plus the slab above exceeds the storey height, `check` makes it an error. Here 2400 + 400 = 2800 fits exactly.
-
-Produce the upstairs plan. Choose the level with `-l`.
+The ceiling height plus the slab above fits exactly (2400 + 400 = 2800 mm). Exceeding the storey height would give an error here. Select L2 with `-l`.
 
 ```sh
 npx tsx src/cli.ts plan out/house.muro -l L2
@@ -354,7 +311,7 @@ Generated the plan: out/house-L2.svg
 
 ![Upstairs plan: the bedroom and the stair hall separated by a wall, the perimeter enclosed by black bands, a window on the bedroom's south face](../img/start-05-L2-sealed.svg)
 
-It looks like an ordinary upstairs plan. `check` is green. Now ask about circulation.
+Use [`doors`](../reference/cli/doors.md) to check the route from the bedroom to the outside.
 
 ```sh
 npx tsx src/cli.ts doors out/house.muro /L2/bed /out
@@ -364,9 +321,7 @@ npx tsx src/cli.ts doors out/house.muro /L2/bed /out
 Cannot reach /out from /L2/bed
 ```
 
-**The bedroom is sealed shut.** `/L2/bed` and `/L2/hall` touch, so a default wall was derived between them, and that wall has no door. This is not a forgotten line; not writing anything is what carried the meaning "wall".
-
-Fix it. Declare the boundary between the bedroom and the stair hall, and cut a door. Add two lines after `boundary /L1/hall /L2/hall type:stair`.
+The default wall between `/L2/bed` and `/L2/hall` blocks access. Add a boundary and door after `boundary /L1/hall /L2/hall type:stair`.
 
 ```muro
 grid X 0 3600 5400
@@ -409,11 +364,7 @@ npx tsx src/cli.ts doors out/house.muro /L2/bed /out
 2 doors — /L2/bed → /L2/hall → /L1/hall → /out
 ```
 
-Two doors from the bedroom, through the entrance hall, to the outside. A stair is not a door, so it does not count.
-
-**The boundary count has not moved from 7.** The wall that was derived has simply been replaced by a wall with a door in it. Not one character of the `check` output differs before and after — `check` does not distinguish a sealed house from a usable one.
-
-Redraw, and the door appears in the wall.
+The route now crosses two doors. The stair adds none. Both versions pass `check` with seven boundaries because the declared wall replaces a default one.
 
 ```sh
 npx tsx src/cli.ts plan out/house.muro -l L2
@@ -421,17 +372,11 @@ npx tsx src/cli.ts plan out/house.muro -l L2
 
 ![Upstairs plan: an opening in the wall between the bedroom and the stair hall, with the swing arc of a door](../img/start-05-L2.svg)
 
-This is the most important thing about using koyu.
-
-> A green `check` does not mean the building works. Confirm circulation with `doors`, daylight with `light`, and the envelope with your own eyes.
-
-Why that line is where it is, and how far you may trust it, is in [What check guarantees](../why/green-is-not-a-building.md).
-
-To look things up: [Vertical circulation](../reference/muro/vertical-circulation.md), [koyu levels](../reference/cli/levels.md), [koyu doors](../reference/cli/doors.md).
+[Structural consistency](../why/green-is-not-a-building.md) leaves access, window area and the envelope to separate checks. Inspect the drawing and run `doors` and `light` after the final edit.
 
 ## Stage 6 — finishing
 
-Finally, add what has been left out so far.
+Add names, finishes and a [version line](../reference/muro/version.md). Use the newest supported version for new files.
 
 ```muro
 muro 2.1.0
@@ -466,17 +411,11 @@ boundary /L2/bed /out t:150 spec:EW1
 boundary /L2/hall /out t:150 spec:EW1
 ```
 
-Three kinds of thing were added.
+- `name` supplies the building title on drawings. You can also name spaces, boundaries and openings.
+- `floor:` and `spec:` carry labels such as RC, LGS and EW1 without interpretation. Use a namespace like `acme.sensor` for keys outside the [attribute list](../reference/muro/attributes.md).
+- `unit mm` is optional. Lengths always use millimetres.
 
-- **The [version line](../reference/muro/version.md)** selects the rules for the building. Use the newest supported version for a new file. Without a version line, koyu reads the file as `1.1`.
-- **`name`** — the building's name (it becomes the drawing title), and names for spaces, boundaries and openings.
-- **`floor:` and `spec:`** — attributes koyu does not interpret and simply carries. The stance of this notation is that the names of things (RC, LGS, EW1 …) go in the value of `spec`.
-
-The keys you may write are a fixed set. **A key that is not in that set cannot be written unless it carries a namespace**, like `acme.sensor` — the boundary exists to separate "not looked at" from "looked at and fine". Both `floor` and `spec` are in the set. The full list is in [Attributes](../reference/muro/attributes.md).
-
-The `unit mm` you see in the bundled examples need not be written. Lengths are mm and nothing else.
-
-Check it, then produce areas.
+Check the file and measure areas to wall centrelines.
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -500,7 +439,7 @@ Total 43.20 m2 (indoor floor area)
   bedroom: 14.40 m2
 ```
 
-Areas are measured to wall centrelines. Produce both plans.
+Draw both floors.
 
 ```sh
 npx tsx src/cli.ts plan out/house.muro -l L1
@@ -511,7 +450,7 @@ npx tsx src/cli.ts plan out/house.muro -l L2
 
 ![Upstairs plan: the bedroom and the stair hall, with a door between them](../img/start-06-L2.svg)
 
-Finally, as stage 5 instructed, confirm circulation and daylight.
+Confirm the bedroom route and window measurements.
 
 ```sh
 npx tsx src/cli.ts doors out/house.muro /L2/bed /out
@@ -525,10 +464,16 @@ npx tsx src/cli.ts light out/house.muro
 2 rooms in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
-From 30 lines of text came a two-storey house, its plan drawings, and the answers about circulation and daylight.
+## Next steps {#next-steps}
 
-## The words you have used
+The house uses `grid`, `level`, `space`, `boundary`, `door` and `window`. The [notation reference](../reference/muro/index.md) also covers `zone`, `asset`, `import`, `stack`, `band`, `polygon`, `column`, `over` and `drop`.
 
-This house uses `grid`, `level`, `space`, `boundary` and the indented `door` and `window`. See [Every construct in .muro](../reference/muro/index.md) for the complete syntax.
-
-Where to go next is laid out one page per reader in [What to read next](next.md).
+| Goal | Continue with |
+|---|---|
+| Change the building | [Add or connect storeys](../howto/add-a-storey.md) · [Subdivide a unit](../howto/subdivide-a-unit.md) · [Revise sheets](../examples/joined-library.md#revise-one-shared-point) · [All procedures](../howto/index.md) |
+| Understand the result | [Spaces and boundaries](../why/index.md) · [Stage 5 and access](../why/green-is-not-a-building.md) |
+| Locate errors | [Read `check --json`](../reference/diagnostics/reading.md) · [Find a code](../reference/diagnostics/index.md) |
+| Assess access, stairs, ramps, obstructions and site conditions | [Validation profiles](../reference/validate/index.md) · [Scope](../reference/scope.md) · [Compatibility](../reference/stability.md) |
+| Inspect output | [CLI](../reference/cli/index.md) for `graph`, `stats`, `site`, `runs`, `layers`, `diff` and `axo` |
+| Use TypeScript | [First program](first-program.md) · [Functions](../reference/api/functions.md) |
+| Edit with an agent | [Install MCP](../howto/install-mcp.md) · [Editing loop](../howto/agent-loop.md). Commit first. `write_layer` replaces the whole file without undo. |

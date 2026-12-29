@@ -5,27 +5,9 @@ mode: reference
 
 # SEG — uncounted-subdivision diagnostics
 
-An **uncounted subdivision** records a difference inside something without touching area, room counts or the circulation graph. There are two of them.
+Indent `area` under a space for a patch such as a floor finish (SEG01–SEG02). Indent `seg` under a boundary for a wall interval (SEG03–SEG08). Neither changes totals, room counts or circulation.
 
-- **`area`** — a patch inside a space: the stretch where the floor finish changes, say. Written indented under its parent `space`.
-- **`seg`** — an interval along a boundary: the stretch where the wall specification changes. Written indented under its parent `boundary`.
-
-The SEG family carries both. SEG01–SEG02 are about `area`; SEG03–SEG08 are about `seg`.
-
-| Code | severity | Subject | One line |
-|---|---|---|---|
-| [SEG01](#seg01) | error | `area` | An `area` on a space with no region |
-| [SEG02](#seg02) | warning | `area` | An `area` spills outside the region |
-| [SEG03](#seg03) | warning | `seg` | A `seg` on an open boundary is not interpreted |
-| [SEG04](#seg04) | error | `seg` | There is no boundary segment on which to place the `seg` |
-| [SEG05](#seg05) | error | `seg` | There is more than one boundary segment — ambiguous |
-| [SEG06](#seg06) | error | `seg` | The `seg` is wider than the boundary segment |
-| [SEG07](#seg07) | error | `seg` | The wrong axis for an explicit `seg` position |
-| [SEG08](#seg08) | error | `seg` | An explicit `seg` position runs off the segment |
-
-Placement of a `seg` follows exactly the rules of an opening, and SEG04–SEG08 correspond one to one with [OPN04–OPN08](opn.md). A `seg` on a vertical boundary is not interpreted, which [VRT06](vrt.md#vrt06) says. How to get a code is on [Reading a diagnostic](reading.md).
-
-Each example produces one diagnostic and exits 1 with `koyu check --strict`.
+SEG04–SEG08 match the [opening placement checks](opn.md#opn04) OPN04–OPN08. [VRT06](vrt.md#vrt06) applies on vertical boundaries. Each SEG example gives one diagnostic and exits 1 with `koyu check --strict`.
 
 ## SEG01 — an area on a space with no region {#seg01}
 

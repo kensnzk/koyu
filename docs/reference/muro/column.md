@@ -5,7 +5,7 @@ mode: reference
 
 # column — grid arrays and explicit centres
 
-The `column` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-column-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-column-example/main.muro) for the surrounding declarations.
 
 ```text
 column <size mm> <level range|level name> [d:depth] [x:grid,…] [y:grid,…] [attributes…]
@@ -140,18 +140,4 @@ A column shows up only on the side of form — the section in plan, the prism in
 
 A column's z range runs from the FL of its level to FL plus the storey height. Storey height is the difference to the level above, or, where there is none, the greatest ceiling height on that storey plus the roof slab thickness. **If no ceiling height can be determined, neither can the storey height, and that level gets neither columns nor walls** — SUF01 says so as an error.
 
-## Diagnostics
-
-| Code | Severity | What it says |
-|---|---|---|
-| COL01 | warning | not one column stands for this declaration — the intersections have no floor |
-| COL02 | warning | not one column stands for this declaration — an earlier one took the same intersections |
-| ATT03 | error | an attribute key outside the ledger |
-
-The population is **the declaration**. The question is not "how many stood on this level" but "how many stood from this declaration" — count the former and a declaration that stands nowhere passes in silence the moment some other declaration on the same storey stands even once.
-
-[Diagnostic codes and fixes](../diagnostics/index.md)
-
-<a id="neighbouring-pages"></a>
-
-**Related** · [space](space.md) · [grid](grid.md) · [boundary](boundary.md) · [koyu validate](../cli/validate.md)
+[Column checks](../diagnostics/col.md) count placements per declaration. A successful array cannot hide another declaration that places nothing on the same storey. Unknown unqualified keys give [ATT03](../diagnostics/att.md#att03).

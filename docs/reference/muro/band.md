@@ -5,7 +5,7 @@ mode: reference
 
 # band — dividing a space by dimension and order
 
-The `band` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-band-example/main.muro).
+See [a complete example](../../../conformance/cases/syntax-band-example/main.muro) for the surrounding declarations.
 
 ```muro
 grid X 0 3600 5400
@@ -134,7 +134,7 @@ The other dimensions use up the band width of 5400mm, leaving zero for /L1/b (w:
 
 ## Every fault is a parse error
 
-A broken band produces not one rectangle. That is a problem of form, so no diagnostic code is reserved for it: a broken band stops in the parse. In `check --json` it surfaces as [SYN01](../diagnostics/syn.md).
+A broken band produces not one rectangle. That is a problem of form, so no diagnostic code is reserved for it: a broken band stops in the parse. In `check --json` it surfaces as [SYN01](../diagnostics/syn.md#syn01).
 
 ## A band does not survive into the model
 

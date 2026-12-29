@@ -240,6 +240,4 @@ Put these in the instructions and the accidents mostly stop.
 5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) only when a space must be pointed at across renames, and run `check` afterwards.
 6. **Form is generated.** A plan cannot be "written". [`plan_svg`](../reference/mcp/tools-ask.md#plan_svg) derives and returns it.
 
-<a id="related"></a>
-
 **Related** · [Drive the MCP server by hand over stdio](debug-mcp.md) · [Lay measurements over the plan](write-as-built.md) · [koyu-mcp](../reference/mcp/index.md) · [The scope of the promise](../reference/scope.md)

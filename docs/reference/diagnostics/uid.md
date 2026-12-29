@@ -5,19 +5,7 @@ mode: reference
 
 # UID — identity
 
-The UID entries in the diagnostic ledger are errors.
-
-| Code | Severity | What it says |
-|---|---|---|
-| UID01 | error | The `uid` is a token of digits alone |
-| UID02 | error | The `uid` contains whitespace (or is empty) |
-| UID03 | error | The `uid` is duplicated |
-| UID04 | error | A `name` is duplicated within one container |
-
-**There are two kinds of identity here**, and the UID entries split along that distinction.
-
-- **`uid`** — an **opaque token** written on a `space` or a `zone`. It is unique across the whole model and exists so you can say "this is the same thing" after changing a path. `koyu diff`'s rename detection reads it. UID01–UID03 guard it.
-- **`name`** — the identity of an opening, a `seg`, an `area` or a column. None of these has a path of its own, so their identity is **the container plus a name unique inside it**. UID04 guards that.
+A model-wide `uid` identifies a space or zone across renames in `koyu diff` (UID01–UID03). An opening, `seg`, `area` or column uses its container and a locally unique `name` (UID04).
 
 ## UID01 — a uid cannot be a token of digits alone {#uid01}
 
@@ -149,6 +137,4 @@ The `name` on `asset W1 … name:掃き出し窓` is **the name of a type**, not
 
 **Fix** — change one of the names (`name:W1-e` / `name:W1-w`). If you never need to point at them individually, do not write `name:` at all.
 
-<a id="related"></a>
-
-**Related** · [ATT — attributes](./att.md) · [ZON — zones](./zon.md) · [koyu check](../cli/check.md)
+**Related** · [ATT — attributes](./att.md) · [ZON — zones](./zon.md)

@@ -52,7 +52,7 @@ For axis-parallel pieces, take the edges of A and B that **face each other and s
 
 For each edge of each piece, subtract the intervals covered by facing edges of the counterpart. **Other pieces of the same space count as counterparts too**, so an L written as two rectangles grows no wall along its internal seam. The order of subtraction does not affect the result.
 
-An outline splits into several faces. That is why placing an opening onto the exterior needs `edge:N/E/S/W` ([OPN05](../diagnostics/opn.md)).
+An outline splits into several faces. That is why placing an opening onto the exterior needs `edge:N/E/S/W` ([OPN05](../diagnostics/opn.md#opn05)).
 
 ## Collinear merging
 
@@ -101,7 +101,5 @@ The counterpart of such a wall is the outside, and it is not a space. It carries
 That population cannot chase its own tail: a semi-outdoor space is one with an `open` or `air:1` boundary to the outside, and every wall derived here is a plain `wall`, so running the derivation can never change who is in it.
 
 **A run left unnamed is reported.** The wall is there, so nothing is missing from the shape; what is missing is which outside it looks at, and that is [BND08](../diagnostics/bnd.md#bnd08), a warning.
-
-<a id="neighbouring-pages"></a>
 
 **Related** · [Matter](bodies.md) · [boundary](../muro/boundary.md) · [orientation](../muro/orientation.md) · [BND diagnostics](../diagnostics/bnd.md)
