@@ -5,13 +5,11 @@ mode: howto
 
 # Find spaces you cannot reach
 
-The fragments omit part of the input. See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
+See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
 
 Sweep out the rooms nobody can get into, then write the openings that connect them.
 
 **`check` does not ask this question.** `check` looks at whether what is written contradicts itself as data, not at whether the building works. **A building with no doors at all is completely sealed and completely green.** [`koyu validate`](../reference/cli/validate.md) and [`koyu doors`](../reference/cli/doors.md) are what catch it — run them beside `check` on every edit.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Why buildings seal themselves
 
@@ -188,8 +186,6 @@ Car parks have their own test, separate from the pedestrian one. `koyu.schematic
 ✖ [koyu.schematic.access.parking] main.muro:line 33: No vehicle route to the exterior: /B2/ramp (needs an opening at least 2400mm wide, a type:open boundary, or a ramp)
 ```
 
-## Next
+<a id="next"></a>
 
-- [Connect storeys](connect-storeys.md) — when to use `stair` and when `shaft`
-- [Subdivide a dwelling into rooms](subdivide-a-unit.md) — doors between the rooms you just made
-- [Add a storey](add-a-storey.md) — confirming the new storey is not floating
+**Related** · [Connect storeys](connect-storeys.md) · [Subdivide a dwelling into rooms](subdivide-a-unit.md) · [Add a storey](add-a-storey.md)

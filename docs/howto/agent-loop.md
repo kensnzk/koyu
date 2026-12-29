@@ -5,21 +5,11 @@ mode: howto
 
 # The standard loop for letting an agent write
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
-The order of work when an agent edits `.muro` files.
-
-```text
-model_summary  →  layers  →  write_layer  →  check ──errors──→ fix, write_layer again
-                                               │
-                                               └──green──→ doors / light / site confirm the consequences
-```
-
-**The shape is the same as working in git**: grasp it, read it, write it, pass the gatekeeper, confirm the consequences. Agents go wrong in one of two ways — writing without reading, or moving on without passing the gatekeeper.
-
-Registering the server is not covered here; it is on [Register the MCP server with a client](install-mcp.md). Each tool's arguments and return shape are on [Read](../reference/mcp/tools-read.md) / [Write](../reference/mcp/tools-write.md) / [Verify](../reference/mcp/tools-verify.md) / [Ask](../reference/mcp/tools-ask.md).
-
-Every output below was actually run. Absolute paths are abbreviated to `<dir>/`.
+[Connect the server](install-mcp.md), inspect the layers and edit one file.
+After the write, check the result and the affected routes. `<dir>/`
+abbreviates the entry directory. See [tool arguments](../reference/mcp/index.md#tools).
 
 ## The subject
 
@@ -250,10 +240,6 @@ Put these in the instructions and the accidents mostly stop.
 5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) only when a space must be pointed at across renames, and run `check` afterwards.
 6. **Form is generated.** A plan cannot be "written". [`plan_svg`](../reference/mcp/tools-ask.md#plan_svg) derives and returns it.
 
-## Related
+<a id="related"></a>
 
-- [Register the MCP server with a client](install-mcp.md) — getting connected
-- [Drive the MCP server by hand over stdio](debug-mcp.md) — take the agent out and inspect behaviour
-- [Lay measurements over the plan](write-as-built.md) — overriding without rewriting the original
-- [koyu-mcp](../reference/mcp/index.md) — statelessness and the tool ledger
-- [The scope of the promise](../reference/scope.md) — what a green `check` means
+**Related** · [Drive the MCP server by hand over stdio](debug-mcp.md) · [Lay measurements over the plan](write-as-built.md) · [koyu-mcp](../reference/mcp/index.md) · [The scope of the promise](../reference/scope.md)

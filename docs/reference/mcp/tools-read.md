@@ -5,11 +5,9 @@ mode: reference
 
 # Reading — model_summary / layers / spaces / canonical_json
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../examples/house/main.muro) when copying layers.
 
-These tools only read. **None of them writes anything.** Each takes `file`, the path of the entry `.muro`, and composes from scratch on every call.
-
-Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
+Each call reads the entry `file` and its imports without modifying them.
 
 For a [spatial model](../muro/mode.md), `model_summary` includes `mode: "spatial"` and counts
 only declared boundaries. `canonical_json` retains the mode. Space areas describe allocation,
@@ -429,11 +427,6 @@ plus the same semantic difference under `model`. Compare the sets
 before changing title block metadata if only geometry effects matter.
 A mixed pair fails.
 
-## See also
+<a id="see-also"></a>
 
-- [Writing — write_layer / new_uids](tools-write.md) — editing the layers you read here
-- [Verifying — check / validate](tools-verify.md) — the gatekeeper after a write
-- [Asking — doors / light / site / plan_svg](tools-ask.md) — confirming the consequences
-- [koyu layers](../cli/layers.md) — strength order and attribute provenance
-- [koyu json](../cli/json.md) — the byte-stable canonical JSON
-- [koyu stats](../cli/stats.md) — the same areas laid out for a human
+**Related** · [Writing tools](tools-write.md) · [Verification tools](tools-verify.md) · [Asking — doors / light / site / plan_svg](tools-ask.md) · [koyu stats](../cli/stats.md)

@@ -5,7 +5,7 @@ mode: explanation
 
 # Extending attributes
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
 
 There are two ways to give meaning: **a large class hierarchy**, or **a few interpreted words plus an open vocabulary**. koyu takes the second. Extension is adding a word, not revising a schema, and that is where connections to outside classification systems — city data, property identifiers, sensors, network data — can land.
 
@@ -166,9 +166,6 @@ An open vocabulary does not mean anything may be added. Five questions settle wh
 
 **"Would this let real architecture be written?" is not one of the tests.** No decision is recorded with the reservation "we will decide if a real example demands it". A reservation is an entrance for expansion.
 
-## Next
+<a id="next"></a>
 
-- [Attributes](../reference/muro/attributes.md) — the ledger
-- [ATT — attribute diagnostics](../reference/diagnostics/att.md)
-- [Judgement — koyu validate](../reference/validate/index.md)
-- [check and validate](two-kinds-of-green.md)
+**Related** · [Judgement — koyu validate](../reference/validate/index.md) · [check and validate](green-is-not-a-building.md)

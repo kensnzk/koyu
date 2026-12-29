@@ -81,7 +81,7 @@ npm install --offline --ignore-scripts --no-audit --no-fund ./kensnzk-koyu-*.tgz
 ./node_modules/.bin/koyu sheet node_modules/@kensnzk/koyu/examples/joined-library/drawings.muro --check
 ```
 
-The [MCP server](../reference/mcp/install.md) in this directory is
+The [MCP server](../howto/install-mcp.md) in this directory is
 `node_modules/.bin/koyu-mcp`. Use its absolute path to select this build.
 Agent skills are separate archives. Extract each into the client's
 skills directory with its top-level folder intact.
@@ -158,5 +158,5 @@ Exit codes from `check` are 0 (nothing found), 1 (errors), 2 (the input is broke
 ## What sits next to it
 
 - **Editor support** — a VS Code extension colours `.muro` and mirrors `check` on every save. See [Editor support](../reference/cli/editor.md).
-- **The MCP server** — connect `koyu-mcp` to an LLM agent's client; registration is a single line. See [Registering it with a client](../reference/mcp/install.md).
+- [Connect koyu to an MCP client](../howto/install-mcp.md).
 - **Driving it from a program** — call the same derivations from TypeScript. See [Reading a building from a program](first-program.md).

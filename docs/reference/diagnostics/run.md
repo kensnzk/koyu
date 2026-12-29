@@ -5,7 +5,7 @@ mode: reference
 
 # RUN — vertical circulation
 
-The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
 
 The live RUN entries are listed below. RUN04, RUN06, RUN07 and RUN08 are **retired numbers**.
 
@@ -238,10 +238,6 @@ Validation — 0 violations / 1 caution
   koyu.profile.schematic-screen@1 — 6 evaluated / 11 not applicable / 0 indeterminate / 0 error
 ```
 
-## Related
+<a id="related"></a>
 
-- [SUF — sufficiency](./suf.md) — SUF04 (no level above) and SUF02 (level undetermined)
-- [VRT — vertical boundaries](./vrt.md) — the checks on the topology side
-- [VER — the language version](./ver.md) — a vertical-circulation declaration is 0.5 vocabulary (VER03)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.stair.proportion` / `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope` / `koyu.schematic.run.disconnected`
-- [koyu check](../cli/check.md)
+**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)

@@ -5,7 +5,7 @@ mode: reference
 
 # Form — derive(model)
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+In a [spatial model](../muro/mode.md), heights and slabs are optional and undeclared contacts remain unresolved.
 
 Muro records the spaces, relations and dimensions of a building. A roof can also carry a traced outline or surveyed panels. `derive` resolves those declarations into model coordinates for drawings, solids and quantities.
 
@@ -193,24 +193,13 @@ The body of a wall is not one of these constructors' results, because [a junctio
 
 Explicit roofs report their horizontal area, the area covered by modeled faces in projection, and surface area when available, alongside the assumptions used for the faces. Remaining implicit flat roof slabs are listed by space and level. For shaped storeys the projected top faces of their slab strips are summed per room. Structural members report their own footprint and gross geometric volume in cubic metres. For a column fitted to a roof, the volume integrates the height between the base and the roof underside over each piece of its footprint. All pieces with the same column reference contribute to one row. Intersections between members can occupy the same physical volume. These quantities do not change the allocated floor areas. Use a jurisdiction's counting rules separately for regulatory areas.
 
-## Neighbouring pages
-
-- [Regions](regions.md) — from allocation to region, and re-cutting by a drawn line
-- [Boundary segments](boundaries.md) — where a wall stands
-- [Matter](bodies.md) — walls, openings, columns, floors, ceilings, roofs
-- [Area-hosted components](components.md) — physical footprints without SVG artwork
-- [Vertical runs](vertical-runs.md) — the arithmetic of step division and slope
-- [Constants and tolerances](constants.md) — the values used by Form derivation
-- [The plan](plan.md) — a classified set of 2D entities
-- [The section](section.md) — the same, for a vertical plane
-- [The marks of a plan](marks.md) — what a drawing is made of, once
-- [The scene](scene.md) — the same in three dimensions, as data
-- [Scope](../scope.md) — what a green `check` means
-- [Stability](../stability.md) — `Form` freezes; the SVG does not
-
 ## Projected area checks
 
 Translation of the grid preserves the projected area of a surface and its
 section heights at the corresponding cut. Room height regions and the cells
 of an unfolded roof surface must have a finite total area within 1 mm² of
 their parent projection. Folded surfaces can overlap in projection.
+
+<a id="neighbouring-pages"></a>
+
+**Related** · [Area-hosted components](components.md) · [Vertical runs](vertical-runs.md) · [The marks of a plan](marks.md) · [Scope](../scope.md) · [Stability](../stability.md)

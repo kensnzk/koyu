@@ -5,13 +5,13 @@ mode: howto
 
 # Common traps
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
 
 These are what people hit when they start writing, worked through from cause to fix.
 
 If all you want is to look up a message, [Look up a diagnostic by symptom](by-symptom.md) is the index. This page is where it sends you.
 
-Every output below was actually run. Absolute paths in the position prefix have been shortened to the file name.
+Examples shorten absolute paths to filenames.
 
 ## 1. Undefined grid line name
 
@@ -396,10 +396,6 @@ Total 0.00 m2 (indoor floor area)
 
 It is not a contradiction but a difference of role between two layers. A reader taking meaning out of canonical JSON applies `deriveDefaultBoundaries` first. To see the composed picture, `graph` answers.
 
-## Related
+<a id="related"></a>
 
-- [Look up a diagnostic by symptom](by-symptom.md) — the symptom index
-- [Diagnostic code index](../reference/diagnostics/index.md) — looked up by code
-- [Counted and uncounted divisions](uncounted-divisions.md) — the judgement behind trap 5
-- [The three attribute tiers](../reference/muro/attributes.md) — the ledger to check against in trap 11
-- [The scope of the promise](../reference/scope.md) — the reason shared by traps 9, 10, 12 and 13
+**Related** · [Diagnostic code index](../reference/diagnostics/index.md) · [The scope of the promise](../reference/scope.md)

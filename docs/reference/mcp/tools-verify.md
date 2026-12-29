@@ -5,16 +5,10 @@ mode: reference
 
 # Verifying — check / validate
 
-The two you call after an edit. **They say different things.**
-
-- [`check`](#check) — does what is written hold together as data. **The gatekeeper.**
-- [`validate`](#validate) — report the outcomes of the selected profile for the given date. See [rule and subject states](../validate/index.md#silence-is-not-a-pass).
-
-They differ down to the type. `check`'s diagnostics carry `{code, severity}`; `validate` returns an `AssessmentReport` whose findings carry `{rule, level}` around outcomes carrying `{status}`. The spellings differ and the two cannot be concatenated. **Do not claim the building works because `check` is green.**
-
-Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
-
----
+[`check`](#check) returns diagnostics with `code` and `severity`.
+[`validate`](#validate) reports findings with `rule` and `level` for the
+selected profile and date. Check [subject outcomes](../validate/index.md#silence-is-not-a-pass)
+for coverage.
 
 ## check
 
@@ -376,11 +370,6 @@ The window has no `h:`, so the effective window area could not be fully counted 
 
 So if you gate CI on a finding count, either **accept going red when a rule is added**, or filter by rule name.
 
-## See also
+<a id="see-also"></a>
 
-- [Writing — write_layer / new_uids](tools-write.md) — the `check` carried in a `write_layer` result
-- [Asking — doors / light / site / plan_svg](tools-ask.md) — the surface that returns numbers, not verdicts
-- [The protocol](protocol.md) — why a syntax error comes back as `isError`
-- [Diagnostic codes](../diagnostics/index.md) — their causes and their fixes
-- [Judgement — koyu validate](../validate/index.md) — the validation rule ledger
-- [koyu check](../cli/check.md) — the CLI's `--json` and `--strict`
+**Related** · [Writing tools](tools-write.md) · [Asking — doors / light / site / plan_svg](tools-ask.md)

@@ -5,7 +5,7 @@ mode: reference
 
 # Identity — uid
 
-The fragments omit part of the input. See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
+See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
 
 Being able to point, today, at the same space a sensor bound three years ago. **That is what a uid is for.**
 
@@ -93,11 +93,6 @@ asset W1 window w:2600 h:2200 sill:0 name:掃き出し窓
 
 That `name` names a type, and putting two of the same unit into one wall is ordinary design. **The only claim of identity is a name written on the opening's own line.**
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Scope](scope.md) — why uniqueness of identity is one of the guarantees
-- [Stability](stability.md) — identity is one of the frozen surfaces
-- [name](muro/name.md) — how names are written
-- [space](muro/space.md) / [zone](muro/zone.md) — the two that may carry a uid
-- [UID diagnostics](diagnostics/uid.md) — UID01–04
-- [over / drop](muro/over-drop.md) — composition that targets by name
+**Related** · [Stability](stability.md) · [name](muro/name.md) · [space](muro/space.md) · [zone](muro/zone.md) · [over / drop](muro/over-drop.md)

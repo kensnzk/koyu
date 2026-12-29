@@ -27,7 +27,7 @@ koyu elevation <entry.muro> [--face N|E|S|W] [--frame <name>] [--opening-details
 
 There is no `--at`. The plane is placed at the near extreme of the mass along the line of sight, which is derived rather than named — and naming one is [refused rather than ignored](#a-calling-mistake-is-returned-as-a-calling-mistake).
 
-Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
+[Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
 ## koyu elevation output {#output}
 
@@ -83,9 +83,6 @@ A flag that was silently ignored would draw a different building from the one as
 | 1 | There was nothing to draw, or the input could not be read |
 | 2 | `--face` named no compass point, or `--at` was given |
 
-## See also
+<a id="see-also"></a>
 
-- [koyu section](section.md) — the same drawing with the plane inside the mass
-- [koyu axo](axo.md) — the solid seen from a corner, where an oblique face still reads
-- [The section](../form/section.md) — the classified set this draws
-- [orientation and the a side](../muro/orientation.md) — what N/E/S/W mean
+**Related** · [koyu section](section.md) · [koyu axo](axo.md) · [The section](../form/section.md) · [orientation and the a side](../muro/orientation.md)

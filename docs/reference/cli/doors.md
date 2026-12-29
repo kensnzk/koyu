@@ -96,9 +96,6 @@ Usage: koyu doors <file> /pathA /pathB
 
 `doors` answers about the one pair you gave it. **To ask whether any room at all fails to reach the outside, use [`koyu validate`](validate.md)** — `koyu.schematic.access.unreachable` tests reachability to the exterior for every room that has a region.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu graph](graph.md) — adjacency and boundary kinds, space by space
-- [koyu validate](validate.md) — reachability across the whole building at once
-- [.muro reference](../muro/index.md) — how to write `boundary` and openings
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)

@@ -5,9 +5,8 @@ mode: reference
 
 # Reference
 
-**What is written here is what is true.** This volume is for looking things up, not for reading through. To learn the notation, start with [Your first .muro](../start/index.md); to work from a goal, use the [how-to guides](../howto/index.md).
-
-The volumes follow koyu's surfaces — the words you write, the messages the tools return, the commands, the server, the library, and the form that is derived. Look it up from the surface you are touching.
+For a first building, follow the [tutorial](../start/index.md).
+For a specific task, use the [how-to guides](../howto/index.md).
 
 ## Writing
 
@@ -25,7 +24,7 @@ One page per declaration: `space`, `zone`, `boundary`, `door`, `window`, `column
 | [Diagnostic code index](diagnostics/index.md) | What does this `koyu check` code mean, and what do I change? |
 | [koyu validate](validate/index.md) | Architectural judgement under a named profile. **Not what `check` guarantees.** |
 
-They are two different surfaces. [check and validate](../why/two-kinds-of-green.md) explains why.
+[Compare `check` and `validate`](../why/green-is-not-a-building.md).
 
 ## Running
 

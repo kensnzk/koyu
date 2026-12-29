@@ -114,7 +114,6 @@ npx tsx src/cli.ts light examples/two-rooms.muro
 
 The 2.86 m² of window came from 2600 × 1100. **The number 2.86 appears nowhere in the source.**
 
-## Read next
+<a id="read-next"></a>
 
-- Multiple storeys and a void — [office](office.md)
-- The same scene written in IFC4 and IFCX, measured — [koyu measured against IFC](vs-ifc.md)
+**Related** · [office](office.md) · [koyu measured against IFC](vs-ifc.md)

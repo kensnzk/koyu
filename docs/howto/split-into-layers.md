@@ -5,13 +5,11 @@ mode: howto
 
 # Split a building into layers
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
 Cut one `.muro` into layers and compose them with `import`. Divide the writing, write exceptions as differences, and let collisions fail the build.
 
 **Composition is for time and for division of labour, not for size.** You do not split a building because it is large. You split it to share the writing, to write an exception as a difference, and to lay as-built over plan.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -234,8 +232,6 @@ The bundled `examples/house/` splits into five files:
 
 **Keep the site outline in a layer of its own.** A `polygon` is a survey fact, not a product of the design. `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line.
 
-## Next
+<a id="next"></a>
 
-- [Write a typical floor once](typical-floors.md) — exceptional storeys as difference layers
-- [Survive a rename](survive-a-rename.md) — `name:` is what a set edit points at
-- [Describe a site](describe-a-site.md) — where the polygon layer goes
+**Related** · [Write a typical floor once](typical-floors.md) · [Describe a site](describe-a-site.md)

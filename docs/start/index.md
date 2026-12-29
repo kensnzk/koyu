@@ -5,21 +5,11 @@ mode: tutorial
 
 # Your first .muro — from one room to a two-storey house
 
-Write one two-storey house in koyu, produce its plan drawings, and confirm its circulation and daylighting. It takes 30–45 minutes.
+Build a two-storey house, draw each level and check the route from
+the bedroom to the outside. Then measure window area. The examples
+use `✔` for success, `⚠` for warnings and `✖` for errors.
 
-This document is a **lesson**. Work down it in order, writing exactly what it says. No choices appear. Explanation is kept to a minimum, and doorways into the reference are placed instead — read those once you have been through.
-
-What you will have at the end:
-
-- One 30-line `.muro` file
-- A plan drawing (SVG) for each level
-- Answers to "how many doors from the upstairs bedroom to the outside?" and "do the habitable rooms get enough daylight?"
-
-**The tool speaks English.** Its output is pasted here exactly as it appears; `✔` marks success, `⚠` a warning, and `✖` an error. Names written in the examples stay in Japanese, because they are the author's words, not the tool's.
-
-For the next exercise, [produce a coordinated drawing set](../examples/joined-library.md)
-from a building with different grid frames. Change a shared opening
-detail and identify the affected sheets.
+For a coordinated set of sheets, see the [joined library](../examples/joined-library.md).
 
 ## Getting ready
 

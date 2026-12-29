@@ -5,7 +5,7 @@ mode: reference
 
 # Vertical circulation — stair / ramp / escalator / lift
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/stair-path/main.muro) for the declarations referenced by the vertical circulation examples.
+See [a complete example](../../../conformance/cases/stair-path/main.muro) for the surrounding declarations.
 
 A direction and a stair space give a complete basic run. The difference between the finished floors and the room dimensions set the step division. Use [named flights](#named-flights-and-landings) for an explicit route or [construction](#optional-stair-construction) to add components.
 
@@ -405,10 +405,6 @@ $ koyu validate core.muro
 
 The stair's region is 2800 × 6600mm and the rise is 4200mm. Taking the 1100mm boarding band off leaves 5500mm; a target tread of 300mm leaves a 2200mm landing as the remainder, so each flight is 3300mm, the 24 risers come out at 175mm, and the tread is 300mm. **None of those numbers is written anywhere.**
 
-## See also
+<a id="see-also"></a>
 
-- [stack](stack.md) — declaring relations across storeys at once, and span expansion
-- [space](space.md) — declaring spaces, regions and paths
-- [boundary](boundary.md) — boundary types, horizontal and vertical
-- [koyu check](../cli/check.md) — the gate that asks whether a form is determined
-- [koyu validate](../cli/validate.md) — the judgement on climbability
+**Related** · [stack](stack.md) · [space](space.md) · [boundary](boundary.md) · [koyu check](../cli/check.md) · [koyu validate](../cli/validate.md)

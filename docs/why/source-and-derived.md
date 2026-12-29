@@ -89,9 +89,6 @@ Canonical JSON holds **the result of composition**, not the result of derivation
 
 This is why `check` saying "1 boundary" and `koyu json` reporting `"boundaries": []` look like a contradiction. **The first counts meaning after derivation; the second counts the written source.** Because the rules are set out explicitly and a reference implementation is offered as an API, consumers never have to reimplement the meaning ([Canonical JSON](../reference/json/index.md)).
 
-## Next
+<a id="next"></a>
 
-- [Determinism of derivation](form-must-be-unique.md)
-- [How plans are generated](plan-is-not-a-section.md)
-- [Form — what derivation returns](../reference/form/index.md)
-- [Level of detail](resolution.md)
+**Related** · [How plans are generated](plan-is-not-a-section.md) · [Form — what derivation returns](../reference/form/index.md) · [Level of detail](resolution.md)

@@ -170,7 +170,6 @@ The 51.9% is derived, not declared: it is what counting by `lease.category` prod
 
 What actually broke on scaling up: a stair with no landing to arrive on (a door hit the treads directly), an escalator that stood up as a single 3.2 m-wide unit, a door overlapping a column, and the inertia of "we made it diagonal once, so the void above is diagonal too". Each was found by a person looking at the derived drawing, and each was fixed in the rules. Doors overlapping columns are now caught by [`validate`](../reference/cli/validate.md) as `koyu.schematic.column.blocksdoor`.
 
-## Read next
+<a id="read-next"></a>
 
-- One more order of magnitude — [twin](twin.md)
-- The same scale measured against IFC — [koyu measured against IFC](vs-ifc.md)
+**Related** · [twin](twin.md) · [koyu measured against IFC](vs-ifc.md)

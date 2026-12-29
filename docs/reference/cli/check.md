@@ -174,10 +174,6 @@ npx tsx src/cli.ts check sealed.muro
 
 Hand the same file to [`koyu validate`](validate.md) and three violations come out. **Never claim it works on the strength of the green.**
 
-## See also
+<a id="see-also"></a>
 
-- [koyu validate](validate.md) — the architectural judgement `check` does not make
-- [Diagnostics](../diagnostics/index.md) — cause and fix for every code
-- [Gating CI](ci.md) — why you add `--strict`
-- [koyu json](json.md) — the boundary count on the written side
-- [The koyu command](index.md) — the shared promises about entry and exit codes
+**Related** · [Diagnostics](../diagnostics/index.md) · [Gating CI](ci.md) · [The koyu command](index.md)

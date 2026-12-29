@@ -142,11 +142,6 @@ boundary /site/house /out/road edge:E t:150
 boundary /site/house /out/road edge:W t:150
 ```
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [azimuth](azimuth.md) — the other half of the frame
-- [polygon](polygon.md) — the site shape, the other survey given
-- [orientation](orientation.md) — why `N` `E` `S` `W` stay axis words
-- [import](import.md) — how the survey layer is stacked
-- [the canonical JSON](../json/schema.md) — where the frame lands
-- [koyu site](../cli/site.md) — reads the frame back to you in words
+**Related** · [orientation](orientation.md) · [import](import.md) · [koyu site](../cli/site.md)

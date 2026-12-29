@@ -72,8 +72,6 @@ footprint lies outside the host rectangle or the derived region of its parent sp
 rotation. koyu never shrinks, moves or rotates a component automatically. When one further
 90-degree rotation fits, the diagnostic says so as a suggestion; it still does not apply it.
 
-## Related
+<a id="related"></a>
 
-- [asset](../muro/asset.md) — component dimensions and plan artwork reference
-- [area](../muro/area.md) — alignment, offsets, rotation and host identity
-- [Area-hosted components](../form/components.md) — the derived footprint
+**Related** · [asset](../muro/asset.md) · [area](../muro/area.md) · [Area-hosted components](../form/components.md)

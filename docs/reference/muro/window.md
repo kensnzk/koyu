@@ -168,10 +168,6 @@ See [opening diagnostics](../diagnostics/opn.md) for position, clearance and
 binding errors and warnings. A window on an `open` boundary triggers
 [OPN03](../diagnostics/opn.md#opn03).
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [boundary](boundary.md) — the relation a window sits on
-- [door](door.md) — same rules for position; only this one is passable
-- [asset](asset.md) — putting the defaults of a window in one place
-- [koyu light](../cli/light.md) — returns the daylight numbers
-- [koyu validate](../cli/validate.md) — passes the 1/7 judgement
+**Related** · [koyu validate](../cli/validate.md)

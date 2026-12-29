@@ -5,7 +5,7 @@ mode: reference
 
 # koyu plan
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+In a [spatial model](../muro/mode.md), dashed lines mark unresolved boundaries.
 
 Writes the plan drawing of one level as SVG. **There is no operation anywhere that draws a wall** — walls appear because they are derived from boundaries.
 
@@ -37,7 +37,7 @@ one dashed outline with rings around openings. Separate roof references
 keep their own outlines. Roof cuts and edges below the cut keep their
 original linework.
 
-Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
+[Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
 ## koyu plan output {#output}
 
@@ -175,9 +175,6 @@ No symbol is selected from a name, width, location or asset identifier.
 
 ![Asset-free general, fixed, sliding, casement, projecting and curtain-wall window symbols](../../img/window-types.svg)
 
-## See also
+<a id="see-also"></a>
 
-- [koyu axo](axo.md) — the same generate-and-look move, in three dimensions
-- [koyu levels](levels.md) — the declared levels and how the heights stack up
-- [koyu check](check.md) — the gate to pass before drawing
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu axo](axo.md) · [koyu levels](levels.md) · [koyu check](check.md) · [The koyu command](index.md)

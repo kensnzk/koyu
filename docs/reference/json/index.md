@@ -182,10 +182,6 @@ Under `<`, 𠮟 sorts before 﨑; in UTF-8, 﨑 comes first. Both are real Japan
 
 **The shortest round-tripping representation.** `0.30` comes out as `0.3`. Nothing is rounded, padded, or unit-converted. Magnitudes that need an exponent (`1e+23`, `1e-7`) come out in exponent form.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [The schema](schema.md) — key by key
-- [koyu json](../cli/json.md) — how to get the output
-- [koyu diff](../cli/diff.md) — comparing in the language of composition
-- [The muro version line](../muro/version.md) — where the `muro` key comes from
-- [Stability](../stability.md) — the three version lines kept apart
+**Related** · [koyu json](../cli/json.md) · [Stability](../stability.md)

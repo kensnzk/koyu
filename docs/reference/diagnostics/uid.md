@@ -149,8 +149,6 @@ The `name` on `asset W1 … name:掃き出し窓` is **the name of a type**, not
 
 **Fix** — change one of the names (`name:W1-e` / `name:W1-w`). If you never need to point at them individually, do not write `name:` at all.
 
-## Related
+<a id="related"></a>
 
-- [ATT — attributes](./att.md) — the key and value checks that cover `uid` and `name`
-- [ZON — zones](./zon.md) — the other thing that can carry a `uid`
-- [koyu check](../cli/check.md)
+**Related** · [ATT — attributes](./att.md) · [ZON — zones](./zon.md) · [koyu check](../cli/check.md)

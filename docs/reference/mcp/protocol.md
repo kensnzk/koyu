@@ -5,9 +5,8 @@ mode: reference
 
 # The protocol
 
-The JSON-RPC surface `koyu-mcp` speaks. Not what the tools do — **the envelope around them**. This page is for people writing agent infrastructure, people whose registration will not connect, and people handling the responses by machine.
-
-Every piece of output on this page was obtained by actually running it.
+This page describes messages exchanged with `koyu-mcp`.
+See [tools](index.md#tools) for individual arguments and results.
 
 ## Framing
 
@@ -196,9 +195,6 @@ There is no space with a region on level L9
 
 Everything else (`resources/read`, `prompts/get`, `completion/complete`, `logging/setLevel`, `roots/list`, …) is `-32601`.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu-mcp](index.md) — statelessness, the standard loop and the tool ledger
-- [Registering it with a client](install.md) — checking it by pushing JSON-RPC in by hand
-- [Reading](tools-read.md) / [Writing](tools-write.md) / [Verifying](tools-verify.md) / [Asking](tools-ask.md) — each tool's arguments and result
-- [koyu check](../cli/check.md) — how the CLI's `--json` treats a syntax error
+**Related** · [koyu-mcp](index.md) · [Client setup](../../howto/install-mcp.md) · [Reading](tools-read.md) · [Writing](tools-write.md) · [Verifying](tools-verify.md) · [Asking](tools-ask.md)

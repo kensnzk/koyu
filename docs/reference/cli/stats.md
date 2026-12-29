@@ -7,7 +7,7 @@ mode: reference
 
 For `--geometry`, the drawing flags `--roof-sketches` and `--no-roof-sketches` select the same roof assumptions as the plans and sections.
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated. Spatial totals describe allocation, not verified enclosed floor area.
+In a [spatial model](../muro/mode.md), areas describe allocations, not verified enclosure.
 
 Gives floor areas by level, reports semi-outdoor and outdoor separately, and totals by zone and by type — and, when you name one with `--by`, by any attribute key.
 
@@ -159,9 +159,6 @@ npx tsx src/cli.ts stats examples/office.muro --by
 
 **`stats` never passes judgement.** Whether the area is too large or too small, it returns 0. The floor area ratio comes out as a number from [`koyu site`](site.md), and the verdict from [`koyu validate`](validate.md).
 
-## See also
+<a id="see-also"></a>
 
-- [koyu site](site.md) — site area, coverage, floor area ratio
-- [koyu levels](levels.md) — how the heights stack up
-- [.muro reference](../muro/index.md) — a `space`'s type position, and the attribute ledger
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu levels](levels.md) · [.muro reference](../muro/index.md) · [The koyu command](index.md)

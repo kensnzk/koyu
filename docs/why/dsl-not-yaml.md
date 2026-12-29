@@ -5,7 +5,7 @@ mode: explanation
 
 # Notation format comparison
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
+See [a complete example](../../examples/two-rooms.muro) for the grids, levels and declarations referenced by the edited lines.
 
 "Couldn't this have been JSON or YAML?" is the first question. New syntax has a price — a parser, editor support, syntax highlighting, and the effort a reader spends learning it.
 
@@ -196,9 +196,6 @@ Stated honestly.
 
 **Whether that price is worth paying is judged against the design criterion.** A whole building fits in one context, an agent can edit it line by line, and diffs read in the language of composition — if those three hold at once, the choice pays.
 
-## Next
+<a id="next"></a>
 
-- [Canonical JSON](../reference/json/index.md) — the machine format
-- [The whole syntax of .muro](../reference/muro/index.md)
-- [Comparison with IFC and USD](vs-ifc.md)
-- [koyu diff](../reference/cli/diff.md)
+**Related** · [koyu diff](../reference/cli/diff.md)

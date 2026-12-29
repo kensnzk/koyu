@@ -5,7 +5,7 @@ mode: reference
 
 # stack — carrying a vertical boundary across storeys
 
-The fragments omit part of the input. See [a complete example](../../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+See [a complete example](../../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
 
 A space that runs vertically through a building — a stair enclosure, a lift shaft, a void — otherwise forces the same relation to be written once per storey. `stack` **writes it once and carries it across every storey**.
 
@@ -167,9 +167,6 @@ stack ev L1..L3 type:shaft
 
 Relations that cross storeys belong to no single storey's layer, so when the building is split across files they naturally sit in the entry ([import](import.md)).
 
-## See also
+<a id="see-also"></a>
 
-- [Vertical circulation](vertical-circulation.md) — `stair:` `ramp:` `escalator:` `lift:` and how form is derived
-- [boundary](boundary.md) — declaring boundaries, horizontal and vertical types
-- [space](space.md) — declaring spaces and paths
-- [import](import.md) — which layer the cross-storey relations belong in
+**Related** · [boundary](boundary.md) · [space](space.md)

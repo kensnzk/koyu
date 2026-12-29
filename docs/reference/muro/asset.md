@@ -238,9 +238,6 @@ import ./assets.muro
 
 A layer is composed once, so a double `import` and a cycle are both idempotent.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [door](door.md) / [window](window.md) — boundary-hosted asset references
-- [area](area.md) — space-hosted component placement
-- [boundary](boundary.md) — the relation openings sit on
-- [koyu check](../cli/check.md)
+**Related** · [window](window.md) · [boundary](boundary.md) · [koyu check](../cli/check.md)

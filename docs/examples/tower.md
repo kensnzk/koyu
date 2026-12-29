@@ -141,7 +141,6 @@ npx tsx src/cli.ts light examples/tower/main.muro
 
 **Even the presence of a roof is not declared.** What sits above a terrace is settled by whether the horizontal projection of a space on a level above overlaps it.
 
-## Read next
+<a id="read-next"></a>
 
-- One order of magnitude up — [complex](complex.md)
-- The minimal example of vertical circulation — [basement](basement.md)
+**Related** · [complex](complex.md) · [basement](basement.md)

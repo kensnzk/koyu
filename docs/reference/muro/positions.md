@@ -5,7 +5,7 @@ mode: reference
 
 # Positions and regions
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-positions-example/main.muro) for the declarations referenced by the positions examples.
+See [a complete example](../../../conformance/cases/syntax-positions-example/main.muro) for the surrounding declarations.
 
 Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](seg.md), measure along the selected boundary segment.
 

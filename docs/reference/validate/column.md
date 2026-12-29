@@ -100,7 +100,6 @@ boundary /L1/b /out
 
 A third is to move the wall, but that is re-deciding the plan. Either way, [`koyu plan`](../cli/plan.md) shows the result — **a collision visible only in the derivation is quickest to settle by drawing the derivation.**
 
-## See also
+<a id="see-also"></a>
 
-- [Reachability](access.md) — when the door is open but there is nowhere to go
-- [The validation ledger](index.md) — every rule, and why a judgement is not a diagnostic
+**Related** · [Reachability](access.md)

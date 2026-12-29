@@ -176,9 +176,6 @@ The excerpt shows the two declared boundaries. [`check`](check.md) also counts t
 
 **`json` does not run `check`.** An inconsistent model still yields canonical JSON, as long as composition succeeded.
 
-## See also
+<a id="see-also"></a>
 
-- [Canonical JSON](../json/index.md) — key-by-key reference and the stability rules
-- [koyu diff](diff.md) — comparing two models in the language of composition
-- [koyu check](check.md) — the side that counts derived boundaries
-- [The public API](../api/index.md) — getting the same output from a program
+**Related** · [Canonical JSON](../json/index.md) · [koyu diff](diff.md) · [The public API](../api/index.md)

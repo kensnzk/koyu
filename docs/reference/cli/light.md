@@ -79,9 +79,6 @@ Windows facing indoor spaces contribute nothing and trigger no missing-height wa
 
 `light` exits 0 even if the effective area is zero. For [CI](ci.md), run `validate` with the schematic profile. A `koyu.schematic.daylight.ratio` violation makes it exit 1.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu validate](validate.md) — `koyu.schematic.daylight.ratio` and `koyu.schematic.daylight.unknown`
-- [koyu stats](stats.md) — the floor area breakdown
-- [.muro reference](../muro/index.md) — how to write `daylight:` and `window`
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu stats](stats.md) · [.muro reference](../muro/index.md) · [The koyu command](index.md)

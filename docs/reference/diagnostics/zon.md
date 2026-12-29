@@ -111,9 +111,6 @@ boundary /L1/a /out
 
 `name` (display name), `use` (an aggregation axis, inherited by the spaces beneath), `site` (0/1 — declaring that this zone is the site), `area` (the site's declared area in m², a surveyed value) and `uid` (a persistent identity token). Any other key must carry a dot-separated namespace (`acme.owner`) or it becomes [ATT03](./att.md).
 
-## Related
+<a id="related"></a>
 
-- [GEO — overlapping regions](./geo.md) — the error you get when you forget to remove the parent's region
-- [SIT — the site shape](./sit.md) — pairing a `site:1` zone with a `polygon`
-- [ATT — attributes](./att.md) — the keys and values a zone may carry
-- [koyu check](../cli/check.md)
+**Related** · [SIT — the site shape](./sit.md) · [koyu check](../cli/check.md)

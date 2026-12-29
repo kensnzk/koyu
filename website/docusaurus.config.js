@@ -146,6 +146,9 @@ const config = {
           '@docusaurus/plugin-client-redirects',
           {
             redirects: [
+              {from: '/reference/mcp/install', to: '/howto/install-mcp'},
+              {from: '/why/two-kinds-of-green', to: '/why/green-is-not-a-building'},
+              {from: '/howto/write-docs', to: '/howto/#writing-a-page'},
               {from: '/guide/start', to: '/start'},
               {from: '/guide/concepts', to: '/why'},
               {from: '/guide/gallery', to: '/examples'},

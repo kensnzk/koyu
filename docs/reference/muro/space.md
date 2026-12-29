@@ -7,7 +7,7 @@ mode: reference
 
 The `space` fragments omit surrounding declarations. See [a complete example](../../../conformance/cases/syntax-space-ceiling/main.muro).
 
-For `mode spatial`, see [spatial models](mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+A [spatial model](mode.md) can describe allocated space before heights, slabs or boundaries are known.
 
 ```muro-part
 space /L5/A/ldk ldk X1+3200..X2+3200 Y1..Y1+4000 + X2+3200..X3 Y1..Y1+2400 name:LDK floor:オーク

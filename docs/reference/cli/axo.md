@@ -30,7 +30,7 @@ Takes one entry path. The drawing goes to a file; stdout gets one line naming wh
 
 A range does not require digits at its endpoints. A name like `R` works as an endpoint, and every level whose `z` falls between the two endpoints is selected.
 
-Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
+[Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
 ## koyu axo output {#output}
 
@@ -101,9 +101,6 @@ All three exit 2.
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | Undeclared level name / unreadable scale / unknown direction / no file path given |
 
-## See also
+<a id="see-also"></a>
 
-- [koyu plan](plan.md) — the plan, as the same kind of SVG
-- [koyu levels](levels.md) — the level names you can pass to `-l`
-- [koyu runs](runs.md) — what the projected vertical circulation was derived from
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [koyu plan](plan.md) · [koyu levels](levels.md) · [koyu runs](runs.md) · [The koyu command](index.md)

@@ -174,10 +174,6 @@ One boundary carries one line: /L1/a | /L1/b
 
 If the same pair of spaces needs two cut corners, write two boundaries. A boundary that carries a line takes the line's spelling into its identity, so two of them on the same pair are not [BND02](./bnd.md).
 
-## Related
+<a id="related"></a>
 
-- [BND — boundaries](./bnd.md) — identity and segments for boundaries without lines
-- [VRT — vertical boundaries](./vrt.md) — the boundaries that cannot carry a line
-- [VER — the language version](./ver.md) — `line` is 0.5 vocabulary (VER03)
-- [SYN — syntax and composition](./syn.md) — a second `line`, indentation mistakes
-- [koyu check](../cli/check.md)
+**Related** · [VRT — vertical boundaries](./vrt.md) · [VER — the language version](./ver.md) · [SYN — syntax and composition](./syn.md) · [koyu check](../cli/check.md)

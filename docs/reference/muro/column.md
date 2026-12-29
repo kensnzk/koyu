@@ -150,12 +150,8 @@ A column's z range runs from the FL of its level to FL plus the storey height. S
 
 The population is **the declaration**. The question is not "how many stood on this level" but "how many stood from this declaration" — count the former and a declaration that stands nowhere passes in silence the moment some other declaration on the same storey stands even once.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [space](space.md) — what gives a column its floor
-- [grid](grid.md) — what gives it its intersections
-- [boundary](boundary.md) — `open` and `air:1`, which derive semi-outdoor space
-- [line](line.md) — what cuts the shape of the floor
-- [koyu validate](../cli/validate.md) — says whether a column blocks a door
+**Related** · [space](space.md) · [grid](grid.md) · [boundary](boundary.md) · [koyu validate](../cli/validate.md)

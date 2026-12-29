@@ -149,7 +149,6 @@ Site /site (敷地)
   Total floor area: 0.00 m2 → floor area ratio 0%
 ```
 
-## See also
+<a id="see-also"></a>
 
-- [`koyu site`](../cli/site.md) — site area, frontage, footprint, coverage and floor-area ratios as numbers
-- [The validation ledger](index.md) — every rule, and why a judgement is not a diagnostic
+**Related** · [The validation ledger](index.md)

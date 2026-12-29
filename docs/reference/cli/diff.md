@@ -134,6 +134,12 @@ The optional `members` object groups edits by `roofs`, `beams`,
 `foundations`, `details` and `paths`. Each group records additions,
 removals and changes to matching definitions.
 
+Named grid lines appear under `axes`. The diff compares the two defining point references and reports added, removed or changed lines. Moving a primary input line appears once in `grid`. A change of inclination for the entire Y family appears once in `gridSlopeY`, with its previous and new signed ratios.
+
+A rotated grid is compared once under `frames`. Its origin, angle and station lists are independently reported. Changing the rotation of the frame moves its generated lines together.
+
+For a named family, `grid` pairs stations by their literal names, including inside a frame. Renaming removes one station and adds another. Switching between automatic and explicit names also appears under `naming`, even when all names coincide. An automatic primary family keeps ordinal matching.
+
 A change to the survey frame appears in `origin` as a list of field
 changes. Easting, northing and elevation use metres. The optional
 `azimuth` object gives numeric `from` and `to` angles in degrees.
@@ -213,16 +219,6 @@ No differences
 
 **This trick does not work for a model split into layers.** `diff` composes the layers from the entry, so a single extracted file placed elsewhere cannot resolve its relative `import`s. To compare split models, check out the old tree whole with `git worktree` and pass both base-layer paths.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu json](json.md) — the canonical JSON the diff rests on
-- [koyu layers](layers.md) — which layers composed, and in what strength order
-- [koyu check](check.md) — the other gate, where 0/1 means something else
-- [The koyu command](index.md) — the shared promises about exit codes
-
-
-Named grid lines appear under `axes`. The diff compares the two defining point references and reports added, removed or changed lines. Moving a primary input line appears once in `grid`. A change of inclination for the entire Y family appears once in `gridSlopeY`, with its previous and new signed ratios.
-
-A rotated grid is compared once under `frames`. Its origin, angle and station lists are independently reported. Changing the rotation of the frame moves its generated lines together.
-
-For a named family, `grid` pairs stations by their literal names, including inside a frame. Renaming removes one station and adds another. Switching between automatic and explicit names also appears under `naming`, even when all names coincide. An automatic primary family keeps ordinal matching.
+**Related** · [koyu json](json.md) · [koyu layers](layers.md) · [The koyu command](index.md)

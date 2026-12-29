@@ -131,10 +131,6 @@ boundary /L1/a /out
 
 What speaks in that state is not COL01 but [SUF01](./suf.md) — the column declaration is catching its intersections correctly, so COL has nothing to say. If a building comes out with neither columns nor walls, suspect SUF01 first.
 
-## Related
+<a id="related"></a>
 
-- [SUF — sufficiency](./suf.md) — the state where no storey height means no columns and no walls (SUF01)
-- [UID — identity](./uid.md) — a column's `name` is unique across the whole model (UID04)
-- [VER — the language version](./ver.md) — `column` is 0.5 vocabulary (VER03)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.column.blocksdoor`, a derived column landing on a derived door
-- [koyu check](../cli/check.md)
+**Related** · [UID — identity](./uid.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)

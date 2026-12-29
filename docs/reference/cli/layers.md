@@ -5,7 +5,7 @@ mode: reference
 
 # koyu layers
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../examples/house/main.muro) when copying layers.
 
 Lists the layers that took part in composition, weakest first, and with `--attrs` says which layer gave each final attribute value. **It exists so you can see, with your eyes, that no resolution anywhere is implicit.**
 
@@ -130,9 +130,6 @@ The same goes for an `over` whose target does not exist, a `drop` whose target d
 
 **Zero layers cannot happen here.** The CLI composes from files, so the entry itself is always layer 0.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu diff](diff.md) — comparing two composed models in the language of composition
-- [koyu check](check.md) — the consistency check after composition succeeds
-- [.muro reference](../muro/index.md) — how to write `import`, `over` and `drop`
-- [The koyu command](index.md) — the entry and how `import` resolves
+**Related** · [koyu diff](diff.md) · [koyu check](check.md) · [.muro reference](../muro/index.md) · [The koyu command](index.md)

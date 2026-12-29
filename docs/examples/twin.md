@@ -154,7 +154,6 @@ The expanded [canonical JSON](../reference/json/index.md) is 450,040 tokens. **T
 
 IFC4 and IFCX measured on the same scale are in [koyu measured against IFC](vs-ifc.md).
 
-## Read next
+<a id="read-next"></a>
 
-- One order of magnitude down — [complex](complex.md)
-- Find the example that has the feature you need — [Look it up by what you want to write](by-pattern.md)
+**Related** · [complex](complex.md) · [Examples by feature](by-pattern.md)

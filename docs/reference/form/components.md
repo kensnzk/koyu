@@ -41,9 +41,6 @@ canonical area identity order, never declaration order.
 The current component contract is plan-only. It has no height, vertical position, section symbol
 or elevation symbol, so a plan SVG is never reused as an inferred section.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Form](index.md) — the whole derived value
-- [The plan](plan.md) — classified cut geometry
-- [asset](../muro/asset.md) — the reusable definition and SVG reference
-- [area](../muro/area.md) — placement in model X/Y
+**Related** · [Form](index.md) · [The plan](plan.md) · [asset](../muro/asset.md)

@@ -5,7 +5,7 @@ mode: reference
 
 # boundary — the boundary between two spaces
 
-For `mode spatial`, see [spatial models](mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+In a [spatial model](mode.md), an undeclared contact stays unresolved.
 
 ```text
 boundary /pathA /pathB [key:value...]
@@ -228,12 +228,8 @@ To throw a vertical boundary from storey to storey in one breath, rather than a 
 
 Codes do not appear in the human-readable output of `check`. Add `--json` and they do.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [space](space.md) — what a boundary joins
-- [door](door.md) / [window](window.md) — the openings that sit on a boundary
-- [seg](seg.md) — the uncounted segmentation along a boundary
-- [line](line.md) — realising a boundary with a drawn line instead of deriving it from adjacency
-- [koyu check](../cli/check.md) — the gate on structural consistency
+**Related** · [space](space.md) · [door](door.md) · [window](window.md) · [seg](seg.md) · [line](line.md) · [koyu check](../cli/check.md)

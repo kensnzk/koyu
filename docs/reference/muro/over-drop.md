@@ -5,7 +5,7 @@ mode: reference
 
 # over / drop — overriding and removing
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../conformance/cases/over-written-as-over/main.muro) when copying layers.
 
 `over` replaces attributes on something that already exists; `drop` removes something that already exists. The `+` / `-` / `=` lines written indented directly under `over` edit a **set** — openings, `seg`, `area`.
 
@@ -219,10 +219,6 @@ Attribute provenance:
   space:/L1/a:spec	← 2 as-built.muro
 ```
 
-## See also
+<a id="see-also"></a>
 
-- [The rules of composition](composition.md) — strength, definition versus override, determinism, provenance
-- [import](import.md) — the word that reads a layer, and how the order is built
-- [boundary](boundary.md) — declaring boundaries and their openings
-- [space](space.md) — declaring spaces and `area`
-- [koyu layers](../cli/layers.md) — prints which layer gave the final value
+**Related** · [import](import.md) · [boundary](boundary.md) · [koyu layers](../cli/layers.md)

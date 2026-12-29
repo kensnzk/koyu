@@ -128,7 +128,6 @@ By lease.category: common 662.40 m2 (28.0%) / exclusive 1704.00 m2 (72.0%)
 
 The 162.16 m² of semi-outdoor is the balconies and the external stair. **Whether they count is a matter of regulatory detail, so they are never folded into the total.**
 
-## Read next
+<a id="read-next"></a>
 
-- Site polygons and exception floors written as a difference — [tower](tower.md)
-- Writing vertical circulation — [basement](basement.md)
+**Related** · [tower](tower.md) · [basement](basement.md)

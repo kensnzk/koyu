@@ -84,9 +84,6 @@ Japanese distinguishes 建築 (*architecture*) from 建築物 (*the building as 
 
 **Architecture** — how space is divided, connected and ordered — is not in them. **That is the side that is empty.**
 
-## Next
+<a id="next"></a>
 
-- [Comparison with IFC and USD](vs-ifc.md) — comparison with measured token counts
-- [IFC4 coverage](ifc4-coverage.md)
-- [The space-centred model](space-is-primary.md)
-- [Splitting and layering files](composition-is-for-time.md)
+**Related** · [IFC4 coverage](ifc4-coverage.md) · [Splitting and layering files](composition-is-for-time.md)

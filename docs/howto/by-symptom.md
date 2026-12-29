@@ -133,10 +133,6 @@ Every rule is on [Judgement — koyu validate](../reference/validate/index.md).
 
 **A problem with how you called it exits 2; a problem with the composition exits 1.** The two are never mixed, so CI can treat them differently.
 
-## Related
+<a id="related"></a>
 
-- [Common traps](troubleshooting.md) — the entries above that need a worked fix
-- [Diagnostic code index](../reference/diagnostics/index.md) — looked up by code
-- [Reading a diagnostic](../reference/diagnostics/reading.md) — the structure of the `--json` return
-- [Judgement — koyu validate](../reference/validate/index.md) — the rule ledger
-- [The scope of the promise](../reference/scope.md) — what a green `check` means
+**Related** · [Common traps](troubleshooting.md) · [The scope of the promise](../reference/scope.md)

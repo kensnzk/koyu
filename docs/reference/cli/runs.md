@@ -98,9 +98,6 @@ A named route keeps its specified counts when the storey height changes. For a d
 
 Do not read the absence of vertical circulation as a pass. Forgetting to write `stair:` gives exactly the same output.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu validate](validate.md) — the step and slope judgements (`koyu.schematic.stair.proportion` / `koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`)
-- [koyu check](check.md) — the diagnostics for whether the run's form is determined
-- [koyu axo](axo.md) — seeing the derived runs as solids
-- [.muro reference](../muro/index.md) — how to write `stair`, `ramp`, `escalator` and `lift`
+**Related** · [koyu axo](axo.md) · [.muro reference](../muro/index.md)

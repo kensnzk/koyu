@@ -5,7 +5,7 @@ mode: reference
 
 # Scope — what a green check means
 
-For `mode spatial`, see [spatial models](muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+A [spatial model](muro/mode.md) may omit heights and slabs. Unspecified contacts remain unresolved and architectural assessment is unavailable.
 
 ```sh
 npx tsx src/cli.ts check examples/two-rooms.muro
@@ -135,12 +135,6 @@ Without the declaration, they cannot be told apart, and **"nothing wrong" in tha
 
 **Not read is not the same as unreachable.** A caller may name a carried key and get the values back grouped — [`koyu stats --by lease.category`](cli/stats.md) totals floor area by that key's effective value. Core forms no opinion even then: it checks no value, derives nothing from one, and groups by equality of the string alone, so it answers the same way for a key it has never seen. What the key means is the caller's, which is why it stays on the list of what is not guaranteed.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Stability](stability.md) — what is promised not to break
-- [Identity](identity.md) — how far a uid guarantees anything
-- [What koyu does not hold](not-held.md) — the resolution of this description
-- [koyu check](cli/check.md) — using the gatekeeper
-- [koyu validate](cli/validate.md) — the judgement face
-- [Diagnostics](diagnostics/index.md)
-- [Judgements](validate/index.md)
+**Related** · [Stability](stability.md) · [Identity](identity.md) · [What koyu does not hold](not-held.md) · [koyu check](cli/check.md) · [Diagnostics](diagnostics/index.md)

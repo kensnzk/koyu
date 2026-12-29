@@ -124,9 +124,6 @@ A mark's `written` gives its place in **canonical boundary order** — the order
 
 `pair` gives the two spaces a boundary-derived mark relates, for a consumer that would rather key by them.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [The plan](plan.md) — the classified entities these marks are made from
-- [The scene](scene.md) — the same service for three dimensions
-- [Matter](bodies.md) — why a wall body is not its centre line thickened
-- [Scope](../scope.md) — why presentation does not freeze
+**Related** · [The scene](scene.md) · [Matter](bodies.md)

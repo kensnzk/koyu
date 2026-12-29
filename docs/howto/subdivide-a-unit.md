@@ -5,11 +5,9 @@ mode: howto
 
 # Subdivide a dwelling into rooms
 
-The fragments omit part of the input. See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
 
 Break a dwelling written as one space into living room, bedrooms and wet block — without breaking the area figure for the dwelling as a whole.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -196,8 +194,6 @@ band X X1+3200..X2+3200 Y1+4000..Y2
 
 Give every member a size and the total is reconciled against the band's width at read time — a free arithmetic check on your typing. The grammar is in [band](../reference/muro/band.md).
 
-## Next
+<a id="next"></a>
 
-- [Open windows and pass the daylight check](windows-and-daylight.md) — glazing the rooms you just made
-- [Find spaces you cannot reach](find-unreachable.md) — confirm every room is reachable from the entry
-- [Write a typical floor once](typical-floors.md) — when the same plan repeats up the building
+**Related** · [Find spaces you cannot reach](find-unreachable.md) · [Write a typical floor once](typical-floors.md)

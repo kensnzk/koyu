@@ -5,13 +5,11 @@ mode: howto
 
 # Describe a site and get coverage and plot ratio
 
-The fragments omit part of the input. See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
+See [a complete example](../../examples/tower/main.muro) for the site, grid and referenced spaces.
 
 Add the site to the description and let [`koyu site`](../reference/cli/site.md) report site area, road frontage, footprint, building coverage and floor area ratio.
 
 **koyu does not hold the site as declared numbers.** Coverage and plot ratio are derived from the site you wrote and the building you wrote. Only two things may be declared, both of them survey facts — site area (`area:`) and site outline (`polygon`) — and both are reconciled against the derived value.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -232,8 +230,6 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-## Next
+<a id="next"></a>
 
-- [Split a building into layers](split-into-layers.md) — keeping the polygon in its own layer
-- [Open windows and pass the daylight check](windows-and-daylight.md) — a garden open to the sky sets the coefficient
-- [Find spaces you cannot reach](find-unreachable.md) — is there a route from the gate to the front door
+**Related** · [Split a building into layers](split-into-layers.md) · [Open windows and pass the daylight check](windows-and-daylight.md) · [Find spaces you cannot reach](find-unreachable.md)

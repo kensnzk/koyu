@@ -202,8 +202,6 @@ The test is blunt: it asks whether the space is an endpoint of some `type:stair`
 
 **Fix** — write `stack s L1..L2 type:stair`. Conversely, if you want the connection without a generated shape (a lift shaft, say), drop the vertical-circulation attribute and keep the vertical boundary.
 
-## See also
+<a id="see-also"></a>
 
-- [`koyu runs`](../cli/runs.md) — device, rise, riser count, going, slope and run length in one list
-- [Reachability](access.md) — whether a run is stranded off the customer's route is what `koyu.schematic.access.backofhouse` says
-- [The validation ledger](index.md) — every rule, and why a judgement is not a diagnostic
+**Related** · [`koyu runs`](../cli/runs.md) · [Reachability](access.md)

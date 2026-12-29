@@ -5,7 +5,7 @@ mode: reference
 
 # import — reading a layer
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/composition-single-import/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../conformance/cases/composition-single-import/main.muro) when copying layers.
 
 `import` is the one word for writing a single building across several files. Each line reads one layer, and the layers it reads are composed into a single model.
 
@@ -160,10 +160,6 @@ import is available only in file composition (parseFile / parseFiles / CLI)
 
 Read from the filesystem with `parseFile`; read from a set of virtual files (a browser, say) with `parseFiles`, whose keys are POSIX-style relative paths and whose `import` resolves inside that key space.
 
-## See also
+<a id="see-also"></a>
 
-- [The rules of composition](composition.md) — layer strength and the six rules composition keeps
-- [over / drop](over-drop.md) — overriding, removing, and editing sets
-- [stack](stack.md) — declaring relations across storeys at once, and span expansion
-- [koyu check](../cli/check.md) — the gate, given the entry
-- [koyu layers](../cli/layers.md) — prints the layer order and attribute provenance
+**Related** · [stack](stack.md) · [koyu check](../cli/check.md) · [koyu layers](../cli/layers.md)

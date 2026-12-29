@@ -99,9 +99,6 @@ a violation because opening one element blocks the other element's aperture.
 Move one opening, reverse the sliding direction, or select a bypass operation that parks inside
 its own aperture.
 
-## See also
+<a id="see-also"></a>
 
-- [door](../muro/door.md) — the operation vocabulary
-- [marks](../form/marks.md) — the presentation symbols that do not decide this geometry
-- [Columns](column.md) — another collision visible only after placement
-- [The validation ledger](index.md) — every built-in judgement
+**Related** · [door](../muro/door.md) · [marks](../form/marks.md) · [Columns](column.md) · [The validation ledger](index.md)

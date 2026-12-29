@@ -5,15 +5,8 @@ mode: reference
 
 # Asking — doors / light / site / the drawings
 
-Different questions put to the same description — three that answer in numbers, and three that answer in a drawing. **None of them declares a pass or a fail.** What comes back is a number or a form, not a verdict.
-
-For a verdict, call [`validate`](tools-verify.md#validate) — whether one seventh is met, whether you can get out, whether the building escapes the site is what that tool says.
-
-You call these after `check` has gone green, **to confirm the consequences**. Move one partition and circulation and daylight change; change an area and coverage changes. **`check` was looking at none of it.**
-
-Every piece of output on this page was obtained by actually running it. Absolute paths are shortened to `<abs>`.
-
----
+These tools return routes, measurements and drawings.
+Use [`validate`](tools-verify.md#validate) for a profile assessment.
 
 ## doors
 
@@ -352,12 +345,6 @@ See [standalone SVG options](#standalone-svg-options) for language, scale and op
 
 **An opening is a hole, and nothing cuts one.** A wall arrives as the run of intervals its openings split it into, so its elevation has the gap in it before any drawing starts.
 
-## See also
+<a id="see-also"></a>
 
-- [Verifying — check / validate](tools-verify.md) — the verdicts these tools withhold
-- [Reading — model_summary / layers / spaces / canonical_json](tools-read.md) — confirming paths, level names and the grid
-- [koyu doors](../cli/doors.md) / [koyu light](../cli/light.md) / [koyu site](../cli/site.md) — the same questions for a human
-- [koyu plan](../cli/plan.md) / [koyu section](../cli/section.md) / [koyu elevation](../cli/elevation.md) — the same drawings written to a file
-- [koyu axo](../cli/axo.md) — the axonometric. **Not available over MCP**
-- [The section](../form/section.md) — the classified set the two drawings paint
-- [Judgement — koyu validate](../validate/index.md) — the daylight, escape and site verdicts
+**Related** · [Verification tools](tools-verify.md) · [Reading tools](tools-read.md) · [koyu doors](../cli/doors.md) · [koyu light](../cli/light.md) · [koyu site](../cli/site.md) · [koyu plan](../cli/plan.md) · [koyu section](../cli/section.md) · [koyu elevation](../cli/elevation.md) · [koyu axo](../cli/axo.md) · [The section](../form/section.md) · [Judgement — koyu validate](../validate/index.md)

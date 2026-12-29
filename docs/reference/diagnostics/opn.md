@@ -32,7 +32,7 @@ A `seg` follows the same placement rules, and [SEG04–SEG08](seg.md) correspond
 
 For a [curved run](../muro/paths.md), OPN02 compares centre distances measured along the path. OPN06 checks width against the same run length and OPN08 measures the gap from the selected end of that run.
 
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code.
+Each example produces one diagnostic and exits 1 with `koyu check --strict`.
 
 ## OPN01 — the wrong axis for hinge {#opn01}
 

@@ -100,10 +100,6 @@ boundary /L1/b /out
 
 `/L1/a`'s window is on the `S` face — the −Y side — so at a bearing of 347.5° it looks out along 167.5°, a little east of due south.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [origin](origin.md) — the other half of the frame, and the meridian convergence
-- [orientation](orientation.md) — `N` `E` `S` `W` and the `a` side
-- [grid](grid.md) — the axes this bearing is about
-- [koyu plan](../cli/plan.md) — draws the north arrow
-- [koyu site](../cli/site.md) — reads the bearing back in words
+**Related** · [koyu plan](../cli/plan.md) · [koyu site](../cli/site.md)

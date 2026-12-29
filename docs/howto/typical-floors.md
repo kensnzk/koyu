@@ -5,11 +5,9 @@ mode: howto
 
 # Write a typical floor once
 
-The fragments omit part of the input. See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
+See [a complete example](../../examples/mansion.muro) for the levels, parent zones and repeated rooms.
 
 When the same plan repeats up a building, write the levels, the spaces and the boundaries **once**. Exceptional floors go on top as a difference.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Three things can be written once
 
@@ -190,8 +188,6 @@ $ npx tsx src/cli.ts doors main.muro /L6/office /out
 - **Importing the exception layer before the typical layer.** `over` has no target yet, so it errors.
 - **A level in the span that should not carry the space.** `/L2..L6/…` creates the space on every level in range. Split the range when only some storeys should have it.
 
-## Next
+<a id="next"></a>
 
-- [Split a building into layers](split-into-layers.md) — how the exception layer overrides the typical one
-- [Connect storeys](connect-storeys.md) — running the core through the stack
-- [Subdivide a dwelling into rooms](subdivide-a-unit.md) — taking the typical dwelling down to rooms
+**Related** · [Subdivide a dwelling into rooms](subdivide-a-unit.md)

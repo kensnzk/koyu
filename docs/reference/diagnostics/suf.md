@@ -5,7 +5,7 @@ mode: reference
 
 # SUF — sufficiency
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+A [spatial model](../muro/mode.md) may omit heights and slabs.
 
 The SUF entries do not ask whether a value is *right*; each asks **whether the value needed to make a shape is written at all**.
 
@@ -185,8 +185,6 @@ boundary /L2/s /out
 
 If it does not go out to the roof, drop the declaration on that storey.
 
-## Related
+<a id="related"></a>
 
-- [HGT — the height invariant](./hgt.md) — for when values **are** written and contradict each other
-- [RUN — vertical circulation](./run.md) — diagnostics for a declaration that cannot be read
-- [koyu check](../cli/check.md)
+**Related** · [RUN — vertical circulation](./run.md) · [koyu check](../cli/check.md)

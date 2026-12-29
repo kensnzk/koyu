@@ -255,15 +255,6 @@ Tiles whose remaining area is at or below `AREA_EPS` do not become roof.
 
 In a building where a tower sits on a podium, this rule produces **the podium roof** without anyone writing it.
 
-## Neighbouring pages
-
-- [Boundary segments](boundaries.md) — the centre line before thickness
-- [Constants and tolerances](constants.md) — where 100 / 2000 / 1200 / 30 / 200 come from
-- [The plan](plan.md) — how this matter is classified at the cut
-- [door](../muro/door.md) / [window](../muro/window.md) — writing openings
-- [column](../muro/column.md) — declaring columns
-- [level](../muro/level.md) — `h:` and `slab:`
-
 ## Bodies with different lower and upper rings
 
 For [shaped boundaries and profiles](../muro/paths.md), an optional `cap` holds the upper XY ring in the same vertex order as `poly`. A side connects successive lower vertices to the corresponding upper vertices. Use `formBodies` to obtain the full set, including the walls, roofs, platforms and ceilings. A section intersects both rings and their connecting edges. A plan at a height interpolates between corresponding vertices. The curved source and the sampled rings have different roles. Space area on a cubic uses the curve integral. On a circular run it uses circular segment area.
@@ -273,3 +264,7 @@ A roof whose sampled surface turns back in plan has `folded: true`. Its
 `faces`. Near a bend the upper body's bottom rises to the lower body's
 top if their thicknesses overlap. A side can taper to a point. Use the
 body rings for volume and the [roof faces](../muro/roof.md) for surface area.
+
+<a id="neighbouring-pages"></a>
+
+**Related** · [Constants and tolerances](constants.md) · [door](../muro/door.md) · [level](../muro/level.md)

@@ -141,9 +141,6 @@ koyu check house.muro --strict
 
 `--strict` makes warnings exit 1 as well. That is the one to put in a CI gate.
 
-## Related
+<a id="related"></a>
 
-- [ATT — attributes](./att.md) — misspelled attribute keys (ATT03)
-- [VER — the language version](./ver.md) — the four checks that run once the version is accepted
-- [LIN — drawn lines](./lin.md) — a second `line`
-- [koyu check](../cli/check.md)
+**Related** · [VER — the language version](./ver.md) · [LIN — drawn lines](./lin.md) · [koyu check](../cli/check.md)

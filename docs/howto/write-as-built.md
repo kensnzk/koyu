@@ -5,7 +5,7 @@ mode: howto
 
 # Lay measurements over the plan
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../examples/house/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../examples/house/main.muro) when copying layers.
 
 The drawing says the partition is 120mm. On site it measured 150mm. The door was meant to be 900 and went in at 850, and the store room in the drawing was never built at all.
 
@@ -13,7 +13,7 @@ The drawing says the partition is 120mm. On site it measured 150mm. The door was
 
 This is what composition in koyu is for. **Leave the plan as the plan, and lay the measurements on top.**
 
-Every output below was actually run. Absolute paths are abbreviated to `<dir>/`.
+`<dir>/` abbreviates the absolute directory.
 
 ## Three files
 
@@ -234,10 +234,6 @@ Delete the `import ./as-built.muro` line and the plan is back exactly as it was.
 
 Layers stack the same way for anything else — a renovation layer, a fit-out layer, a services-replacement layer. Order is strength, so a layer added later beats the ones before it.
 
-## Related
+<a id="related"></a>
 
-- [over / drop](../reference/muro/over-drop.md) — spelling and constraints of override, removal and set editing
-- [Composition — layer strength and six rules](../reference/muro/composition.md) — strength, definition versus override, determinism, provenance
-- [import](../reference/muro/import.md) — the one word that reads a layer, and how the layer order is built
-- [koyu layers](../reference/cli/layers.md) — prints the layer order and the provenance of each attribute
-- [koyu diff](../reference/cli/diff.md) — compares two models in the language of composition
+**Related** · [Composition — layer strength and six rules](../reference/muro/composition.md) · [import](../reference/muro/import.md) · [koyu layers](../reference/cli/layers.md) · [koyu diff](../reference/cli/diff.md)

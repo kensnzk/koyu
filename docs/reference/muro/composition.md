@@ -5,7 +5,7 @@ mode: reference
 
 # Composition — layer strength and the six rules
 
-The layer fragments depend on the other files in the same directory. Start from [a complete entry](../../../conformance/cases/composition-strength-order/main.muro) and keep its relative paths intact.
+Keep the relative paths of [a complete entry](../../../conformance/cases/composition-strength-order/main.muro) when copying layers.
 
 **Composition exists for time and for division of labour, not for size.** Writing in parts, writing an exception as a difference, laying as-built over the plan — these are what composition is for. Files are not split because a building is large.
 
@@ -174,10 +174,6 @@ VER04  A koyu 0.5 file uses a 1.0 word: drop /L1/b (a composition removal) — r
 
 A file with no version declaration is read as `1.1` — frozen, not following the newest — so it never sees this diagnostic. The accepted versions are `0.1`, `0.2`, `0.3`, `0.4`, `0.5`, `1.0`, `1.1`, `1.2`, `1.3`, `1.4`, `1.5`, `1.6`, `1.7`, `1.8`, `1.9`, `2.0`, `2.0.0` and `2.1.0`, and older-to-newer runs in that order.
 
-## See also
+<a id="see-also"></a>
 
-- [import](import.md) — the word that reads a layer, and how the order is built
-- [over / drop](over-drop.md) — the spelling and constraints of overriding, removing and set edits
-- [stack](stack.md) — declaring relations across storeys at once, and span expansion
-- [koyu check](../cli/check.md) — the gate, run against the composed model
-- [koyu layers](../cli/layers.md) — prints the layer order and attribute provenance
+**Related** · [import](import.md) · [stack](stack.md) · [koyu check](../cli/check.md) · [koyu layers](../cli/layers.md)

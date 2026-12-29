@@ -5,7 +5,7 @@ mode: reference
 
 # slab — the floor build-up
 
-For `mode spatial`, see [spatial models](mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated. Spatial mode skips inferred roof slabs and can carry a [declared roof](roof.md).
+A [spatial model](mode.md) may omit slabs. It skips inferred roof slabs but can include a [declared roof](roof.md).
 
 ```text
 level <name> <z> [h:ceiling height] [slab:floor build-up] [underground:1]
@@ -144,12 +144,8 @@ For a declared roof, `t:` gives the vertical thickness. Omitting it leaves only 
 
 A `level` line accepts only `h`, `slab`, `pitch` and `underground`; any other key stops parse there and then.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [level](level.md) — the line `slab:` is written on
-- [space](space.md) — what a floor is laid over
-- [line](line.md) — what cuts a floor's outline
-- [koyu levels](../cli/levels.md) — shows the stack as a section
-- [koyu check](../cli/check.md)
+**Related** · [koyu levels](../cli/levels.md) · [koyu check](../cli/check.md)

@@ -59,10 +59,6 @@ Being open and being trustworthy coexist as long as the boundary is declared. Wi
 
 That is why an unknown key without a namespace is an error ([ATT03](diagnostics/att.md)). **Being able to carry something without judging it is a legitimate state, and saying so explicitly is the condition of that freedom.**
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Scope](scope.md) — what is and is not guaranteed
-- [Stability](stability.md) — the list of surfaces that do not freeze
-- [Form](form/index.md) — the side that is derived
-- [attributes](muro/attributes.md) — the three tiers and namespaces
-- [Site polygon](muro/polygon.md) and [drawn boundary line](muro/line.md)
+**Related** · [Stability](stability.md) · [attributes](muro/attributes.md)

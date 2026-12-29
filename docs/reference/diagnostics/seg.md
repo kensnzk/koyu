@@ -25,7 +25,7 @@ The SEG family carries both. SEG01–SEG02 are about `area`; SEG03–SEG08 are a
 
 Placement of a `seg` follows exactly the rules of an opening, and SEG04–SEG08 correspond one to one with [OPN04–OPN08](opn.md). A `seg` on a vertical boundary is not interpreted, which [VRT06](vrt.md#vrt06) says. How to get a code is on [Reading a diagnostic](reading.md).
 
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code.
+Each example produces one diagnostic and exits 1 with `koyu check --strict`.
 
 ## SEG01 — an area on a space with no region {#seg01}
 

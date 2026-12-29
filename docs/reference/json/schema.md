@@ -42,6 +42,8 @@ The key order is fixed.
 | `spaces` | **always** | path → space; keys in path collation order |
 | `boundaries` | **always** | an array; lexicographic by `between`, ties by canonical content |
 
+In muro 2.0.0 `paths` maps an address to its written `start` and ordered `steps`. A boundary `route` is a path address or an inline chain. The two-point cut keeps its `line` field. A station records height, start and end. A space profile retains grid and level references. Detail rows keep their source order, with opening fields sorted by key. Sampled body vertices and projected drawing commands stay out of canonical JSON.
+
 ## origin and azimuth
 
 ```json-part
@@ -323,12 +325,6 @@ A [stair part](index.md#stair-rows) selects `flight` or `landing` by
 width. A constant width remains a number. Inline wall routes use the
 same keys as paths.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Canonical JSON](index.md) — the three stability rules and the byte-level norms
-- [koyu json](../cli/json.md) — how to get the output
-- [boundary](../muro/boundary.md) / [space](../muro/space.md) — the notation that produces this
-- [seg](../muro/seg.md) / [area](../muro/area.md) — uncounted segments
-- [column](../muro/column.md) — why declaration order is meaning
-
-In muro 2.0.0 `paths` maps an address to its written `start` and ordered `steps`. A boundary `route` is a path address or an inline chain. The two-point cut keeps its `line` field. A station records height, start and end. A space profile retains grid and level references. Detail rows keep their source order, with opening fields sorted by key. Sampled body vertices and projected drawing commands stay out of canonical JSON.
+**Related** · [koyu json](../cli/json.md) · [boundary](../muro/boundary.md) · [space](../muro/space.md) · [seg](../muro/seg.md) · [area](../muro/area.md) · [column](../muro/column.md)

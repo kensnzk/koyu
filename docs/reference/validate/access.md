@@ -255,8 +255,6 @@ boundary /L1/e /out
 boundary /L2/e /out
 ```
 
-## See also
+<a id="see-also"></a>
 
-- [`koyu doors`](../cli/doors.md) — the route between two spaces that passes fewest doors
-- [Columns](column.md) — the other reason a door does not work: something stands in it
-- [The validation ledger](index.md) — every rule, and why a judgement is not a diagnostic
+**Related** · [Columns](column.md)

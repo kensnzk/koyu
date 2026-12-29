@@ -5,11 +5,9 @@ mode: howto
 
 # Open windows and pass the daylight check
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
 
 Use [`koyu light`](../reference/cli/light.md) to measure the effective window area in each selected room. The schematic profile in [`koyu validate`](../reference/cli/validate.md) checks whether that area reaches one seventh of the floor area.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -211,8 +209,6 @@ Each `koyu.schematic.daylight.ratio` finding gives the measured and required are
 
 The [daylight rule](../reference/validate/daylight.md) describes the limits of this schematic assessment. Use [`validate` in CI](../reference/cli/ci.md) to catch violations and incomplete assessments.
 
-## Next
+<a id="next"></a>
 
-- [Subdivide a dwelling into rooms](subdivide-a-unit.md) — subdividing moves the daylight declaration too
-- [Describe a site](describe-a-site.md) — a garden being open to the sky is what sets the coefficient
-- [Find spaces you cannot reach](find-unreachable.md) — a balcony with only a window cannot be stepped onto
+**Related** · [Subdivide a dwelling into rooms](subdivide-a-unit.md) · [Describe a site](describe-a-site.md) · [Find spaces you cannot reach](find-unreachable.md)

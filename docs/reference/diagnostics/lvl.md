@@ -88,9 +88,6 @@ Duplicate level: L1
 
 A range declaration that re-creates an existing name produces the same body. Under `check --json` it appears as [SYN01](./syn.md).
 
-## Related
+<a id="related"></a>
 
-- [SUF — sufficiency](./suf.md) — a space with no determinable level (SUF02), a level with no `slab:` (SUF03)
-- [HGT — the height invariant](./hgt.md) — the storey height derived from `z`
-- [SYN — syntax and composition](./syn.md) — duplicate and undeclared level names
-- [koyu check](../cli/check.md)
+**Related** · [SUF — sufficiency](./suf.md) · [HGT — the height invariant](./hgt.md) · [koyu check](../cli/check.md)

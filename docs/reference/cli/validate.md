@@ -233,10 +233,6 @@ The field names differ, so the two arrays cannot be confused; try to concatenate
 
 Adding a judgement does not move the language version. The `validate` surface is allowed to be coarse, to cover one jurisdiction only, and to be imprecise — it is cheap because it is not frozen.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu check](check.md) — the structural-consistency gate
-- [Validation rules](../validate/index.md) — thresholds and fixes
-- [koyu light](light.md) — the daylight inputs as numbers (the 1/7 test lives here, not there)
-- [koyu doors](doors.md) — checking reachability as a route
-- [Gating CI](ci.md) — what a check-only CI stops looking at
+**Related** · [koyu light](light.md) · [koyu doors](doors.md) · [Gating CI](ci.md)

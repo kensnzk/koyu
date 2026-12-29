@@ -1,16 +1,22 @@
 # Checklists for changes that ripple
 
-Some changes touch one file. Some change a fact that is restated in dozens, and those are the ones
-that rot: the restatement stays true-looking long after the source moved. Raising the language
-version from `1.0` to `1.1` left twelve places saying what had been true before it, in two trees,
-and the only correct copy of one list was in a downstream product that had fixed it for itself.
+## Writing a page
 
-**This page exists to be short.** Every line the machine already holds is named here so you do not
-read it twice — the work is the second list in each section, which is what no test can reach.
+Use one English page per task. Give it a `title`, a matching H1 and
+a `mode` of `tutorial`, `howto`, `reference` or `explanation`. State the
+rule where it is defined. Link to it from examples and procedures.
+Use relative links to published pages. Keep internal records out of the site.
+Preserve anchors when shortening headings. Use a short related-links
+line for navigation instead of a separate section.
 
-This checklist is internal. See the [published reference](reference/index.md) for behavior.
-
----
+Tag every code fence. Use `muro` for complete valid files, `muro-part`
+for fragments or layers requiring imports, `muro-bad` for errors and
+`muro-warn` for warnings. The `muro-fail` and `muro-caution` cases must
+pass structural checks and produce the indicated validation result.
+Use `ts` for runnable TypeScript, `json` for complete JSON, `json-part`
+for excerpts, `sh` for commands and `text` for output or sketches.
+Use `yaml` and `markdown` for their respective source formats.
+Keep each command and its observed result in consecutive fences.
 
 ## Updating the published documentation
 

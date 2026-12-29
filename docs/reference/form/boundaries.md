@@ -102,11 +102,6 @@ That population cannot chase its own tail: a semi-outdoor space is one with an `
 
 **A run left unnamed is reported.** The wall is there, so nothing is missing from the shape; what is missing is which outside it looks at, and that is [BND08](../diagnostics/bnd.md#bnd08), a warning.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Regions](regions.md) — where the edges come from
-- [Matter](bodies.md) — thickness and z land on the segment
-- [boundary](../muro/boundary.md) — how to write one
-- [orientation](../muro/orientation.md) — the N/E/S/W convention
-- [BND diagnostics](../diagnostics/bnd.md) — when no segment can be derived
-- [BND08](../diagnostics/bnd.md#bnd08) — a face onto the outside that nobody named
+**Related** · [Matter](bodies.md) · [boundary](../muro/boundary.md) · [orientation](../muro/orientation.md) · [BND diagnostics](../diagnostics/bnd.md)

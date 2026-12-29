@@ -384,9 +384,6 @@ Using vocabulary introduced after 1.1 therefore requires a declaration naming a 
 
 Put the other way round: **when you want to use newer notation, raising the version is the correct fix.** Every message shows you that one line.
 
-## Related
+<a id="related"></a>
 
-- [DAY — the daylight scope](./day.md) — the declaration VER02 points at
-- [RUN — vertical circulation](./run.md) / [LIN — drawn lines](./lin.md) / [COL — columns](./col.md) — the 0.5 words VER03 points at
-- [SYN — syntax and composition](./syn.md) — unsupported versions, declaring twice, declaring outside the base layer
-- [koyu check](../cli/check.md)
+**Related** · [RUN — vertical circulation](./run.md) · [LIN — drawn lines](./lin.md) · [COL — columns](./col.md) · [SYN — syntax and composition](./syn.md) · [koyu check](../cli/check.md)

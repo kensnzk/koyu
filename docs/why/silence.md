@@ -5,7 +5,7 @@ mode: explanation
 
 # Default boundaries
 
-The fragments omit part of the input. See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+See [a complete example](../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
 
 The [boundary defaults](../reference/muro/defaults.md#boundary) apply to buildings. With [`mode spatial`](../reference/muro/mode.md), an unwritten relation remains unresolved.
 
@@ -124,9 +124,6 @@ If no ceiling height can be determined, no wall and no column stands on that lev
 
 The list is in [SUF — sufficiency](../reference/diagnostics/suf.md).
 
-## Next
+<a id="next"></a>
 
-- [Derived information](source-and-derived.md)
-- [What check guarantees](green-is-not-a-building.md)
-- [Default boundaries](../reference/muro/defaults.md)
-- [Derivation constants](../reference/form/constants.md) — what is derived when nothing is written
+**Related** · [Derived information](source-and-derived.md) · [What check guarantees](green-is-not-a-building.md) · [Default boundaries](../reference/muro/defaults.md) · [Derivation constants](../reference/form/constants.md)

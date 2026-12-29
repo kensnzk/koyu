@@ -181,9 +181,6 @@ koyu check bad.muro --json
 
 A file that could not be read because of a syntax error still returns valid JSON under `--json` (copied into a single `SYN01`), so a machine reader built on top of the CI log does not break.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu check](check.md) — `--strict` and `--json`
-- [koyu validate](validate.md) — the rules, their levels, and the required profile
-- [Diagnostics](../diagnostics/index.md) — cause and fix for every code
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [Diagnostics](../diagnostics/index.md) · [The koyu command](index.md)

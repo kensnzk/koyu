@@ -110,12 +110,8 @@ import ./site-geometry.muro
 
 Writing `polygon` twice for one path is a build error, across composed layers as well as within one file.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [zone](zone.md) — what a `polygon` corresponds to
-- [space](space.md) — what is placed inside the site
-- [line](line.md) — the other written shape
-- [koyu site](../cli/site.md) — answers the site question
-- [koyu validate](../cli/validate.md) — speaks about escapes and area disagreements
+**Related** · [space](space.md) · [koyu site](../cli/site.md) · [koyu validate](../cli/validate.md)

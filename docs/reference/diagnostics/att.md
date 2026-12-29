@@ -189,10 +189,6 @@ level carries spec:, which is not in the ledger (level reads h / slab / pitch / 
 
 Under `check --json` this appears as [SYN01](./syn.md).
 
-## Related
+<a id="related"></a>
 
-- [DAY — the daylight scope](./day.md) — where `daylight`'s value domain is guarded
-- [HGT — the height invariant](./hgt.md) — the check a misspelled `h:` erases
-- [SIT — the site shape](./sit.md) — the judgements a misspelled `site:` erases
-- [SYN — syntax and composition](./syn.md) — unknown keys on `level`, duplicate keys, quoting
-- [koyu check](../cli/check.md)
+**Related** · [SIT — the site shape](./sit.md) · [koyu check](../cli/check.md)

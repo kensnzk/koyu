@@ -5,11 +5,9 @@ mode: howto
 
 # Connect storeys (stairs, shafts, voids)
 
-The fragments omit part of the input. See [a complete example](../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
 
 Connect spaces on successive storeys with vertical boundaries. This example uses a directional return stair and a lift shaft.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## The vertical default is a floor
 
@@ -227,8 +225,6 @@ L1→L2	stair	Stair	rise 4200mm	return	24 risers of 175mm, tread 164mm	going 360
 
 Of all the reasons `doors` says "cannot reach", `shaft` and `void` are the hardest to spot. A lift shaft that runs the full height of the building is still not a route. Escape has to go through `stair`.
 
-## Next
+<a id="next"></a>
 
-- [Find spaces you cannot reach](find-unreachable.md) — test the route you think you built
-- [Write a typical floor once](typical-floors.md) — when the same core repeats
-- [What koyu derives from the dimensions you write](choose-dimensions.md) — what an enclosure size does to the step
+**Related** · [Find spaces you cannot reach](find-unreachable.md)

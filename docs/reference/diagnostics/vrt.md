@@ -5,7 +5,7 @@ mode: reference
 
 # VRT — vertical-boundary diagnostics
 
-The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
 
 Adjacency between storeys is **not declared**. It is derived from overlap in plan, and the default is a floor. Only the exceptions are written, and there are three.
 
@@ -28,7 +28,7 @@ A boundary carrying one of these is a **vertical boundary**. It has no segment i
 
 A boundary across storeys that forgot its `type:` is not a vertical boundary at all, and [BND03](bnd.md#bnd03) says so. How to get a code is on [Reading a diagnostic](reading.md).
 
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code.
+Each example produces one diagnostic and exits 1 with `koyu check --strict`.
 
 ## VRT01 — a vertical boundary needs a region and a level on both sides {#vrt01}
 

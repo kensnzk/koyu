@@ -5,11 +5,9 @@ mode: howto
 
 # Survive a rename (uid and name)
 
-The fragments omit part of the input. See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
+See [a complete example](../../examples/spatial/main.muro) for the entry mode and imported spaces with identifiers.
 
 Paths change. Rename, restructure, split or merge, and every sensor, BMS point or register keyed on the old path is orphaned. **Add identity only where a reference has to outlive the path.**
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -188,7 +186,6 @@ $ npx tsx src/cli.ts diff ns.muro ns2.muro
 
 The three tiers of attribute — structural, interpreted and carried — are set out in [attributes](../reference/muro/attributes.md).
 
-## Next
+<a id="next"></a>
 
-- [Split a building into layers](split-into-layers.md) — names are what set edits point at
-- [Write a typical floor once](typical-floors.md) — pointing at the same element from another layer
+**Related** · [Split a building into layers](split-into-layers.md) · [Write a typical floor once](typical-floors.md)

@@ -137,10 +137,6 @@ Total 31.50 m2 (indoor floor area)
 
 The allocation is still 36 m². **The area comes from the pieces.**
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Form](index.md) — `derive(model)` and the four promises
-- [Boundary segments](boundaries.md) — walls stand on the edges of pieces
-- [line](../muro/line.md) — how to write a line
-- [space](../muro/space.md) — how to write an allocation
-- [LIN diagnostics](../diagnostics/lin.md) — what comes out when a cut fails
+**Related** · [Form](index.md) · [Boundary segments](boundaries.md) · [space](../muro/space.md)

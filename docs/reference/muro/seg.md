@@ -124,11 +124,8 @@ Give it a namespace containing a dot (`acme.finish:tile`) and it passes. The cor
 
 SEG01 and SEG02 belong to `area`, not to `seg`.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [boundary](boundary.md) — the relation a `seg` sits on
-- [door](door.md) / [window](window.md) — the openings that do divide the wall
-- [space](space.md) — where `area` is written
-- [koyu check](../cli/check.md)
+**Related** · [window](window.md) · [koyu check](../cli/check.md)

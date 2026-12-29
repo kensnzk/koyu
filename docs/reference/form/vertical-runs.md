@@ -5,7 +5,7 @@ mode: reference
 
 # The arithmetic of vertical runs
 
-The fragments omit part of the input. See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
+See [a complete example](../../../examples/basement/main.muro) for the level heights and the spaces linked by each run.
 
 For a directional stair, koyu derives the count and going from the region, finished rise and direction. A [named route](../muro/vertical-circulation.md#named-flights-and-landings) supplies a centre line, width and riser count for each flight.
 
@@ -226,11 +226,6 @@ With `rail`, a 70 mm wide guard rises 1100 mm on the receiving floor
 along both rims and the low end of this opening. The exit stays open.
 A guard that folds or closes the inner radius is invalid.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [The plan](plan.md) — how ascending and descending runs complement each other on one sheet
-- [Constants and tolerances](constants.md) — where 180 / 300 / 1100 / 1200 / 200 / 400 come from
-- [vertical-circulation](../muro/vertical-circulation.md) — how to write a run
-- [RUN diagnostics](../diagnostics/run.md) — when no shape is generated
-- [runs judgements](../validate/runs.md) — is it climbable, is the slope within bounds
-- [koyu runs](../cli/runs.md) — see the arithmetic as a table
+**Related** · [The plan](plan.md) · [Constants and tolerances](constants.md) · [vertical-circulation](../muro/vertical-circulation.md) · [runs judgements](../validate/runs.md) · [koyu runs](../cli/runs.md)

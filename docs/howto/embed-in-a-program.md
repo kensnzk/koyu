@@ -11,8 +11,6 @@ How to read, check and question `.muro` files from your own program. An in-house
 
 The surface itself — which names are exported and what types they carry — is on [TypeScript API](../reference/api/index.md). This page is the **order and the judgement calls** of embedding.
 
-Every output below was actually run.
-
 ## 1. Install
 
 ```sh
@@ -185,11 +183,6 @@ Inside your own program, hold the `Model` as it is. But **anything you hand out,
 
 Canonical JSON carries **only what was written.** A reader derives default walls in building mode and leaves unwritten faces unresolved in spatial mode. The whole format is on [Canonical JSON](../reference/json/index.md).
 
-## Related
+<a id="related"></a>
 
-- [TypeScript API](../reference/api/index.md) — the entrances and every name on the surface
-- [The scope of the promise](../reference/scope.md) — what a green `check` means
-- [Judgement — koyu validate](../reference/validate/index.md) — the rule ledger
-- [Form](../reference/form/index.md) — the entrance to derived form
-- [Canonical JSON](../reference/json/index.md) — the ground for external connections
-- [Gatekeeping in CI](../reference/cli/ci.md) — designing exit codes when commands are enough
+**Related** · [Judgement — koyu validate](../reference/validate/index.md) · [Gatekeeping in CI](../reference/cli/ci.md)

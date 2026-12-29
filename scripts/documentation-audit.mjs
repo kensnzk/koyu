@@ -12,7 +12,7 @@ const pkg=JSON.parse(readFileSync("package.json","utf8"));
 const owners={
   "add-a-storey":"muro/level", "agent-loop":"mcp/tools-write", "by-symptom":"diagnostics/reading",
   "choose-dimensions":"muro/defaults", "connect-storeys":"muro/vertical-circulation",
-  "debug-mcp":"mcp/protocol","install-mcp":"mcp/install","describe-a-site":"cli/site",
+  "debug-mcp":"mcp/protocol","install-mcp":"mcp/index","describe-a-site":"cli/site",
   "embed-in-a-program":"api/index","first-program":"api/index","find-unreachable":"cli/doors",
   "split-into-layers":"muro/import","subdivide-a-unit":"muro/zone","survive-a-rename":"identity",
   troubleshooting:"diagnostics/index","try-spatial-model":"muro/mode","typical-floors":"muro/level",
@@ -21,7 +21,7 @@ const owners={
   "form-must-be-unique":"form/index","green-is-not-a-building":"scope","open-vocabulary":"muro/attributes",
   paths:"muro/paths","plan-is-not-a-section":"form/plan",silence:"muro/defaults",
   "source-and-derived":"json/index","space-is-primary":"muro/space","three-domains":"stability",
-  "two-kinds-of-green":"validate/index","joined-library":"drawing",basement:"form/vertical-runs",
+  "joined-library":"drawing",basement:"form/vertical-runs",
   tower:"cli/site",twin:"muro/stack",complex:"muro/composition",house:"muro/import",office:"muro/level",
   mansion:"muro/zone","two-rooms":"muro/boundary",ci:"cli/validate",
 };

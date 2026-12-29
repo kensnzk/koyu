@@ -5,7 +5,7 @@ mode: reference
 
 # koyu graph
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+Unspecified boundaries stay unresolved in a [spatial model](../muro/mode.md).
 
 Lists adjacency space by space, with the kind of each boundary and the number of doors. It is the map you read before [`koyu doors`](doors.md) gives an answer.
 
@@ -98,9 +98,6 @@ A space that lists no neighbours at all touches nothing. Suspect a mistake in it
 
 **`graph` never passes judgement.** However many impassable walls there are, it returns 0. For a verdict, use [`koyu doors`](doors.md) or [`koyu validate`](validate.md).
 
-## See also
+<a id="see-also"></a>
 
-- [koyu doors](doors.md) — the fewest-door route between two points
-- [koyu validate](validate.md) — picking unreachable rooms out of the whole building
-- [.muro reference](../muro/index.md) — boundary kinds and attributes
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)

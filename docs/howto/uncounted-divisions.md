@@ -5,13 +5,11 @@ mode: howto
 
 # Counted and uncounted divisions
 
-The fragments omit part of the input. See [a complete example](../../examples/office.muro) for the office grid and the spaces on each level.
+See [a complete example](../../examples/office.muro) for the office grid and the spaces on each level.
 
 The first 2m of the office, at the entrance, is a hard-floored threshold in mortar. **Is that one room or two?**
 
 koyu treats this as a design decision and lets you write it either way. But **the consequences differ.** This page writes both and settles how to choose.
-
-Every output below was actually run.
 
 ## Two questions decide it
 
@@ -204,10 +202,6 @@ Either way the change shows up in the [canonical JSON](../reference/json/index.m
 | You want a separate daylight judgement | Two `space` lines (`daylight:` is a room attribute) |
 | A grouping with no shape — a dwelling unit, a department, the site | `zone` |
 
-## Related
+<a id="related"></a>
 
-- [area — the uncounted division inside a space](../reference/muro/area.md) — the isolation rule and the writable attributes
-- [seg — the uncounted division on a boundary](../reference/muro/seg.md) — positioning and attribute overrides
-- [space](../reference/muro/space.md) — the counted division
-- [zone — counted aggregation](../reference/muro/zone.md) — a grouping with no shape
-- [Common traps](troubleshooting.md#5-space-regions-overlap) — the error when the parent is a `space`
+**Related** · [Common traps](troubleshooting.md#5-space-regions-overlap)

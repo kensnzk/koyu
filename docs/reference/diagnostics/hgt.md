@@ -172,13 +172,6 @@ boundary /L2/v /out
 
 The two height-adjacent judgements `koyu validate` does carry are the proportion of a derived stair's tread and riser (`koyu.schematic.stair.proportion`) and a derived ramp's slope (`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`). Both are cautions about a **derived shape**, not statutory height limits.
 
-## Related
-
-- [SUF — sufficiency](./suf.md) — for when a ceiling height or a `slab` is **not written at all**
-- [VRT — vertical boundaries](./vrt.md) — the checks on the `type:void` boundary itself
-- [GEO — overlapping regions](./geo.md) — the same story in plan
-- [koyu check](../cli/check.md) / [koyu validate](../cli/validate.md)
-
 ## HGT06 — detail without a ceiling host {#hgt06}
 
 `error`
@@ -193,3 +186,7 @@ space /out outside:1 detail:C
 ```
 
 A [ceiling detail](../muro/detail.md) needs a space with a level and a region where the processor derives a ceiling. Remove the reference on an exterior, semi-outdoor space, void or vertical run.
+
+<a id="related"></a>
+
+**Related** · [VRT — vertical boundaries](./vrt.md) · [koyu check](../cli/check.md) · [koyu validate](../cli/validate.md)

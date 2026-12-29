@@ -111,9 +111,6 @@ There is no site (write site:1 on a zone and road:<width> on the road)
 
 The rules for what counts toward the building footprint are rough. Overhangs, the treatment of basements and garage relief are all ignored. Total floor area is the same figure as [`koyu stats`](stats.md)'s indoor floor area, so semi-outdoor and outdoor are not in it.
 
-## See also
+<a id="see-also"></a>
 
-- [koyu validate](validate.md) — `koyu.schematic.site.area` / `koyu.schematic.site.escape` / `koyu.schematic.site.frontage`
-- [koyu stats](stats.md) — the total floor area broken down
-- [.muro reference](../muro/index.md) — a `zone`'s `site:` and how to write `polygon`
-- [The koyu command](index.md) — the shared promises about exit codes
+**Related** · [.muro reference](../muro/index.md) · [The koyu command](index.md)

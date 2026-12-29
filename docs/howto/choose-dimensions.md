@@ -85,8 +85,6 @@ Site /site (敷地)
   Total floor area: 141448.56 m2 → floor area ratio 610.5%
 ```
 
-## Next
+<a id="next"></a>
 
-- [Connect storeys](connect-storeys.md) — writing the stairs and shafts themselves
-- [Open windows and pass the daylight check](windows-and-daylight.md) — the window arithmetic
-- [Write a typical floor once](typical-floors.md) — writing a repeated storey once
+**Related** · [Connect storeys](connect-storeys.md) · [Write a typical floor once](typical-floors.md)

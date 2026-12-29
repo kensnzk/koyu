@@ -5,9 +5,9 @@ mode: reference
 
 # The section — classified 2D entities
 
-**A section is not a slice either.** Slicing the solids gives you flat pieces at one x and an empty background — and a section drawing is mostly what stands *behind* the plane: the far wall with its windows, the stair beyond the cut. None of that falls out of cutting, and neither does the decision to throw the near half away, which is a choice of viewpoint and has to be an input.
-
-So, as with [the plan](plan.md), what derivation returns is **a classified set of 2D entities**.
+`sectionForm` returns the 2D entities cut by a vertical plane and those
+visible beyond it in the viewing direction. `elevationForm` projects
+the building from a specified side.
 
 ```ts
 import { derive, sectionForm, elevationForm } from "@kensnzk/koyu/form";
@@ -42,9 +42,9 @@ interface SectionEntity {
 | `cut` | what the plane crossed |
 | `beyond` | what stands behind the plane, seen head-on |
 
-A plan is looked at from above, so it carries what is below the cut, what is above it dropped back down, and the symbols of movement. A section is looked at from the side, and **what stands in front of the plane is not hidden by convention — it is behind the viewer.** So it is not produced at all, and fixing that here is what stops each consumer deciding it separately.
-
-`depth` is how far behind the plane the nearest point of the body stands. **It is a distance, not a draw order**; `Form` holds no draw order, and whether to sort by it, fade by it or ignore it is the drawing's business.
+The section omits geometry between the viewer and the plane.
+`depth` measures the distance from the plane to the nearest point
+of a body behind it. The renderer chooses the drawing order.
 
 ## The plane, and which way it is faced
 
@@ -177,14 +177,6 @@ Entities come back per subject — spaces, then boundaries, openings, columns, s
 - **The site.** [`FormSite`](index.md) carries no z at all.
 - **Anything of appearance** — poché, tone, line weight, the words of an annotation. Those are [the drawing's](../cli/section.md).
 
-## Neighbouring pages
-
-- [Form](index.md) — what `derive` returns
-- [The plan](plan.md) — the horizontal plane, and the four things it needs that a cut does not give
-- [Matter](bodies.md) — the bodies a plane cuts, and where their openings went
-- [koyu section](../cli/section.md) / [koyu elevation](../cli/elevation.md) — turning this set into SVG
-- [How plans are generated](../../why/plan-is-not-a-section.md) — why the classification is derivation's
-
 ## Projected outlines on a sheet
 
 A profiled body tangent to the elevation plane contributes a projection.
@@ -250,3 +242,7 @@ this comparison.
 
 Use `jointDetails` on a plan or section sheet to select placements by
 predicate or boolean. Hiding the drawing keeps dimensional assignments.
+
+<a id="neighbouring-pages"></a>
+
+**Related** · [How plans are generated](../../why/plan-is-not-a-section.md)

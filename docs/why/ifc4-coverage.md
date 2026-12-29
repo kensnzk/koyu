@@ -113,8 +113,6 @@ An IFC "entity" lands in one of three places in koyu.
 
 And **coverage percentage is not a value.** Add and you fall out of the machine's field of view, and the goal breaks ([Level of detail](resolution.md)). The ○ rows are not "holes to be filled some day" but **candidates to be judged by the five questions** ([Extending attributes](open-vocabulary.md)).
 
-## Next
+<a id="next"></a>
 
-- [Comparison with IFC and USD](vs-ifc.md) — comparison with measured token counts
-- [Level of detail](resolution.md)
-- [What koyu does not hold](../reference/not-held.md)
+**Related** · [Comparison with IFC and USD](vs-ifc.md)

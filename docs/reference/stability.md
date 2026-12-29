@@ -216,12 +216,6 @@ required observations, including drawing and PDF checks. They need the
 failing observations prevent a pass. The tests measure the documented
 inputs and outcomes. Execution counts alone cannot establish conformance.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Scope](scope.md) — what a green `check` means
-- [Identity](identity.md) — the two tiers of the uid guarantee
-- [What koyu does not hold](not-held.md) — what is given up instead of frozen
-- [Form](form/index.md) — the thing on the frozen side
-- [Canonical JSON](json/index.md) — the face that announces a format version
-- [The koyu version line](muro/version.md) — the version a file declares
-- [VER diagnostics](diagnostics/ver.md) — when an older version is accepted
+**Related** · [What koyu does not hold](not-held.md)

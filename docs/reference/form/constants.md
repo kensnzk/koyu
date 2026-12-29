@@ -64,10 +64,6 @@ While these values sat module by module, the same 0.5 was written twice independ
 
 The same had happened to the wall thickness of 100mm — four separate literals, and fixing one left the other three untouched. Tolerances and constants are part of [the rules of derivation](index.md), and rules that differ per consumer mean different buildings out of the same source.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Form](index.md) — `derive(model)` and the four promises
-- [Matter](bodies.md) — where the constants actually bite
-- [The arithmetic of vertical runs](vertical-runs.md) — the step-division constants
-- [attributes](../muro/attributes.md) — the side that says what may be written
-- [defaults](../muro/defaults.md) — the defaults of the notation itself
+**Related** · [defaults](../muro/defaults.md)

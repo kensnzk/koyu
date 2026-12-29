@@ -5,7 +5,7 @@ mode: reference
 
 # Orientation and the a side
 
-The fragments omit part of the input. See [a complete example](../../../conformance/cases/syntax-orientation-example/main.muro) for the declarations referenced by the orientation examples.
+See [a complete example](../../../conformance/cases/syntax-orientation-example/main.muro) for the surrounding declarations.
 
 **`N`, `E`, `S` and `W` are words about axes.**
 

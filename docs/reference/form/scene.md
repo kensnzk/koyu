@@ -64,9 +64,6 @@ Never its centreline thickened. [A junction is already settled in the body](bodi
 
 For getting back to what was written, `written` and `pair` mean exactly what they mean on [a mark](marks.md) — `written.boundary` indexes canonical boundary order, never `model.boundaries`.
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [Matter](bodies.md) — the bodies the scene is enumerated from
-- [The marks of a plan](marks.md) — the same service in two dimensions
-- [The section](section.md) — a vertical plane through the same bodies
-- [Scope](../scope.md) — why presentation does not freeze
+**Related** · [The section](section.md) · [Scope](../scope.md)

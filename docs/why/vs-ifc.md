@@ -126,9 +126,6 @@ npx tsx examples/comparison/validate-ifc.ts examples/comparison/two-rooms.ifc
 
 UUIDs and GUIDs are derived deterministically from names, so regenerating produces no diff.
 
-## Next
+<a id="next"></a>
 
-- [IFC4 coverage](ifc4-coverage.md) — what can be written, and what is deliberately not
-- [Level of detail](resolution.md)
-- [Notation format comparison](dsl-not-yaml.md)
-- [Canonical JSON](../reference/json/index.md)
+**Related** · [IFC4 coverage](ifc4-coverage.md) · [Level of detail](resolution.md) · [Notation format comparison](dsl-not-yaml.md) · [Canonical JSON](../reference/json/index.md)

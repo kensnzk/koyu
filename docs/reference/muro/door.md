@@ -171,12 +171,8 @@ A key outside the ledger cannot be written unless it carries a namespace contain
 | VRT05 | warning | an opening on a vertical boundary — not interpreted |
 | UID04 | error | duplicate `name` within one boundary |
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [boundary](boundary.md) — the relation a door sits on
-- [window](window.md) — the opening you do not pass through
-- [asset](asset.md) — putting the defaults of a leaf in one place
-- [seg](seg.md) — a segmentation along a boundary that cuts no hole
-- [koyu check](../cli/check.md)
+**Related** · [seg](seg.md) · [koyu check](../cli/check.md)

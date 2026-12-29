@@ -5,7 +5,7 @@ mode: reference
 
 # What happens when you write nothing
 
-For `mode spatial`, see [spatial models](mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+A [spatial model](mode.md) leaves undeclared contacts unresolved and allows omitted heights and slabs.
 
 **Writing nothing means something.** And it means one of three things.
 

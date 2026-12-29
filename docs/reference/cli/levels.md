@@ -100,9 +100,6 @@ npx tsx src/cli.ts levels nolevels.muro
 No level is defined
 ```
 
-## See also
+<a id="see-also"></a>
 
-- [koyu check](check.md) — reports missing ceiling heights and floor build-ups as diagnostics
-- [koyu stats](stats.md) — floor area per level
-- [koyu plan](plan.md) — pass one of these level names to `-l`
-- [.muro reference](../muro/index.md) — how to write `level`
+**Related** · [koyu stats](stats.md) · [koyu plan](plan.md) · [.muro reference](../muro/index.md)

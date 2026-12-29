@@ -124,7 +124,6 @@ By lease.category: common 235.52 m2 (56.1%) / rentable 184.32 m2 (43.9%)
 
 Only the `void` row carries `(not counted as floor area)`. The rentable ratio of 43.9% is written nowhere — it falls out of counting by `lease.category`, the key this example writes.
 
-## Read next
+<a id="read-next"></a>
 
-- Site, landscape and semi-outdoor — [house](house.md)
-- Writing the typical floor once — [mansion](mansion.md)
+**Related** · [house](house.md) · [mansion](mansion.md)

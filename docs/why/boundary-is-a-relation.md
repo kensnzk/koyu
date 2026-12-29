@@ -115,9 +115,6 @@ Identity as a whole is covered in [Identity](../reference/identity.md).
 
 A `boundary` may be written before the spaces it names — **relation declarations may refer forward.** Only `grid` and `level` must precede the lines that use them.
 
-## Next
+<a id="next"></a>
 
-- [Default boundaries](silence.md) — why touching spaces default to a wall
-- [How plans are generated](plan-is-not-a-section.md) — where segments come out of relations
-- [Writing `boundary`](../reference/muro/boundary.md)
-- [Default boundaries](../reference/muro/defaults.md)
+**Related** · [Default boundaries](silence.md) · [How plans are generated](plan-is-not-a-section.md) · [Default boundaries](../reference/muro/defaults.md)

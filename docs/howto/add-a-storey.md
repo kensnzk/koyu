@@ -5,11 +5,9 @@ mode: howto
 
 # Add a storey
 
-The fragments omit part of the input. See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
+See [a complete example](../../examples/steps/06-finished.muro) for the levels and the rooms on either side of each boundary.
 
 Put an upper storey onto a single-storey description, then confirm that the section adds up and that the new rooms can reach the outside.
-
-File paths in the output below are absolute when you actually run these commands. They are shortened to bare filenames here for readability.
 
 ## Before you start
 
@@ -201,8 +199,6 @@ boundary /L2/b /out
 
 Diagnostic codes come out of `check --json`. The table from code to cause is the [diagnostics reference](../reference/diagnostics/index.md).
 
-## Next
+<a id="next"></a>
 
-- [Connect storeys](connect-storeys.md) — stairs, shafts and voids
-- [Write a typical floor once](typical-floors.md) — when the same plan repeats
-- [Find spaces you cannot reach](find-unreachable.md) — confirm the new storey is not sealed
+**Related** · [Write a typical floor once](typical-floors.md)

@@ -141,21 +141,18 @@ Unknown command: frobnicate
 
 Every command prints usage and returns exit 2 if the subcommand name or the file path is missing. The table above omits that shared 2.
 
-## Do not conflate the two greens
+## Consistency and assessment {#do-not-conflate-the-two-greens}
 
-A green `check` and a usable building are different things. The default between touching spaces is a wall, so a two-storey building that declares no door at all stays green in `check` while being perfectly sealed. `check` says only that what is written holds together as data; architectural soundness is what [`validate`](validate.md) says, separately.
+[`check`](check.md) reports structural diagnostics.
+[`validate`](validate.md) assesses a building for a profile and date.
+Omitting `--profile` or `--as-of` returns exit 2. See [CI examples](ci.md).
 
-They differ down to the type. `check` returns `Diagnostic { code, severity }`; `validate` returns an `AssessmentReport` whose findings carry `{ rule, level }`. The spellings differ and the two cannot be concatenated. Put both in CI — how to wire them up is on [Gating CI](ci.md).
+## Roof sketches
 
-`validate` also names its grounds: `--profile` and `--as-of` are required, and leaving one out is a usage error (exit 2) rather than a verdict.
-
-## See also
-
-- [Gating CI](ci.md) — which command to fail the build on, and at which exit code
-- [The VS Code extension](editor.md) — running `check` on every save
-- [koyu-mcp](../mcp/index.md) — the same derivations for agents
-- [The public API](../api/index.md) — the same derivations from a program
-- [.muro reference](../muro/index.md) — how to write the file you pass in
+For `plan`, `section`, `elevation` and `axo`, `--roof-sketches` includes
+recorded schematic assumptions for explicit roofs. `--no-roof-sketches`
+uses only specified geometry. Building mode enables sketches by default.
+Spatial mode uses specified geometry by default.
 
 ## Opening details
 
@@ -189,3 +186,7 @@ The `plan`, `section`, `elevation` and `axo` commands accept `--style <name>`. U
 ```sh
 koyu plan examples/two-rooms.muro -l L1 --style blueprint -o out/plan-blue.svg
 ```
+
+<a id="see-also"></a>
+
+**Related** · [The VS Code extension](editor.md) · [koyu-mcp](../mcp/index.md) · [The public API](../api/index.md) · [.muro reference](../muro/index.md)

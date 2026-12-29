@@ -89,9 +89,6 @@ For each eligible window, koyu multiplies the resolved width and height by the [
 
 The verdict itself — whether 1/7 is met — is an architectural judgement, so it lives in `koyu validate` as `koyu.schematic.daylight.ratio`, not in `check`. `check` says only whether the declaration can be read.
 
-## Related
+<a id="related"></a>
 
-- [ATT — attributes](./att.md) — the key and value checks for every other attribute
-- [VER — the language version](./ver.md) — up to 0.3 the daylight scope was inferred from the type (VER02)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.daylight.ratio` / `koyu.schematic.daylight.unknown`
-- [koyu check](../cli/check.md)
+**Related** · [ATT — attributes](./att.md) · [VER — the language version](./ver.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)

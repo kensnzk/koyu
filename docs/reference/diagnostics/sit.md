@@ -215,9 +215,6 @@ The area comparison tolerates **±0.05 m²**. The containment test looks at the 
 
 `koyu validate` also carries a minimum road frontage (`koyu.schematic.site.frontage` — 2000mm). It asks nothing of a model where no site is declared: drawing a line under a number that could not be derived would turn "not written" into "in violation".
 
-## Related
+<a id="related"></a>
 
-- [ZON — zones](./zon.md) — the checks on the zone a `polygon` pairs with
-- [ATT — attributes](./att.md) — how writing `site:yes` erases every site judgement (ATT02)
-- [koyu validate](../cli/validate.md) — `koyu.schematic.site.escape` / `koyu.schematic.site.area` / `koyu.schematic.site.frontage`
-- [koyu check](../cli/check.md)
+**Related** · [ZON — zones](./zon.md) · [ATT — attributes](./att.md) · [koyu validate](../cli/validate.md) · [koyu check](../cli/check.md)

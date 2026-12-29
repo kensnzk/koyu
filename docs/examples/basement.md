@@ -124,7 +124,6 @@ B2	z:-7400	h:2600	slab:800
 
 `left over` is the remainder. The invariant **ceiling height + the slab above ≤ the floor-to-floor height** holds, and what is left becomes plenum. Break it and `check` stops with an error.
 
-## Read next
+<a id="read-next"></a>
 
-- The same vocabulary of vertical circulation at nineteen storeys — [complex](complex.md)
-- Columns, lines and bands in one pass — [Look it up by what you want to write](by-pattern.md)
+**Related** · [complex](complex.md) · [Examples by feature](by-pattern.md)

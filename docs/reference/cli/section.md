@@ -37,6 +37,9 @@ In muro 2.0, a numeric placement name uses the [parsed value](../muro/lines.md).
 For `name:0123`, use `--for 123` on the command line or `for:123` in a drawing.
 The opening schedule uses the same spelling. A prefix such as `W0123` keeps the zeros.
 
+If the detail layout runs out of space for a note or a dimension, the
+command reports the item and leaves an existing output file unchanged.
+
 ## Building section flags
 
 | Flag | Effect |
@@ -49,7 +52,7 @@ The opening schedule uses the same spelling. A prefix such as `W0123` keeps the 
 | `-s <n>` / `--scale <n>` | px per mm. Defaults to `0.05`, the same as [`plan`](plan.md), so a plan and a section of one building can be laid side by side |
 | `-o <path>` / `--out <path>` | Where to write. Defaults to `out/section-<the reference>.svg` |
 
-Use `--roof-sketches` to include recorded schematic assumptions for explicit roof declarations, or `--no-roof-sketches` to use only specified geometry. Without either flag, spatial mode uses the specified geometry and building mode enables the sketch assumptions.
+[Roof sketches](index.md#roof-sketches) · `--roof-sketches` / `--no-roof-sketches`.
 
 ## koyu section output {#output}
 
@@ -125,13 +128,6 @@ activate a step replacement.
 
 **An empty SVG is never written out silently and announced as "generated".**
 
-## See also
+<a id="see-also"></a>
 
-- [koyu elevation](elevation.md) — the same drawing with the plane outside the mass
-- [koyu plan](plan.md) — the horizontal cut
-- [koyu levels](levels.md) — the storey ladder in text
-- [The section](../form/section.md) — the classified set this draws
-- [Positions and regions](../muro/positions.md) — the grid reference `--at` takes
-
-If the detail layout runs out of space for a note or a dimension, the
-command reports the item and leaves an existing output file unchanged.
+**Related** · [koyu elevation](elevation.md)

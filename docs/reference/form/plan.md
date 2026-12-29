@@ -5,16 +5,9 @@ mode: reference
 
 # The plan — classified 2D entities
 
-**A plan is not a horizontal section.** Slicing a solid does not give you a plan. Four things never come out of it, however accurately you cut.
-
-- **The swing of a door** — a symbol of movement; there is no matter there
-- **The look-up into a void above** — what is above the cut, dropped onto the storey below
-- **The break line itself** — the position of the fact that something was cut
-- **The descending run** — what is visible below the cut
-
-Tell consumers to "slice the solid" and each of them will invent those four. The projection of an upper void really did fall out this way: the bundled examples are full of them, and a viewer's plans showed none.
-
-So `Form` holds the plan as a **classified set of 2D entities**.
+`Form.plans` holds one set of classified 2D entities per level.
+[Plan generation](../../why/plan-is-not-a-section.md) explains the cut,
+projections and symbols.
 
 ```ts
 form.plans   // one per level
@@ -130,17 +123,6 @@ occupy area inside the strip. A shared edge alone cannot replace a cut.
 
 Each entry of `replacements` carries the opening `ref`, `boundaryRef`, detail name, clip polygons and projected material paths. When `fullPaths` is true, draw the projected paths in full. Otherwise clip them to the union of those polygons. Dimensions and notes stay in the local drawing. For curved and inclined doors the operation uses the displaced jambs at the cut elevation. The swing radius is the chord length between those jambs.
 
-## Neighbouring pages
-
-- [Form](index.md) — what `Form` holds and does not hold
-- [The section](section.md) — the vertical plane, and its cut geometry and visible background
-- [Matter](bodies.md) — walls, openings, columns and slabs before the cut
-- [Area-hosted components](components.md) — placed footprints and the boundary of the plan-only contract
-- [The arithmetic of vertical runs](vertical-runs.md) — how a run is divided
-- [Constants and tolerances](constants.md) — `CUT_HEIGHT` and `STEP_MARK`
-- [koyu plan](../cli/plan.md) — turning this set into SVG
-- [koyu axo](../cli/axo.md) — the same `Form` seen as a solid
-
 ## Cuts through fitted wall heads
 
 A high cut through a sloping [roof connection](../muro/roof.md#roofs-on-fitted-storeys)
@@ -148,3 +130,7 @@ intersects the edges of the upper wall ring. Only material reaching the
 cut belongs to the cut polygon. At a three-way junction on a curved
 wall, the tangent face continues across the participating wall ends.
 Outside the connection the wall follows its sampled path.
+
+<a id="neighbouring-pages"></a>
+
+**Related** · [Form](index.md) · [The section](section.md) · [koyu plan](../cli/plan.md) · [koyu axo](../cli/axo.md)

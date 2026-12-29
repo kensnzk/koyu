@@ -126,7 +126,6 @@ Only windows on boundaries **whose factor is not zero** are counted. A window fa
 
 **Fix** — write `h:` on that window. If it has nothing to do with daylight (an inspection hatch in a cupboard, say), drop `daylight:1` from the space instead.
 
-## See also
+<a id="see-also"></a>
 
-- [`koyu light`](../cli/light.md) — the floor and effective window areas themselves
-- [The validation ledger](index.md) — every rule, and why a judgement is not a diagnostic
+**Related** · [The validation ledger](index.md)

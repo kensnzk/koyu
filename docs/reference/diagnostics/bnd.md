@@ -5,9 +5,9 @@ mode: reference
 
 # BND — boundary diagnostics
 
-The fragments omit part of the input. See [a complete example](../../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
+See [a complete example](../../../examples/two-rooms.muro) for the rooms and the exterior reached by the boundaries.
 
-For `mode spatial`, see [spatial models](../muro/mode.md): unwritten boundaries stay unresolved, heights and slabs may be omitted, and architectural assessment is not evaluated.
+In a [spatial model](../muro/mode.md), a missing boundary leaves the contact unresolved.
 
 A boundary is not a thing but **a relation between two spaces**. The wall centerline segment is derived from that relation and the layout of both spaces, so a way of writing under which the relation does not stand produces no segment at all. These seven catch that.
 
@@ -25,7 +25,7 @@ A boundary between two touching spaces **is derived as a wall whether or not you
 
 `BND07` is a [retired number](retired.md). How to get a code is on [Reading a diagnostic](reading.md).
 
-Every wrong example below exits 1 under `koyu check --strict`, producing **exactly one** instance of that code. Paste them and confirm.
+Each example produces one diagnostic and exits 1 with `koyu check --strict`.
 
 ## BND01 — a boundary between a space and itself {#bnd01}
 

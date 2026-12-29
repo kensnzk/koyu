@@ -161,12 +161,8 @@ The order is not declaration order. The canonical JSON discards the declaration 
 
 No line may be drawn on a boundary between two spaces that both lack a region (LIN01). **Two** lines on the same pair of spaces is not a contradiction, though — two corner cuts are two different lines, and the spelling of the line is part of a boundary's identity.
 
-To look a code up by cause and cure, there is [the list of diagnostic codes](../diagnostics/index.md).
+[Diagnostic codes and fixes](../diagnostics/index.md)
 
-## Neighbouring pages
+<a id="neighbouring-pages"></a>
 
-- [boundary](boundary.md) — the relation a line realises
-- [space](space.md) — the allocation a line cuts
-- [door](door.md) — `at:` and the hinge on a diagonal segment
-- [polygon](polygon.md) — the other written shape
-- [koyu check](../cli/check.md)
+**Related** · [space](space.md) · [door](door.md) · [polygon](polygon.md) · [koyu check](../cli/check.md)

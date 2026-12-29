@@ -139,7 +139,6 @@ npx tsx src/cli.ts diff examples/house.muro examples/house/main.muro
 
 The composed file introduces assets and replaces some centre ratios with end gaps. Layer boundaries do not affect the comparison.
 
-## Read next
+<a id="read-next"></a>
 
-- Writing the typical floor once — [mansion](mansion.md)
-- Layers written separately, built as one building — [tower](tower.md)
+**Related** · [mansion](mansion.md) · [tower](tower.md)
