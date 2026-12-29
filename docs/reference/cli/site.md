@@ -55,7 +55,7 @@ Site /site (敷地)
 
 The denominator of the ratios is the declared value when `area:` is written, and the derived value otherwise.
 
-**The two frame lines are the only ones on this page that are not derived** — they are read straight back from what was written, and they are printed even when there is no site to report on. The bearing is repeated in words on purpose. `352.4` and `7.6° west of true north` are the same fact, but a value copied off a drawing that showed magnetic north is a well-formed number in range, and Japan's declination runs from about 5° to 9.5° west. Reading it aloud once is the only check there is.
+`Frame` and `Bearing` appear even without a site. A bearing of 352.4° reads as 7.6° west of true north. Check the drawing’s north reference before copying a bearing.
 
 ## When the site shape is declared
 
@@ -77,11 +77,11 @@ Site /site (敷地)
   Total floor area: 4785.92 m2 → floor area ratio 436%
 ```
 
-**When the declared and derived figures disagree, `site` silently prints both.** Calling the disagreement a problem is [`koyu validate`](validate.md)'s `koyu.schematic.site.area` (caution). A building that leaves the site polygon is `koyu.schematic.site.escape` (violation); frontage under 2m is `koyu.schematic.site.frontage` (violation).
+`site` prints both figures without judging the difference. In [`koyu validate`](validate.md), `koyu.schematic.site.area` issues a caution if the declared area differs from the unrounded polygon area by at least 0.05 m². The same profile checks [containment and road frontage](../validate/site.md) with `koyu.schematic.site.escape` and `koyu.schematic.site.frontage`. The latter screens each road for at least 2 m of frontage.
 
 ## How frontage is counted
 
-Frontage is the total length of the boundary segments **between spaces under the site zone and the road**. A building wall that faces the road directly is not counted. Write only the building and no exterior works, and the frontage comes out as zero.
+Frontage sums the lengths of boundary segments between the road and spaces whose paths lie under the selected site zone. A direct boundary with `/site/house` counts when `/site` is the site zone. One with `/house` does not.
 
 ## When there is no site
 

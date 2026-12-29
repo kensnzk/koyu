@@ -24,7 +24,7 @@ not confirmed enclosed floor area.
 | `file` | yes | The entry `.muro` path |
 | `by` | no | Indoor area grouping keys, for example `["lease.category"]`. Omit for ungrouped totals. |
 
-`design` summarises the declared version, frames, path steps, shaped
+`design` summarises the effective language version, frames, path steps, shaped
 boundaries, profiled spaces, roof sources, detail names, attachment
 count and opening counts by kind and type. Use [geometry](#geometry)
 for the actual elevations and lengths.
@@ -99,13 +99,13 @@ Pass `by` and one `byM2` entry appears per key.
 | `levels` | Ascending by `z`, not declaration order. `h` and `slab` appear **only when written** |
 | `spaces` | How many spaces (including region-less spaces, `exterior` and `void`) |
 | `boundaries` | How many boundaries **after derivation** |
-| `zones` | `path`, `name` (only when written), `site: true` (only for the site zone), `areaM2` |
+| `zones` | `path`, `name` (only for a string value), `site: true` (only for the site zone), `areaM2` |
 | `assets` | Each reusable asset's `name`, `kind` (`door`, `window` or `component`) and all its `attrs` |
 | `componentPlacements` | Each placed component's host `space`, host `area`, `asset`, `level`, resolved `centre` and `rotation`. **Absent when none are placed** |
 | `totalFloorM2` | Indoor floor area |
 | `semiOutdoorM2` | Semi-outdoor area. **Not part of the floor area** |
 | `floorsM2` | `{rooms, subtotalM2}` per level |
-| `byM2` | Indoor floor area by each key in `by` — the space's own declaration wins, otherwise the deepest zone whose path is a prefix supplies the value. A space carrying no value falls into `(unspecified)` rather than being dropped. **The key is absent when `by` was not passed** |
+| `byM2` | Indoor area by each key in `by`. A space’s own value wins, then the deepest enclosing zone with that key. `(unspecified)` covers missing values. Omitted when `by` is absent or empty. |
 | `check` | Just the `{errors, warnings}` counts. No messages |
 | `sitePolygons` | Paths of zones that have a `polygon`. **The key is absent when there are none** |
 | `origin` | The written [`origin`](../muro/origin.md) — `epsg`, `easting`, `northing`, and `elevation`/`vertical` if given. **In metres.** Absent when not written |
@@ -272,7 +272,7 @@ Only the entry and reachable imports participate in `layers` and [`check`](tools
 |---|---|
 | `path` | The space's path |
 | `type` | The room's purpose as written (`room`, `ldk`, `hall`, …). **The key is absent when no type was written** |
-| `name` | The value of `name:` if there is one, otherwise the last path segment |
+| `name` | A string `name:` value, otherwise the last path segment |
 | `level` | Its level. **The key is absent when there is none** |
 | `areaM2` | Floor area to wall centrelines. **The key is absent for a space with no region** |
 | `outside` `void` | The written [`outside:1` / `void:1`](../muro/space.md). **Each key is absent when the space does not declare it** |
@@ -340,7 +340,7 @@ Narrowing by `level` puts site and building spaces side by side.
 
 **Only what was written goes in.** Derived default walls do not. In the [example with two exterior boundaries](../cli/json.md#default-boundaries-do-not-appear), [`check`](tools-verify.md#check) counts three boundaries. The canonical document contains the two declared boundaries. **This is where you count what was actually written.**
 
-**The indent is one space, so it is not byte-identical to the file [`koyu json`](../cli/json.md) writes** — every MCP tool response is written with a one-space indent. Key order and values are the same, so parsing both and comparing agrees. When you need a byte-stable form, use the CLI.
+`canonical_json` uses one-space indentation and omits the trailing newline. [`koyu json`](../cli/json.md) uses two spaces and ends with a newline. Both preserve the same key order and values.
 
 ## geometry
 

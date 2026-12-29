@@ -26,7 +26,7 @@ interface PlanEntity {
   class: "cut" | "below" | "above" | "swing" | "anchor" | "footprint";
   of: "space" | "boundary" | "opening" | "column" | "run" | "roof" | "beam" | "foundation";
   ref: string;                 // identity of the subject
-  role?: "outline" | "tread" | "break" | "arrow";
+  role?: "rail" | "outline" | "tread" | "break" | "arrow";
   polygon?: Pt[];
   lines?: Seg2[];
   arc?: { cx, cy, r, from, to, ccw };
@@ -39,13 +39,13 @@ interface PlanEntity {
 | `cut` | what the cut plane cut |
 | `below` | what is visible below the cut |
 | `above` | the projection of what is above the cut |
-| `swing` | the trace of movement (a door) |
+| `swing` | operation geometry for a door or operable window |
 | `anchor` | a seat for a symbol |
 | `footprint` | the projected part of an authored roof outline for which no surface elevation is available |
 
 A beam or foundation appears on its declared level at its resolved plan position. An inclined roof face can cross the horizontal cut. The plan partitions its projection into the portion above the plane, the part cut through its thickness, and the portion below. A surface of zero thickness contributes a line where it crosses the plane. An outline with no elevations still defines its plan footprint.
 
-`role` says **what kind of line** a vertical-circulation entity is in drafting terms — the side lines of a run (`outline`), nosings or step marks (`tread`), the break line (`break`), the direction-of-travel arrow (`arrow`).
+`role` says **what kind of line** a vertical-circulation entity is in drafting terms — rails (`rail`), the side lines of a run (`outline`), nosings or step marks (`tread`), the break line (`break`), the direction-of-travel arrow (`arrow`).
 
 L1 of `examples/two-rooms.muro` holds 25 entities.
 
@@ -63,7 +63,7 @@ the continuous run. A window sill in a taller wall stays hidden. The upper void 
 its projection on the lower plan use the same perimeter. Diagonal
 marks stop at the perimeter, including where it curves inward.
 
-## The cut height is an input to Form, not part of it
+## Cut height and elevation {#the-cut-height-is-an-input-to-form-not-part-of-it}
 
 ```ts
 derive(model)              // cut = 1200 (CUT_HEIGHT)
@@ -84,7 +84,7 @@ The black band in a plan **is the "cut interval" of `Form` itself**. There is no
 
 ## Ascending and descending runs
 
-One plan shows two runs — the one **ascending** from this level and the one **descending** to it. That is why a stair appears differently on every storey, and it is the fact that a plan is a section cut at that level.
+A plan can show both a run ascending from this level and a run arriving from the level below.
 
 **The ascending run** has, per part, a visible interval decided by comparing its z range with the cut plane. If the cut is at or above the top of the part it is wholly visible; at or below the bottom, wholly hidden; spanning, it breaks where it crosses. The test is purely geometric and never keys on the index of the part — parallel units are cut at the same height, and only this way does the second unit get a window.
 

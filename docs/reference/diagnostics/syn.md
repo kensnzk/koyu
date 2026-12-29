@@ -66,7 +66,7 @@ Read the diagnostic’s `code` before deciding whether to edit the file or upgra
 | Body | Cause | Fix |
 |---|---|---|
 | `A region is given as two ranges, X?..X? and Y?..Y?` | A region needs **two** ranges, one on X and one on Y, and only one is written | Write the other axis: `space /L1/a room X1..X2 Y1..Y2`. **A forgotten type is not the cause** — the type is optional |
-| `space /L1/a requires a type (a word from the vocabulary)` | Neither type nor region | Add the type |
+| `space takes the form space /path type [X?..X? Y?..Y? [+ ...]]` | The path is missing or does not start with `/` | Begin with `space /L1/a`. From version 1.1, both type and region may be omitted. |
 | `Duplicate space path: /L1/a (first seen …)` | Two spaces at the same path | The path is the identity. Change one of them |
 | `boundary takes the form boundary /pathA /pathB [attributes...]` | The second path is missing | A boundary is a relation joining two spaces |
 | `zone takes the form zone /path [attributes...]` | No path | |
@@ -75,14 +75,14 @@ Read the diagnostic’s `code` before deciding whether to edit the file or upgra
 
 ### Indentation
 
-Openings, `seg` and `line` are written **indented** under a boundary; `area` and band members under a space.
+Indent openings, `seg` and `line` under `boundary`, `area` under `space`, and member spaces under `band`.
 
 | Body | Cause | Fix |
 |---|---|---|
 | `Unknown keyword: door` | The `door` line is not indented | Put whitespace at the head of the line so it is subordinate to its `boundary` |
 | `door is written indented directly under boundary` | It is indented, but the preceding unindented line is not a `boundary` | Make the parent a `boundary` (the case above had it under a `space`) |
 | `area is written indented directly under space` | The indented `area`'s parent is not a `space` | |
-| `Only door / window / seg / line / area / space (a band member) may sit on an indented line: note` | Some other word on an indented line | Only those six may be indented |
+| `Only door / window / seg / line / area / space (a band member) may sit on an indented line: note` | Some other word on an indented line | Use a row supported by the parent declaration |
 | `Only + (add) / - (remove) / = (replace) may sit directly under over: door` | Something other than a set edit under `over` | Write it as `- door D1` |
 | `One boundary carries one line: /L1/a \| /L1/b` | A second `line` under one boundary | Split it into two boundaries |
 
@@ -119,7 +119,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-That file is green. A type is used for little more than an aggregation axis and the paleness of a drawing, and **core never reads that position at all**, so there is nothing to close.
+That file passes because the type vocabulary is open. The spelling still appears in area totals by type. Older versions have separate [type compatibility checks](ver.md#ver05).
 
 **Facts of composition are not kept in the type position.** Outside, void and daylight all live in a declaration — `outside:1`, `void:1`, `daylight:1` are keys in the [ledger](../muro/attributes.md), so one character off stops at [ATT03](./att.md#att03). `outsid:1` is an error; nothing quietly stops being outside. It used to be otherwise: `exterior` sat in the type position, and `exteriorr` doubled the gross floor area while passing green.
 

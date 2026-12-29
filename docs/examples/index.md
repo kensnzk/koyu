@@ -78,7 +78,7 @@ The tables locate each construct in the bundled buildings. For accepted syntax a
 | An L-shaped or notched room | Join regions with `+` | `/home/ldk` in `examples/house.muro` |
 | A wall between rooms | `boundary` (closed by default in building mode) | `examples/two-rooms.muro` |
 | Hang a door or a window | `door` / `window` indented under a boundary | `examples/two-rooms.muro` |
-| Position an opening | `at:0.75` (a ratio) or `at:X2+600` (a grid reference) | `examples/office.muro` / `examples/house/L1.muro` |
+| Position an opening | `at:0.75` (a ratio) or `from-start:2340` (a distance to the nearer jamb in mm) | `examples/office.muro` / `examples/house/L1.muro` |
 | Pick a side for an opening onto the outside | `edge:N` / `edge:E` / `edge:S` / `edge:W` | `examples/two-rooms.muro` |
 | Divide by dimension and order rather than position | [`band`](../reference/muro/band.md) plus indented `space` lines | `examples/tower/typical.muro` / `examples/complex/hotel.muro` |
 | Cut on a diagonal | [`line`](../reference/muro/line.md) indented under a boundary | `examples/complex/L1.muro` |
@@ -102,7 +102,7 @@ The tables locate each construct in the bundled buildings. For accepted syntax a
 
 ### Connecting vertically
 
-**Floors are never written.** Spaces that overlap above and below have a floor by default. Only the exceptions get written.
+The level’s `slab:` specifies floor thickness. Declare a vertical boundary to connect overlapping spaces on adjacent levels.
 
 | Task | Notation | Example |
 |---|---|---|
@@ -121,13 +121,13 @@ The tables locate each construct in the bundled buildings. For accepted syntax a
 
 | Task | Notation | Example |
 |---|---|---|
-| Create the outside | `space /out name:外部` (no region needed) | `examples/two-rooms.muro` |
-| Split the outside by orientation | Several `exterior` spaces, `/out/n`, `/out/e`, … | `examples/house.muro` |
-| A road | `space /road-s exterior road:22000` | `examples/complex/site.muro` |
+| Create the outside | `space /out outside:1` (no region needed) | `examples/two-rooms.muro` |
+| Split the outside by orientation | Separate `outside:1` spaces, `/out/n`, `/out/e`, … | `examples/house.muro` |
+| A road | `space /road-s road:22000 outside:1` | `examples/complex/site.muro` |
 | A site | `zone /site … site:1`, with the survey figure in `area:` | `examples/house.muro` |
 | A site shape | [`polygon`](../reference/muro/origin.md#polygon) `/site x,y x,y …` | `examples/tower/site-geometry.muro` |
-| Make gardens and paths real spaces | `exterior` / `yard` / `garden` on L1, tiling around the building | `examples/house/site.muro` |
-| A wall or a fence | `spec:ブロック塀 air:1` on the boundary | `examples/house.muro` |
+| Make gardens and paths real spaces | `yard` and `garden` spaces on L1 with `air:1` boundaries to the outside | `examples/house/site.muro` |
+| A wall or a fence | `spec:` for the material and `air:1` on the boundary | `examples/house.muro` |
 | Make a balcony semi-outdoor | Give it one `air:1` boundary with the outside | `examples/mansion.muro` |
 | Get road frontage out | Let spaces under the site meet an exterior carrying `road:` | `examples/tower/site.muro` |
 
@@ -158,7 +158,7 @@ The tables locate each construct in the bundled buildings. For accepted syntax a
 | What you want to know | Command | The real thing |
 |---|---|---|
 | Whether the composition is broken | [`check`](../reference/cli/check.md) | Every example |
-| Whether anything is architecturally wrong | [`validate`](../reference/cli/validate.md) | Every example |
+| Which rules in a profile report findings | [`validate`](../reference/cli/validate.md) | Every example |
 | Areas, and the split by a carried key | [`stats`](../reference/cli/stats.md) | [office](office.md) / [twin](twin.md) |
 | How many doors to get outside | [`doors`](../reference/cli/doors.md) | [two-rooms](two-rooms.md) / [mansion](mansion.md) |
 | The adjacency as a whole | [`graph`](../reference/cli/graph.md) | [two-rooms](two-rooms.md) |

@@ -21,10 +21,10 @@ This ten-storey building has 43 dwellings and internal corridors. A single typic
 
 ```muro-part
 zone /L2..L9/A name:Aタイプ lease.category:exclusive
-space /L2..L9/A/ldk     ldk     X1+2600..X2 Y1..Y2-1800 + X1..X1+2600 Y1..Y1+1400 name:LDK
-space /L2..L9/A/bedroom bedroom X1..X1+2600 Y1+1400..Y2-1800 name:洋室
+space /L2..L9/A/ldk     ldk     X1+2600..X2 Y1..Y2-1800 + X1..X1+2600 Y1..Y1+1400 name:LDK daylight:1
+space /L2..L9/A/bedroom bedroom X1..X1+2600 Y1+1400..Y2-1800 name:洋室 daylight:1
 space /L2..L9/A/balcony balcony X1..X2 Y1-1400..Y1 name:バルコニー
-space /L2..L9/B unit X2..X3 Y1..Y2               name:Bタイプ lease.category:exclusive
+space /L2..L9/B unit X2..X3 Y1..Y2               name:Bタイプ lease.category:exclusive daylight:1
 ```
 
 [`stack ev L1..L10 type:shaft`](../reference/muro/stack.md) links the `/L?/ev` spaces on nine consecutive pairs of levels. The external stair adds nine more connections.
@@ -34,7 +34,7 @@ stack ev L1..L10 type:shaft
 stack stair L1..L10 type:stair
 ```
 
-The balcony assembly uses a sliding door for passage and a fixed window for daylight.
+The balcony door provides passage and the window contributes to daylight. Neither opening declares a `style:`.
 
 ```muro-part
 boundary /L2..L9/A/ldk /L2..L9/A/balcony t:180 spec:EW fire:60
@@ -57,11 +57,11 @@ npx tsx src/cli.ts doors examples/mansion.muro /L5/A/ldk /out
 3 doors — /L5/A/ldk → /L5/A/hall → /L5/corridor → /L5/stair → /L4/stair → /L3/stair → /L2/stair → /L1/stair → /out
 ```
 
-The route passes through eight spaces and three doors.
+The route visits eight indoor or semi-outdoor spaces before reaching `/out`. It crosses three doors.
 
 ## Daylight across balconies {#daylight-across-balconies}
 
-It can. The typical-floor window is written once, but the verdict is issued for all 51 rooms after expansion.
+The typical-floor window is written once. After expansion, `light` measures each room marked `daylight:1`. The [schematic profile](../reference/validate/daylight.md) assesses the ratios.
 
 ```sh
 npx tsx src/cli.ts light examples/mansion.muro
@@ -78,13 +78,13 @@ npx tsx src/cli.ts light examples/mansion.muro
   /L9/A/ldk	LDK	window 5.72 m2 / floor 17.08 m2 = 1/3.0
 ```
 
-(Only the eight type-A LDK lines are shown. The full output is 52 lines, ending in `51 rooms in daylight scope`.)
+(Only the eight type-A LDK lines are shown. The final line begins with `51 rooms in daylight scope`.)
 
-The full-height window is 2.6 × 2.2 = 5.72 m². On floors 2 through 8 it counts as 4.00 m²; on the ninth it stays at 5.72. **Nothing sits above the ninth-floor balcony.** There is nowhere to write a roof, and "what is above" is read off the arrangement of spaces on the levels overhead.
+The full-height window is 2.6 × 2.2 = 5.72 m². It counts as 4.00 m² on floors 2 through 8 and 5.72 m² on the ninth. No space on a higher level overlaps the ninth-floor balcony. This calculation checks upper spaces for cover, independently of [roof declarations](../reference/muro/roof.md).
 
 ## Dwelling totals {#dwelling-totals}
 
-They can. The zone keeps the word "one dwelling".
+Each type-A zone gives a subtotal for one dwelling.
 
 ```sh
 npx tsx src/cli.ts stats examples/mansion.muro --by lease.category
@@ -102,9 +102,9 @@ By zone (counted aggregation):
   /L9/A	Aタイプ	34.80 m2
 ```
 
-Type A is split into four spaces — LDK, bedroom, wet core, entrance hall — but as a zone it is one dwelling of 34.80 m². Types B to E are not split, so the space itself is the dwelling. From the counting side the difference does not arise.
+Type A has four indoor spaces totalling 34.80 m². Its balcony is semi-outdoor. Each of types B to E occupies one space.
 
-The totals at the end read:
+The following excerpt omits the zone and type breakdowns.
 
 ```text
 Total 2366.40 m2 (indoor floor area)
@@ -112,6 +112,6 @@ Semi-outdoor 162.16 m2 (balconies, external stairs and the like — whether they
 By lease.category: common 662.40 m2 (28.0%) / exclusive 1704.00 m2 (72.0%)
 ```
 
-The 162.16 m² of semi-outdoor is the balconies and the external stair. **Whether they count is a matter of regulatory detail, so they are never folded into the total.**
+The 162.16 m² of semi-outdoor area includes the balconies, external stair and tenth-floor terrace. `stats` reports it separately from indoor floor area.
 
 **Related** · [tower](tower.md) · [basement](basement.md)

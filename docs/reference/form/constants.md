@@ -5,7 +5,7 @@ mode: reference
 
 # Derivation constants and tolerances
 
-**Derivation constants are not defaults of the attribute ledger.** The [ledger](../muro/attributes.md) fixes what may be written; these fix **what is derived when nothing was written**. Write a value and the written value always wins.
+The [attribute ledger](../muro/attributes.md) defines accepted inputs. Derivation constants supply defaults, limits and fixed dimensions. Limits such as `RAIL_T_MAX` also apply to explicit values.
 
 Tolerances are the numbers that decide how different two things must be to be different things. Coordinates are integer millimetres by default, so a length tolerance sits at half the integer step.
 

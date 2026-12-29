@@ -57,7 +57,7 @@ L9	z:26000	h:2500	slab:450
 
 The breakdown appears only when **that level has an `h` and the level above has a `slab`**. Missing either leaves just `↑ storey height <n>`.
 
-Both absences are reported separately by [`koyu check`](check.md): an undetermined ceiling height is an error, a missing floor build-up is a warning. (In either case the height checks do not run.)
+[`koyu check`](check.md) uses each space’s effective height, which can come from the space itself. In building mode, an undetermined indoor ceiling height is an error. A missing slab on a level with floor-bearing spaces is a warning. See [sufficiency diagnostics](../diagnostics/suf.md).
 
 **Declaring a roof level with no spaces (`level R 5800 slab:500`) brings the top storey into the checks too.** With nothing above it, the top storey height cannot be computed.
 

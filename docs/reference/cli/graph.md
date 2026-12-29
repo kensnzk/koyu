@@ -46,7 +46,7 @@ The parentheses hold the boundary's attributes. A boundary with no attributes ge
 | `— N doors` | A wall with N doors | Yes |
 | `\| wall` | A wall with no doors | No |
 | `〰 open` | `open` — nothing there | Yes |
-| `\| railing etc. (open to the air, not passable)` | A wall with `air:1` (railings, fences, garden walls) | No |
+| `\| railing etc. (open to the air, not passable)` | A wall with `air:1` and no doors (railings, fences, garden walls) | No |
 | `↕ stair` | `stair` | Yes |
 | `↕ shaft (not passable)` | `shaft` (lifts and the like) | No |
 | `↕ void` | `void` — the absence of a floor | No |
@@ -78,9 +78,9 @@ npx tsx src/cli.ts graph examples/house/main.muro
 
 ## Boundaries you never declared show up too
 
-The default between touching spaces is a wall, so **a contact you did not write appears as a wall with no doors.** A `| wall` line carrying no attributes is usually one of these.
+In building mode the default between touching spaces is a wall, so **a contact you did not write appears as a wall with no doors.** A `| wall` line carrying no attributes is usually one of these.
 
-A space that lists no neighbours at all touches nothing. Suspect a mistake in its position, or the wrong level.
+A space with no listed neighbours has no composed relations. In spatial mode, touching spaces can have unresolved boundaries that `graph` omits.
 
 ## Exit codes {#exit-codes}
 

@@ -84,7 +84,7 @@ over /L1/hall /out
 - `+` adds a named opening. Supply `name:` so later edits can identify it.
 - `- door D2` removes the door.
 
-To change `at:` or `edge:`, remove the opening and add it again.
+In this muro 1.5 file, remove the opening and add it again to change `at:` or `edge:`. The [`=` edit](../reference/muro/over-drop.md) can change the position from muro 1.9 and the opening edge from muro 2.0.
 
 ```muro-part
 over /L1/hall /out
@@ -98,7 +98,7 @@ over /L1/hall /out
 drop /L1/store
 ```
 
-`drop` accepts spaces, zones, boundaries and columns. Removing a space removes only its incident boundaries. A missing target is an error.
+Dropping `/L1/store` removes that space and its incident boundaries. A missing target is an error. See [all `drop` targets](../reference/muro/over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line).
 
 ## Check the measured model {#check}
 

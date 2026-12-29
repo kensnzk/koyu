@@ -10,7 +10,7 @@ mode: explanation
 and draws plans and sections. The [notation and processor have separate
 versions](reference/stability.md).
 
-A space defines a region. A boundary relates two spaces, and an opening
+A space can have a region. A boundary relates two spaces, and an opening
 belongs to a boundary. [Drawing definitions](why/resolution.md#drawing-definitions-and-application-state)
 specify how to present the same building on sheets.
 
@@ -77,4 +77,4 @@ The same file can specify [roofs](reference/muro/roof.md),
 [`check` and `validate`](why/green-is-not-a-building.md) answer different
 questions. A building can be consistent and still have no exit.
 
-The names refer to openings (戸牖, koyu) and rooms (室, muro).
+The names *koyu* and *muro* refer to openings and rooms, respectively.

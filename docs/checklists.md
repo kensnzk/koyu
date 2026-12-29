@@ -9,6 +9,12 @@ Use relative links to published pages. Keep internal records out of the site.
 Preserve anchors when shortening headings. Use a short related-links
 line for navigation instead of a separate section.
 
+Give repeated headings explicit, distinct IDs when linking to them.
+Automatic IDs are numbered in page order and can change after an edit.
+Before a group of `muro-part` fragments, link to
+`[a complete example](relative/path.muro)`. The inventory uses the most
+recent such link in the prose. Repeat the link when the input changes.
+
 Tag every code fence. Use `muro` for complete valid files, `muro-part`
 for fragments or layers requiring imports, `muro-bad` for errors and
 `muro-warn` for warnings. The `muro-fail` and `muro-caution` cases must

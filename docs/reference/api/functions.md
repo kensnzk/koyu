@@ -78,7 +78,7 @@ Members and drawing lines — `Column` `ColumnDecl` `BeamDecl` `FoundationDecl` 
 
 - `neighbors(model: Model, path: string): NeighborInfo[]` — List incident boundaries and their opposite sides, including the implicit exterior. An unconnected path gives an empty array.
 - `segmentsFor(model: Model, b: Boundary): Segment[]` — Resolve one boundary to its segments. An implicit exterior boundary uses the remaining uncovered perimeter.
-- `envelopeGaps(model: Model, s: Space): Segment[]` — Return the perimeter intervals left after accounting for the space's declared boundaries.
+- `envelopeGaps(model: Model, s: Space): Segment[]` — Return the perimeter intervals left after removing contacts with other spaces on the same level and segments covered by declared walls or open boundaries. A space without a region or level gives an empty array.
 - `passable(b: Boundary): boolean` — Accept open and stair boundaries, reject shafts and voids, and require a door on other kinds.
 - `doorsBetween(model: Model, from: string, to: string): Route | undefined` — Minimize doors crossed. Open and stair crossings cost zero. An unknown endpoint or unreachable destination gives `undefined`. Spatial mode throws.
 
@@ -213,5 +213,5 @@ Scene records — `SceneFacts` `SceneLevel` `SceneNode` `SceneSubject` `SceneRol
 - `checkDrawings(input: Input): { ok: boolean; errors: string[]; warnings: string[]; pages: string[]; checks: Record<string, number>; }` — Inspect projections and printed pages. Caught errors appear in `errors` and set `ok` to false. See [inspection checks](../cli/sheet.md#inspect-without-writing).
 - `renderDrawings(input: Input, selected?: string, onWarning?: (message: string) => void): Map<string, string>` — Map printed page numbers to self-contained SVG. Omit `selected` for all drawings. An unknown drawing ID throws. The callback receives [opening section warnings](../form/section.md#detail-replacement) with drawing numbers.
 - `drawingFile(input: Input, selected?: string, onWarning?: (message: string) => void): Map<string, string>` — Alias of `renderDrawings`.
-- `diffDrawings(before: Input, after: Input): { buildingChanged: boolean; sourceChanged: boolean; settings: string[]; affected: string[]; added: string[]; removed: string[]; }` — Compare canonical building data, source paths, resolved settings, changed SVG bytes (`affected`) and added or removed page IDs.
+- `diffDrawings(before: Input, after: Input): { buildingChanged: boolean; sourceChanged: boolean; settings: string[]; affected: string[]; added: string[]; removed: string[]; }` — Compare canonical building data and source paths. `settings` lists drawing IDs with changed, added or removed settings. `affected` includes pages whose SVG bytes changed and all `added` and `removed` page IDs.
 - `sheetPdf(pages: ReadonlyMap<string, string>): Buffer` — Print the supplied SVG pages to PDF bytes. Uses temporary files, a local Chrome or Chromium process and Python with PyMuPDF. Missing [prerequisites](../cli/sheet.md#print-pdf) can throw.

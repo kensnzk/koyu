@@ -20,6 +20,8 @@ in your client's stdio settings.
 | npm | `npx` | `-p @kensnzk/koyu koyu-mcp` |
 | Local build | `node` | `/absolute/path/to/koyu/dist/mcp.js` |
 
+If the MCP client cannot answer an installation prompt, install the package first or add `-y` before `-p` to approve the npm installation automatically.
+
 For a local build, run `npm install && npm run build` in the repository first.
 
 ## Claude Code {#claude-code-cli}

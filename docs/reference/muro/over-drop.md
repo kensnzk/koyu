@@ -20,6 +20,8 @@ Neither `over` nor `drop` has a word that says "this is a space". **The shape of
 | `drop /path` | A space; a zone if no space has that path |
 | `drop /pathA /pathB` | A boundary |
 | `drop column <name>` | A column declaration |
+| `drop beam /path`, `drop foundation /path` | A [structural member](members.md) |
+| `drop attach <label>` | A top-level [attachment](detail.md#host-coordinates) in muro 2.1.0 |
 
 A path is recognised by its leading `/`; `level` and `asset` by the word at the head of the line. Three or more paths is an error.
 
@@ -62,7 +64,7 @@ The same pair of spaces may carry several boundaries, each limited to an edge wi
 
 ### A default wall cannot be overridden
 
-A `wall` boundary is derived between touching spaces even when none is written. That default is built **after every layer has been composed**, so it does not exist yet while `over` is running.
+In building mode a `wall` boundary is derived between rooms that share an edge when none is written. That default is built **after every layer has been composed**, so it does not exist yet while `over` is running.
 
 ```text
 ✖ o.muro:line 1: No such boundary for over: /L1/a | /L1/b
@@ -124,14 +126,16 @@ A member added with `+` requires `name:`. A duplicate name inside the same conta
 
 ### What `=` actually replaces
 
-`=` is **not a wholesale replacement** — the name stays and only the attributes written are replaced. The dimensions it reaches are `w:` and `h:`.
+`=` updates the specified attributes of a named member. For example, this edit preserves the door’s other settings.
 
 ```muro-part
 over /L1/a /L1/b
   = door D1 w:1000        # the width becomes 1000
 ```
 
-**Position (`at:`) and edge (`edge:`) are not moved by `=`.** Written there they survive as attributes of the member, but the opening does not move. To move one, remove it and write it again.
+From muro 1.9, `=` can move an opening or `seg` along its segment. Supply one of `at:`, `from-start:` or `from-end:` to replace the previous position. Through 1.8, changing `at:` with `=` leaves the resolved position unchanged.
+
+From muro 2.0, `=` can also change an opening's `edge:`. To change an earlier opening's edge, a `seg` edge or a detail binding, remove the member and add it again. The same two operations can replace a door at a new position.
 
 ```muro-part
 over /L1/a /L1/b
@@ -156,7 +160,7 @@ A missing target is an error. It never silently does nothing.
 ✖ x.muro:line 1: No such column: C9
 ```
 
-`drop` takes exactly four kinds of target: a space, a zone, a boundary, a column. Assets and levels cannot be dropped.
+Assets and levels cannot be dropped. The generic syntax error lists only the path and column forms.
 
 ```text
 ✖ y.muro:line 1: drop takes the form drop /path / drop /pathA /pathB / drop column <name>
@@ -168,9 +172,7 @@ A boundary exists only **between** two spaces. So when a space goes, every bound
 
 ### Dropping a boundary can bring the wall back
 
-`drop /L1/a /L1/b` removes the **declaration**. If the two spaces touch in plan, a default `wall` is derived after composition and a wall stands there anyway. What is lost is the thickness, the specification, and **the openings that boundary carried**.
-
-Drop a wall that held a door and an unbroken default wall remains — the way through is gone.
+`drop /L1/a /L1/b` removes every declared boundary between the pair, including its thickness, specification and openings. In building mode a shared edge then gets a default wall with no passage. [Spatial mode](mode.md#unwritten-boundaries) leaves the contact unresolved.
 
 ### drop column refuses an ambiguous name
 

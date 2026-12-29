@@ -47,11 +47,11 @@ The invariant is asked only of spaces that satisfy all of the following.
 
 - **There is a level above.** The top storey has no floor above it to collide with.
 - **Something above overlaps it.** A space with storeys above it but nothing directly over its own footprint is not asked. A level above that carries no spaces at all counts as covering everything.
-- **It is not semi-outdoor.** A space meeting the exterior across `type:open` or `air:1` — a balcony, a terrace, an external stair — has no ceiling.
-- **It carries no vertical circulation declaration.** The ceiling over a space with `stair:`, `ramp:`, `escalator:` or `lift:` follows the flight above it and cannot be stated as one number. This is a declarative exemption.
-- **Both the slab above and the effective ceiling height are determined.** Without either, the inequality cannot be formed. **That state is missing information, not a broken invariant**, so [SUF01 and SUF03](./suf.md) say it instead and HGT stays quiet.
+- **The space is not semi-outdoor.** A region facing an exterior across `type:open` or `air:1` is exempt from this check.
+- **The space has no vertical circulation declaration.** `stair:`, `ramp:`, `escalator:` and `lift:` exempt the space.
+- **Both the slab above and the effective ceiling height are determined.** Without either, the inequality cannot be evaluated.
 
-That last point bites. Forget `slab:` on the level above and the storey below **goes unchecked and stays green**. Run `--strict` so SUF03 is caught.
+In building mode, [SUF01 and SUF03](./suf.md) report missing heights and slabs on eligible spaces and levels. `--strict` fails on SUF03. An empty roof level can lack `slab:` without triggering that warning.
 
 ## HGT01 — it collides with the storey above {#hgt01}
 
@@ -122,7 +122,7 @@ boundary /L2/b /out
 
 **Cause** — a `type:void` boundary is a **declarative exemption** from the height invariant, but the exemption reaches only as far as the void covers the lower storey's plan. The example voids half the lower storey yet declares a ceiling height of 5400, piercing the storey. Over the other half there is a floor, and that part cannot be 5400.
 
-The exemption is total only at a **coverage ratio of 99% or more**. The message prints the coverage to one decimal — a grain that cannot collide with the threshold.
+The exemption applies to coverage of **99% or more**. The comparison uses the unrounded value. The message rounds to one decimal place.
 
 **Fix** — bring the lower storey's ceiling height inside the storey.
 
@@ -160,9 +160,9 @@ boundary /L2/v /out
 
 ## What HGT does not say
 
-**There is not one architectural judgement about height anywhere in koyu.** Eaves height, maximum height, road setback lines, north-side setback, shadow studies, minimum ceiling heights — none of these exist in `check` or in `koyu validate`. About height, koyu says only whether the written numbers add up.
+`check` and the schematic profile do not test statutory eaves heights, building heights, setbacks, shadow limits or minimum ceiling heights.
 
-The two height-adjacent judgements `koyu validate` does carry are the proportion of a derived stair's tread and riser (`koyu.schematic.stair.proportion`) and a derived ramp's slope (`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`). Both are cautions about a **derived shape**, not statutory height limits.
+The schematic profile issues cautions for stair proportions (`koyu.schematic.stair.proportion`), ramp slopes (`koyu.schematic.ramp.declared-slope`) and escalator slopes (`koyu.schematic.escalator.usual-slope`).
 
 ## HGT06 — detail without a ceiling host {#hgt06}
 
@@ -177,6 +177,6 @@ detail C
 space /out outside:1 detail:C
 ```
 
-A [ceiling detail](../muro/detail.md) needs a space with a level and a region where the processor derives a ceiling. Remove the reference on an exterior, semi-outdoor space, void or vertical run.
+A [ceiling detail](../muro/detail.md) needs a space with a level and a region where the processor derives a ceiling. Remove the reference on an exterior, semi-outdoor space, void, vertical run or space with `ceiling:0`.
 
 **Related** · [VRT — vertical boundaries](./vrt.md)

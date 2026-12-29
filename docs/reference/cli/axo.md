@@ -57,7 +57,7 @@ Generated the axonometric: out/axo2.svg
 
 ## Invalid arguments {#invalid-arguments}
 
-Invalid arguments exit 2 before an empty SVG or one containing `NaN` can be written.
+Unknown levels, invalid scales and unsupported viewing directions exit 2 before the file is written.
 
 An unknown level lists the declared levels.
 

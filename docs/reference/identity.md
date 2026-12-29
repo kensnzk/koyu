@@ -17,14 +17,14 @@ space /L5/A/ldk ldk X1..X2 Y1..Y2 name:LDK uid:u-7f3k9m2qx4b8dhtv
 |---|---|
 | **A space or zone with a uid** | **the uid is authoritative.** Rename the path and it is still the same thing |
 | **A space or zone without one** | matched by path. Rename it and the correspondence is cut |
-| **A relation (boundary)** | **derived from its two ends.** A relation cannot carry a uid |
-| **Openings, `seg`s, `area`s, columns** | derived from their container plus a name unique inside it ([UID04](diagnostics/uid.md#uid04) rejects duplicates). The container is the boundary for openings and `seg`s, the space for `area`s, and the whole model for columns |
+| **A relation (boundary)** | The endpoint pair and `edge` restriction identify a boundary. For [duplicate checks](diagnostics/bnd.md#bnd02), a written `line` also distinguishes boundaries. A boundary cannot carry a `uid`. |
+| **Openings, `seg`s, `area`s, columns** | For set edits, use a name unique within the same group in its container ([UID04](diagnostics/uid.md#uid04) rejects duplicates). The container is the boundary for openings and `seg`s, the space for `area`s, and the whole model for columns |
 
 Only `space` and `zone` accept `uid`. Other attribute bags reject it with [ATT03](diagnostics/att.md#att03). On `level` it is a syntax error. A namespaced key such as `acme.uid:` is [carried data](scope.md) and has no effect on matching.
 
 ## Spelling
 
-A user-supplied token must be nonempty and contain no whitespace ([UID02](diagnostics/uid.md#uid02)). All digits would lose leading zeros during numeric conversion ([UID01](diagnostics/uid.md#uid01)).
+A user-supplied token must be nonempty and contain no whitespace ([UID02](diagnostics/uid.md#uid02)). Values parsed as numbers are rejected ([UID01](diagnostics/uid.md#uid01)). Prefix a sequence of digits to preserve leading zeros.
 
 ```text
 u-7f3k9m2qx4b8dhtv
@@ -34,7 +34,7 @@ Generated tokens have 18 characters. The prefix `u-` prevents numeric conversion
 
 ## Generation and uniqueness {#generation}
 
-[`newUids`](api/index.md) and the MCP tool [`new_uids`](mcp/tools-write.md#new_uids) return fresh tokens. Assignment is explicit, including in `write_layer`.
+[`newUids`](api/functions.md#model) and the MCP tool [`new_uids`](mcp/tools-write.md#new_uids) return fresh tokens. Assignment is explicit, including in `write_layer`.
 
 ```ts
 import { newUids } from "@kensnzk/koyu/model";
@@ -45,9 +45,9 @@ The generator avoids collisions within the composed model. Across repositories o
 
 ## A name must point at one thing
 
-A [set edit](muro/over-drop.md) requires one instance with the given name. Duplicate names within a container give [UID04](diagnostics/uid.md#uid04). Composition also rejects an ambiguous target in `= window W1`, `- column C1` or `drop`.
+Replacing or removing a member in a [set edit](muro/over-drop.md) requires one instance with the given name. Duplicate names within a container give [UID04](diagnostics/uid.md#uid04). Composition also rejects an ambiguous target in `= window W1`, `- column C1` or `drop`.
 
-An asset name identifies a type. Two instances of the same asset may share a wall. Only `name:` on the opening itself identifies that instance.
+An asset name identifies a type. Two instances of the same asset may share a wall. Give each opening a distinct `name:` to identify it. A name equal to the asset’s `name:` counts as inherited, even when repeated on the opening.
 
 ```muro-part
 asset W1 window w:2600 h:2200 sill:0 name:掃き出し窓

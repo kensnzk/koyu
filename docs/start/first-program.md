@@ -115,7 +115,7 @@ not consistent
 }
 ```
 
-**A diagnostic does not stop the model coming back.** Structural-consistency diagnostics do not halt parsing — areas and canonical JSON come out regardless.
+In this example `parseFile` returns a model. The missing edge selector produces OPN05, and the program can still calculate areas and print canonical JSON.
 
 A missing path stops parsing. Save the single word `space` in `syntaxerr.muro`.
 `parseFile` throws a `SourceError` with the file, line number and message.

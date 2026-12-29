@@ -5,7 +5,7 @@ mode: reference
 
 # SIT — the site shape
 
-`polygon` records surveyed vertices in millimetres.
+`polygon` records site vertices in model coordinates, in millimetres.
 
 ```text
 polygon /zone-path x,y x,y x,y ...
@@ -66,7 +66,7 @@ The site shape is self-intersecting (near 5000,5000)
 
 **Cause** — the edges cross each other: a bow tie. The reason is nearly always that the vertices are in **the wrong order**. The example jumps bottom-right, top-left, top-right.
 
-**Everything after this is abandoned.** Neither area nor containment is definable, so for this polygon the zone correspondence and every judgement about the site stop there. The message gives the coordinates of the crossing, so look at the two edges near it.
+`check` reports the crossing coordinates and skips the zone lookup for this polygon. `koyu site` can still print measurements. Correct the outline before using those figures. The schematic profile leaves its rules indeterminate while the model has errors.
 
 **Fix** — reorder the vertices along the perimeter. Clockwise or counter-clockwise, either is fine — the winding only signs the area, and koyu takes the absolute value.
 
@@ -97,7 +97,7 @@ boundary /L1/a /out
 No zone corresponds to polygon /site
 ```
 
-**Cause** — a `polygon` is written **against a zone's path**. With no zone at that path, this shape is used by nothing: no area, no frontage, no containment, and no site boundary drawn on the lowest storey of `koyu plan`. Either the zone was forgotten or the path is spelled differently.
+**Cause** — no zone has the path used by `polygon`. The polygon still appears on the lowest plan. The site report and the containment rule cannot use it as a site outline.
 
 **Fix** — declare the zone at the same path.
 
@@ -110,7 +110,7 @@ polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X2 Y1..Y2 level:L1
 ```
 
-**Do not forget `site:1`.** With a zone present but `site:1` missing, `koyu site` has no subject and not one site judgement runs. Writing the zone while dropping `site:1` makes SIT04 disappear while the answers stay missing — the most confusing state of the three.
+**Set `site:1` to designate the site.** A matching zone without this flag clears SIT04 but leaves the polygon out of site measurements and assessment. A declared road can still produce a `koyu site` report.
 
 ## SIT06 — `origin` is written without `azimuth` {#sit06}
 
@@ -130,11 +130,11 @@ boundary /L1/a /out
 origin is written without azimuth, so the model has a position but no bearing
 ```
 
-**Cause** — the frame is two halves. `origin` says where the model's (0,0,0) sits in a coordinate reference system; `azimuth` says which way the +Y axis points. **With only the position, nothing can be placed.** Anything projecting the model onto a map, into a city model, or into an IFC file has to assume a bearing, and the assumption it will reach for is zero — so a model rotated 30° from north lands 30° wrong, silently and at full size. Two halves missing is honest; one half missing looks complete.
+**Cause** — `origin` locates the model in the survey frame. Without `azimuth`, the direction of the +Y axis is unknown. Assuming zero for a model rotated 30° from true north would misorient it by 30°.
 
 **The reverse is not warned about.** `azimuth` on its own is a finished statement: the bearing is known and the position is not. It is the normal state early in a project, and it is already enough for the questions that turn on which way a face looks.
 
-**Fix** — write the bearing beside the position, in the same layer.
+**Fix** — supply the known bearing in the same or another layer.
 
 ```muro
 grid X 0 10000
@@ -147,7 +147,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-**If the bearing is genuinely unknown, take `origin` out rather than writing `azimuth Y 0`.** A zero is the claim that +Y is true north, and it is indistinguishable afterwards from a placeholder nobody went back to. The warning is the cheaper thing to carry.
+If the bearing is unknown, omit `azimuth` and keep the warning. `azimuth Y 0` explicitly states that +Y points to true north.
 
 ## Retired numbers — SIT03 and SIT05
 
@@ -196,7 +196,7 @@ Validation — 3 violations / 1 caution
   koyu.profile.schematic-screen@1 — 3 evaluated / 14 not applicable / 0 indeterminate / 0 error
 ```
 
-The area comparison tolerates **±0.05 m²**. The containment test looks at the **derived region** rather than the allocation, so an outline cut to follow the site passes as written. Spaces beneath the site zone (`/site/…`) are excluded from the test — a yard or a path is part of the site.
+The area rule issues a caution for an absolute difference of **0.05 m² or more** against the unrounded polygon area. The containment rule checks derived regions with a 1 mm tolerance. It excludes exterior spaces and spaces under the site zone (`/site/…`).
 
 `koyu validate` also carries a minimum road frontage (`koyu.schematic.site.frontage` — 2000mm). It asks nothing of a model where no site is declared: drawing a line under a number that could not be derived would turn "not written" into "in violation".
 

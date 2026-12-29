@@ -153,7 +153,7 @@ of the room. [Your first .muro](index.md) takes it from there.
 
 CLI diagnostics and findings are in English. For generated sheet labels, select English or Japanese in the [drawing entry](../reference/drawing.md). Authored names keep their spelling.
 
-Exit codes from `check` are 0 (nothing found), 1 (errors), 2 (the input is broken). Wiring that into a pipeline is in [Running koyu in CI](../reference/cli/ci.md).
+`check` exits 0 when there are no errors, including when there are warnings. It exits 1 for errors, including read and parse failures, or for warnings with `--strict`. Missing arguments give exit 2. Wiring that into a pipeline is in [Running koyu in CI](../reference/cli/ci.md).
 
 ## What sits next to it
 

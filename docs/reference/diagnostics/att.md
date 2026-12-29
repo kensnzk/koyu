@@ -14,12 +14,12 @@ Attributes come in three tiers. **Which tier a key belongs to is decided by the 
 | Tier | koyu | Examples |
 |---|---|---|
 | **Structure** | always reads it; `parse` lifts it into a typed field | `space`'s `level:` `w:`; `boundary`'s `type:` `t:` `air:` `edge:`; an opening's `w:` `h:` `at:` `edge:` `hinge:` `swing:`; `column`'s `d:` `x:` `y:` |
-| **Interpreted** | reads it, and the value domain is fixed | `space`'s `h:` `road:` `daylight:` `ceiling:` `uid:` `name:` and the vertical-circulation set; `zone`'s `name:` `site:` `area:` `uid:`; `boundary`'s `h:` `name:`; an opening's `style:` `name:` |
-| **Carry** | **never reads it.** It is only transported | `space`'s `floor:` `spec:`; `boundary`'s `spec:` `fire:` `sound:`; an opening's `sill:` `spec:` `fire:`; `area`'s `floor:` `spec:`; `seg`'s `spec:` `fire:` `sound:`; `column`'s `spec:` |
+| **Interpreted** | reads it, and the value domain is fixed | `space`'s `h:` `road:` `daylight:` `ceiling:` `uid:` `name:` and the vertical-circulation set; `zone`'s `name:` `site:` `area:` `uid:`; `boundary`'s `h:` `name:`; an opening's `style:` `name:` `sill:` (from muro 2.0, carried in earlier versions) |
+| **Carry** | **never reads it.** It is only transported | `space`'s `floor:` `spec:`; `boundary`'s `spec:` `fire:` `sound:`; an opening's `spec:` `fire:`; `area`'s `floor:` `spec:`; `seg`'s `spec:` `fire:` `sound:`; `column`'s `spec:` |
 
-The structure and interpreted tiers are read by koyu, so the ledger is the contract. The carry tier is only transported, so anyone may write anything.
+The [ledger](../muro/attributes.md) assigns a tier to each key on each element.
 
-**Then which tier is an unknown key?** Without an answer visible on the page, "not looked at" and "looked at and fine" cannot be told apart. So the carry tier is required to carry a **namespace**.
+For elements with an attribute bag, a key outside that ledger must have a **namespace**. A listed carry key such as `spec:` needs no namespace.
 
 ```text
 spec:RC              a key in the ledger. No namespace needed. koyu only carries it
@@ -49,7 +49,7 @@ boundary /L2/a /out
 h on /L1/a is written as a positive number: h:35OO
 ```
 
-**Cause** — a value meant as a number does not read as one. `35OO` (letter O instead of digit 0), `3500mm` (with a unit) and `1/12` (a fraction) are all carried as strings, and the reader treats them as unwritten. Zero and negatives are refused as well.
+**Cause** — a value meant as a number does not read as one. `35OO` (letter O instead of digit 0), `3500mm` (with a unit) and `1/12` (a fraction) are strings and fail the numeric check. Zero and negatives are refused as well.
 
 The keys that require a positive number are these.
 
@@ -58,6 +58,8 @@ The keys that require a positive number are these.
 | `space` | `h` (ceiling height, mm), `road` (carriageway width, mm), `entry`, `landing`, `riser`, `tread`, `lane`, `slope` |
 | `zone` | `area` (the site's declared area, m²) |
 | `boundary` | `h` (top height of an `air:1` boundary, mm) |
+| Opening, door/window `asset` | `panels` |
+| Component `asset` | `w`, `d` (physical plan dimensions, mm) |
 
 **Fix** — write a positive number with no unit. Every length is in mm, so units are never written. A ramp's `slope:` takes **the denominator only** — `slope:12` means 1/12.
 
@@ -80,7 +82,7 @@ boundary /site/a /out
 site on zone /site is one of 0 / 1: site:yes
 ```
 
-**Cause** — an attribute whose value set is fixed was given a spelling outside that set. Only four keys are like this.
+**Cause** — an attribute whose value set is fixed was given a spelling outside that set.
 
 | Element | Key | Values |
 |---|---|---|
@@ -88,12 +90,12 @@ site on zone /site is one of 0 / 1: site:yes
 | `space` | `ceiling` | `0` / `1` (0 = no ceiling is built) |
 | `space` | `turn` | `R` / `L` |
 | Opening, door/window `asset` | `style` | the opening-operation vocabulary on [door](../muro/door.md) and [window](../muro/window.md) |
-| Component `asset` | `w` `d` | positive physical plan dimensions |
+| `space` | `outside` `void` | `0` / `1` |
 | `area` component host | `align-x` `align-y` | `min` / `center` / `max` |
 
 **Case matters.** `turn:l` is not `turn:L`.
 
-**Fix** — use the ledger's spelling. `site:1` declares that this zone is the site, and it is the entrance to the site's area, frontage and containment judgements as well as to `koyu site`. Write `site:yes` and that entrance stays shut while `check` goes green.
+**Fix** — use the ledger’s spelling. `site:1` selects a site zone for measurements and assessment. `site:yes` fails `check` with ATT02.
 
 `daylight` is not in this table; its value domain is guarded separately by [DAY01](./day.md#day01).
 
@@ -114,7 +116,7 @@ boundary /L1/a /out
 /L1/a carries heigh:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.heigh:2200)
 ```
 
-**Cause** — a key not in that element's ledger was written without a namespace. **A single wrong letter silently does nothing**: `heigh:2200` is not a ceiling height and it silences the height invariant entirely, `sit:1` erases the site judgements, `stiar:N` erases the vertical circulation.
+**Cause** — a key outside the element’s ledger has no namespace. `heigh:2200`, `sit:1` and `stiar:N` fail this check. They cannot set the intended ceiling height, site flag or stair direction.
 
 **Misspelled keys are detected.** `nmae:居室A` and `flooring:tile` are both ATT03. It is not true that an uninterpreted attribute may be written freely and carried through — if you want to write freely, add a namespace.
 
@@ -129,7 +131,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-koyu gives a namespaced attribute no meaning at all: it checks no value domain and uses it in neither derivation nor validation. **It can be carried but is not judged**, said plainly on the page — which is the whole point of the tier.
+Core preserves namespaced attributes without interpreting their values. A validation rule can read them. For example, [access rules](../validate/access.md) use `lease.category`.
 
 ## The population and the order
 
@@ -167,7 +169,7 @@ seg (/L1/a | /out) carries sond:, which is not in the ledger (check the spelling
 column 600mm carries spek:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.spek:RC)
 ```
 
-An `asset` is read against the opening's ledger. The two are identified deliberately, so that no attribute can be writable on an asset but not on an opening.
+Door and window assets use the opening ledger. Component assets have their own [attributes](../muro/asset.md).
 
 ## `level` is handled differently
 

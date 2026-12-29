@@ -157,7 +157,7 @@ With no differences the same skeleton comes out; every array is simply empty.
 
 ## Renames
 
-Something whose `uid` matches while its path differs is reported as a **rename**, not as a removal plus an addition. Renaming an element that has no `uid` looks like a removal plus an addition.
+A space or zone whose `uid` matches while its path differs is reported as a **rename**, not as a removal plus an addition. Renaming an element that has no `uid` looks like a removal plus an addition.
 
 ## Exit codes {#exit-codes}
 
@@ -190,8 +190,8 @@ Usage: koyu diff <a.muro> <b.muro> [--json]
 ## Opening intervals {#opening-intervals}
 
 When one input predates muro 2.0 and the other uses 2.0 semantics,
-matched doors and windows report a changed `bottom..head (mm above level)`
-even when the written dimensions match. Both values are relative to the
+matched doors and windows report `bottom..head (mm above level)` differences
+only if the effective interval changes. This can happen with identical written dimensions. Both values are relative to the
 host level. Absolute level changes remain in the level differences.
 The comparison uses the placement name where available, otherwise its
 kind, edge and position. An unnamed move along a wall can therefore appear

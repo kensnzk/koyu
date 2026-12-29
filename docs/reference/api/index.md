@@ -28,7 +28,9 @@ The [building, drawing and canonical format versions](../stability.md)
 describe the files the processor reads or writes.
 
 A section ID combines the page path and its heading anchor. The page
-title uses the path alone. A section includes its subsections. Source
+title uses the path alone. Repeated automatic anchors on the same page
+receive suffixes (`-1`, `-2`, …). Explicit heading IDs stay unchanged.
+A section includes its subsections. Source
 links point to the commit and line range when the build has a clean
 checkout. An example's check names the automated test that covers it.
 An example without a check may need other declarations or manual review.
@@ -136,10 +138,17 @@ for (const s of model.spaces.values()) {
 
 ## Resolving a grid intersection
 
+Use the two-room model above. Its second X and Y grid lines meet at these coordinates in millimetres.
+
 ```ts
 import { gridPoint } from "@kensnzk/koyu/model";
 
-const point = gridPoint(model, "X2,Y3");
+const point = gridPoint(model, "X2,Y2");
+console.log(point.x, point.y);
+```
+
+```text
+3600 4500
 ```
 
 The result is a world-coordinate `{ x, y }` in millimetres. Use this call for primary XY grids, rotated orthogonal frames (`A1+500,B2-200`), inclined Y families and named axes. For an inclined family, `model.grid.Y.coords` contains northings at X1. Reading them directly as world Y at every X would draw the family horizontally. A pair with no unique intersection or an unknown name throws.
@@ -154,14 +163,13 @@ import { requireMuro } from "@kensnzk/koyu";
 requireMuro("1.1"); // the version this application reads and writes
 ```
 
-An unsupported version throws. For example, this earlier build received `"1.4"`:
+An unsupported version throws. For example, `requireMuro("99.0")` produces an error ending with this advice.
 
 ```text
-This build of koyu (0.20.0) does not read muro 1.4. It is newer than anything this
-build knows (it reads up to 1.2) — upgrade koyu.
+It is newer than anything this build knows (it reads up to 2.1.0) — upgrade koyu.
 ```
 
-The message describes the installed build. It suggests an upgrade for a newer version, lists known versions for a gap and points to an older build for a retired version. Use [`/model`](functions.md#model) for a non-throwing query or read the `muro` field in `package.json`.
+The message lists known versions for a gap and points to an older build for a retired version. Use `speaksMuro` from [`/model`](functions.md#model) for a non-throwing query or read the `muro` field in `package.json`.
 
 ## Reading a boundary that has no second space
 
@@ -251,13 +259,22 @@ Plans, building sections and elevations accept `openingDetails`. Omit it or pass
 opening and selects the insertions to use. `asset` identifies a type and
 `ref` identifies an occurrence. A name may repeat across boundaries.
 
+Use the [museum](../../../examples/underground-museum/main.muro) for this example.
+Compare the B3 plans with and without the W1 window details. The section
+cuts window N31 at X5 + 2100 mm, or 14100 mm in model coordinates.
+
 ```ts
-const general = drawings.planSheet({ level: "L3", openingDetails: false });
+import { parseFile } from "@kensnzk/koyu/node";
+import { prepareDrawings } from "@kensnzk/koyu/draw";
+
+const model = parseFile("examples/underground-museum/main.muro");
+const drawings = prepareDrawings(model);
+const general = drawings.planSheet({ level: "B3", openingDetails: false });
 const windows = drawings.planSheet({
-  level: "L3", openingDetails: opening => opening.asset === "WBay"
+  level: "B3", openingDetails: opening => opening.asset === "W1"
 });
-const entrance = drawings.sectionSheet({
-  axis: "X", at: 43200, openingDetails: opening => opening.asset === "Pair"
+const section = drawings.sectionSheet({
+  axis: "X", at: 14100, openingDetails: opening => opening.asset === "W1"
 });
 ```
 

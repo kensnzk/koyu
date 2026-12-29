@@ -41,7 +41,7 @@ See [composition and exchange](../why/vs-ifc.md) for the implications of represe
 
 ## What is inside the IFC4 version
 
-`examples/comparison/two-rooms.ifc` uses rectangular extrusions and ASCII names. It contains five walls, two spaces, two doors, two openings and eight space-boundary relations. It omits connection geometry, property sets, materials, styles, owner history and wall joins. The validation example checks the entities and the seven meshes, including the opening cuts.
+`examples/comparison/two-rooms.ifc` uses rectangular extrusions and ASCII names. It contains five walls, two spaces, two doors, two openings and eight space-boundary relations. It omits connection geometry, property sets, materials, styles, owner history and wall joins. The validation example counts selected entities and reports seven meshes. It does not check the shape of the opening cuts.
 
 ## What is inside the IFCX version
 
@@ -59,12 +59,13 @@ Sum the counts for each building’s `main.muro` and its imported files, encodin
 
 ## Reproducing it
 
-Run the following commands from the repository root to regenerate and check the comparison files. The first two commands overwrite the named files. The generators derive the identifiers from the names.
+The table measures the files shipped in `examples/comparison/`. Run the generators from the repository root to write separate copies. They derive different identifiers from the names, so their token counts differ (3,375 for IFC4 and 6,010 for IFCX). The last command counts entities and meshes in the generated IFC4 file only.
 
 ```sh
-npx tsx examples/comparison/gen-ifc4.ts > examples/comparison/two-rooms.ifc
-npx tsx examples/comparison/gen-ifcx.ts > examples/comparison/two-rooms.ifcx
-npx tsx examples/comparison/validate-ifc.ts examples/comparison/two-rooms.ifc
+mkdir -p out
+npx tsx examples/comparison/gen-ifc4.ts > out/two-rooms.ifc
+npx tsx examples/comparison/gen-ifcx.ts > out/two-rooms.ifcx
+npx tsx examples/comparison/validate-ifc.ts out/two-rooms.ifc
 ```
 
 ## Terms

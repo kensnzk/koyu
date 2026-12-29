@@ -18,7 +18,7 @@ muro 1.5
 grid X 0 10000 14000
 grid Y 0 10000
 level L1 0 h:2400 slab:150
-zone /site name:敷地 site:1
+zone /site name:Site site:1
 polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X2 Y1..Y2 level:L1
 space /L1/a room X2..X3 Y1..Y2
@@ -57,7 +57,7 @@ muro 1.5
 grid X 0 10000
 grid Y 0 10000
 level L1 0 h:2400 slab:150
-zone /site name:敷地 site:1 area:120.00
+zone /site name:Site site:1 area:120.00
 polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X2 Y1..Y2 level:L1
 ```
@@ -78,7 +78,7 @@ koyu site main.muro
 ```
 
 ```text
-Site /site (敷地)
+Site /site (Site)
   Site shape: polygon with 4 vertices (a polygon declaration — given geometry)
   Site area: declared 120.00 m2 / derived 100.00 m2
   Building footprint (horizontal projection, rough): 100.00 m2 → building coverage ratio 83.3%
@@ -96,10 +96,10 @@ muro 1.5
 grid X 0 1500 10000
 grid Y 0 10000 11000
 level L1 0 h:2700 slab:150
-zone /site name:敷地 site:1
+zone /site name:Site site:1
 polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X3 Y1..Y2 level:L1
-space /out/road-n X1..X2 Y2..Y3 name:北側道路 road:4000 level:L1 outside:1
+space /out/road-n X1..X2 Y2..Y3 name:North-road road:4000 level:L1 outside:1
 boundary /site/yard /out/road-n type:open
 ```
 
@@ -110,7 +110,7 @@ Validation — 1 violation / 0 cautions
 
 The road meets the site over X1..X2 = 0..1500 only. What is measured is the length of the boundary segments, not the road's own width (`road:4000`).
 
-**Only the boundary between the site and the road counts as frontage.** A building wall facing the road does not — the only lengths summed are those on boundaries written between a road and a space under the `site:1` zone (the landscape tiles).
+For each exterior road, koyu sums boundary segments whose other space lies under the `site:1` zone in the path hierarchy, then rounds the total to the nearest millimetre. This includes a [building space under the site zone](../muro/zone.md#the-site-zone). A wall facing the road from a space outside that hierarchy contributes nothing.
 
 **With no site declared, the rule does not run.** In a model with no `site:1` zone the frontage derives as 0, but that is "not derivable", not "no frontage". Models that write a road and no site genuinely exist — a basement section, for instance. Draw a line under a number that could not be derived, and not writing something becomes a violation.
 
@@ -123,18 +123,18 @@ muro 1.5
 grid X 0 4000 10000
 grid Y 0 10000 11000
 level L1 0 h:2700 slab:150
-zone /site name:敷地 site:1
+zone /site name:Site site:1
 polygon /site 0,0 10000,0 10000,10000 0,10000
 space /site/yard yard X1..X3 Y1..Y2 level:L1
-space /out/road-n X1..X2 Y2..Y3 name:北側道路 road:4000 level:L1 outside:1
+space /out/road-n X1..X2 Y2..Y3 name:North-road road:4000 level:L1 outside:1
 boundary /site/yard /out/road-n type:open
 ```
 
 ```text
-Site /site (敷地)
+Site /site (Site)
   Site shape: polygon with 4 vertices (a polygon declaration — given geometry)
   Site area (derived): 100.00 m2
-  Road: /out/road-n (北側道路) width 4000mm / frontage 4000mm
+  Road: /out/road-n (North-road) width 4000mm / frontage 4000mm
   Building footprint (horizontal projection, rough): 0.00 m2 → building coverage ratio 0%
   Total floor area: 0.00 m2 → floor area ratio 0%
 ```

@@ -51,7 +51,7 @@ boundary /L1/a /out
 
 **Note — containment is judged against the derived region**, not the allocated rectangles: the shape after any `line` has cut it. A floor finish laid on the side that was cut away does not pass.
 
-**Note — on a parent with several rectangles joined by `+`, an `area` must fit within one of them.** A subdivision spanning two rectangles is split into two `area` lines.
+Through muro 1.9, an `area` on an ordinary multi-rectangle space must fit within one derived piece. From muro 2.0 the containment check can span adjacent pieces. See [areas](../muro/area.md).
 
 ## SEG03 — a seg on an open boundary is not interpreted {#seg03}
 

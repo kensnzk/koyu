@@ -12,7 +12,7 @@ grid X 0 6400 12800 19200
 grid Y 0 5600 7600 13200
 ```
 
-`grid <axis> <coordinate mm> <coordinate mm> ...` lists the coordinates of the grid lines on one axis. **Nothing in this notation is written as a bare coordinate** — position is always written in the language of the grid, so without a grid there is no way to write a region, a drawn line, or a structural centre.
+`grid <axis> <coordinate mm> <coordinate mm> ...` lists the coordinates of the grid lines on one axis. Use grid references to place a rectangular room, a drawn boundary line or a column centre. [Site polygon](origin.md#polygon) vertices use model coordinates in millimetres.
 
 For a building with one orthogonal grid, use `grid X` and `grid Y` as shown above. The directions +X and +Y are east and north in the model. If the whole building sits at an angle to true north, keep this grid and record the true bearing of +Y with [`azimuth Y`](origin.md#azimuth). The vertical coordinate z belongs to [level](level.md).
 

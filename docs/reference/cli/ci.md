@@ -83,8 +83,8 @@ The warning leaves the exit status at 0. Adding `--strict` changes it to 1.
 |---|---|
 | Consistent declarations | [`check --strict`](check.md#exit-codes) fails on warnings as well as errors. |
 | Complete assessment without violations | [`validate`](validate.md#exit-codes) also fails for an inconsistent model or incomplete assessment. |
-| A specified route | [`doors`](doors.md#exit-codes) exits 1 for an unreachable target. |
-| Daylight ratio | [`light`](light.md#exit-codes) exits 0 even with no windows. Use the schematic profile on rooms with `daylight:1`. |
+| A specified route | [`doors`](doors.md#exit-codes) exits 1 for an unreachable target in building mode and 2 for unevaluated circulation in spatial mode. |
+| Daylight ratio | [`light`](light.md#exit-codes) exits 0 after a successful measurement, even with no windows. It exits 2 in spatial mode. The schematic profile evaluates building spaces with a region and `daylight:1`. |
 | Site or storey data | [`site`](site.md#exit-codes) and [`levels`](levels.md#exit-codes) exit 1 when the requested data is absent. |
 | Unchanged model | [`diff`](diff.md#exit-codes) returns 0 for equal models, 1 for differences and 2 for invalid input or a missing argument. |
 | Drawing output | Require [`plan`](plan.md#exit-codes) or [`axo`](axo.md#exit-codes) to write the drawing. |

@@ -21,7 +21,7 @@ The command writes the SVG to a file and prints its path to stdout.
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
 | `--language` | [Drawing language](index.md#drawing-language) for generated text. |
 | `-s <scale>` / `--scale <scale>` | Drawing scale in pixels per millimetre. |
-| `-l <level>` / `--level <level>` | The level to draw. Defaults to **the first level declared** |
+| `-l <level>` / `--level <level>` | The level to draw. Defaults to the first key in the composed level table |
 | `-o <path>` | Where to write. Defaults to `<the entry path with .muro removed>-<level>.svg` |
 
 Use `-o` for output. The plan cut height is fixed on the CLI.
@@ -77,7 +77,7 @@ const svg = svgPlan(model, {
 
 ## Three quirks
 
-**The default for `-l` is not the lowest storey.** It is the first level **in the order the `level` lines were written**. In a file where `level L2 …` comes before `level L1 …`, the default is L2. Pass `-l` explicitly to be sure which storey you get.
+`-l` defaults to the first key in `model.levels`. For names like `L2` and `L1`, declaration order decides. Names that are JavaScript array indices come first in ascending order, so `level 2` followed by `level 1` selects `1`. Pass `-l` to choose explicitly.
 
 **The `-l=L2` form does nothing.** Separate the flag from its value with a space (`-l L2`). `-l=L2` is silently ignored and the default level is drawn. An undeclared level name stops with exit 2, but the `=` spelling does not stop — the flag itself is never recognised.
 
@@ -89,7 +89,7 @@ const svg = svgPlan(model, {
 |---|---|
 | 0 | It was written |
 | 1 | It could not be drawn (a level with no plan geometry), or the input could not be read |
-| 2 | `-l` was given an undeclared level name / no file path was given |
+| 2 | `-l` was given an undeclared level name / no file path was given / invalid scale or drawing options |
 
 An undeclared `-l` value fails even if `check` passes. The command does not report an empty drawing as success.
 
@@ -105,7 +105,7 @@ Undeclared level: ZZ9 (declared: L1 L2 R)
 
 **When [`azimuth`](../muro/origin.md#azimuth) is declared, the plan draws a north arrow** in the top-right margin, pointing where true north lies on the paper. With no bearing declared there is no arrow — a model with no bearing must not be drawn as though it had one.
 
-The arrow is the reason the bearing is worth drawing at all. A reversed sign, a quadrant taken the wrong way round, a value copied off a drawing that showed magnetic north: every one of those is a well-formed number inside the accepted range, and **no check catches any of them. Looking at the arrow catches all three.**
+Check the arrow against the survey. A reversed sign, a wrong quadrant or a magnetic bearing can all fall inside the accepted range.
 
 Like everything else on the paper it is presentation, and how it looks may change. What it points at may not.
 

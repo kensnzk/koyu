@@ -38,8 +38,8 @@ npx --yes @vscode/vsce package     # run inside editors/vscode
 Diagnostics require the `koyu` CLI. The extension searches in this order.
 
 1. The `koyu.cliPath` setting, if not empty
-2. Walking up from the open file, `node_modules/.bin/koyu`
-3. Walking up likewise, `dist/cli.js` (when working in the koyu repository itself — run `npm run build` first)
+2. Starting in the entry directory, check `node_modules/.bin/koyu`, then `dist/cli.js` if `src/core/parse.ts` is present.
+3. Repeat both checks in each parent directory.
 4. `koyu` on the PATH
 
 If none is found, one warning appears and you get colour only.
@@ -79,7 +79,8 @@ Diagnostics are **redistributed by provenance.** Open `examples/twin/office.muro
 |---|---|---|
 | `koyu.check.enabled` | `true` | Run `check` on save and on open |
 | `koyu.cliPath` | `""` | Where the CLI is. Empty means search in the order above |
-| `koyu.entry` | `""` | The entry for composition. Empty means `main.muro` in the same directory, else the open file itself |
+| `koyu.entry` | `""` | Building entry. Empty means `main.muro` in the same directory, else the open file itself |
+| `koyu.drawingEntry` | `""` | Drawing entry for imported frames without a `source` declaration. Relative paths use the workspace directory. |
 
 ## How a diagnostic maps across
 
@@ -89,7 +90,7 @@ Diagnostics are **redistributed by provenance.** Open `examples/twin/office.muro
 | `code` | The diagnostic's code field (`BND04` and so on, shown as-is in the Problems panel) |
 | `severity: "warning"` | Warning |
 | `severity: "error"` (and anything else) | Error |
-| `line` | That whole line. A diagnostic without a `line` lands on line 1 of the entry |
+| `line` | That whole line. A diagnostic without a `line` lands on line 1 of its target file |
 | `file` | The file the diagnostic is placed in; the entry when absent |
 
 `source` is always `koyu`.
@@ -105,12 +106,12 @@ The colour assignment traces the structure of the notation.
 | `/L1/a` `/out` `/L2..L9/A` | Space and zone paths (identity) |
 | `X2+600` `Y1..Y2` `L14..L19` | Grid-line and level references |
 | `room` `shop` `exterior` | The type of a space (an open vocabulary) |
-| `daylight:` `t:` `edge:` `slope:` `road:` `name:` … | **Attributes core reads for form and derivation.** They have their own colour |
-| `spec:` `fire:` `floor:` `acme.sensor:` | Every other attribute. One shared colour |
+| `daylight:` `t:` `edge:` `slope:` `road:` `name:` … | Recognised keys outside the carrier tier |
+| `spec:` `fire:` `floor:` `acme.sensor:` | Other keys share a highlighting rule |
 
-That last split is the point. The 37 words with their own colour are `underground`, `escalator`, `daylight`, `ceiling`, `landing`, `hinge`, `level`, `riser`, `slope`, `stair`, `style`, `swing`, `tread`, `pitch`, `entry`, `lane`, `lift`, `form`, `road`, `slab`, `site`, `area`, `turn`, `type`, `edge`, `name`, `ramp`, `uid`, `air`, `use`, `at`, `h`, `w`, `t`, `d`, `x` and `y` — so the difference between `daylight:1` and `dayligth:1` is visible in colour as you type.
+The [attribute ledger](../muro/attributes.md) determines which keys the grammar highlights. A theme that distinguishes the two groups can reveal `dayligth:1` in place of `daylight:1`.
 
-**A misspelled attribute does not merely lose its colour; `check` stops on it as an error.** A key not in the ledger cannot be written at all unless it carries a dotted namespace (`acme.sensor`). Conversely, once namespaced, anything goes: core assigns no meaning to what is inside it.
+`check` reports unknown unqualified attribute keys. A dotted namespace such as `acme.sensor` lets you carry extra data where the declaration accepts extension attributes.
 
 Note that **some themes give both kinds of attribute the same colour** (VS Code's default Dark+ does). They separate under GitHub Dark, GitHub Light, One Dark Pro, Monokai and Nord, among others.
 
@@ -120,7 +121,7 @@ Note that **some themes give both kinds of attribute the same colour** (VS Code'
 
 **Colour is not correctness.** The grammar is regular expressions, not a parser, so something can be coloured and still draw red from `check`. The answer always lives on the `check` side.
 
-**It does not surface architectural soundness.** The only thing it calls is `koyu check --json`; it never calls [`koyu validate`](validate.md). A two-storey building that declares no door stays sealed with an empty Problems panel. Circulation is answered by [`koyu doors`](doors.md), daylight by [`koyu light`](light.md).
+**It does not surface architectural soundness.** It runs `koyu check --json` for buildings and `koyu sheet --check --json` for drawings. It never calls [`koyu validate`](validate.md). A two-storey building that declares no door stays sealed with an empty Problems panel. Circulation is answered by [`koyu doors`](doors.md), daylight by [`koyu light`](light.md).
 
 **It does not produce drawings.** For a plan, run [`koyu plan`](plan.md) and open the SVG.
 

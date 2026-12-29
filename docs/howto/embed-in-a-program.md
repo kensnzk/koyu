@@ -62,7 +62,7 @@ process.exit(errors.length > 0 ? 1 : 0);
 total floor: 92.75 m2
 ```
 
-Adapt the `isIndoor` filter to your reporting policy for semi-outdoor spaces, voids or groups by `use`. For totals by level, see [`areaSchedule`](../reference/api/functions.md#form).
+Adapt the `isIndoor` filter to your reporting policy for semi-outdoor spaces, voids or groups by space type or a namespaced key such as `lease.category`. For totals by level, see [`areaSchedule`](../reference/api/functions.md#form).
 
 ## 4. Separate errors, findings and incomplete results {#4-do-not-mix-the-two-answers}
 

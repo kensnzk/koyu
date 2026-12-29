@@ -77,6 +77,6 @@ npx tsx src/cli.ts elevation examples/house/main.muro --face SW
 |---|---|
 | 0 | It was written |
 | 1 | There was nothing to draw, or the input could not be read |
-| 2 | `--face` named no compass point, or `--at` was given |
+| 2 | `--face` named no compass point, or `--at` was given, the frame is unknown or a drawing option is invalid |
 
 **Related** · [koyu section](section.md) · [koyu axo](axo.md) · [The section](../form/section.md) · [orientation and the a side](../muro/orientation.md)

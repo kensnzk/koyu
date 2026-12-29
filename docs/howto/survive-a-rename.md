@@ -101,8 +101,12 @@ Without it, the space and its boundaries appear as removals and additions. The o
 + space /L1/studio (room 53.76 m2)
 − space /L1/office (room 53.76 m2)
 + boundary /L1/meeting | /L1/studio (wall t:120)
++ boundary /L1/studio | /out edge:N (wall)
++ boundary /L1/studio | /out edge:S (wall)
 + boundary /L1/studio | /out edge:W (wall t:200)
 − boundary /L1/meeting | /L1/office
+− boundary /L1/office | /out edge:N
+− boundary /L1/office | /out edge:S
 − boundary /L1/office | /out edge:W
 ```
 

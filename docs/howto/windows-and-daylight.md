@@ -24,7 +24,7 @@ Use `daylight:0` to make the default exclusion explicit. No other values are val
 ✖ daylight-yes.muro:line 11: daylight is either 1 (in scope for the daylight check) or 0 (out of scope): /L1/b carries daylight:yes
 ```
 
-Select an undivided `unit` to use its whole area or select the living room and bedrooms individually. If no room is selected, `light` exits 0.
+Select an undivided `unit` to use its whole area or select the living room and bedrooms individually. In building mode, `light` exits 0 with no rooms selected. In [spatial mode](../reference/muro/mode.md), it exits 2 without evaluating daylight.
 
 ```text
 $ npx tsx src/cli.ts light daylight-noscope.muro
@@ -58,7 +58,7 @@ For a [detail-bound window](../reference/muro/window.md), `light` uses the width
 
 ## 4. Select the exterior edge {#edge}
 
-The boundary to a regionless space such as `/out` follows the perimeter left after contacts with other spaces. For multiple segments, choose `edge:N/E/S/W` (+Y, −Y, +X, −X respectively) from the first space.
+The boundary to a regionless space such as `/out` follows the perimeter left after contacts with other spaces. For multiple segments, choose `edge:N/E/S/W` (+Y, +X, −Y, −X respectively) from the space with a region.
 
 ```text
 ✖ daylight-noedge.muro:line 17: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/a | /out)

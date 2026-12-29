@@ -47,8 +47,8 @@ command reports the item and leaves an existing output file unchanged.
 | `--opening-details <selection>` | Select [opening details](index.md#opening-details) for this cut and visible fronts beyond the cut. |
 | `--style <name>` | Sheet palette: `ink` (default), `blueprint` or `classic`. See [drawing styles](index.md#drawing-styles). |
 | `--language` | [Drawing language](index.md#drawing-language) for generated text. |
-| `--at <reference>` | **Required.** The cutting plane, as a grid line with an optional whole-millimetre offset. The axis of the named line decides which way the plane runs: `X3` is the plane `x = X3` |
-| `--look <N\|E\|S\|W>` | The direction of view. It must **cross** the plane: `E` or `W` for an X reference, `N` or `S` for a Y one. Defaults to `W` and `N` |
+| `--at <reference>` | Required. A grid line with an optional whole-millimetre offset, or a named axis. `X3` gives the plane `x = X3`. |
+| `--look <direction>` | `E` or `W` for X references, `N` or `S` for Y references (defaults `W` and `N`). For a named axis use `left` (default) or `right`. |
 | `-s <n>` / `--scale <n>` | px per mm. Defaults to `0.05`, the same as [`plan`](plan.md), so a plan and a section of one building can be laid side by side |
 | `-o <path>` / `--out <path>` | Where to write. Defaults to `out/section-<the reference>.svg` |
 
@@ -84,7 +84,7 @@ The sheet’s solid drawing ink marks cut walls, slabs, columns and vertical cir
 
 **The ground line is drawn at z 0, and it is a convention of the sheet.** koyu holds no ground level: [`origin elevation:`](../muro/origin.md) is the height of model z 0 in a vertical reference system and is explicitly not GL, not 地盤面, not 平均地盤面. Nothing in the source can say where the ground is, so the line is drawn where the ground storey sits in every model that does not say otherwise. A model whose z 0 is not grade gets the line in the wrong place, and is expected to.
 
-**`--at=X3` does nothing.** Separate a flag from its value with a space. This is the same wart [`plan`](plan.md) carries on `-l`.
+Use `--at X3`. With `--at=X3` alone the command reports a missing selector and exits 2.
 
 ## Invalid arguments {#invalid-arguments}
 

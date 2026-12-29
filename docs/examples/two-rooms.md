@@ -38,7 +38,7 @@ boundary /L1/b /out t:150 spec:EW1 fire:60
 
 The rectangles meet along X2 over Y1..Y2. The 120 mm wall extends 60 mm each side of the centreline, so each room measures 3600 × 4500 mm (16.20 m²). Removing `boundary /L1/a /L1/b` and its door leaves a default wall without passage in building mode.
 
-Three edges of `/L1/b` face `/out`. `edge:S` selects −Y. The other faces are N (+Y), E (+X) and W (−X). `daylight:1` selects rooms for measurement. The [schematic profile](../reference/validate/daylight.md) assesses the ratio.
+Three edges of `/L1/b` face `/out`. `edge:S` selects −Y. N (+Y) and E (+X) also face `/out`. W (−X) faces `/L1/a`. `daylight:1` selects rooms for measurement. The [schematic profile](../reference/validate/daylight.md) assesses the ratio.
 
 ## Exit route {#exit-route}
 
@@ -54,7 +54,7 @@ npx tsx src/cli.ts doors examples/two-rooms.muro /L1/a /out
 
 ## Adjacency {#adjacency}
 
-The distinction between "a wall" and "one door" is exactly the weight on the graph edge.
+A closed wall blocks passage. Crossing a door adds one to the route’s door count.
 
 ```sh
 npx tsx src/cli.ts graph examples/two-rooms.muro

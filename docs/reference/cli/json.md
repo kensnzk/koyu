@@ -77,7 +77,7 @@ npx tsx src/cli.ts json derived.muro
   "unit": "mm",
 ```
 
-Boundaries are an array, each carrying both paths, the kind, the thickness, the attributes and the openings.
+Each entry in `boundaries` gives the two paths, the first path as written and the boundary kind. Thickness, attributes and openings appear when present.
 
 ```text
   "boundaries": [
@@ -166,7 +166,7 @@ The excerpt shows the two declared boundaries. [`check`](check.md) also counts t
 
 | Exit code | Meaning |
 |---|---|
-| 0 | Always |
+| 0 | Composition succeeded and the command wrote canonical JSON |
 | 1 | It could not be read because of a syntax or composition error |
 | 2 | No file path was given (usage is printed) |
 

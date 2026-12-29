@@ -43,13 +43,13 @@ Message bodies can be searched for verbatim. Below are fragments of them.
 | `has a region, but its level cannot be determined` | There is no `level` line. **Writing `/L1/` in the path does not declare a level.** | Write `level L1 0 h:2400 slab:150` before the lines that use it | [SUF02](../reference/diagnostics/suf.md#suf02) |
 | `Plan wall faces` or `disagrees with room ceiling` | Detail and host dimensions differ | Check the points and scope at the named opening | [OPN12](../reference/diagnostics/opn.md#opn12) |
 | `The ceiling height of … cannot be determined` | Neither the space's `h:` nor the level's `h:` exists | Write `h:` on one of them | [SUF01](../reference/diagnostics/suf.md#suf01) |
-| `The spaces do not touch, so no boundary can be derived` | They meet only at a corner. Touching requires **a shared edge with length** | Extend one rectangle so an edge is shared, or delete the `boundary` line → [Common traps](troubleshooting.md#2-the-spaces-do-not-touch) | [BND04](../reference/diagnostics/bnd.md#bnd04) |
+| `The spaces do not touch, so no boundary can be derived` | They are apart or meet only at a corner. Touching requires **a shared edge with length** | Extend one rectangle so an edge is shared, or delete the `boundary` line → [Common traps](troubleshooting.md#2-the-spaces-do-not-touch) | [BND04](../reference/diagnostics/bnd.md#bnd04) |
 | `There is more than one boundary segment; pick an edge with edge:N/E/S/W` | The boundary to the exterior falls on several edges of the room's perimeter | Pick the edge on the opening with `edge:`. `N`=+Y / `S`=−Y / `E`=+X / `W`=−X | [OPN05](../reference/diagnostics/opn.md#opn05), or [SEG05](../reference/diagnostics/seg.md#seg05) for `seg` |
 | `No boundary segment can hold the door` | That pair of spaces has no boundary segment at all | Check with `koyu graph` whether they really touch | [OPN04](../reference/diagnostics/opn.md#opn04) |
-| `Space regions overlap:` | A space with a region has a child space with a region | Make the parent a `zone` → [Counted and uncounted divisions](subdivide-a-unit.md#divisions) | [GEO02](../reference/diagnostics/geo.md#geo02) |
+| `Space regions overlap:` | Two regions overlap on the same level, for example a dwelling and a room inside it | Make the parent a `zone` → [Counted and uncounted divisions](subdivide-a-unit.md#divisions) | [GEO02](../reference/diagnostics/geo.md#geo02) |
 | `Regions within … overlap:` | Rectangles unioned with `+` inside one space overlap each other | Split them so they do not | [GEO01](../reference/diagnostics/geo.md#geo01) |
 | `References an undefined space:` | A misspelled path, or the layer declaring that space is not imported | Fix the path or add the `import` | [REF01](../reference/diagnostics/ref.md#ref01) |
-| `Duplicate boundary:` | Two boundaries on the same pair of spaces | Merge them into one, or give both an `edge:` limiting them to different edges | [BND02](../reference/diagnostics/bnd.md#bnd02) |
+| `Duplicate boundary:` | Matching endpoints, edge and line restrictions | Merge them into one, or give both an `edge:` limiting them to different edges | [BND02](../reference/diagnostics/bnd.md#bnd02) |
 | `A wall boundary cannot be written to a space on a different level` | A relation across storeys written as a wall | Use `type:stair` / `type:shaft` / `type:void` | [BND03](../reference/diagnostics/bnd.md#bnd03) |
 | `Openings overlap` | A door and a window sit too close on the same boundary segment | Move one with `at:` | [OPN02](../reference/diagnostics/opn.md#opn02) |
 | `The door width … exceeds the boundary segment length` | The opening is longer than the wall | Narrow it, or lengthen the wall | [OPN06](../reference/diagnostics/opn.md#opn06) |
@@ -89,7 +89,7 @@ Use a query to check the composed model when no error explains the result.
 
 | Symptom | Cause | Tool to confirm with |
 |---|---|---|
-| A room cannot reach the outside | The default between touching spaces is **a wall with no door**. Doors are never added automatically | `koyu doors` / `koyu graph` → [Common traps](troubleshooting.md#9-green-and-no-way-out) |
+| A room cannot reach the outside | In building mode the default between touching spaces is **a wall with no door**. Doors are never added automatically | `koyu doors` / `koyu graph` → [Common traps](troubleshooting.md#9-green-and-no-way-out) |
 | An empty file is green | A composition with nothing written in it stands | Look inside with `koyu stats` / `koyu graph` |
 | A room you want in the area schedule is missing | `area` is an uncounted division. It appears in neither area nor room count | [Counted and uncounted divisions](subdivide-a-unit.md#divisions) |
 | The boundary count from `check` and `boundaries` in the canonical JSON disagree | `check` counts the composed model; canonical JSON carries **only what was written** | Not a contradiction → [Common traps](troubleshooting.md#13-two-places-give-different-boundary-counts) |
@@ -113,7 +113,7 @@ Match the rule ID in `validate --json` to the [schematic rule index](../referenc
 | `Undeclared level: l2 (declared: L1 L2 R)` | 2 | A wrong level name after `-l`. **Case matters.** Confirm with `koyu levels` |
 | The `Usage: koyu …` line | 2 | Missing arguments. `--help` goes down the same path |
 | `Error: No level is defined` with a stack trace | 1 | There is no `level` line at all. `check` can be green while drawing fails |
-| `Error: There is no space with a region on level R` with a stack trace | 1 | No space on that level has a region |
+| `Error: There is no geometry to draw on level R` with a stack trace | 1 | The requested level exists but has no drawable geometry |
 | `Cannot reach /out from /L1/nope` | 1 | Unreachable. **The same wording appears when the start or end path does not exist.** Confirm the spelling with `koyu graph` |
 
 Read the [command-specific exit codes](../reference/cli/index.md). For example, [`light`](../reference/cli/light.md#exit-codes) exits 2 when spatial mode prevents measurement.

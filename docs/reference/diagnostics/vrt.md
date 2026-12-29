@@ -7,13 +7,13 @@ mode: reference
 
 See [a complete example](../../../examples/basement/main.muro) for the levels and spaces.
 
-Overlap in plan determines vertical adjacency. A floor is the default. The exceptions have no horizontal segment, so vertical checks replace horizontal placement checks.
+A vertical boundary connects overlapping spaces on adjacent levels. It has no horizontal segment. The relation alone does not cut a [floor opening](../muro/stack.md#the-type-says-topology-and-nothing-else).
 
 | `type:` | Meaning | Passage |
 |---|---|---|
-| `stair` | A stair — the storeys are joined by steps | Passable without a door |
+| `stair` | A connection for a stair, ramp or escalator | Passable without a door |
 | `shaft` | A lift or services shaft — the space is continuous | Impassable to people |
-| `void` | A void — there is no floor here | Impassable to people |
+| `void` | A void — mark the upper space with `void:1` | Impassable to people |
 
 A cross-storey boundary without a vertical `type:` gives [BND03](bnd.md#bnd03). Each VRT example gives one diagnostic and exits 1 under `koyu check --strict`.
 
@@ -105,7 +105,7 @@ boundary /L2/b /out
 
 **Fix** — align the rectangles on both storeys. If the design shifts the stair per storey, insert a landing space in the range where they overlap.
 
-## VRT04 — the space above a void boundary is not type:void {#vrt04}
+## VRT04 — the space above a void boundary lacks void:1 {#vrt04}
 
 `warning`
 
@@ -122,17 +122,17 @@ boundary /L1/a /out
 boundary /L2/a /out
 ```
 
-`The space above a void boundary is expected to be type:void: /L2/a`
+`The space above a void boundary is expected to declare void:1: /L2/a`
 
-**Cause** — a `type:void` boundary says "there is no floor here". If the space sitting above it stays an ordinary room, it is counted as floor area despite having no floor.
+**Cause** — the upper space lacks `void:1`. In this example it still has a floor and contributes to floor area even though the boundary declares `type:void`.
 
-**Fix** — make the type of the space above `void`.
+**Fix** — set `void:1` on the upper space. The space type does not control floor area.
 
 ```muro-part
-space /L2/a X1..X2 Y1..Y2 name:リビング上部 void:1
+space /L2/a room X1..X2 Y1..Y2 void:1
 ```
 
-A `void` space is not counted in floor area and shows in `koyu stats` as `void (not counted as floor area)`.
+A space with `void:1` is not counted in floor area and shows in `koyu stats` as `void (not counted as floor area)`.
 
 **Note — above and below are decided by z.** Whichever side you write first on the `boundary`, the one that is higher is the one checked.
 

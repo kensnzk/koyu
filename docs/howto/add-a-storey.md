@@ -5,13 +5,13 @@ mode: howto
 
 # Add, connect and repeat storeys
 
-Start with one storey that passes [`koyu check`](../reference/cli/check.md). Locate `grid` and `level` in the [base layer](split-into-layers.md). See [a complete example](../../examples/steps/06-finished.muro) for the finished house.
+Start with one storey that passes [`koyu check`](../reference/cli/check.md). Locate `grid` and `level` in the [entry or imported layers](split-into-layers.md). See [a complete example](../../examples/steps/06-finished.muro) for the finished house.
 
 For other layouts, [connect several levels](#connect) or [repeat a typical floor](#repeat).
 
 ## 1. Declare the level
 
-Declare each [level](../reference/muro/level.md) once in the entry file before using it. Set `z` in millimetres above datum, `h:` for the standard ceiling height and `slab:` for the floor construction.
+Declare each [level](../reference/muro/level.md) once before use, either in the entry file or in an earlier imported layer. Set `z` in millimetres above datum, `h:` for the standard ceiling height and `slab:` for the floor construction.
 
 ```muro-part
 level L1 0    h:2400 slab:150
@@ -44,7 +44,7 @@ A region without a resolvable level gives SUF02. The path `/L2/…` alone cannot
 
 ## 3. Connect the stair and add doors {#stair-doors}
 
-Connect the stair spaces across the default floor. Keep cross-storey relations in the base layer.
+Connect the stair spaces. This example keeps cross-storey relations in the entry file.
 
 ```muro-part
 boundary /L1/hall /L2/hall type:stair
@@ -186,13 +186,13 @@ boundary /L2/b /out
 
 ## Stairs, shafts and voids {#connect}
 
-See [a complete example](../../examples/basement/main.muro) with vertical runs. Overlap on adjacent levels gives a floor by default. Choose a [vertical boundary](../reference/muro/stack.md) for each exception.
+See [a complete example](../../examples/basement/main.muro) with vertical runs. Overlap on adjacent levels supplies no route between them. A [vertical boundary](../reference/muro/stack.md) describes the connection. The upper level’s `slab:` and the space’s properties determine floor geometry.
 
-| Type | Passable | Floor | What it is for |
-|---|---|---|---|
-| `stair` | yes (counts 0 doors) | none | stairs, ramps, escalators |
-| `shaft` | no | none | lift shafts, duct and pipe shafts |
-| `void` | no | none | double-height voids |
+| Type | Passable | Use |
+|---|---|---|
+| `stair` | yes (counts 0 doors) | stairs, ramps, escalators |
+| `shaft` | no | lift shafts, duct and pipe shafts |
+| `void` | no | double-height voids with `void:1` on the upper space |
 
 ### Spaces and devices {#devices}
 
@@ -349,6 +349,7 @@ The `↕ void` relation in [`graph`](../reference/cli/graph.md) is impassable.
 ```text
 /L2/void (Over-the-living-room)
   ↕ void → /L1/ldk
+  | wall → /out
   | wall → /L2/bed
   | wall → /L2/hall
 ```
@@ -360,7 +361,7 @@ Cannot reach /L2/void from /L1/ldk
 
 ### Disconnected or cramped stairs {#stair-checks}
 
-Without `stack` or a vertical boundary, `stair:` and `form:` can produce geometry with no route. [`validate`](../reference/cli/validate.md) reports `run.disconnected`.
+Remove both `stack` lines from `vert.muro` and save as `vert-nostack.muro`. The stair geometry remains, with no route between storeys. Run [`koyu validate vert-nostack.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03`](../reference/cli/validate.md). The excerpt shows the `run.disconnected` findings.
 
 ```text
 ⚠ [koyu.schematic.run.disconnected] vert-nostack.muro:line 15: /L1/st has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
@@ -368,7 +369,7 @@ Without `stack` or a vertical boundary, `stair:` and `form:` can produce geometr
 ⚠ [koyu.schematic.run.disconnected] vert-nostack.muro:line 15: /L3/st has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
 ```
 
-Shortening the enclosure from 8400 to 4000 mm leaves less going for the same risers (`stair.proportion`).
+In `vert.muro` change the Y grid to `grid Y 0 4000 6800` and save as `vert-cramped.muro`. Shortening the enclosure from 5600 to 4000 mm leaves less going for the same risers. The excerpts show the first two runs and the first `stair.proportion` finding from the same profile.
 
 ```text
 $ npx tsx src/cli.ts runs vert-cramped.muro
@@ -444,6 +445,8 @@ over level L6 h:3200 slab:1000
 
 ### Verify the expansion {#expansion}
 
+Save the [L6 override](#overrides) and these three files in the same directory.
+
 ```muro-part
 # main.muro
 muro 1.5
@@ -465,7 +468,24 @@ stack core L1..L6 type:stair
 ```
 
 ```muro-part
-# typical.muro — twelve lines that describe five storeys
+# L1.muro
+space /out outside:1
+space /L1/lobby hall X1..X2 Y1..Y2 name:Entrance lease.category:common
+space /L1/core stair X2..X3 Y1..Y2 name:Stair lease.category:common stair:N form:return
+
+boundary /L1/lobby /L1/core t:200 spec:RC
+  door w:900 name:Stair-door
+boundary /L1/lobby /out edge:S t:200 spec:CW
+  door w:1800 name:Front-entrance
+boundary /L1/lobby /out edge:W t:200 spec:CW
+boundary /L1/lobby /out edge:N t:200 spec:CW
+boundary /L1/core /out edge:E t:200 spec:RC
+boundary /L1/core /out edge:N t:200 spec:RC
+boundary /L1/core /out edge:S t:200 spec:RC
+```
+
+```muro-part
+# typical.muro
 space /L2..L6/office room  X1..X2 Y1..Y2 name:Tenancy lease.category:exclusive daylight:1
 space /L2..L6/core   stair X2..X3 Y1..Y2 name:Stair lease.category:common stair:N form:return
 
@@ -521,7 +541,7 @@ Total 846.72 m2 (indoor floor area)
 By lease.category: common 564.48 m2 (66.7%) / exclusive 282.24 m2 (33.3%)
 ```
 
-[`layers --attrs`](../reference/cli/layers.md) identifies the source of each value.
+[`layers --attrs`](../reference/cli/layers.md) identifies the source of each value. The excerpt omits directory prefixes and shows the overrides.
 
 ```text
 $ npx tsx src/cli.ts layers main.muro --attrs

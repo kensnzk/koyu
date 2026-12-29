@@ -9,7 +9,7 @@ Write `key:value` on the appropriate element. See [line syntax](lines.md) and [a
 
 ```text
 /L1/a carries nmae:, which is not in the ledger (check the spelling, or add a namespace if
-the value is only carried — e.g. acme.nmae:居室)
+the value is only carried — e.g. acme.nmae:Room)
 ```
 
 Unknown keys such as `heigh:2400`, `sit:1` and `stiar:N` trigger [ATT03](../diagnostics/att.md#att03). Find the element in the [key tables](#the-ledger-element-by-element), then check [inheritance and overrides](#inheritance-and-override).
@@ -34,7 +34,7 @@ space /L1/a room X1..X2 Y1..Y2 acme.sensor:23 bems.temp:22.5 survey.measured:202
 |---|---|
 | `acme.sensor:23`, `bems.temp:22.5` | Carried |
 | `Acme.sensor:23`, `acme.Sensor:23` | ATT03 for an uppercase letter |
-| `sensor:23`, `nmae:居室` | ATT03 for an unknown key with no namespace |
+| `sensor:23`, `nmae:Room` | ATT03 for an unknown key with no namespace |
 
 `acme.uid:` has no effect on identity. A dot by itself does not make a key valid.
 
@@ -146,12 +146,12 @@ and version constraints. The dictionary alone cannot validate a building.
 | `at` | structure | a `0..1` ratio | centre |
 | `from-start` `from-end` | structure | nonnegative mm | gap to the near edge |
 | `edge` | structure | `N` / `E` / `S` / `W` | picks a face when there are several segments |
-| `hinge` | structure | `N` / `E` / `S` / `W` | the jamb the hinge sits on |
+| `hinge` | structure | `N` / `E` / `S` / `W`, or `L` / `R` from muro 1.8 | [jamb or retraction side](door.md#hinge--which-jamb-it-hangs-on) |
 | `swing` | structure | `a` / `b` | which side it opens toward |
 | `style` | interpreted | `hinged` / `sliding` / `auto` / `hinged-double` / `hinged-unequal` / `sliding-double` / `sliding-bypass` / `auto-single` / `auto-double` / `entrance` / `gate-hinged` / `gate-hinged-double` / `gate-sliding` / `rolling-shutter` / `overhead` / `fixed` / `projecting` / `curtain-wall` | the opening presentation shown in plan |
 | `panels` | interpreted | positive number | equal curtain-wall panel count; OPN10 requires a whole number and `style:curtain-wall` on a window |
-| `name` | interpreted | free | **unique within the boundary** — the key to an opening's identity |
-| `sill` | interpreted | nonnegative mm on a 2.0 door or window | bottom above the host level, carried in earlier versions |
+| `name` | interpreted | free | [unique within the boundary](door.md#attribute-tiers), excluding the referenced type's name |
+| `sill` | interpreted | nonnegative mm from muro 2.0 | bottom above the host level, carried in earlier versions |
 | `spec` `fire` | carried | free | |
 
 The `style` row is the vocabulary shared by doors, windows and their assets. The door and window
@@ -253,13 +253,13 @@ Each caller chooses a key, for example [`koyu stats --by`](../cli/stats.md), MCP
 
 ```muro
 muro 2.1.0
-name 継承の例
+name Inherited attributes
 grid X 0 4000 8000
 grid Y 0 4000
 level L1 0 h:2400 slab:150
-zone /L1/A name:Aタイプ lease.category:exclusive fire.compartment:c3
+zone /L1/A name:Type-A lease.category:exclusive fire.compartment:c3
 space /L1/A/ldk  ldk  X1..X2 Y1..Y2 name:LDK
-space /L1/A/hall hall X2..X3 Y1..Y2 name:玄関 lease.category:common
+space /L1/A/hall hall X2..X3 Y1..Y2 name:Hall lease.category:common
 space /out outside:1
 boundary /L1/A/ldk /out
 boundary /L1/A/hall /out
@@ -279,11 +279,11 @@ By fire.compartment: c3 32.00 m2 (100.0%)
 `area` and `seg` are **segmentations that are not counted.** They carry a region or an interval, and the attributes that differ only there.
 
 ```muro-part
-space /L1/ldk ldk X1..X2 Y1..Y2 floor:オーク
-  area X1..X1+1800 Y1..Y1+1800 name:土間 floor:タイル
+space /L1/ldk ldk X1..X2 Y1..Y2 floor:Oak
+  area X1..X1+1800 Y1..Y1+1800 name:Entry floor:Tile
 
 boundary /L1/ldk /L1/corridor spec:LGS
-  seg w:1800 at:0.5 spec:受付ガラス
+  seg w:1800 at:0.5 spec:Reception-glass
 ```
 
 **This is an override over an interval — not composition, not inheritance.** The value of the segmentation is read for its region or its interval, and the parent's value is read outside it. Segmentations affect neither area nor room count nor the graph; only spaces and boundaries are counted.
@@ -292,4 +292,4 @@ boundary /L1/ldk /L1/corridor spec:LGS
 
 The flow from an asset to an opening looks like an exception. **An asset's attributes become the opening's defaults, and attributes written on the opening line override them.** That is not inheritance but a reference — a way to keep a bundle of default values in one place. A `name` inherited from an asset is the name of a type, not a claim about that opening's identity: hanging the same product twice on one wall is ordinary design.
 
-Nor is it inheritance when `h` falls back from a space to its level. That is a rule of derivation: read the space's `h`, and failing that the level's. With neither, no shape can be made, and it is `SUF01` — see [what happens when you write nothing](defaults.md).
+For [effective height](space.md#interpreted), a space can supply `ceiling-z:`, a ceiling profile, a detail or its own `h:`. Otherwise koyu uses the level’s `h:`. If the height remains unknown, an indoor space with a region and a known level has no derived ceiling and triggers [SUF01](../diagnostics/suf.md#suf01) in building mode. A floor can still be generated. Voids, exterior and semi-outdoor spaces are exempt.

@@ -113,7 +113,7 @@ boundary /L1/a /out
 
 `caution`
 
-Every route out of a space whose type is `stair` passes through a `lease.category:rentable` space.
+A space with a region and type `stair` has no route to an exterior avoiding `lease.category:rentable` intermediate spaces. The rule also fails if there is no way out at all. Without a declared exterior the rule is `not-applicable`.
 
 ```muro-caution
 muro 1.5
@@ -145,7 +145,7 @@ Validation — 0 violations / 1 caution
 
 `violation`
 
-A space typed `parking` or `ramp` cannot reach the outside along car-passable boundaries.
+A space typed `parking` or `ramp` cannot reach the outside along car-passable boundaries. The rule uses the [exterior reachability](#access-unreachable) starting population and requires a declared exterior.
 
 **The population is the type position, not a key.** Where cars belong is the room's purpose, and that is what the type says; a key would be a second place to write the same fact.
 
@@ -165,9 +165,9 @@ boundary /L1/p /out
 Validation — 1 violation / 0 cautions
 ```
 
-**People get out through a 900mm door and a stair, so [`koyu.schematic.access.unreachable`](#access-unreachable) never sees this.** That is why parking is asked with a different traveller.
+The 900 mm door leads directly outside. The [pedestrian route](#access-unreachable) passes, but the opening is too narrow for the vehicle rule.
 
-**Fix** — make the vehicle opening `door w:2400` or wider, or make the boundary `type:open`. For parking above or below grade, write `ramp:` on the ramp space and join the levels with `stack` — that vertical link is the only way a car changes level.
+**Fix** — make the vehicle opening `door w:2400` or wider, or make the boundary `type:open`. For a route between levels, use a `type:stair` boundary with `ramp:` on at least one of its two spaces. A [stack](../muro/stack.md) can repeat that connection.
 
 ```muro
 muro 1.5
@@ -184,7 +184,7 @@ boundary /L1/p /out
 
 `caution`
 
-A `lease.category:common` space declaring a vertical run (`stair:` / `escalator:`) cannot be reached from a common corridor without crossing a space whose type is `backyard`.
+The rule checks spaces with a region, `lease.category:common` and either `stair:` or `escalator:`. It skips spaces typed `shaft`. A caution means no route from a common corridor reaches the space by a horizontal entrance while avoiding spaces typed `backyard`. A missing route also triggers the caution.
 
 ```muro-caution
 muro 1.5
@@ -214,11 +214,11 @@ boundary /L2/e /out
 Validation — 0 violations / 1 caution
 ```
 
-A common vertical run belongs to the customer's route. If reaching its foot means crossing the back of house, no customer rides it.
+In this example the only route from the corridor to the escalator crosses a space typed `backyard`.
 
 **Entry to the space itself must be horizontal.** Allow its own vertical link and the circle "come down that escalator from the floor above and you arrive at its foot" closes, letting a stranded run pass unnoticed. So the check only considers routes that do not use a `type:stair` boundary incident to the space in question.
 
-**A building with no common corridor (type `corridor` and `lease.category:common`) is never asked.** A house draws no customer/staff distinction, and its stair should not be reported as stranded.
+**A building with no common corridor (a space with a region, type `corridor` and `lease.category:common`) is never asked.** A house draws no customer/staff distinction, and its stair should not be reported as stranded.
 
 **Why this is a caution** — "every common vertical run is for customers" is a coarse inference. A common stair meant for staff can be misread as a customer's.
 

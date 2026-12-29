@@ -15,7 +15,7 @@ Muro records spaces and boundaries. Koyu derives adjacency, routes and drawings.
 
 In the [two-room comparison](../examples/vs-ifc.md#what-the-measurements-say), IFC4 uses extrusions and IFCX uses meshes. Muro records rooms and connections. A door belongs to the boundary between two named spaces, so [the route query](../examples/vs-ifc.md#they-can-answer-different-questions) can count doors directly. The comparison omits the windows in the bundled example.
 
-[Reproduce the measurements](../examples/vs-ifc.md#reproducing-it) to regenerate and validate the comparison files. The first two commands overwrite those files.
+[Generate separate copies](../examples/vs-ifc.md#reproducing-it) and count selected entities and meshes in the IFC4 file. The bundled files use different identifiers.
 
 In `complex`, nine `space` lines cover the core from B2 to L19. Storey ranges also repeat hotel, podium and office rooms. [Compare source size with expanded canonical JSON](../examples/vs-ifc.md#it-still-fits-an-order-of-magnitude-up).
 

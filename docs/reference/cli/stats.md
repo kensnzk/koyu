@@ -24,7 +24,7 @@ koyu stats <entry.muro> --geometry
 
 | Flag | Meaning |
 |---|---|
-| `--geometry` | Emit the geometric area and quantity schedule as JSON. See [Form quantities](../form/index.md#area-and-member-quantities). |
+| `--geometry` | Emit the geometric area and quantity schedule as JSON. This skips the text report and ignores `--by`. See [Form quantities](../form/index.md#area-and-member-quantities). |
 | `--by <key>` | Add a line totalling floor area by the effective value of `<key>`. Repeatable, and there is no default — see [Totalling by an attribute key](#by). |
 
 ## Output {#output}
@@ -73,7 +73,7 @@ Four kinds are handled differently.
 
 **Semi-outdoor is derived, not declared.** A space that meets an `exterior` across an `open` boundary or a wall with `air:1` is semi-outdoor. Whether a balcony or an external stair counts toward floor area is a matter of regulatory detail, so it is reported separately rather than counted.
 
-The `Outdoor` line only appears when there are outdoor spaces.
+`Outdoor` and `Semi-outdoor` appear only when their respective totals are positive.
 
 ```sh
 npx tsx src/cli.ts stats examples/complex/main.muro
@@ -92,11 +92,11 @@ Outdoor 736.00 m2 (plazas, open ground and the like — not counted as floor are
 
 The `<type>: <area>` lines that follow total by the type given as `space`'s second positional argument. **Types are an open vocabulary, so a misspelling is quietly counted as a different type.** A line that says `bedrom` instead of `bedroom` does not error; it adds a row.
 
-The type lines print on every run. **A type is a positional token, not an attribute**, so it is not a `--by` key.
+The text report groups indoor floor area by type. A space without a type appears under `(untyped)`. `--by` reads attributes, so it cannot group by the positional type.
 
 ## Totalling by an attribute key {#by}
 
-`--by <key>` adds one line per key, in the order the flags were written.
+`--by <key>` adds one line per distinct key, in the order the flags were written.
 
 ```sh
 npx tsx src/cli.ts stats examples/office.muro --by lease.category --by fire.compartment

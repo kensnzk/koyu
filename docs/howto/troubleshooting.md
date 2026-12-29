@@ -56,7 +56,7 @@ boundary /L1/b /out
 ```
 
 ```text
-✖ corner.muro:line 6: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
+✖ corner.muro:line 7: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
 ```
 
 ```text
@@ -95,7 +95,7 @@ boundary /L1/living /out t:150
   door w:900 edge:S
 ```
 
-Read the [direction](../reference/muro/orientation.md) from the first space. [Azimuth](../reference/muro/origin.md#azimuth) leaves these axes unchanged. To restrict the entire boundary, set `edge:` on the boundary itself.
+Read the [direction](../reference/muro/orientation.md) from the first space with a region. [Azimuth](../reference/muro/origin.md#azimuth) leaves these axes unchanged. To restrict the entire boundary, set `edge:` on the boundary itself.
 
 ## 4. A region is given as two ranges
 
@@ -174,7 +174,7 @@ boundary /L1/b /out
 ```
 
 ```text
-✖ ref.muro:line 6: References an undefined space: /L1/bath
+✖ ref.muro:line 7: References an undefined space: /L1/bath
 ```
 
 Check the path at the reported location and confirm that the entry imports the layer defining the space.
@@ -206,7 +206,7 @@ For a path such as `/home/bed1`, specify `level:L1` on the space.
 
 ## 8. plan throws a stack trace
 
-`check` can succeed without enough information to draw a plan.
+With no declared levels, `plan` exits 1. The example above also fails `check`. An [empty file](#12-an-empty-file-is-green-too) passes `check` and still gives the same plan error.
 
 ```sh
 koyu plan nolevel.muro -o out.svg
@@ -216,10 +216,10 @@ koyu plan nolevel.muro -o out.svg
 Error: No level is defined
 ```
 
-Add a level, for example `level L1 0 h:2400 slab:150`. Then check for a space with a region on the selected level.
+Add a level, for example `level L1 0 h:2400 slab:150`. A declared level also needs drawable geometry. For example, `koyu plan examples/office.muro -l R` exits 1.
 
 ```text
-Error: There is no space with a region on level R
+Error: There is no geometry to draw on level R
 ```
 
 An unknown level name gives a separate error.

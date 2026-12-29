@@ -17,7 +17,7 @@ Use one unqualified cut per boundary. For a named path, a curve or several lines
 ## Endpoints {#endpoints}
 
 ```muro-part
-boundary /L1/w04 /out t:300 spec:カーテンウォール
+boundary /L1/w04 /out t:300 spec:Curtain-wall
   line X1,Y5+2000 X2,Y6
 ```
 
@@ -55,8 +55,8 @@ grid X 0 6000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
 
-space /L1/a room X1..X2 Y1..Y2 name:隅切りの室
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Chamfered-room
+space /out name:Outside outside:1
 
 boundary /L1/a /out t:150 spec:RC
   line X1,Y2-3000 X1+3000,Y2
@@ -66,7 +66,7 @@ boundary /L1/a /out
 The 6000 × 6000 allocation loses the north-west triangle (3000 × 3000 ÷ 2 = 4.5 m²).
 
 ```text
-  /L1/a	隅切りの室	room	31.50 m2
+  /L1/a	Chamfered-room	room	31.50 m2
   Subtotal 31.50 m2
 Total 31.50 m2 (indoor floor area)
 ```
@@ -91,8 +91,8 @@ unit mm
 grid X 0 6000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
-space /L1/a room X1..X2 Y1..Y2 name:室
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Room
+space /out name:Outside outside:1
 boundary /L1/a /out t:150
   line X1,Y1 X2,Y1
 boundary /L1/a /out
@@ -110,8 +110,8 @@ unit mm
 grid X 0 6000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
-space /L1/a room X1..X2 Y1..Y2 name:室
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Room
+space /out name:Outside outside:1
 boundary /L1/a /out t:150
   line X1,Y1 X2,Y2
 boundary /L1/a /out

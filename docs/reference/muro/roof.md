@@ -3,7 +3,7 @@ title: roof — roofs and canopies
 mode: reference
 ---
 
-# Roofs and canopies
+# roof — roofs and canopies
 
 See [a complete example](../../../conformance/cases/roof-frame-dimensions/main.muro) for the surrounding declarations.
 

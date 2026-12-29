@@ -5,7 +5,7 @@ mode: reference
 
 # Boundary segments — where a wall stands
 
-There is no operation that places a wall. **A wall's position emerges from the relation between the [convex pieces](regions.md) of two spaces.** The `boundary` line says what lies between those two, not where a line runs.
+By default a wall follows the [derived pieces](regions.md) of the spaces it separates. A [two-point cut](../muro/line.md) or a [wall path](../muro/paths.md) can specify its course.
 
 ```ts
 form.boundaries[0].segment
@@ -29,20 +29,20 @@ So **N = +Y, S = −Y, E = +X, W = −X**. For a diagonal [cell edge](../muro/sp
 
 Two edges "face each other" when their orientations are opposite (N↔S / E↔W) and their fixed coordinates differ by at most `EPS`.
 
-`edgeOfA` is the orientation **seen from `a`**, the space written first. `boundary /L1/a /L1/b` and `boundary /L1/b /L1/a` are two spellings of the same relation, but `edge:` names opposite faces in them.
+`edgeOfA` is the orientation seen from the first space with a region. `boundary /L1/a /L1/b` and `boundary /L1/b /L1/a` are two spellings of the same relation, but `edge:` names opposite faces in them.
 
 ## Deriving the segments — the order matters
 
 Segments are decided in this order. **The first branch that applies settles it.**
 
-1. If either end space does not exist, there is no segment
+1. A derived exterior wall uses the uncovered [perimeter](#the-rest-of-the-perimeter). For a declared boundary, a missing endpoint yields no segment
 2. If `type` is `stair` / `shaft` / `void`, there is no segment (**a vertical boundary has no wall**)
 3. **If there is a drawn line, that line is the realisation of the boundary.** Neither collinear merging nor `edge:` filtering applies
 4. If both sides have regions, take the **shared edges**. Different levels means no segment (no wall stands between levels)
-5. If only one side has a region, take the **outline**. The counterpart is "every space on the same level other than these two". **If the other side is the outside** (a derived exterior wall), take instead what no declared boundary already covers
+5. If only one side has a region, take the **outline**. The counterpart is "every space on the same level other than these two".
 6. If neither side has a region, there is no segment
 
-Results from 4 and 5 go through collinear merging, and finally `edge:` narrows them by "the face as seen from a".
+After collinear merging in steps 4 and 5, `edge:` selects the face of the first space, or the second if the first has no region.
 
 ### Shared edges
 
@@ -56,7 +56,9 @@ An outline splits into several faces. That is why placing an opening onto the ex
 
 ## Collinear merging
 
-Segments lying on the same line are joined into one. The grouping key is **(orientation, fixed coordinate, face as seen from a)**, and **the fixed coordinate must match exactly**. Within a group, segments are sorted ascending; a gap at or below `EPS` extends the run, a larger one breaks it.
+For axis-parallel segments the grouping key is **(orientation, fixed coordinate, face as seen from a)**, and **the fixed coordinate must match exactly**. Within a group, segments are sorted ascending; a gap at or below `EPS` extends the run, a larger one breaks it.
+
+Diagonal segments with the same face can also merge when both endpoints lie within `EPS` of the same line and the projected intervals overlap or have a gap of at most `EPS`.
 
 **Back-to-back edges are never merged.** An N face and an S face on the same line have different orientations, so they stay separate segments.
 
@@ -82,7 +84,7 @@ Whether a segment exists and whether a person can pass are different questions.
 | `open` | always |
 | `stair` | always (vertical passage) |
 | `shaft` | no — continuous as space, but people do not go through |
-| `void` | no — there is no floor |
+| `void` | no. [`void:1` on the upper space](../muro/stack.md) omits its floor |
 
 `air:1` is **about enclosure, not about passage**. A rail wall is `wall` + `air:1` with no door, so it is impassable automatically.
 
@@ -90,7 +92,7 @@ Whether a segment exists and whether a person can pass are different questions.
 
 ## The rest of the perimeter
 
-Parts of a space's outline face **neither another space nor a declared boundary**. `envelopeGaps(model, space)` returns them as segments, and **that is where the default exterior wall stands.**
+Parts of a space's outline face **neither another space nor a declared boundary**. `envelopeGaps(model, space)` returns them as segments. Building mode derives exterior walls there. [Spatial mode](../muro/mode.md#unwritten-boundaries) leaves undeclared contacts unresolved.
 
 The counterpart of such a wall is the outside, and it is not a space. It carries the reserved spelling `outside`, which no space can collide with because every space path begins with `/`. Declaring `space /out outside:1` does not replace it — it **names** a part of the outside, and a boundary written to that name wins over the default wherever it reaches.
 

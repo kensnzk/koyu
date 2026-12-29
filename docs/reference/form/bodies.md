@@ -15,25 +15,23 @@ The level a boundary stands on is that of "a if a has a region, otherwise b". Th
 
 ```text
 there is a level above : pitch = z of the level above − z of this level
-there is none          : pitch = the tallest ceiling height on this storey + ROOF_T (200mm)
+there is none          : pitch = the greatest known level or space height + (building mode only) ROOF_T
 ```
 
-The top storey pitch aligns with the top of an inferred horizontal roof. A declared sloping roof supplies its own elevations. The wall and column height calculation still follows storey datums.
+In building mode `ROOF_T` adds 200 mm on the top storey. [Spatial mode](../muro/mode.md) adds nothing. A declared roof supplies its own elevations. Use [fitted solids](index.md#reading-solid-geometry) for a wall or column meeting a sloping roof.
 
-**If no ceiling height can be determined, neither can the pitch, and no wall and no column stands on that level.** [SUF01](../diagnostics/suf.md#suf01) already says so as an error.
-
-`levelPitch(model, level)` answers this on its own.
+With no upper level and no known height, `FormLevel.pitch` is absent. No ordinary full-height wall or column is generated. A non-enclosing boundary (`air:1`) has its own height.
 
 ## Wall thickness and z range
 
 | | Thickness | Top |
 |---|---|---|
-| Wall (`type:wall`) | `t:` if written, otherwise `WALL_T` (100mm) | FL + pitch |
+| Wall (`type:wall`) | `t:`, a bound wall thickness or `WALL_T` (100mm) by default | FL + pitch |
 | Non-enclosing boundary (`air:1`) | `t:` if written, capped at `RAIL_T_MAX` (80mm); otherwise `RAIL_T` (60mm) | FL + the boundary's `h:`, otherwise `RAIL_H` (1100mm) |
 
 Thickness is distributed **half to each side of the centre line**. The same holds for a diagonal segment: the quadrilateral is the centre line offset by ±t/2 along the unit normal (`thicken`).
 
-An `type:open` boundary has a segment but **no matter** — `FormBoundary.material` is absent.
+A `type:open` boundary has a segment but **no matter** — `FormBoundary.material` is absent.
 
 ## Placing a band — openings and segs
 
@@ -62,7 +60,7 @@ opening : z0 = FL + OPENING_HEAD − (h ?? OPENING_H)   ; z1 = FL + OPENING_HEAD
 
 `OPENING_HEAD` is 2000mm, `OPENING_H` is 1200mm.
 
-The default sill height follows from head alignment. In muro 2.0.0 an explicit [window sill](../muro/window.md) sets the bottom. `window w:2600 h:1100` on a level at FL 0 lands at z 900 to 2000.
+The default sill height follows from head alignment. From muro 2.0 an explicit `sill:` sets the bottom of an ordinary door or window. Its height then sets the head. `window w:2600 h:1100` on a level at FL 0 lands at z 900 to 2000.
 
 ```text
 { kind: "window", w: 2600, z0: 900, z1: 2000, t: 150 }
@@ -83,7 +81,7 @@ panels:
   (3600,2640) → (3600,4500)   z 0 … 2600     full height
 ```
 
-A door rises from the floor, so no sill wall appears. A window would produce both.
+This door starts at floor level, so it leaves no sill wall. A raised opening can leave both a sill wall and a head wall.
 
 **With this rule, "paint the black band of the wall in the paper colour so it reads as a hole" simply does not exist as an operation.** In plan and in solid alike, the wall is a list of intervals that already has the hole in it.
 
@@ -166,7 +164,7 @@ fitted roof face.
 
 The side it opens into is `swing:a/b`, or, unwritten, "a if a has a region, otherwise b".
 
-The direction is decided by the component pointing at the centre of the bounding box of **the derived piece** nearest the opening, on the side it opens into. It reads shape, not allocation — in a space cut by a drawn line, the centre of the nearest allocation can land on the wrong side of the line.
+The swing points toward the nearest derived piece on the selected side. Its reference point is the bounding-box centre, or the mean of the piece’s vertices for a polygonal allocation. From muro 1.8 an outward swing to an unbounded exterior points away from the opposite room.
 
 The hinge coordinate is the jamb selected by [the opening's hinge and swing side](../muro/door.md#hinge--which-jamb-it-hangs-on). The same resolved point locates the leaf and its symbol.
 
@@ -187,7 +185,7 @@ quarter-circle arc. Hinged door and window styles carry the trace.
 
 An array column stands where a grid intersection meets an eligible floor. An explicit column uses the declared grid-relative centre on every storey of its run.
 
-The population of floors is: on that level, neither `exterior` nor `void`, has a region, and **is not a semi-outdoor space that holds up nothing but sky**. The last clause excludes roof gardens and terraces — semi-outdoor with no floor above — because a column there has nothing to hold up.
+The array uses bounded spaces on that level, excluding `outside:1` and `void:1`. A semi-outdoor space qualifies only when another space overlaps it on a higher level.
 
 If the declaration names grids, only those are considered; otherwise all of them. The scan runs X outer, Y inner. If the intersection lies inside one of the floors' pieces (points on an edge count as inside, within `POINT_EPS`), a column stands there.
 
@@ -201,10 +199,10 @@ The scan goes level by level in ascending z, spaces in **path collation order** 
 
 | Slab | Condition | z range |
 |---|---|---|
-| **Floor** | not `void`, not `exterior`, and the level has `slab` | FL − slab … FL |
+| **Floor** | bounded indoor or semi-outdoor space with a level slab, subject to [arrival openings](vertical-runs.md#arrival-floor-and-edge) and local elevations | FL − slab … FL |
 | **Exterior floor** | a bounded exterior has an explicit [floor area](../muro/area.md) and a level slab | floor-z − slab … floor-z, only inside that area |
 | **Ceiling** | not `ceiling:0`, not `void` / `exterior` / semi-outdoor / vertical circulation, and a ceiling height is determined | FL + h − `CEILING_T` … FL + h |
-| **Roof** | not `exterior`, not semi-outdoor. **Only over the part with no space above** | apex − thickness … apex |
+| **Roof** | building mode, except exterior and semi-outdoor spaces. Only over exposed parts | apex − thickness … apex |
 
 On ordinary storeys a space with local elevations or room profiles has
 `heightRegions`. The plan exposes these cells in `heights`. Each
@@ -249,7 +247,7 @@ a level above : apex = z of that level     ; thickness = its slab ?? ROOF_T
 none          : apex = FL + h + ROOF_T     ; thickness = ROOF_T
 ```
 
-**When there is a level above, the ceiling height is never read.** So a roof is generated even where no ceiling height is determined. With nothing above and no ceiling height, the shape comes out thin — but SUF01 already blocks that state as an error.
+**When there is a level above, the ceiling height is never read.** So a roof is generated even where no ceiling height is determined. With nothing above and no known height, the inferred slab starts at FL. [SUF01](../diagnostics/suf.md#suf01) covers indoor rooms but exempts voids.
 
 Tiles whose remaining area is at or below `AREA_EPS` do not become roof.
 

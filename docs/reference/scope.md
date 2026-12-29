@@ -30,9 +30,9 @@ The [code index](diagnostics/index.md) gives the complete list, including warnin
 |---|---|
 | Uniqueness of paths and identity | [UID01–04](diagnostics/uid.md) / [ZON02](diagnostics/zon.md#zon02) / duplicate-path errors during composition |
 | Existence of referents | [REF01](diagnostics/ref.md#ref01) / undefined asset / the zone a `polygon` belongs to ([SIT04](diagnostics/sit.md#sit04)) |
-| Levels are defined | [LVL01](diagnostics/lvl.md#lvl01) / [VRT02](diagnostics/vrt.md#vrt02) |
+| Distinct level elevations and adjacency of vertical connections | [LVL01](diagnostics/lvl.md#lvl01) / [VRT02](diagnostics/vrt.md#vrt02) |
 | Overlapping regions (in plan) | [GEO01 / GEO02](diagnostics/geo.md) |
-| Overlapping regions (in section) | [HGT01 / HGT02](diagnostics/hgt.md) |
+| Ceiling clearance and coverage under partial voids | [HGT01 / HGT02](diagnostics/hgt.md) |
 | Composition resolves | composition errors |
 | **Sufficiency of what shape needs** | [SUF01–04](diagnostics/suf.md) |
 | Soundness of relations | [BND01–06](diagnostics/bnd.md) / [VRT01–06](diagnostics/vrt.md) |
@@ -48,11 +48,11 @@ The top-level [detail name](muro/detail.md) can use Japanese characters. Referen
 
 An [opening elevation](muro/detail.md#opening-elevations) shares its horizontal extent with the plan and its vertical extent with the section for each jointly declared part.
 
-A type and a detail on the same opening must agree on the stated dimensions.
+In muro 2.0 and 2.0.0, an opening type and its detail must agree on the stated dimensions. In 2.1.0 the detail binding sets the final dimensions. A difference from a written type or placement dimension produces an `OPN14` warning.
 The [matching rules](muro/asset.md#local-details-on-a-type-or-placement) also
 apply when a stronger layer changes the type.
 
-Muro 2.0.0 resolves door and window defaults from the [composed asset](muro/asset.md).
+From muro 2.0 onward, door and window defaults come from the composed asset.
 A placement can override individual values, so the type name alone does
 not guarantee identical dimensions across placements.
 
@@ -94,7 +94,7 @@ In building mode, default walls can seal a building with no doors. [BND08](diagn
 | Site | site area, frontage length, building area, total floor area and their ratios | 2m of frontage (`koyu.schematic.site.frontage`), escape beyond the line (`koyu.schematic.site.escape`) |
 | Vertical runs | riser count, riser, going, slope, [named stair geometry and written clearance](form/vertical-runs.md#stair-construction) | whether it is cramped (`koyu.schematic.stair.proportion`), whether the slope is acceptable (`koyu.schematic.ramp.declared-slope` / `koyu.schematic.escalator.usual-slope`) |
 | Envelope | outline runs no declared boundary reaches, and the default wall on them | [BND08](diagnostics/bnd.md#bnd08) is a consistency warning. No schematic rule decides whether a wall should be open. |
-| Circulation | the minimum-door route and passability | whether you can reach the outside (`access.*`) |
+| Circulation | the minimum-door route and passability | whether you can reach the outside (`koyu.schematic.access.unreachable`) |
 | Columns and openings | [column](muro/column.md) dimensions and centres from grid intersections or explicit offsets, openings on a segment | whether they collide (`koyu.schematic.column.blocksdoor`) |
 
 The 1/7 ratio, 2 m frontage and 240 mm tread are profile criteria.

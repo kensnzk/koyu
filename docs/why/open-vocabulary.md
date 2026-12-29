@@ -27,13 +27,7 @@ boundary /L1/a /out
 
 ## Structural flags and legacy types {#flags}
 
-Older files used the types `exterior` and `void` structurally. In a legacy example the typo `exteriorr` changed gross floor area from 16.20 to 32.40 m². A former spelling check reported the following.
-
-```text
-✖ near.muro:line 5: The type exteriorr looks like a misspelling of exterior …
-```
-
-Spelling distance also catches valid words such as `road` and `wood` near `void`. Current muro uses [declared keys](../reference/muro/attributes.md) instead.
+Through 1.0 the types `exterior` and `void` had structural meaning. From 1.1, type labels such as `exterior`, `exteriorr` and `void` set no flags. A spelling check could also flag ordinary words such as `wood`. Use [declared keys](../reference/muro/attributes.md) to state each role explicitly. See [VER05](../reference/diagnostics/ver.md#ver05) for legacy files.
 
 ```muro-part
 space /out name:南側道路 road:6000 outside:1

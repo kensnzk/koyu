@@ -40,7 +40,7 @@ An `import` path resolves **relative to the file the `import` line is written in
 
 The [sheet command](sheet.md) takes a companion drawing entry. Its imports supply reusable frames. The referenced building composes separately.
 
-Passing one of the split layers on its own dies, because that layer has neither `grid` nor `level`.
+The `L1.muro` layer below needs the grid and level declarations from its entry. Loading it alone fails.
 
 ```sh
 npx tsx src/cli.ts check examples/house/L1.muro
@@ -82,9 +82,9 @@ The exit code is `0`.
 
 `a file with no version line is read as 1.1` is **frozen** and does not follow `newest` ([the version line](../muro/version.md)). They no longer agree, and that gap is the fact a reader most needs: an old file that names no version does not quietly become a file at the newest version.
 
-When a file will not open because it declares something newer, this line is what tells you the file is fine and the tool is behind.
+If a file declares a newer version than this build reads, upgrade koyu before checking the file.
 
-The same three facts are on `package.json` as the `muro` field (`reads` / `newest` / `undeclared`), for anything that needs them without running the binary, and in the MCP server's `serverInfo`.
+`package.json` and the MCP server’s `serverInfo` expose the implementation `version` and the `muro` fields `reads`, `newest` and `undeclared`.
 
 ## Usage and --help {#help}
 
@@ -104,7 +104,7 @@ Usage: koyu <check|validate|layers|diff|migrate|plan|axo|section|elevation|sheet
 
 The usage summary omits `-l` and `-o` for [`plan`](plan.md), the [`axo`](axo.md) flags and the two space paths for [`doors`](doors.md). Follow the subcommand links for full syntax.
 
-An unknown subcommand also exits 2.
+An unknown subcommand with a readable entry exits 2. A failure to read the entry can occur first and returns 1.
 
 ```sh
 npx tsx src/cli.ts frobnicate examples/two-rooms.muro
@@ -130,14 +130,14 @@ Unknown command: frobnicate
 | [`sheet`](sheet.md) | List, check, compare or print drawing sets (SVG, PDF) | `--list` `--check` `--diff` `--json` `--id` `-o` `--out` `--pdf` | 0 / 1 / 2 |
 | [`doors`](doors.md) | How many doors from here to there | — | 0 / 1 / 2 |
 | [`graph`](graph.md) | What is this space next to, and how | — | 0 / 1 |
-| [`stats`](stats.md) | What are the areas | `--by` | 0 / 1 / 2 |
+| [`stats`](stats.md) | What are the areas | `--by` `--geometry` | 0 / 1 / 2 |
 | [`levels`](levels.md) | How do the heights stack up | — | 0 / 1 |
 | [`runs`](runs.md) | How was the vertical circulation derived | — | 0 / 1 |
 | [`light`](light.md) | Floor area, effective window area and their ratio for rooms in daylight scope | — | 0 / 1 / 2 |
 | [`site`](site.md) | Site area, frontage, coverage, floor area ratio | — | 0 / 1 |
 | [`json`](json.md) | The canonical JSON a machine reads | — | 0 / 1 |
 
-All subcommands return 2 for a missing file. The table omits that shared case. For `plan`, `section`, `elevation` and `axo`, see also [`--roof-sketches` and `--no-roof-sketches`](#roof-sketches).
+Omitting the required file argument returns 2. The table omits that shared case. For drawing commands and `stats --geometry`, see also [roof sketches](#roof-sketches).
 
 ## Consistency and assessment {#do-not-conflate-the-two-greens}
 
@@ -147,7 +147,7 @@ Omitting `--profile` or `--as-of` returns exit 2. See [CI examples](ci.md).
 
 ## Roof sketches
 
-For `plan`, `section`, `elevation` and `axo`, `--roof-sketches` includes
+For `plan`, `section`, `elevation`, `axo` and `stats --geometry`, `--roof-sketches` includes
 recorded schematic assumptions for explicit roofs. `--no-roof-sketches`
 uses only specified geometry. Building mode enables sketches by default.
 Spatial mode uses specified geometry by default.

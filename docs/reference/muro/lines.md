@@ -13,7 +13,7 @@ keyword positional… key:value…
 
 ```muro
 muro 2.1.0
-name   街角   の 複合ビル
+name   Corner   Office
 unit mm
 
 grid X 0 6400 12800
@@ -21,12 +21,12 @@ grid Y 0 5600
 
 level L1 0 h:2700 slab:200
 
-space /L1/ldk  ldk  X1..X2 Y1..Y2 name:"居間 と 食堂" acme.note:"#3 と #4"
-space /L1/hall hall X2..X3 Y1..Y2 name:玄関           # a trailing comment
-space /out     name:外部 outside:1
+space /L1/ldk  ldk  X1..X2 Y1..Y2 name:"Living and dining" acme.note:"#3 and #4"
+space /L1/hall hall X2..X3 Y1..Y2 name:Hall           # a trailing comment
+space /out     name:Outside outside:1
 
 boundary /L1/hall /out t:150 spec:EW1
-  door w:900 h:2100 edge:S name:玄関戸
+  door w:900 h:2100 edge:S name:Entry-door
 boundary /L1/ldk /out
 ```
 
@@ -42,16 +42,16 @@ An unquoted `#` starts a comment through the end of the line.
 
 ```muro-part
 # this whole line is a comment
-space /L1/hall hall X2..X3 Y1..Y2 name:玄関   # and everything from here
+space /L1/hall hall X2..X3 Y1..Y2 name:Hall   # and everything from here
 ```
 
 A double quote can occur anywhere in a token. Inside a pair, spaces and `#` are literal. The quotes themselves disappear. An unmatched quote gives `Unclosed quote`.
 
 | Written | Value |
 |---|---|
-| `name:"居間 と 食堂"` | `居間 と 食堂` |
-| `name:南"の"部屋` | `南の部屋` |
-| `acme.note:"#3 と #4"` | `#3 と #4` |
+| `name:"Living and dining"` | `Living and dining` |
+| `name:South"ern"Room` | `SouthernRoom` |
+| `acme.note:"#3 and #4"` | `#3 and #4` |
 | `h:"2400"` | the number `2400` — quoting does not stop numeric reading |
 
 ## Indentation
@@ -76,10 +76,10 @@ An invalid numeric field produces an input error such as `The attribute h is wri
 
 ## Telling positionals from attributes
 
-The parser uses `..`, an initial `/` and `:` to distinguish token roles. For example, `space /L1/a room name:居室 X1..X2 Y1..Y2` also accepts the region before the attribute.
+The parser uses `..`, an initial `/` and `:` to distinguish token roles. For example, `space /L1/a room name:Room X1..X2 Y1..Y2` also accepts the region before the attribute.
 
 ```muro-part
-asset SD1 door w:800 h:2000 style:sliding name:片引き戸
+asset SD1 door w:800 h:2000 style:sliding name:Sliding-door
 
 boundary /L1/a /L1/b
   door SD1 at:0.3        # refers to the asset SD1
@@ -99,13 +99,13 @@ Both declarations are optional and unindented. See [a complete example](../../..
 ### name — the building name
 
 ```muro-part
-name 街角の複合ビル
+name Corner Office
 ```
 
-`name` consumes the rest of the line. For example, `h:2600` in `name 3F改修 h:2600` is part of the name. Tokenisation still removes comments and quotes and collapses separating whitespace.
+`name` consumes the rest of the line. For example, `h:2600` in `name Floor 3 remodel h:2600` is part of the name. Tokenisation still removes comments and quotes and collapses separating whitespace.
 
 ```muro
-name  街角の  複合ビル # 仮称
+name  Corner  Office # provisional
 unit mm
 grid X 0 3600
 grid Y 0 4000
@@ -115,13 +115,13 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-The building's name here is `街角の 複合ビル`.
+The building's name here is `Corner Office`.
 
 ```text
 $ npx tsx src/cli.ts json nm.muro
 {
   "format": "koyu-canonical/2.1",
-  "name": "街角の 複合ビル",
+  "name": "Corner Office",
   "unit": "mm",
 ```
 
@@ -149,8 +149,8 @@ An imported layer can supply the name. See [declaration locations](import.md#wha
 `name:` labels an individual space, zone, subdivision or opening.
 
 ```muro-part
-name 街角の複合ビル                      # the building's name — the whole rest of the line
-space /L1/hall hall X1..X2 Y1..Y2 name:エントランスホール   # a space's display name — an attribute
+name Corner Office                      # the building's name — the whole rest of the line
+space /L1/hall hall X1..X2 Y1..Y2 name:Lobby   # a space's display name — an attribute
 ```
 
 Canonical JSON stores the building's `name` at the top level and each element's `attrs.name` on the element. An unwritten name is omitted.
@@ -170,7 +170,7 @@ Only `unit mm` is accepted. It can repeat in any layer. Canonical JSON always em
 | Quantity | Unit |
 |---|---|
 | Length (coordinates, dimensions, wall thickness, ceiling height, opening width) | mm |
-| A position along a segment | a ratio in 0..1 |
+| A position along a segment | A centre ratio in 0..1 or a gap from one end in mm. See [opening positions](door.md#at--where-along-the-segment). |
 | Reported area | m² (to the wall centerline) |
 | Angle | Degrees. The `angle` option on [grid frames](grid.md), [part placements](detail.md#standalone-parts) and [attachments](detail.md#host-coordinates) turns counterclockwise from the applicable reference axis. |
 
@@ -180,7 +180,7 @@ A decimal such as `0.1` may appear in a length, but the offset in a [grid refere
 
 ```muro-part
 muro 2.1.0
-name 街角の複合ビル
+name Corner Office
 unit mm
 grid X 0 6400 12800
 grid Y 0 5600

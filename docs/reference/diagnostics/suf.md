@@ -80,7 +80,7 @@ The example cuts its path by an aggregation hierarchy (`/house/…`), so the fir
 
 **The opposite mistake is the more common one.** If you wrote `/L1/a` and still get this, **the `level L1 0` line is missing**. Writing `/L1/` in a path does not declare a level.
 
-**Why it is an error** — z is undetermined, so **not one solid is generated** from this space. No floor, no ceiling, no roof, no walls, and nothing in the plan drawing. This is the state in which `koyu plan` dies saying there is no space with a region on that level.
+**Why it is an error** — without a level the space has no `z` datum. It contributes no room geometry to any level’s plan. Other spaces or members on the level can still supply a drawing.
 
 **Fix** — one of two.
 
@@ -129,7 +129,7 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-**Sometimes it does not fire.** If a level carries no space that could have a floor (a space with a region that is neither `void` nor `exterior`), SUF03 stays quiet. A roof level that exists only to give the top storey its upper bound (`level R 5800 slab:500`) is exactly that case — there is no floor that failed to be generated, so there is nothing to say.
+SUF03 does not run in spatial mode. In building mode it skips levels with no regioned space eligible for a floor. An empty roof level, for example, can omit `slab:` without this warning.
 
 ## SUF04 — no level above, so no shape is generated {#suf04}
 

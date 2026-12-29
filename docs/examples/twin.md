@@ -37,7 +37,7 @@ level L21..L34 100000 h:2800 slab:1400 pitch:4200
 level R1 158800 h:3000 slab:900
 ```
 
-Twenty-nine lines define the shafts. Tower A's low-rise bank (`aevL…`) runs B1..L20 and its high-rise bank (`aevH…`) L1..L34.
+The `stack` declarations connect the lift shafts, stairs and ramp. Tower A's low-rise lift bank (`aevL…`) connects B1..L20 and its high-rise bank (`aevH…`) connects L1..L34. The shaft spaces themselves extend from B2 to R1.
 
 ```muro-part
 stack aevLs1 B1..L20 type:shaft
@@ -132,7 +132,7 @@ npx tsx src/cli.ts validate examples/twin/main.muro --profile koyu.profile.schem
 ✔ Nothing caught by validation (this is a judgement, not a guarantee about the composition)
 ```
 
-Every rule — unreachability, gaps in the envelope, columns fouling doors, ramp slope, road frontage among them — ran across all 1,808 spaces and 5,973 boundaries. **It still does not say the building works.** [`validate`](../reference/cli/validate.md) delivers judgements, not guarantees.
+The [schematic profile](../reference/validate/index.md) evaluates each applicable rule on its own subjects, such as ramps for slope and doors for column clearance. Here `koyu.schematic.ramp.declared-slope` is inapplicable because no ramp declares a positive `slope:` denominator. Run the same command with `--json` to see the reason. The assessment covers only those criteria.
 
 ## Repeated storeys and JSON {#repeated-storeys-and-json}
 

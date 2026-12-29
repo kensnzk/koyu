@@ -22,7 +22,7 @@ The columns list examples independently.
 | Written (the source) | Derived |
 |---|---|
 | the region of a space (grid ranges or a grid-intersection cell) | wall centerline segments |
-| the boundary relation (its two ends, kind, attributes) | default boundaries (horizontal walls, vertical floors) |
+| the boundary relation (its two ends, kind, attributes) | default walls in building mode |
 | openings (`door` / `window`) | areas (to wall centerlines) and indoor floor area |
 | `grid` and `level` | vertical adjacency |
 | stair direction or [named flights](../reference/muro/vertical-circulation.md#named-flights-and-landings) with paths, widths and riser counts | riser heights and tread positions |
@@ -31,31 +31,29 @@ The columns list examples independently.
 | local detail paths, dimensions and bindings | resolved opening intervals and projected detail paths |
 | uncounted subdivisions (`area` / `seg`), `uid` | the plan, daylight inputs, frontage and coverage ratio, canonical JSON |
 
-Overlapping regions on adjacent levels imply a floor relation. Write the exceptions (stair, shaft, void). [Semi-outdoor status](silence.md#silence-generates-derivation--semi-outdoor) follows from a region's `open` or `air:1` contact with the exterior.
+In building mode, overlapping spaces on adjacent levels have no direct passage by default. Declare a `stair`, `shaft` or `void` connection explicitly. [Spatial mode](../reference/muro/mode.md) leaves undeclared contacts unresolved. Floor geometry requires `slab:`. [Semi-outdoor status](silence.md#silence-generates-derivation--semi-outdoor) follows from a region's `open` or `air:1` contact with the exterior.
 
 ## Building and drawing coordinates
 
 A space uses grid references. A shared [survey origin](../reference/muro/origin.md)
 locates the model. [Rotated frames](../reference/muro/grid.md#rotated-orthogonal-frames)
 locate other buildings or wings within it. [Boundary paths](../reference/muro/paths.md)
-use grid endpoints and local controls. A site polygon uses surveyed
-coordinates. An opening detail uses its own plan and section coordinates.
+use grid endpoints and local controls. A [site polygon](../reference/muro/origin.md#polygon) uses model coordinates in millimetres.
+Convert survey points to that frame before writing the vertices. An opening detail uses its own plan and section coordinates.
 The opening placement locates those views on the host boundary.
 
 ## Derivation and drawing
 
-A drawing applies the chosen cut, local replacements, scale and graphic conventions to the derived geometry. In a directional stair, the region, ascent direction and finished rise determine the steps.
+A drawing applies the chosen cut, local replacements, scale and graphic conventions to the derived geometry. In a directional stair, the region, ascent direction, finished rise and run settings determine the steps.
 
-```sh
-npx tsx src/cli.ts runs examples/complex/main.muro
-```
+Run `koyu runs examples/complex/main.muro`. These [selected runs](../examples/complex.md#riser-counts-by-storey) show the dimensions in millimetres.
 
-```text
-B2→B1	ramp	車路	rise 4200mm	return	slope 1/9.2	going 38800mm	/B2/ramp
-B2→B1	stair	階段1	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/B2/st1
-L1→L2	escalator	エスカレーター	rise 6600mm	straight	slope 1/1.5	going 9800mm	/L1/es
-L1→L2	stair	階段1	rise 6600mm	return	37 risers of 178mm, tread 300mm	going 10800mm	/L1/st1
-```
+| Space | Travel | Device and form | Rise | Going | Steps or slope |
+|---|---|---|---:|---:|---|
+| `/B2/ramp` | B2→B1 | Return ramp | 4200 | 38800 | 1/9.2 |
+| `/B2/st1` | B2→B1 | Return stair | 4200 | 6600 | 24 risers of 175, tread 300 |
+| `/L1/es` | L1→L2 | Straight escalator | 6600 | 9800 | 1/1.5 |
+| `/L1/st1` | L1→L2 | Return stair | 6600 | 10800 | 37 risers of 178, tread 300 |
 
 The same enclosure takes 37 or 24 risers at different storey heights. [Named flights](../reference/muro/vertical-circulation.md#named-flights-and-landings) specify the count explicitly.
 
@@ -102,7 +100,7 @@ Tests check that the wall bands in a plan match the cut wall intervals in
 
 ## Level of detail {#detail}
 
-A [path](../reference/muro/paths.md) can specify a curved wall. A [detail](../reference/muro/detail.md) can describe the section of an opening or a joint. A material name alone supplies no section. Reference a shared detail at each placement so one edit updates all views and solids.
+A [path](../reference/muro/paths.md) can specify a curved wall. A [detail](../reference/muro/detail.md) can describe the section of an opening or a joint. A material name alone supplies no section. Reference a shared detail at each placement. A change to a bound opening width updates the wall opening. Edits to local linework affect the selected views.
 
 A car park may be one space or a set of bays. Subdivide it to identify or measure individual bays.
 
@@ -119,7 +117,7 @@ By lease.category: rentable 558.08 m2 (11.7%) / common 1611.52 m2 (33.7%) / excl
 
 A [roof or canopy](../reference/muro/roof.md) can carry its outline, slope or surveyed faces. The same section can show the underside of a [beam](../reference/muro/members.md), a column's changing width and the depth of its footing.
 
-The [survey origin](../reference/muro/origin.md) and [true bearing](../reference/muro/origin.md#azimuth) in the report describe the model's placement. The processor returns these values without transforming the building into another coordinate system.
+The [survey origin](../reference/muro/origin.md) and [true bearing](../reference/muro/origin.md#azimuth) in `koyu site examples/tower/main.muro` describe the model's placement. The processor returns these values without transforming the building into another coordinate system.
 
 ### Limits of the model {#what-cannot-be-said-at-this-resolution}
 

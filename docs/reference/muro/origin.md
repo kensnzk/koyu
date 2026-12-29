@@ -88,23 +88,23 @@ Neither declaration accepts overrides or removal. To compare positions or bearin
 
 ```muro
 muro 2.1.0
-name 測地の最小例
+name Survey origin
 unit mm
 grid X 0 8000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
 
-zone /site name:敷地 site:1 area:154.00
+zone /site name:Site site:1 area:154.00
 origin epsg:6677 easting:-8000.123 northing:-34000.456 elevation:2.35 vertical:6695
 azimuth Y 347.5
 
-space /site/house room X1..X2 Y1..Y2 level:L1 name:建物
-space /out/road name:前面道路 road:6000 outside:1
+space /site/house room X1..X2 Y1..Y2 level:L1 name:House
+space /out/road name:Front-road road:6000 outside:1
 
 polygon /site -2000,-2000 12000,-2000 12000,9000 -2000,9000
 
 boundary /site/house /out/road edge:S t:150
-  door w:900 name:玄関
+  door w:900 name:Entry
 boundary /site/house /out/road edge:N t:150
 boundary /site/house /out/road edge:E t:150
 boundary /site/house /out/road edge:W t:150
@@ -155,7 +155,7 @@ Duplicate azimuth: a model has one frame (first seen in site-geometry.muro at li
 
 ```muro
 muro 2.1.0
-name 方位の最小例
+name Window bearing
 unit mm
 grid X 0 3600 7200
 grid Y 0 4500
@@ -163,7 +163,7 @@ level L1 0 h:2400 slab:150
 azimuth Y 347.5
 space /L1/a room X1..X2 Y1..Y2 daylight:1
 space /L1/b room X2..X3 Y1..Y2 daylight:1
-space /out name:外部 outside:1
+space /out name:Outside outside:1
 boundary /L1/a /L1/b
   door w:800
 boundary /L1/a /out edge:S
@@ -197,30 +197,30 @@ The first argument names a [zone](zone.md) with `site:1` for [`koyu site`](../cl
 
 ```muro
 muro 2.1.0
-name 敷地の最小例
+name Site polygon
 unit mm
 grid X 0 8000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
 
-zone /site name:敷地 site:1 area:154.00
-space /site/house room X1..X2 Y1..Y2 level:L1 name:建物
-space /out/road name:前面道路 road:6000 outside:1
+zone /site name:Site site:1 area:154.00
+space /site/house room X1..X2 Y1..Y2 level:L1 name:House
+space /out/road name:Front-road road:6000 outside:1
 
 polygon /site -2000,-2000 12000,-2000 12000,9000 -2000,9000
 
 boundary /site/house /out/road edge:S t:150
-  door w:900 name:玄関
+  door w:900 name:Entry
 boundary /site/house /out/road edge:N t:150
 boundary /site/house /out/road edge:E t:150
 boundary /site/house /out/road edge:W t:150
 ```
 
 ```text
-Site /site (敷地)
+Site /site (Site)
   Site shape: polygon with 4 vertices (a polygon declaration — given geometry)
   Site area: declared 154.00 m2 / derived 154.00 m2
-  Road: /out/road (前面道路) width 6000mm / frontage 28000mm
+  Road: /out/road (Front-road) width 6000mm / frontage 28000mm
   Building footprint (horizontal projection, rough): 48.00 m2 → building coverage ratio 31.2%
   Total floor area: 48.00 m2 → floor area ratio 31.2%
 ```

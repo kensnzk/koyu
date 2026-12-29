@@ -9,7 +9,7 @@ Split a file that passes [`check`](../reference/cli/check.md) by responsibility,
 
 ## 1. Choose the base layer (the entry)
 
-Keep the version, `name`, `unit`, grids and levels together in the entry.
+Save the following declarations as `main.muro`. Only the entry can set the version. This example keeps `name`, `unit`, grids and levels there too.
 
 ```muro-part
 # main.muro
@@ -27,7 +27,7 @@ level R 8400 slab:400
 
 ## 2. Import layers {#imports}
 
-Put spaces, boundaries, zones, assets and site outlines in the appropriate layers.
+Append these imports to `main.muro`. Keep the five files together.
 
 ```muro-part
 import ./assets.muro
@@ -35,6 +35,41 @@ import ./L1.muro
 import ./L2.muro
 import ./as-built.muro
 ```
+
+Save the window type in `assets.muro`.
+
+```muro-part
+# assets.muro
+asset W1 window w:1400 h:1500
+```
+
+Save the entrance and lower office in `L1.muro`.
+
+```muro-part
+space /L1/office room X1..X2 Y1..Y2
+space /L1/core stair X2..X3 Y1..Y2
+space /out outside:1
+boundary /L1/office /L1/core t:120
+  door w:900 name:D1
+boundary /L1/office /out
+  window W1 edge:W name:W-1F
+boundary /L1/core /out
+  door w:1200 edge:E
+```
+
+Save the upper office and stair connection in `L2.muro`.
+
+```muro-part
+space /L2/office room X1..X2 Y1..Y2
+space /L2/core stair X2..X3 Y1..Y2
+boundary /L2/office /L2/core t:120
+  door w:900 name:D2
+boundary /L2/office /out
+boundary /L2/core /out
+boundary /L1/core /L2/core type:stair
+```
+
+Put the [overrides](#over) in `as-built.muro`. The output excerpts omit directory prefixes.
 
 Resolve each import relative to the importing file. Repeated imports and cycles load each file once.
 
@@ -78,17 +113,17 @@ If `over` fails, verify the spelling and import order. Define a new target only 
 
 ## 4. Edit sets with `+`, `-` or `=` {#sets}
 
-Indent the named door, window, `seg` or `area` edit under `over`.
+Append the following lines to `as-built.muro`. Indent the named door, window, `seg` or `area` edit under `over`.
 
 ```muro-part
 over /L1/office /out
   = window W-1F w:1800                       # replace (only the attributes written)
-  + window w:900 h:1800 at:0.8 name:W-1F-b   # add
+  + window w:900 h:1800 edge:W at:0.8 name:W-1F-b   # add
 over /L2/office /L2/core
   - door D2                                  # remove
 ```
 
-Give each added member a unique `name:` within its container. To remove the door, use `- door D2`.
+Give each added member a unique `name:` within its container. Compare the route before and after the `- door D2` edit.
 
 ```text
 $ npx tsx src/cli.ts doors main.muro /L2/office /out
@@ -101,6 +136,8 @@ Cannot reach /out from /L2/office
 See [identity across renames](survive-a-rename.md).
 
 ## 5. Remove a target with `drop` {#drop}
+
+Copy the five files into `dropped/` and append only the first line below to `dropped/as-built.muro`. The other lines illustrate different targets.
 
 ```muro-part
 drop /L2/office        # a space, and its relations with it
@@ -120,7 +157,7 @@ Dropping a space drops the boundaries it held. [`koyu diff`](../reference/cli/di
 $ npx tsx src/cli.ts diff main.muro dropped/main.muro
 − space /L2/office (room 53.76 m2)
 − boundary /L2/core | /L2/office
-− boundary /L2/office | /out edge:W
+− boundary /L2/office | /out
 ```
 
 ## Check the entry and trace overrides {#check-entry}

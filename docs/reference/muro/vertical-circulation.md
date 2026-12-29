@@ -12,10 +12,10 @@ A direction and a stair space give a complete basic run. The difference between 
 A space attribute selects the device.
 
 ```muro-part
-space /L1/st  stair      X1..X2 Y1..Y2 name:階段 stair:N form:return turn:R
-space /L1/rmp ramp       X2..X3 Y1..Y2 name:斜路 ramp:E slope:8
-space /L1/es  escalator  X3..X4 Y1..Y2 name:エスカレーター escalator:N lane:1200
-space /L1/ev  shaft      X4..X5 Y1..Y2 name:昇降機 lift:1
+space /L1/st  stair      X1..X2 Y1..Y2 name:Stair stair:N form:return turn:R
+space /L1/rmp ramp       X2..X3 Y1..Y2 name:Ramp ramp:E slope:8
+space /L1/es  escalator  X3..X4 Y1..Y2 name:Escalator escalator:N lane:1200
+space /L1/ev  shaft      X4..X5 Y1..Y2 name:Lift lift:1
 ```
 
 See [device keys and defaults](#the-attributes), [parallel escalators](#parallel-units--escalators) and [variable or spiral flights](#variable-width-and-spiral-stairs).
@@ -124,10 +124,10 @@ The step split is `k = min(risers−1, max(1, round(risers ÷ 2)))`. The landing
 
 ```text
 $ koyu runs core.muro
-L1→L2	lift	昇降機	/L1/ev
-L1→L2	stair	階段	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L1/st
-L2→R	lift	昇降機	/L2/ev
-L2→R	stair	階段	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L2/st
+L1→L2	lift	Lift	/L1/ev
+L1→L2	stair	Stair	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L1/st
+L2→R	lift	Lift	/L2/ev
+L2→R	stair	Stair	rise 4200mm	return	24 risers of 175mm, tread 300mm	going 6600mm	/L2/st
 ```
 
 ## Parallel units — escalators
@@ -301,13 +301,13 @@ to add separate drawings or insert local parts in a section.
 **A vertical circulation declaration makes a form; it does not join storeys.** Which level connects to which is held by a vertical boundary — `stack`, or `boundary … type:stair`.
 
 ```muro-part
-space /L1..L2/st stair X1..X2 Y2..Y3 name:階段 stair:N form:return
+space /L1..L2/st stair X1..X2 Y2..Y3 name:Stair stair:N form:return
 stack st L1..L2 type:stair
 ```
 
 **Vertical passability is carried by the single word `stair`.** A stair, a ramp and an escalator have the same topology, so the set of boundary types does not grow; the difference between the devices lives only on the space. A lift shaft is `type:shaft` — continuous, but not passable.
 
-Write the form and leave out the vertical boundary and `check` stays green. It is `koyu validate` that says so.
+A directional stair can pass `check` without a vertical connection. The [schematic connection rule](../validate/runs.md#run-disconnected) reports this missing link for stairs, ramps and escalators.
 
 ```text
 ⚠ [koyu.schematic.run.disconnected] nostack.muro:line 13: /L1/st has a vertical-circulation form but no vertical boundary connecting the levels (write stack or boundary type:stair — the form exists, but the graph cannot pass)
@@ -338,7 +338,7 @@ In three dimensions a stair flight of k risers carries **k−1 treads** (the top
 
 ```muro
 muro 2.1.0
-name 階段室のある小さなコア
+name Small core with stairs
 unit mm
 
 grid X 0 2800 5600 12000
@@ -348,12 +348,12 @@ level L1 0 h:3600 slab:600
 level L2 4200 h:3600 slab:600
 level R  8400 slab:500
 
-space /L1..L2/hall   hall   X1..X4 Y1..Y2 name:ホール lease.category:common
-space /L1..L2/st     stair  X1..X2 Y2..Y3 name:階段 lease.category:common stair:N form:return turn:R
-space /L1..L2/ev     shaft  X2..X3 Y2..Y3 name:昇降機 lease.category:common lift:1
-space /L1..L2/office office X3..X4 Y2..Y3 name:事務室 lease.category:exclusive
+space /L1..L2/hall   hall   X1..X4 Y1..Y2 name:Hall lease.category:common
+space /L1..L2/st     stair  X1..X2 Y2..Y3 name:Stair lease.category:common stair:N form:return turn:R
+space /L1..L2/ev     shaft  X2..X3 Y2..Y3 name:Lift lease.category:common lift:1
+space /L1..L2/office office X3..X4 Y2..Y3 name:Office lease.category:exclusive
 
-space /out name:外部 outside:1
+space /out name:Outside outside:1
 
 boundary /L1..L2/st /L1..L2/hall t:180 spec:RC
   door w:900 name:D1

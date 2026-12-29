@@ -16,7 +16,7 @@ Use `area:` for surveyed area and `polygon` for the outline. The report shows de
 ## Before you start
 
 - The building passes [`koyu check`](../reference/cli/check.md) with zero errors.
-- You can read the site area (m²) and the outline's vertex coordinates (mm) off the survey.
+- You have the surveyed site area (m²) and the outline vertices converted to model coordinates (mm).
 - You know the width of the road (mm).
 
 ## 1. Split the outside by direction and character
@@ -60,9 +60,9 @@ boundary /site/garden /out/w edge:W t:120 spec:Block-wall air:1 h:1200
 boundary /site/west /out/n edge:N t:120 spec:Block-wall air:1 h:1200
 ```
 
-No default boundary is derived against a space that has no region, which is what the `exterior` spaces under `/out` usually are. **Which piece of outside you face is information, and information is named**, so write one line per perimeter space. Where the perimeter breaks into several sides, pick one with `edge:` — `N`=+Y, `S`=−Y, `E`=+X, `W`=−X.
+In building mode a default wall closes each unassigned exterior run. It cannot identify the adjoining road or neighbour. Write a boundary to the appropriate `outside:1` space. Where the perimeter breaks into several sides, pick one with `edge:` — `N`=+Y, `S`=−Y, `E`=+X, `W`=−X.
 
-Outdoor spaces inside the site are continuous with one another, so join them with `type:open`.
+Use `type:open` where the outdoor spaces connect without a barrier.
 
 ```muro-part
 boundary /site/garden /site/west type:open
@@ -71,13 +71,13 @@ boundary /site/west /site/north type:open
 
 ## 5. Write the outline as a polygon
 
-When the surveyed shape matters, write a `polygon`. **It is the one line in the notation where a shape is written with free vertices off the grid** — the shape of a site is a survey fact, not a product of the design. Give three or more `x,y` millimetre coordinates in the same coordinate system as the grid, against the path of the `site:1` zone.
+Use a polygon to preserve the surveyed outline. Give three or more `x,y` millimetre coordinates in the same coordinate system as the grid, against the path of the `site:1` zone.
 
 ```muro-part
 polygon /site -2000,-3000 9000,-3000 9000,11000 -2000,11000
 ```
 
-Keep the polygon in a layer of its own. That keeps given geometry from mixing with designed description; the bundled tower does exactly this — `examples/tower/site-geometry.muro` is a layer whose only declaration is one `polygon` line. The grammar is in [polygon](../reference/muro/origin.md#polygon).
+The bundled tower groups the polygon, `origin` and `azimuth` in `examples/tower/site-geometry.muro`. The grammar is in [polygon](../reference/muro/origin.md#polygon).
 
 ## Check it
 
@@ -109,7 +109,7 @@ space /L1/ldk ldk X1..X2 Y1..Y2 name:LDK
 boundary /L1/ldk /site/garden t:150 spec:EW
   door w:900 name:Garden-door
 
-# Outdoor spaces inside the site are continuous with one another
+# Use `type:open` where the outdoor spaces connect without a barrier.
 boundary /site/garden /site/west type:open
 boundary /site/garden /site/east type:open
 boundary /site/west /site/north type:open
@@ -152,7 +152,7 @@ How to read it:
 | Site shape | the polygon's vertex count; absent when there is no polygon |
 | Site area — declared | `area:` on `zone /site`, the surveyed figure |
 | Site area — derived | the shoelace formula on the polygon, or the union of the horizontal projections of the site's spaces and the indoor spaces |
-| Road | total length of boundary segments between spaces under the site zone and an `outside:1` space carrying `road:`. **An external wall of the building facing the road is not frontage** |
+| Road | total length of boundary segments between spaces under the site zone and an `outside:1` space carrying `road:`. A road-facing room counts only if its path is under the selected site zone. |
 | Building footprint | the union of the horizontal projections of the indoor spaces |
 | ratios | footprint ÷ site area, and total floor area ÷ site area |
 

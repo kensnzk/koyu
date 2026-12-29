@@ -27,15 +27,17 @@ boundary /L1/b /out
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Two declarations identify the exterior contacts. A shared edge between rooms gives a third wall without a door. To connect the rooms, add an opening or specify `type:open`.
+Two declarations identify the exterior contacts. A shared edge between rooms gives a third wall without a door. To connect the rooms, add a door or specify `type:open`.
+
+Each line below is a separate example. The last one requires [two storeys](../howto/add-a-storey.md).
 
 ```muro-part
 boundary /L1/a /L1/b type:open          # exception — open, not a wall
 boundary /L1/a /L1/b t:120 spec:PW1     # give the defaulted wall a thickness and a spec
-boundary /L1/hall /L2/bed type:stair    # exception — a stair, not a floor
+boundary /L1/hall /L2/hall type:stair    # passage between levels
 ```
 
-One declaration replaces the default for that pair. It can also specify thickness. For overlap on adjacent levels, distinguish a vertical relation from a floor solid, which needs slab thickness. See [building defaults](../reference/muro/defaults.md#boundary).
+One declaration replaces the default for that pair. It can also specify thickness. A vertical boundary alone cuts no floor opening. The [space and level](../reference/muro/stack.md#the-type-says-topology-and-nothing-else) determine whether a floor exists. See [building defaults](../reference/muro/defaults.md#boundary).
 
 ## Exterior walls and missing references {#exterior-walls}
 
@@ -135,7 +137,7 @@ boundary /L1/b /out
 ```
 
 ```text
-✖ b1.muro:line 6: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
+✖ b1.muro:line 7: The spaces do not touch, so no boundary can be derived: /L1/a | /L1/b
 ```
 
 A shared corner gives no length for a wall. The horizontal relation needs a shared edge.
@@ -158,7 +160,7 @@ boundary /L1/living /out
 ✖ b2.muro:line 7: There is more than one boundary segment; pick an edge with edge:N/E/S/W (/L1/living | /out)
 ```
 
-`edge` is relative to the first space. In model coordinates N is +Y, S is −Y, E is +X and W is −X. [Azimuth](../reference/muro/origin.md#azimuth) supplies the real bearing.
+Read `edge:` from the first space with a region. In model coordinates N is +Y, S is −Y, E is +X and W is −X. [Azimuth](../reference/muro/origin.md#azimuth) supplies the real bearing.
 
 ```muro
 grid X 0 3600
@@ -170,7 +172,7 @@ boundary /L1/living /out t:150
   door w:900 edge:S
 ```
 
-Reversing the two paths can change the selected side. See [orientation](../reference/muro/orientation.md) and [positions](../reference/muro/positions.md).
+When both spaces have regions, reversing the paths can change the selected side. See [orientation](../reference/muro/orientation.md) and [positions](../reference/muro/positions.md).
 
 ### Boundaries with the same endpoints {#rule-3--the-same-pair-of-spaces-may-not-carry-two-boundaries}
 
@@ -188,9 +190,9 @@ boundary /L1/b /out
 ```
 
 ```text
-✖ b3.muro:line 7: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 6)
+✖ b3.muro:line 8: Duplicate boundary: /L1/a | /L1/b (first seen at b3.muro:line 7)
 ```
 
-Two declarations with the same endpoints and edge restriction conflict. Different `edge:` values select distinct sides. Mixing restricted and unrestricted boundaries can trigger [BND05](../reference/diagnostics/bnd.md#bnd05).
+See [BND02](../reference/diagnostics/bnd.md#bnd02) for the duplicate test, including two-point cuts. Different `edge:` values select distinct sides. Mixing restricted and unrestricted boundaries can trigger [BND05](../reference/diagnostics/bnd.md#bnd05).
 
 Only spaces and zones take `uid`. The endpoints and any edge restriction identify the [relation](../reference/identity.md). Compare the [space and boundary counts](../examples/index.md#scale). A `boundary` may [refer forward](../reference/muro/import.md#forward-references) to a space. Declare grids and levels before use.

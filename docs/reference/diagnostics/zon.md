@@ -43,7 +43,7 @@ boundary /L1/wing/a /out
 
 If you simply have not written the spaces yet, writing them clears it. **Putting an empty zone down first and filling it in later is a legitimate way to work** — which is why this stops at a warning. It only gets in the way while you are running `--strict`.
 
-**It shows up most on the site zone.** Declare `zone /site site:1` with a `polygon` but no exterior spaces inside the site yet (yard, path) and this fires. The site area comes from the polygon, so the derivations still run — but the emptiness is told.
+A site zone with a `polygon` and no spaces under its path still receives ZON01. The site area comes from the polygon. Any space under that path clears the warning.
 
 ## ZON02 — a space shares its path with a zone {#zon02}
 
@@ -100,6 +100,6 @@ boundary /L1/a /out
 
 ## What a zone may carry
 
-`name` (display name), `use` (an aggregation axis, inherited by the spaces beneath), `site` (0/1 — declaring that this zone is the site), `area` (the site's declared area in m², a surveyed value) and `uid` (a persistent identity token). Any other key must carry a dot-separated namespace (`acme.owner`) or it becomes [ATT03](./att.md#att03).
+A zone accepts `name` (display name), `site` (0 or 1), `area` (the declared site area in m²) and `uid` (persistent identity). `use` is [retired after muro 1.2](ver.md#ver07). For inherited groupings use a namespaced key such as `lease.category`. Other unknown unqualified keys trigger [ATT03](./att.md#att03).
 
 **Related** · [SIT — the site shape](./sit.md)

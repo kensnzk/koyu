@@ -47,7 +47,7 @@ Openings that cannot be placed at all — a door whose `at:` does not land on th
 
 ### Moving a door or changing a column array {#there-are-two-fixes}
 
-**Shift the door off the line.** Add an offset in `at:`.
+**Shift the door off the line.** This muro 1.5 example adds a grid offset in `at:`. From muro 1.9, use a [centre ratio or end gap](../muro/door.md#at--where-along-the-segment). Here `from-start:5050` gives the same centre as `at:X2+1500`.
 
 ```muro
 muro 1.5
@@ -177,4 +177,4 @@ a violation because opening one element blocks the other element's aperture.
 Move one opening, reverse the sliding direction, or select a bypass operation that parks inside
 its own aperture.
 
-**Related** · [door](../muro/door.md) · [marks](../form/marks.md) · [Columns](column.md)
+**Related** · [door](../muro/door.md) · [marks](../form/marks.md) · [Columns](../muro/column.md)

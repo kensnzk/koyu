@@ -30,7 +30,7 @@ Severity belongs to the code. A change of severity requires a new code.
 |---|---|---|
 | [BND01](bnd.md#bnd01) | error | A boundary between a space and itself |
 | [BND02](bnd.md#bnd02) | error | A duplicate boundary |
-| [BND03](bnd.md#bnd03) | error | A wall boundary to a space on a different level |
+| [BND03](bnd.md#bnd03) | error | A wall or open boundary connects regions on different levels |
 | [BND04](bnd.md#bnd04) | error | The spaces do not touch, so no boundary can be derived |
 | [BND05](bnd.md#bnd05) | warning | Edge-restricted and unrestricted boundaries coexist on one pair |
 | [BND06](bnd.md#bnd06) | warning | No edge remains on the perimeter, so the segment is of zero length |
@@ -57,7 +57,7 @@ Severity belongs to the code. A change of severity requires a new code.
 | [VRT01](vrt.md#vrt01) | error | A vertical boundary needs a region and a level on both sides |
 | [VRT02](vrt.md#vrt02) | error | A vertical boundary spans one step between adjacent levels |
 | [VRT03](vrt.md#vrt03) | error | The spaces of a vertical boundary do not overlap in plan |
-| [VRT04](vrt.md#vrt04) | warning | The space above a void boundary is not `type:void` |
+| [VRT04](vrt.md#vrt04) | warning | The space above a void boundary is not marked `void:1` |
 | [VRT05](vrt.md#vrt05) | warning | An opening on a vertical boundary is not interpreted |
 | [VRT06](vrt.md#vrt06) | warning | A `seg` on a vertical boundary is not interpreted |
 
@@ -141,7 +141,7 @@ SIT03 and SIT05 are [retired numbers](retired.md).
 
 | Code | Severity | Condition |
 |---|---|---|
-| [UID01](uid.md#uid01) | error | A `uid` cannot be a token of digits alone |
+| [UID01](uid.md#uid01) | error | A `uid` cannot be a numeric value |
 | [UID02](uid.md#uid02) | error | A `uid` cannot contain whitespace |
 | [UID03](uid.md#uid03) | error | A duplicate `uid` |
 | [UID04](uid.md#uid04) | error | A duplicate `name` within one container |

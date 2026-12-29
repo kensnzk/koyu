@@ -155,4 +155,3 @@ docs/why/green-is-not-a-building.md	1	stdout	doors sealed.muro /L2/bed /out
 docs/why/green-is-not-a-building.md	1	stdout	validate sealed.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03
 docs/why/green-is-not-a-building.md	1	stdout	check b1.muro --json
 docs/why/green-is-not-a-building.md	0	stdout	validate caution.muro --profile koyu.profile.schematic-screen --as-of 2026-08-03 --json
-docs/why/resolution.md	0	stdout	runs examples/complex/main.muro

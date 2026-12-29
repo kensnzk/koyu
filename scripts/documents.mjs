@@ -1,4 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path/posix";
+import GithubSlugger from "github-slugger";
 import { isInternal } from "../website/scripts/publication.mjs";
 
 function* markdown(dir) {
@@ -15,6 +17,8 @@ function page(file) {
   const source = readFileSync(file, "utf8");
   const lines = source.split(/\r?\n/);
   const blocks = [], sections = [], parents = [];
+  const slugs = new GithubSlugger();
+  let entry;
   for (let i = 0; i < lines.length; i++) {
     const h = /^(#{1,6})\s+(.+)/.exec(lines[i]);
     if (h) {
@@ -23,18 +27,26 @@ function page(file) {
       const name = h[2].replace(/\s+\{#[^}]+\}\s*$/, "");
       parents.push(name);
       // Docusaurus renders the page title without an id.
-      const anchor = parents.length === 1 ? "" : explicit?.[1] ??
-        name.trim().toLowerCase().replace(/[^\p{L}\p{N}_\s-]/gu, "").replace(/\s/g, "-");
+      const anchor = parents.length === 1 ? "" : explicit?.[1];
+      if (anchor) slugs.slug(anchor);
       sections.push({ line: i + 1, title: parents.join(" / "), headings: [...parents], anchor });
     }
     const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i]);
-    if (!open) continue;
+    if (!open) {
+      const link = /\[(?:a complete (?:example|entry)|complete (?:building entry|final stage))\]\(([^)]+\.muro)\)/.exec(lines[i]);
+      if (link) entry = join(dirname(file), link[1]);
+      continue;
+    }
     const close = new RegExp("^ {0,3}" + open[1][0] + "{" + open[1].length + ",}\\s*$");
     const line = i + 1;
     while (++i < lines.length && !close.test(lines[i])) {}
     if (i === lines.length) throw Error(file + ":" + line + " unclosed example");
-    blocks.push({file, line, end:i+1, tag:open[2].trim(), body: lines.slice(line, i).join("\n"),
+    blocks.push({file, line, end:i+1, tag:open[2].trim(), entry, body: lines.slice(line, i).join("\n"),
       heading: parents.join(" / "), index: blocks.length + 1 });
+  }
+  // Reserve authored IDs first, then number repeated headings within this page.
+  for (const section of sections) {
+    section.anchor ??= slugs.slug(section.headings.at(-1).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim());
   }
   return { file, source, blocks, sections, mode: /^mode:\s*(.+)/m.exec(source)?.[1] };
 }

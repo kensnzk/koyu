@@ -15,7 +15,7 @@ The composition:
 
 | Band | Floors | Content |
 |---|---|---|
-| Podium | 1–5F | Retail and food. 4,800 floor-to-floor, 3,300 ceiling |
+| Podium | 1–5F | Retail and food. L1 has a 6,600 mm storey height and a 5,000 mm ceiling. L2–L5 have 4,800 mm storeys and 3,300 mm ceilings. |
 | Plant | 6F | A whole level of plant between podium and tower |
 | Mid-rise | 7–13F | Offices. A rectangular typical floor written once |
 | High-rise | 14–19F | Hotel. Guest rooms divided by bands |
@@ -69,7 +69,7 @@ band X X2..X8 Y2..Y2+9000
 
 ## Riser counts by storey {#riser-counts-by-storey}
 
-A different floor-to-floor height means a different number. Neither riser count nor tread appears in the source.
+The same stair enclosure can have different riser counts as the storey height changes. Neither riser count nor tread appears in the source.
 
 ```sh
 npx tsx src/cli.ts runs examples/complex/main.muro
@@ -136,7 +136,7 @@ Total 31606.24 m2 (indoor floor area)
 By lease.category: common 12809.44 m2 (40.5%) / (unspecified) 2385.60 m2 (7.5%) / rentable 16411.20 m2 (51.9%)
 ```
 
-(The last eight lines.)
+The excerpt shows the indoor total and the last eight lines.
 
 The 51.9% is derived, not declared: it is what counting by `lease.category` produces once the core, the plant level and the back of house are all in the description. The car park and its ramp are neither let nor common, so they carry no `lease.category` and land in `(unspecified)` — the type position already says `parking` and `ramp`, which is where the by-type lines above count them.
 

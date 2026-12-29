@@ -151,7 +151,7 @@ boundary /L1/b /out
 
 **Cause** — the width is longer than the wall. The message prints the segment's real length, so you can reconcile it against the layout right there. When using an asset reference (`door SD1`), the width may be coming from the asset.
 
-**Fix** — narrow the `w`, or widen the layout. To override an asset's width for one instance, write `w:` on the instance — the instance beats the asset.
+**Fix** — narrow the opening or widen the layout. For an opening without a detail binding, a placement `w:` overrides the asset width. For bound openings follow the [dimension rules](../muro/asset.md#local-details-on-a-type-or-placement).
 
 ## OPN07 — the wrong axis for an explicit opening position {#opn07}
 

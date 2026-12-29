@@ -152,7 +152,7 @@ const report = assess(model, {
 const violations = report.findings.filter((f) => f.level === "violation");
 ```
 
-The [MCP tool](../mcp/tools-verify.md#validate) takes `profile` and `asOf`. A JSON finding includes the failed outcome. Follow its evidence to the analysis and any source locations.
+The [MCP tool](../mcp/tools-verify.md#validate) takes `profile` and `asOf`. A JSON finding includes the failed outcome. Follow `outcome.evidence` to the analysis and source locations. The excerpt omits that array.
 
 ```json
 {

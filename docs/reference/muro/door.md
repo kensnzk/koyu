@@ -7,21 +7,21 @@ mode: reference
 
 ```text
 boundary /pathA /pathB …
-  door [AssetName] w:900 [h:2100] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
+  door [AssetName] [w:900] [h:2100] [sill:…] [detail:A] [at:… | from-start:… | from-end:…] [edge:…] [hinge:…] [swing:…] [style:…] [name:…]
 ```
 
-A `door` is written **one level of indentation** under a [boundary](boundary.md). There is one level only; nothing nests further. The four things that may sit under a boundary are `door`, `window`, `seg` and [`line`](line.md).
+Indent a `door` one level under a [boundary](boundary.md). See [indented declarations](index.md#indented-lines) for the other supported children.
 
-A door carries **passage**. A `wall` boundary cannot be passed unless it has at least one door — no number of [windows](window.md) will ever make it passable. `koyu doors` counts doors and nothing else, and every question about escape and circulation goes through them.
+A door carries **passage**. A `wall` boundary cannot be passed unless it has at least one door — no number of [windows](window.md) will ever make it passable. [`koyu doors`](../cli/doors.md) minimises door crossings. Open and stair boundaries cost zero.
 
 ## Width and height
 
 | Attribute | Required | Meaning |
 |---|---|---|
-| `w` | **yes** | width in mm along the segment. A referenced [asset](asset.md) may supply it |
+| `w` | required after resolution | width in mm along the segment. An [asset](asset.md) or [detail](detail.md) can supply it |
 | `h` | no | height in mm |
 
-Without `w` no form can be built, so parse stops there and then.
+An ordinary door with no width on the placement or asset fails to parse.
 
 ```text
 ✖ door requires a width w:(mm) (the asset may supply it)
@@ -148,7 +148,8 @@ The three doors are derived at centres (3600, 2250), (1200, 0) and (5040, 0) in 
 |---|---|
 | `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure — parse lifts these into typed fields |
 | `style` `panels` `name` | interpreted — the values are checked |
-| `sill` | bottom above the host level in mm in 2.0, carried in earlier versions |
+| `detail` `scope` `insert` | structure — [opening binding](detail.md#opening-projections) |
+| `sill` | interpreted from muro 2.0, carried in earlier versions |
 | `spec` `fire` | carried — carried and nothing more |
 
 A key outside the ledger cannot be written unless it carries a namespace containing a dot (`acme.hardware:lever`), or it is ATT03.

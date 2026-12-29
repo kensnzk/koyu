@@ -36,7 +36,7 @@ boundary /L1/a /out t:150
 Validation — 1 violation / 0 cautions
 ```
 
-A 600×600 window is 0.36 m²; the floor is 3600×4500 = 16.20 m², so 2.31 m² is required. **It is short by an order of magnitude.**
+The 600 × 600 mm window contributes 0.36 m². The 3600 × 4500 mm floor measures 16.20 m², so the rule requires about 2.31 m².
 
 **Fix** — enlarge the windows or add more. Check that `h:` has not been forgotten (if it has, the `koyu.schematic.daylight.unknown` below will be there too). If the space does not need the question asked of it, drop `daylight:1`.
 

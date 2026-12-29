@@ -134,7 +134,7 @@ and PDF effects depend on the renderer.
 
 As things stand, **muro has reached 2.1.0 and koyu is still 0.x.**
 
-That is not a lag; it is what having two promises means. muro 1.0 says "what could be read at this version stays readable with the same meaning"; koyu 1.0 would say "this implementation's surfaces will not break". **The language is settled and the implementation has promised no freeze at all** — the first can settle first, and it did.
+The language guarantee applies to the meaning of supported building sources. The implementation’s API and CLI can still change before koyu 1.0.
 
 Outside viewers carry their own versions and declare which muro they follow.
 
@@ -142,7 +142,7 @@ Outside viewers carry their own versions and declare which muro they follow.
 
 Whether a change raises the language version depends on whether it is **meaning-preserving**. The word has a fixed meaning here.
 
-> **A meaning-preserving change leaves canonical JSON, the graph, the tallies and the SVG unchanged when compared under the same output formats.** The number of diagnostics may change.
+> **A meaning-preserving change leaves canonical JSON, the graph, the tallies and the derived `Form` unchanged under the same formats and options.** The number of diagnostics and the presentation of the SVG may change.
 
 A [canonical format revision](json/index.md) can change the serialized
 bytes without changing the building. Compare the same source under a
@@ -159,7 +159,7 @@ The optional canonical `mode` field requires that opt-in. Support for the
 JSON format alone does not imply support for spatial mode.
 See [JSON compatibility](json/index.md).
 
-**One building-reading rule is exempt, and says so on its own page.** The rule that makes a face onto the outside a wall reaches every accepted version rather than being gated by the version line ([the version line](muro/version.md)). It is the only such exemption, and [BND08](diagnostics/bnd.md#bnd08) reports every file it reaches.
+In building mode the default exterior wall applies across supported versions. [BND08](diagnostics/bnd.md#bnd08) reports exposed runs that have no declared boundary. In spatial mode undeclared faces remain unresolved.
 
 ## The eight surfaces that freeze
 
@@ -168,8 +168,8 @@ See [JSON compatibility](json/index.md).
 | **The grammar and semantics of muro 2.1.0 and earlier supported versions** | what could be read at this version stays readable with the same meaning |
 | **The rules of composition** | layer strength order, resolution of single values, editing of sets, provenance. The same input always gives the same result |
 | **[Identity](identity.md)** | same uid, same thing. The rules for paths and names |
-| **[The three attribute tiers and namespaces](scope.md)** | including the promise that the carried tier is not read |
-| **[The machine format](json/index.md)** | **it announces its format version.** The same input gives the same bytes — collation and normalisation are fixed. It holds the result of composition and holds no shape |
+| **[The three attribute tiers and namespaces](scope.md)** | including the promise that core preserves carried values without interpreting their meaning |
+| **[The machine format](json/index.md)** | **it announces its format version.** The same input gives the same bytes — collation and normalisation are fixed. It holds the result of composition and omits derived geometry |
 | **[The derivation rules](form/index.md)** | written out, with a reference implementation offered as API |
 | **Structural diagnostics** | codes and severities. The meaning of green matches [the definition of scope](scope.md) |
 | **The public API and the CLI** | parse, compose, canonicalise, question, derive. [The commands](cli/index.md), their arguments, their exit codes |
@@ -180,7 +180,7 @@ One point about diagnostics deserves emphasis. **Severity is an immutable proper
 
 **These may exist; it is explicit that they are outside the freeze.**
 
-- **Shape generation and drawing** — `svgPlan`, `svgAxo`, `svgSection`, `svgElevation`, the CLI `plan` / `axo` / `section` / `elevation` / `sheet`, the MCP `plan_svg` / `section_svg` / `elevation_svg`. The CLI **surface** (subcommand names, arguments, exit codes) freezes; **the contents of the SVG do not**
+- **Drawing presentation** — `svgPlan`, `svgAxo`, `svgSection`, `svgElevation`, the CLI `plan` / `axo` / `section` / `elevation` / `sheet`, the MCP `plan_svg` / `section_svg` / `elevation_svg`. The CLI **surface** (subcommand names, arguments, exit codes) freezes; **the contents of the SVG do not**
 - **[Architectural judgement](validate/index.md)** — the rule set and the output of `koyu validate`. This face grows
 - **[The MCP toolset](mcp/index.md)** — grows by addition. [Writing](mcp/tools-write.md) requires a composed target. For staged 2.0 building edits choose `allowErrors` explicitly. Drawing writes require successful preflight
 - **Round-tripping with and importing external formats**
@@ -195,8 +195,8 @@ identity. So **the look of the SVG may change at any time.** Colour, line weight
 drafting conventions for symbols, page margins — none of that is on a frozen surface.
 
 **What freezes is `Form`** — coordinates, component footprints, thickness, z ranges, direction,
-subject identity, plan classification. Two `Form`s out of one composition is a defect; two SVGs
-out of one `Form` is not.
+subject identity and plan classification. The same composition and derivation options
+must produce the same `Form`. SVG styling can vary.
 
 That drawing does not assemble shape is machine-enforced. Tests check that the drawing side pulls
 in none of the parts that assemble shape, that no [derivation constant](form/constants.md) is

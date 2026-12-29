@@ -31,33 +31,33 @@ omit dimension inputs on a detail-bound placement.
 
 ```muro
 muro 2.1.0
-name 窓の書き方
+name Windows
 unit mm
 
 grid X 0 6000
 grid Y 0 4000
 level L1 0 h:2700 slab:200
 
-space /L1/a room X1..X2 Y1..Y2 name:居室 daylight:1
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Room daylight:1
+space /out name:Outside outside:1
 
 boundary /L1/a /out t:150 edge:S
-  window w:1650 h:1100 sill:900 name:腰窓
+  window w:1650 h:1100 sill:900 name:Low-window
 boundary /L1/a /out t:150 edge:N
-  window w:2600 h:2200 name:掃き出し窓
+  window w:2600 h:2200 name:Full-height-window
 boundary /L1/a /out t:150 edge:E
-  door w:900 h:2100 name:出口
+  door w:900 h:2100 name:Exit
 boundary /L1/a /out t:150 edge:W
 ```
 
 ```text
-  /L1/a	居室	window 7.54 m2 / floor 24.00 m2 = 1/3.2
+  /L1/a	Room	window 7.54 m2 / floor 24.00 m2 = 1/3.2
 ```
 
 Drop `h:1100` from the low window and the number falls from 7.54 to 5.72.
 
 ```text
-  /L1/a	居室	window 5.72 m2 / floor 24.00 m2 = 1/4.2 ⚠ windows without h: are not counted
+  /L1/a	Room	window 5.72 m2 / floor 24.00 m2 = 1/4.2 ⚠ windows without h: are not counted
 ```
 
 `koyu check` stays green. What puts it into words is validation, under the rule **`koyu.schematic.daylight.unknown`** (caution).
@@ -151,9 +151,10 @@ See the [schematic daylight assessment](../validate/daylight.md#areas) for the o
 
 | Attribute | Tier |
 |---|---|
-| `w` `h` `at` `edge` `hinge` `swing` | structure |
+| `w` `h` `at` `from-start` `from-end` `edge` `hinge` `swing` | structure |
+| `detail` `scope` `insert` | structure — [opening binding](detail.md#opening-projections) |
 | `style` `panels` `name` | interpreted |
-| `sill` | bottom above the host level in mm from muro 2.0.0 |
+| `sill` | interpreted from muro 2.0, carried in earlier versions |
 | `spec` `fire` | carried |
 
 A window uses the same ledger as a door. `hinge`, `swing` and `style` may all be written.

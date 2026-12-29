@@ -10,8 +10,10 @@ See [a complete example](../../../examples/basement/main.muro) for the level hei
 For a directional stair, koyu derives the count and going from the region, finished rise and direction. A [named route](../muro/vertical-circulation.md#named-flights-and-landings) supplies a centre line, width and riser count for each flight.
 
 ```muro-part
-space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 stair:N form:return
+space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:Escape-stair stair:N form:return
 ```
+
+The bundled basement uses the same stair dimensions with its own display names.
 
 ```sh
 npx tsx src/cli.ts runs examples/basement/main.muro
@@ -33,7 +35,7 @@ The 21, the 176mm, the 300mm and the 6000mm appear nowhere in the source. Here i
 
 A directional run is measured in **t** (from 0 in the direction of travel) and **s** (from the left of the direction of travel). The direction of rise, such as `stair:N`, fixes t, and s follows from it.
 
-`turn:` is L **only when `L` is written**; unwritten and invalid values are both R.
+Omitting `turn:` selects `R`. Write `turn:L` for a left turn. Any value other than `R` or `L` triggers [ATT02](../diagnostics/att.md#att02).
 
 ## When no shape is generated at all
 

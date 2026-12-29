@@ -1,7 +1,7 @@
 // Publication, definition, verification and independent review are separate facts.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, normalize } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { documents } from "./documents.mjs";
 import { commands } from "./documentation-commands.mjs";
@@ -11,16 +11,16 @@ export { pairs };
 const pkg=JSON.parse(readFileSync("package.json","utf8"));
 const owners={
   "add-a-storey":"muro/level", "agent-loop":"mcp/tools-write", "by-symptom":"diagnostics/reading",
-  "choose-dimensions":"muro/defaults", "connect-storeys":"muro/vertical-circulation",
+  "choose-dimensions":"muro/defaults",
   "debug-mcp":"mcp/protocol","install-mcp":"mcp/index","describe-a-site":"cli/site",
   "embed-in-a-program":"api/index","first-program":"api/index","find-unreachable":"cli/doors",
   "split-into-layers":"muro/import","subdivide-a-unit":"muro/zone","survive-a-rename":"identity",
-  troubleshooting:"diagnostics/index","try-spatial-model":"muro/mode","typical-floors":"muro/level",
-  "uncounted-divisions":"muro/area","windows-and-daylight":"muro/window","write-as-built":"muro/over-drop",
-  "boundary-is-a-relation":"muro/boundary","composition-is-for-time":"muro/composition",
-  "form-must-be-unique":"form/index","green-is-not-a-building":"scope","open-vocabulary":"muro/attributes",
+  troubleshooting:"diagnostics/index","try-spatial-model":"muro/mode",
+  "windows-and-daylight":"muro/window","write-as-built":"muro/over-drop",
+  "composition-is-for-time":"muro/composition",
+  "green-is-not-a-building":"scope","open-vocabulary":"muro/attributes",
   paths:"muro/paths","plan-is-not-a-section":"form/plan",silence:"muro/defaults",
-  "source-and-derived":"json/index","space-is-primary":"muro/space","three-domains":"stability",
+  resolution:"form/index","three-domains":"stability",
   "joined-library":"drawing",basement:"form/vertical-runs",
   tower:"cli/site",twin:"muro/stack",complex:"muro/composition",house:"muro/import",office:"muro/level",
   mansion:"muro/zone","two-rooms":"muro/boundary",ci:"cli/validate",
@@ -78,7 +78,7 @@ const expected={
   muro:"zero structural errors","muro-bad":"composition or structural error","muro-warn":"warning without errors",
   "muro-fail":"consistent, profile violation","muro-caution":"consistent, profile caution",
 };
-function classify(p,b,c,paired,link) {
+function classify(p,b,c,paired) {
   if (c) return ["command","installed CLI",input(c),c.calls.map(x=>x.stream+" exit "+x.status).join(" / ")+", output at line "+c.next.line];
   if (paired) return ["output excerpt","installed CLI","command at line "+paired.line,"ordered lines, JSON projection or SVG"];
   if (expected[b.tag]) return [b.tag==="muro-bad"?"intentional failure":"complete input","test/guide.test.ts",version(b.body),expected[b.tag]];
@@ -94,7 +94,7 @@ function classify(p,b,c,paired,link) {
     return [b.tag==="json"?"output excerpt":"notation fragment","test/mcp.test.ts","muro 1.5 main.muro and L1.muro","compare full responses before and after replacing the layer"];
   if (p.file==="docs/start/first-program.md" && (b.body.startsWith("npx tsx read.ts") || b.body.startsWith("5 spaces /")))
     return ["API transcript","installed TypeScript","examples/steps/06-finished.muro","stdout with and without bedroom window edge"];
-  if (b.tag==="muro-part") return ["notation fragment","review",link,"needs enclosing declarations or the other layers"];
+  if (b.tag==="muro-part") return ["notation fragment","review",b.entry,"needs enclosing declarations or the other layers"];
   if (b.tag==="sh") {
     const reason=/git |npm (?:install|init)|^mkdir|^ln /.test(b.body) ? "checkout, installation or environment setup" :
       /mcp|printf/.test(b.body) ? "client or transport setup; tested separately from the shell" :
@@ -127,9 +127,7 @@ for (const p of documents) {
     category==="api"?"package entry point and model":"building entry / mode and version as declared";
   const ref = documents.find(d=>d.file===canonical).sections[0].title;
   const targets=new Map(), manual=[], programs=[], methods=new Set(["link and anchor checks"]);
-  const complete=p.source.match(/\[(?:a complete (?:example|entry)|complete (?:building entry|final stage))\]\(([^)]+\.muro)\)/)?.[1];
-  const link=complete && normalize(join(dirname(p.file),complete));
-  if (p.blocks.some(b=>b.tag==="muro-part") && (!link || !existsSync(link))) throw Error("Missing complete example on "+p.file);
+  const entries=p.blocks.filter(b=>b.tag==="muro-part").map(b=>b.entry);
   const common=[p.file,p.mode,canonical,ref,release,context];
   for (const section of p.sections) {
     rows.sections.push([...common,section.line,section.title]);
@@ -137,7 +135,9 @@ for (const p of documents) {
   for (const b of p.blocks) {
     const c=pairs.get(b);
     if (c) targets.set(c.next,b);
-    const result=classify(p,b,c,targets.get(b),link);
+    if (b.tag==="muro-part" && (!b.entry || !existsSync(b.entry)))
+      throw Error("Missing complete example before "+p.file+":"+b.line);
+    const result=classify(p,b,c,targets.get(b));
     const row=[p.file,b.line,b.heading,b.tag,...result,canonical,release];
     rows.examples.push(row);
     const key=[b.heading,b.tag,b.body,result[0]];
@@ -158,7 +158,8 @@ for (const p of documents) {
   rows.pages.push([...common,title,p.sections.length,p.blocks.length,[...methods].join(", "),
     manual.length+" manual blocks; prose and intent need editorial review"]);
   if (manual.length || programs.length) {
-    const digest=createHash("sha256").update(JSON.stringify([manual,programs,link])).digest("hex");
+    const inputs = new Set(entries).size > 1 ? entries : entries[0];
+    const digest=createHash("sha256").update(JSON.stringify([manual,programs,inputs])).digest("hex");
     const entry=[p.file,manual.length,programs.length,digest].join("\t");
     checksums.push(entry);
     if (previous.get(p.file)!==entry) changed.push(p.file);

@@ -74,13 +74,13 @@ space /L1/a room X1..X2 Y1..Y2 acme.sensor:99
 
 These two lines differ in a [carried attribute](../muro/attributes.md) (`carry`). Different canonical bytes can therefore give the same geometry.
 
-`spaces` and `slabs` follow path order. Boundaries and the indices of `openings` and `segs` follow canonical content order. Convex pieces follow the canonical order of their written regions. [Cuts](regions.md) use canonical boundary order and ignore drawn line direction.
+`spaces` follow path order. Base slabs follow level elevation, then space path within each level. Boundaries and the indices of `openings` and `segs` follow canonical content order. Convex pieces follow the canonical order of their written regions. [Cuts](regions.md) use canonical boundary order and ignore drawn line direction.
 
 ### Derived outlines {#outlines}
 
 The written allocation determines the initial convex pieces. Chords select the neighbours and the portions of the boundary that carry a curve. The [resolved region](regions.md) supplies the perimeter and area at the storey datum.
 
-`FormSpace.outline` is always the derived pieces. The written allocation never appears in `Form`.
+`FormSpace.outline` contains the derived pieces. On a fitted storey, a room’s `box` bounds the original allocation. Use the [resolved bodies](#reading-solid-geometry) for the finished shape.
 
 ### Declared and missing dimensions {#dimensions}
 
@@ -104,6 +104,13 @@ Every outline `Form` returns is counter-clockwise (positive signed area), and re
 
 ```text
 interface Form {
+  mode?: "spatial";
+  unresolved?: UnresolvedBoundary[];  // undeclared contacts in spatial mode
+  storeys?: Storeys;                 // fitted rooms, walls and solids
+  profile?: ProfileGeometry;
+  joints?: JointInstance[];
+  details?: FormDetail[];
+  detailInstances?: DetailInstance[];
   input: FormInput;           // cut height and, with declared roofs, the roof sketch setting
   levels: FormLevel[];        // levels and storey pitch
   spaces: FormSpace[];        // derived pieces, area, volume, indoor / semi-outdoor / covered
@@ -115,7 +122,7 @@ interface Form {
   slabs: Slab[];              // floors, ceilings, inferred horizontal roofs
   beams?: FormMember[];        // positioned horizontal beams
   foundations?: FormFoundation[]; // pads, strips and mats
-  columns: FormColumn[];      // columns standing on grid intersections
+  columns: FormColumn[];      // grid arrays and explicit centres
   runs: FormRun[];            // vertical circulation: step division and solids
   site: FormSite[];           // the given site polygon and its area
   plans: FormPlan[];          // per level: a classified set of 2D entities
@@ -132,7 +139,7 @@ levels: [ { name: "L1", z: 0, h: 2400, slab: 150, pitch: 2600 } ]
 
 ## Identity of the subject
 
-Every element of `Form` carries its subject's identity. Boundaries, openings, `seg`s and columns carry a `ref`: a boundary is `<a>|<b>@<i>`, an opening is `<boundary ref>/<index>`, a `seg` is `<boundary ref>~<index>`, a column is `<level>/<X grid>/<Y grid>`. **A run carries no `ref`** — it carries the path of the space that declared it, in `path`. (A [plan](plan.md) entity with `of:"run"` does put that path in its `ref`.)
+Every element of `Form` carries its subject's identity. Boundaries, openings, `seg`s and columns carry a `ref`: a boundary is `<a>|<b>@<i>`, an opening is `<boundary ref>/<index>`, a `seg` is `<boundary ref>~<index>`, a column uses `<level>/<grid>`, for example `L1/X2/Y3` at an unshifted grid crossing. **A run carries no `ref`** — it carries the path of the space that declared it, in `path`. (A [plan](plan.md) entity with `of:"run"` does put that path in its `ref`.)
 
 In muro 2.0.0 `FormOpening.asset` is the referenced door or window type,
 when present. Group placements by this field. Use `ref` to join a placement

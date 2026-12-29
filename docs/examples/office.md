@@ -65,11 +65,11 @@ L1	z:0	h:2700	slab:600
 Per-space ceiling height: /L1/hall h:6700
 ```
 
-The line under each level is the section stack-up. `check` verifies the invariant **ceiling height + the slab above ≤ the floor-to-floor height** on every level, and here 2700 + 1300 = 4000 fits exactly. Only the hall, with its `h:6700`, is reported separately as a per-space ceiling height.
+For each ordinary room with an upper level and known dimensions, `check` compares ceiling height plus upper slab thickness with the storey height. Here 2700 + 1300 = 4000 mm fits exactly. The hall rises to 6700 mm through the [void](../reference/diagnostics/hgt.md#hgt01) and is listed separately.
 
 ## Floor area and the void {#floor-area-and-the-void}
 
-It does not.
+The void contributes no indoor floor area.
 
 ```sh
 npx tsx src/cli.ts stats examples/office.muro --by lease.category

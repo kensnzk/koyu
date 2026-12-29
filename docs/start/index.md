@@ -108,7 +108,7 @@ In building mode, a shared edge [defaults to a wall](../reference/muro/defaults.
 
 ## Stage 3 — a door
 
-Declare the [boundary](../reference/muro/boundary.md) between the two paths. The shared edge locates the wall. Set its thickness with `t:120` and indent a [door](../reference/muro/door.md) under it. Each door needs a width (`w:`).
+Declare the [boundary](../reference/muro/boundary.md) between the two paths. The shared edge locates the wall. Set its thickness with `t:120` and indent a [door](../reference/muro/door.md) under it. Here `w:` gives the door width. An asset or detail can also supply it.
 
 ```muro-warn
 grid X 0 3600 5400
@@ -188,7 +188,7 @@ npx tsx src/cli.ts check out/house.muro
 
 [OPN05](../reference/diagnostics/opn.md#opn05) reports several candidate segments. Here `…` shortens the absolute path. The exterior boundary follows the perimeter except where other rooms touch it. For `/L1/ldk` that leaves north, south and west.
 
-Select the [edge](../reference/muro/orientation.md) from the first space in the boundary.
+Select the [edge](../reference/muro/orientation.md) from the first space on the boundary that has a region.
 
 | Symbol | Direction | On the drawing |
 |---|---|---|
@@ -276,7 +276,7 @@ boundary /L2/bed /out t:150
 boundary /L2/hall /out t:150
 ```
 
-Where rooms on consecutive storeys overlap, a floor separates them by default. The `type:stair` boundary connects the halls for passage. A `shaft` connects without passage and a `void` removes the floor. See [vertical circulation](../reference/muro/vertical-circulation.md).
+Here `slab:400` supplies the upper floor thickness. The `type:stair` boundary connects the halls for passage. A `shaft` connects without passage. A `type:void` boundary identifies a vertical connection without passage. Mark the upper space `void:1` to omit its floor. See [vertical circulation](../reference/muro/vertical-circulation.md).
 
 ```sh
 npx tsx src/cli.ts check out/house.muro
@@ -413,7 +413,7 @@ boundary /L2/hall /out t:150 spec:EW1
 
 - `name` supplies the building title on drawings. You can also name spaces, boundaries and openings.
 - `floor:` and `spec:` carry labels such as RC, LGS and EW1 without interpretation. Use a namespace like `acme.sensor` for keys outside the [attribute list](../reference/muro/attributes.md).
-- `unit mm` is optional. Lengths always use millimetres.
+- `unit mm` is optional. Model dimensions use millimetres. Survey coordinates in [`origin`](../reference/muro/origin.md) use metres.
 
 Check the file and measure areas to wall centrelines.
 

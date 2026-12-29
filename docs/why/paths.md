@@ -27,7 +27,7 @@ space /L1/x room X1..X2 Y1..Y2
 ✖ p3.muro:line 3: /L1/x has a region, but its level cannot be determined (give it at the head of the path or with level:)
 ```
 
-The missing level prevents derivation (exit 1). For a dwelling across storeys, specify `level:` on its spaces.
+`check` reports SUF02 and exits 1. For a dwelling across storeys, specify `level:` on its spaces. An explicit level takes precedence over the path prefix.
 
 ## As an aggregation hierarchy
 

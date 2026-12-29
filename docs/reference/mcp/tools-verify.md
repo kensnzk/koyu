@@ -135,8 +135,8 @@ Use `diagnostics` for ordered results. Concatenating `errors` and `warnings` los
 | `message` | always | The message alone. **No position prefix** |
 | `line` | when the provenance is known | 1-based line number |
 | `file` | when the provenance is known | Absolute path of the layer the declaration is in |
-| `path` | when the subject is a space or zone | The subject paths |
-| `related` | when the diagnostic has a counterpart | `{line, file}` for the other end |
+| `path` | when subject paths are available | An array of paths |
+| `related` | when the diagnostic identifies related declarations | An array of `{line, file?}` locations |
 
 Each [diagnostic code](../diagnostics/index.md) fixes its severity. Scan order is deterministic for the same model.
 
@@ -249,7 +249,7 @@ keeping only `rule`, `level` and `outcome.message` on each finding.
 | `analyses` | One result per analysis the profile reached, each carrying facts and no verdict |
 | `rules` | One entry per rule, with its state: `evaluated` / `not-applicable` / `indeterminate` / `error` |
 | `findings` | The `fail` outcomes projected out, each naming its rule, rule set and level |
-| `summary` | Counts derived from the above — never a verdict of its own |
+| `summary` | Completion state and counts of rules and outcomes |
 
 **No `ok` comes back.** This tool declares no overall pass or fail. Reading the report and deciding is the caller's job.
 
@@ -259,8 +259,8 @@ keeping only `rule`, `level` and `outcome.message` on each finding.
 |---|---|
 | `evaluated` | The rule had subjects and reached a verdict on each |
 | `notApplicable` | Nothing in this building is the kind of thing the rule is about |
-| `indeterminate` | An input was missing, so no verdict was reached |
-| `error` | The rule or its analysis failed to run |
+| `indeterminate` | The rule could not reach a verdict, for example because an input was missing |
+| `error` | Rule execution failed |
 
 Read `summary.state` even when `findings` is empty. A complete assessment requires no indeterminate results or execution errors.
 
@@ -270,11 +270,11 @@ Read `summary.state` even when `findings` is empty. A complete assessment requir
 |---|---|
 | `rule` `ruleSet` | Identities with revisions, so the finding can be traced to what produced it |
 | `level` | `"violation"` (it was not met) or `"caution"` (it is suspect) |
-| `outcome.id` | The subject this outcome is about |
+| `outcome.id` | Identifier of this outcome within the rule |
 | `outcome.status` | Always `"fail"` inside `findings` — passes stay in `rules` |
-| `outcome.subjects` | The spaces, zones or runs concerned |
+| `outcome.subjects` | The subjects involved, such as spaces, runs, boundaries or openings |
 | `outcome.message` | The message alone; no position prefix |
-| `outcome.evidence` | What the verdict rests on, each item naming the analysis and source line behind it |
+| `outcome.evidence` | Evidence from analyses or rule comparisons, with source locations when available |
 
 **`level` is an attribute of the rule.** The same rule never gets heavier or lighter with circumstance.
 

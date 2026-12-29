@@ -119,7 +119,7 @@ version to koyu 0.5
 Version 1.0 introduces [`over`, `drop` and set edits](over-drop.md). See [VER04](../diagnostics/ver.md#ver04).
 
 ```text
-A koyu 0.5 file uses a 1.0 word: over /L1/a name:居室 (a composition override) — raise the
+A koyu 0.5 file uses a 1.0 word: over /L1/a name:Room (a composition override) — raise the
 version to koyu 1.0
 ```
 

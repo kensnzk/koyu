@@ -121,8 +121,7 @@ function versions(data) {
 
 // Give excerpts only the inputs and imports their surrounding text presupposes.
 function context({body:s}) {
-  const file = s.includes("drawings.planSheet") && s.includes('"L3"') ? "joined-library/main.muro" :
-    /gridPoint|report\.findings/.test(s) ? "house/main.muro" : "two-rooms.muro";
+  const file = s.includes("report.findings") ? "house/main.muro" : "two-rooms.muro";
   const lines = [];
   if (s.startsWith("const errors =")) {
     lines.push(example("howto/embed-in-a-program","ts").split("const errors")[0],
@@ -134,7 +133,6 @@ function context({body:s}) {
   if (!s.includes("import { derive") && /\b(derive|form|scene)\b/.test(s))
     lines.push('import {derive} from "@kensnzk/koyu/form"');
   if (/^form\.|\(form[,)]/.test(s) && !s.includes("const form =")) lines.push("const form = derive(model)");
-  if (s.startsWith("const general =")) lines.push('import {prepareDrawings} from "@kensnzk/koyu/draw"',"const drawings = prepareDrawings(model)");
   if (s.startsWith("sectionForm(")) lines.push('import {sectionForm} from "@kensnzk/koyu/form"');
   if (s.startsWith("svgSection(")) lines.push('import {svgSection} from "@kensnzk/koyu/draw"');
   if (s.startsWith("group.")) lines.push('import {sceneOf} from "@kensnzk/koyu/draw"',

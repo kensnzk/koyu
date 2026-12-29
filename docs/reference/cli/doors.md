@@ -77,7 +77,7 @@ When you get "cannot reach", check the spelling with [`koyu graph`](graph.md) fi
 |---|---|
 | 0 | It can be reached |
 | 1 | It cannot be reached (including via a path that does not exist), or the input could not be read |
-| 2 | Two paths were not given / no file path was given |
+| 2 | Two paths were not given / no file path was given / spatial mode leaves the route unevaluated |
 
 ```sh
 npx tsx src/cli.ts doors examples/house/main.muro /home/bed1
@@ -89,4 +89,4 @@ Usage: koyu doors <file> /pathA /pathB
 
 ## One pair at a time
 
-`doors` answers about the one pair you gave it. **To ask whether any room at all fails to reach the outside, use [`koyu validate`](validate.md)** — `koyu.schematic.access.unreachable` tests reachability to the exterior for every room that has a region.
+`doors` tests one pair. With an exterior declared, [`koyu validate`](validate.md) applies `koyu.schematic.access.unreachable` to non-exterior spaces with a region, excluding voids and spaces of type `shaft`.

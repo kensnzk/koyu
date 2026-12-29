@@ -26,7 +26,7 @@ A uid cannot be a token of digits alone: uid:123 (write something like sp-123)
 
 **Cause** — an attribute value shaped like a number is kept as a number. Write `0123` and you get `123` — which is exactly what the message is showing you; the leading zero is already gone. A token that has lost the distinctions you wrote into it cannot carry identity.
 
-**Fix** — mix in something that is not a digit. A prefix is the easy way.
+**Fix** — prefix the value with a letter so it cannot be parsed as a number. Signed and decimal numbers also trigger UID01.
 
 ```muro
 grid X 0 3600
@@ -119,7 +119,7 @@ Only columns take the whole model as their scope. A column belongs to neither a 
 
 **Elements with no name are not in the population.** They assert no identity, so any number of them can sit side by side.
 
-**A name inherited from an asset does not count.**
+**A name equal to the asset’s `name:` does not count**, even if repeated on the opening.
 
 ```muro
 grid X 0 3600 7200

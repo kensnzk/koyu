@@ -151,7 +151,7 @@ No other JSON-RPC error code is ever returned. A malformed JSON line is not an e
 
 Three things mostly take this path.
 
-**A missing or wrongly typed argument.** The server rejects unknown argument names. Each tool checks its own required arguments and values.
+**A missing or invalid argument.** The server rejects unknown argument names. Tools check individual values, so clients should validate against the advertised `inputSchema` before calling.
 
 ```text
 file (a string) is required
@@ -167,12 +167,12 @@ line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
 <abs>/bad.muro:line 8: The region has zero width
 ```
 
-**This is where it differs from [`koyu check --json`](../cli/check.md).** The CLI maps a syntax or composition error onto a single `SYN01` diagnostic and still returns valid JSON; the MCP [`check`](tools-verify.md#check) on a building sets `isError` and returns the bare message. No `diagnostics` array comes back.
+[`koyu check --json`](../cli/check.md) returns a single diagnostic when building composition fails. It uses `SYN01` if the failure has no specific code. The MCP [`check`](tools-verify.md#check) tool instead sets `isError` and returns the message without a `diagnostics` array.
 
 **An argument that names something the building does not have.** An undeclared level name lands here.
 
 ```text
-There is no space with a region on level L9
+There is no plan on level L9
 ```
 
 (`<abs>` stands in for the resolved absolute path; the real output prints it in full.)
@@ -184,7 +184,7 @@ There is no space with a region on level L9
 | `initialize` | `protocolVersion` / `capabilities` / `serverInfo` / `instructions` |
 | `ping` | `{}` |
 | `tools/list` | `{tools: [...]}` |
-| `tools/call` | `{content: [{type:"text", text}], isError?: true}` |
+| `tools/call` | `{content: [{type:"text", text}], structuredContent?: {warnings: string[]}, isError?: true}` |
 | `resources/list` | `{resources: []}` — **always empty** |
 | `prompts/list` | `{prompts: []}` — **always empty** |
 

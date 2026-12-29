@@ -46,7 +46,7 @@ Columns are tab-separated and their number depends on the device.
 | 7 | `going <n>mm` — the run length |
 | 8 | The space path |
 
-**Only `lift` stops at two columns.** A lift has no steps, no slope and no going, so the path follows the display name directly.
+A `lift` has four columns. The space path follows the display name directly because a lift has no steps, slope or going.
 
 ```text
 B2→B1	lift	EV	/B2/ev

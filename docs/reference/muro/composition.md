@@ -79,7 +79,8 @@ A definition creates a target. A duplicate fails. [`over`](over-drop.md#the-kind
 |---|---|
 | Space, zone, declared boundary, level or asset | Override supported attributes |
 | Site `polygon`, `origin` or `azimuth` | Use another entry importing the same design |
-| Column declaration | Remove with `drop column` |
+| Column, beam or foundation | Remove with `drop column`, `drop beam` or `drop foundation` |
+| Top-level attachment | Remove with `drop attach` in muro 2.1.0 |
 
 ```text
 $ koyu check main.muro

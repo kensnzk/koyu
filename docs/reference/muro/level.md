@@ -50,7 +50,7 @@ space /L1/a room X1..X2 Y1..Y2
 
 `h:` is the **default** ceiling height for spaces on this storey. A space's own `h:` wins over it.
 
-With neither value, the effective ceiling height is undetermined and no ceiling surface can be placed for that space.
+A [space](space.md) can also specify a ceiling underside, a [profile](paths.md) or a [detail](detail.md). Without an effective height, koyu cannot place a ceiling.
 
 ```text
 The ceiling height of /L2/a cannot be determined (neither the space's h: nor level L2's h: is there)
@@ -127,7 +127,7 @@ level B1 -4200 h:3600 slab:600 underground:1
 
 **It is never inferred from the sign of z.** Ground level is a fact about the site; a negative z is a fact about where the origin of the coordinate system was put. Put the origin on the second basement floor and the basements have positive z; put it on the pre-cut ground and above-ground storeys can be negative. Two different facts, written separately.
 
-A wall against earth is carried by neither the boundary's type nor an attribute of it, but by the [boundary](boundary.md)'s `spec:` (`spec:RC土圧壁`). The topology of a boundary is the same above and below ground.
+Record a retaining wall's specification on the [boundary](boundary.md), for example `spec:RC-retaining-wall`. Its topology is independent of `underground:`.
 
 `underground` is emitted into the canonical JSON only when true.
 
@@ -205,11 +205,11 @@ level <name> <z> [h:ceiling height] [slab:floor build-up] [underground:1]
 
 ### When a floor is generated
 
-A space with a region and level slab gets a floor unless marked `void:1` or `outside:1`. Its extent runs from FL − slab to FL and follows the derived pieces, including [line cuts](line.md).
+A bounded indoor or semi-outdoor space on a level with `slab:` gets a floor from FL − slab to FL, following the derived pieces and [line cuts](line.md). An [area with `floor-z`](area.md#local-elevations) changes the floor elevation locally. A bounded exterior (`outside:1`) gets a slab only within such an area. A void (`void:1`) has no floor. A connected stair, ramp or escalator can cut an [opening in the arrival floor](../form/vertical-runs.md#arrival-floor-and-edge).
 
 ```muro
 muro 2.1.0
-name 床組みの例
+name Floor slabs
 unit mm
 grid X 0 6000
 grid Y 0 4000
@@ -217,8 +217,8 @@ level L1 0 h:2700 slab:200
 level L2 3200 h:2700 slab:250
 level R 6400 slab:250
 
-space /L1/a room X1..X2 Y1..Y2 name:1階
-space /L2/a room X1..X2 Y1..Y2 name:2階
+space /L1/a room X1..X2 Y1..Y2 name:First-floor
+space /L2/a room X1..X2 Y1..Y2 name:Second-floor
 space /out outside:1
 boundary /L1/a /out
 boundary /L2/a /out
@@ -244,8 +244,8 @@ grid Y 0 4000
 level L1 0 h:2700 slab:200
 level L2 3200 h:2700
 level R 6400 slab:250
-space /L1/a room X1..X2 Y1..Y2 name:1階
-space /L2/a room X1..X2 Y1..Y2 name:2階
+space /L1/a room X1..X2 Y1..Y2 name:First-floor
+space /L2/a room X1..X2 Y1..Y2 name:Second-floor
 space /out outside:1
 boundary /L1/a /out
 boundary /L2/a /out
@@ -255,7 +255,7 @@ boundary /L2/a /out
 ⚠ Level L2 has no slab:, so not one floor is generated on this storey
 ```
 
-An empty level needs no slab. The missing-floor message for L2 reads as follows.
+An empty level needs no slab. In `check --json` the `message` field for L2 reads as follows.
 
 ```text
 Level L2 has no slab:, so not one floor is generated on this storey
@@ -273,8 +273,8 @@ grid Y 0 4000
 level L1 0 h:3100 slab:200
 level L2 3200 h:2700 slab:250
 level R 6400 slab:250
-space /L1/a room X1..X2 Y1..Y2 name:1階
-space /L2/a room X1..X2 Y1..Y2 name:2階
+space /L1/a room X1..X2 Y1..Y2 name:First-floor
+space /L2/a room X1..X2 Y1..Y2 name:Second-floor
 space /out outside:1
 boundary /L1/a /out
 boundary /L2/a /out

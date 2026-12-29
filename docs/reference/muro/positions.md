@@ -7,13 +7,13 @@ mode: reference
 
 See [a complete example](../../../conformance/cases/syntax-positions-example/main.muro) for the surrounding declarations.
 
-Use a grid reference for a plan point, for example `X2`, `X2+600` or `Y3-150`. A site `polygon` takes survey coordinates. For [doors](door.md), [windows](window.md) and [specification intervals](boundary.md#seg), measure along the selected boundary segment.
+Use a grid reference for a coordinate, for example `X2`, `X2+600` or `Y3-150`. Write a [site polygon](origin.md#polygon) in model millimetres. Convert survey coordinates to the model frame first. For [doors](door.md), [windows](window.md) and [specification intervals](boundary.md#seg), measure along the selected boundary segment.
 
 This page covers grid references, offsets, ranges, regions and points. Compass words (`N` `E` `S` `W`) are in [orientation and the a side](orientation.md); how a line is tokenised is in [how a line is read](lines.md).
 
 ```muro
 muro 2.1.0
-name 位置の例
+name Positions
 unit mm
 
 grid X 0 6400 12800
@@ -22,9 +22,9 @@ grid Y 0 5600 11200
 level L1 0 h:2700 slab:200
 
 space /L1/ldk  ldk  X1..X2 Y1..Y2 + X2..X3 Y1..Y1+2800 name:LDK
-space /L1/hall hall X2..X3 Y1+2800..Y2 name:廊下
-space /L1/room room X1..X3 Y2..Y3 name:寝室
-space /out     name:外部 outside:1
+space /L1/hall hall X2..X3 Y1+2800..Y2 name:Hall
+space /L1/room room X1..X3 Y2..Y3 name:Bedroom
+space /out     name:Outside outside:1
 boundary /L1/ldk /out
 boundary /L1/hall /out
 boundary /L1/room /out
@@ -44,7 +44,7 @@ grid Y 0 5600 7600 13200
 - Declaring an axis twice is an error — when layers are composed, any layer may declare it, but only once across all of them
 - **It must come before any line that uses it.** A grid name referenced above its `grid` line gives `Undefined grid line name`
 
-X is positive east, Y is positive north, z is positive up. Lengths are millimetres, a ratio along a segment is `0..1`, and areas are reported in m² measured to wall centrelines.
+On the primary grid `E` means +X and `N` means +Y. The [azimuth](origin.md#azimuth) gives the bearing of +Y from true north. Positive z points up. Lengths are millimetres, a ratio along a segment is `0..1`, and areas are reported in m² measured to wall centrelines.
 
 ## Grid references and offsets
 
@@ -64,7 +64,7 @@ The spelling is strict: **a declared name and an optional signed integer.** Noth
 | `X2+600-100` | the same — there is exactly one offset |
 | `X9` | `Undefined grid line name: X9` — no such grid line |
 
-**An offset may run past the next grid line.** `X1..X2+6000` is fine even if it reaches beyond `X3` — a grid line is a name for a coordinate, not the edge of a bay.
+**An offset may run past the next grid line.** With the grid above, `X1..X2+7000` ends at 13400 mm, beyond `X3`.
 
 ## Ranges
 
@@ -86,7 +86,7 @@ A reversed range folds into the ascending spelling because it is the same shape.
 A rectangular region takes two range tokens from one grid frame. Use one X and one Y range on the primary grid, or one A and one B range on a [rotated AB frame](grid.md#rotated-orthogonal-frames). Their order is free. Both side lengths are measured along that frame.
 
 ```muro-part
-space /L1/room room X1..X3 Y2..Y3 name:寝室
+space /L1/room room X1..X3 Y2..Y3 name:Bedroom
 ```
 
 Give three, or one, and you get `A region is given as two ranges, X?..X? and Y?..Y?`.
@@ -101,7 +101,7 @@ space /L1/ldk ldk X1..X2 Y1..Y2 + X2..X3 Y1..Y1+2800 name:LDK
 
 Each side of `+` supplies its own pair of ranges and may use its own grid frame. **Rectangles that overlap inside one space are an error** (`GEO01`), and so is an overlap with another space on the same level (`GEO02`). No wall stands on the internal seam of a union — an L written as two rectangles behaves as one room.
 
-**A space may have no region at all.** `space /out name:外部` is how exteriors and aggregation-only spaces are written. But a space that does have a region must have a determinable level and ceiling height (`SUF02` / `SUF01`).
+**A space may have no region at all.** For example, `space /out name:Outside outside:1` declares an unbounded exterior. A space with a region needs a level (`SUF02`). In building mode an indoor space with a region also needs an effective height, subject to the [SUF01 exceptions](../diagnostics/suf.md#suf01).
 
 ## Points
 
@@ -112,7 +112,7 @@ boundary /L1/a /L1/b
   line X3,Y1 X3+600,Y2-900
 ```
 
-- **X first, then Y.** The other order gives `A point is written X grid line first, then Y`
+- **On the primary grid, write X first, then Y.** The other order gives `A point is written X grid line first, then Y`
 - Both ends at the same point is an error
 - **Neither raw coordinates nor angles can be written.** The endpoints of a line are always grid language
 

@@ -205,7 +205,7 @@ Validation — 4 violations / 2 cautions
   koyu.profile.schematic-screen@1 — 4 evaluated / 13 not applicable / 0 indeterminate / 0 error
 ```
 
-The file above is green under `check`. **`slope:` is not the slope you are writing; it is the steepest slope you will accept**, and it exists only to be checked against. `koyu.schematic.run.disconnected` names the hardest mismatch to notice — a stair drawn on the plan that circulation cannot pass through — which is what you get when the shape declaration (`ramp:N`) is written and the topology declaration (`stack` / `boundary type:stair`) is forgotten.
+The file above passes `check`. The ramp’s `slope:` sets the steepest acceptable slope for the profile. The run has geometry but no `stack` or `boundary type:stair` linking the levels, so the profile also reports `koyu.schematic.run.disconnected`.
 
 The ramp has no route to the exterior. The profile also reports access violations, so this command exits 1. Save the [cramped stair example](../validate/runs.md) as `tight.muro`. The caution alone permits exit 0.
 

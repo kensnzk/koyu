@@ -60,11 +60,11 @@ boundary /L1/room /out
 TABLE extends outside its host area table-zone
 ```
 
-**Cause** — after alignment, offsets and rotation, at least one corner of the fixed physical
-footprint lies outside the host rectangle or the derived region of its parent space.
+**Cause** — after alignment, offsets and rotation, the physical footprint
+fails the containment check for the host area or its parent space.
 
 **Fix** — enlarge or move the named area, change its alignment or offsets, or write the intended
 rotation. koyu never shrinks, moves or rotates a component automatically. When one further
-90-degree rotation fits, the diagnostic says so as a suggestion; it still does not apply it.
+90-degree rotation fits the host area, the diagnostic suggests it. Check that the rotated footprint also fits the parent space.
 
 **Related** · [asset](../muro/asset.md) · [area](../muro/area.md)

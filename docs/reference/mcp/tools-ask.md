@@ -93,7 +93,7 @@ In [spatial mode](../muro/mode.md), `light` returns `isError: true` because dayl
 | Field | Contents |
 |---|---|
 | `path` | The space's path |
-| `name` | The value of `name:`, or the last path segment |
+| `name` | A string `name:` value, otherwise the last path segment |
 | `windowM2` | Effective area of windows facing an exterior or semi-outdoor space, in m² |
 | `floorM2` | Floor area in m² |
 | `missingH` | Whether any window with a positive coefficient lacks a resolved height |
@@ -148,16 +148,16 @@ The [`validate` tool](tools-verify.md#validate) applies the schematic [daylight 
 | `siteZone` | When there is a `site:1` zone | That zone's path |
 | `polygonVertices` | When a site shape is written | How many vertices the polygon has |
 | `declaredAreaM2` | When the zone carries `area:` | The surveyed value as written, in m² |
-| `derivedAreaM2` | When it can be derived | The area derived from the shape, in m² |
+| `derivedAreaM2` | always | The polygon area or the projected area of indoor and site spaces, in m² |
 | `footprintM2` | always | Building footprint in m² |
 | `totalFloorM2` | always | Total floor area in m² |
-| `coverageRatio` | When the site area is known | Coverage as a percentage, to one decimal |
-| `floorAreaRatio` | When the site area is known | Floor-area ratio as a percentage, to one decimal |
-| `roads` | always (empty array if none) | Adjoining roads: `path`, `name`, `widthMm`, `frontageMm` |
+| `coverageRatio` | When the area used as the denominator is nonzero | Coverage as a percentage, to one decimal |
+| `floorAreaRatio` | When the area used as the denominator is nonzero | Floor-area ratio as a percentage, to one decimal |
+| `roads` | always (empty array if none) | Declared exterior roads, including those with zero frontage: `path`, `name`, `widthMm`, `frontageMm` |
 
 **The denominator of `coverageRatio` and `floorAreaRatio` is the declared area when there is one, and the derived area otherwise.**
 
-**This tool draws no line.** Whether the declared and derived areas agree closely enough used to come back here as `areaMatch`; it does not any more. That comparison is a rule — [`koyu.schematic.site.area`](../validate/site.md#site-area) — and it belongs to `validate`, where the tolerance it applies is written down and can be replaced. An adapter that answered the same question with its own threshold would eventually disagree with the rule.
+[`koyu.schematic.site.area`](../validate/site.md#site-area) in `validate` compares the declared and polygon areas. The `site` tool returns measurements only.
 
 ```text
 {
@@ -231,22 +231,22 @@ See [standalone SVG options](#standalone-svg-options) for language, scale and op
 
 The three drawing tools return a self-contained SVG string with an embedded Koyu mark. The caller can display the string or save it to a file.
 
-**The lowest level doubles as the site plan.** If site, garden and road are written, they appear on that level's drawing.
+The lowest level shows the site polygons. Garden and road spaces appear on their assigned levels if they have a region.
 
 Edits to spaces and boundaries change the derived plan. SVG colours, line weights and fonts may vary between versions.
 
 ### An undeclared level fails
 
 ```text
-There is no space with a region on level L9
+There is no plan on level L9
 ```
 
 It comes back with `isError: true`. **No empty SVG is ever produced.** Confirm level names in [`model_summary`](tools-read.md#model_summary)'s `levels`.
 
-A level with no space that has a region — a roof-only `R`, say — takes the same path.
+A declared level with no drawable geometry also fails. A roof or structural member can supply geometry without a room. For `R` in `examples/house/main.muro`, the error is
 
 ```text
-There is no space with a region on level R
+There is no geometry to draw on level R
 ```
 
 ## section_svg
@@ -276,7 +276,7 @@ Undefined grid reference: X9 (declared: X1 X2 X3 Y1 Y2 Y3)
 look N runs along X2 rather than across it (an X reference is looked at from E or W, a Y reference from N or S)
 ```
 
-Both come back with `isError: true`. Confirm the grid in [`model_summary`](tools-read.md#model_summary).
+Both come back with `isError: true`. Confirm the grid and named axes in [`canonical_json`](tools-read.md#canonical_json).
 
 ## elevation_svg
 

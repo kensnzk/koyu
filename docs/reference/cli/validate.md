@@ -17,7 +17,7 @@ The filename, locale, environment and clock supply no defaults for the profile o
 
 | Flag | Effect |
 |---|---|
-| `--profile <id>` | **Required.** Which rule profile to run. An unknown id is a usage error |
+| `--profile <id>` or `-p <id>` | **Required.** Which rule profile to run. An unknown id is a usage error |
 | `--as-of <YYYY-MM-DD>` | **Required.** The effective date the judgement is made against |
 | `--json` | Writes the whole `AssessmentReport` to stdout as JSON |
 

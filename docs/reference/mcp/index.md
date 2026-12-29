@@ -40,7 +40,7 @@ See the [worked example](../../howto/agent-loop.md).
 | [`check`](tools-verify.md#check) | `file` | Building consistency with diagnostics, or drawing preflight |
 | [`validate`](tools-verify.md#validate) | `file`, `profile`, `asOf` | Architectural verdicts under a named profile — a full `AssessmentReport` |
 | [`doors`](tools-ask.md#doors) | `file`, `from`, `to` | The fewest-doors route, or `{unreachable: true}` |
-| [`light`](tools-ask.md#light) | `file` | Floor area and effective window area for every space written `daylight:1` |
+| [`light`](tools-ask.md#light) | `file` | Floor area and effective window area for spaces with a region and `daylight:1` |
 | [`site`](tools-ask.md#site) | `file` | Site area, road frontage, coverage ratio, floor-area ratio |
 | [`geometry`](tools-read.md#geometry) | `file`, `kind`, `level`?, `ref`?, `point`?, `includeBodies`? | Heights and geometry of the selected subjects |
 | [`details`](tools-read.md#details) | `file`, `name`?, `ref`? | Detail definitions, placements and host dimensions |

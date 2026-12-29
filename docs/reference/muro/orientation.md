@@ -22,7 +22,7 @@ These directions refer to the model axes on the primary grid. See [positions and
 
 ```muro
 muro 2.1.0
-name 方位の例
+name Orientation
 unit mm
 
 grid X 0 6400
@@ -30,13 +30,13 @@ grid Y 0 5600
 
 level L1 0 h:2700 slab:200
 
-space /L1/room room X1..X2 Y1..Y2 name:居室 daylight:1
-space /out name:外部 outside:1
+space /L1/room room X1..X2 Y1..Y2 name:Room daylight:1
+space /out name:Outside outside:1
 
 boundary /L1/room /out t:150
-  window w:2400 h:1500 edge:S name:南窓
-  window w:1200 h:1500 edge:E name:東窓
-  door   w:900  h:2100 edge:N name:勝手口
+  window w:2400 h:1500 edge:S name:South-window
+  window w:1200 h:1500 edge:E name:East-window
+  door   w:900  h:2100 edge:N name:Rear-door
 ```
 
 The room above is a single rectangle `X1..X2 Y1..Y2`, so its boundary with the exterior falls into four segments. `edge:S` is the `Y1` side (y = 0), `edge:N` is the `Y2` side (y = 5600), `edge:W` is the `X1` side and `edge:E` is the `X2` side.
@@ -82,7 +82,7 @@ Write the same wall the other way round and the word flips.
 No shared edge on edge:E: /L1/b | /L1/a (they actually touch on W)
 ```
 
-With `/L1/b` first, the wall between the rooms lies to b's west, so it is `edge:W`. **The order of `a` and `b` matters for exactly two things — `edge` and `swing`.** Everything else (where the segments fall, how area is split, which side a drawn line keeps) is independent of the order.
+With `/L1/b` first, the wall between the rooms lies to b's west, so it is `edge:W`. The order also determines how `swing:` is read. Reversing the spaces changes `a` in canonical JSON but preserves the area split of a drawn line.
 
 **When the a side has no region, the word is read from the side that does.** In `boundary /out /L1/room edge:N` the `N` is the north face of `/L1/room`, because the exterior has no shape to read a face from.
 
@@ -113,7 +113,7 @@ That is `OPN07` / `SEG07`. A ratio (`at:0.3`) works on either.
 For a directional stair, ramp or escalator, the direction of ascent follows the enclosure's grid.
 
 ```muro-part
-space /B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 stair:N form:return
+space /B1/st stair X3..X3+2600 Y2..Y2+5400 name:Escape-stair stair:N form:return
 ```
 
 `stair:N` rises toward +Y here and toward +B on a [rotated AB frame](grid.md#rotated-orthogonal-frames). With `stair:path`, each [named flight](vertical-circulation.md#named-flights-and-landings) follows its centre line uphill and carries its own riser count. A lift takes `lift:1`.

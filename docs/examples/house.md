@@ -15,7 +15,7 @@ Compare the single file `examples/house.muro` with the five layers in `examples/
 
 ## Source excerpts {#source}
 
-The [zones](../reference/muro/zone.md) `/home` and `/site` group by path. Paths under `/home/…` need `level:` to locate each room. The LDK uses `X1..X2 Y1..Y3 + X2..X3 Y1..Y2`. The partial `boundary /home/ldk /home/void type:void` leaves its ceiling within the storey.
+The excerpts use English material names. The [zones](../reference/muro/zone.md) `/home` and `/site` group by path. Paths under `/home/…` need `level:` to locate each room. The LDK uses `X1..X2 Y1..Y3 + X2..X3 Y1..Y2`. The partial `boundary /home/ldk /home/void type:void` leaves its ceiling within the storey.
 
 `zone /site … site:1 area:126.24` groups the garden and paths on L1, so the plan doubles as a site plan. The road is a separate exterior (`space /out/road … road:6000 outside:1`). The wall takes `spec` and the gate is a door.
 
@@ -79,7 +79,7 @@ Site /site (敷地)
   Total floor area: 92.75 m2 → floor area ratio 73.5%
 ```
 
-The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. **An external wall of the building facing the road is not frontage.** What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
+The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. Road-facing walls of `/home` contribute nothing because the rooms are outside the `/site` path. What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
 
 ## Effective window area {#effective-window-area}
 

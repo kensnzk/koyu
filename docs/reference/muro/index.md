@@ -36,7 +36,7 @@ A line that starts flush is a declaration in its own right.
 | [`attach foot Base on:/girder at:800,0,0`](detail.md#host-coordinates) | place a detail relative to an element, on the grid or at a contact between elements |
 | [`detail Base joint`](detail.md#wall-connections) | a reusable connection at an attachment |
 | [`muro 2.1.0`](version.md) | the language version this file is read under. Base layer only, once |
-| [`name 街角の複合ビル`](lines.md#building) | The rest of the line supplies the building name. Repetitions must agree. |
+| [`name Corner Building`](lines.md#building) | The rest of the line supplies the building name. Repetitions must agree. |
 | [`unit mm`](lines.md#building) | the unit of length. Only millimetres are accepted |
 | [`grid X 0 6400 12800`](grid.md) | grid line coordinates. Once per axis, with automatic names or explicit pairs such as `0:A 6000:B` |
 | [`frame AB at:X2,Y2 angle:30 A:0,3000,7000 B:-2000,0,4000`](grid.md) | a rotated pair of grid families |
@@ -57,7 +57,7 @@ A line that starts flush is a declaration in its own right.
 | [`column 800 B2..L1`](column.md) | columns at floor-supported grid intersections, or a run sharing one explicit centre |
 | [`import ./assets.muro`](import.md) | layers another file on. **The order is the declaration of strength**; later layers are stronger |
 | [`over /L5/A/ldk h:2600`](over-drop.md) | an override. An error if the target does not exist |
-| [`drop /L5/A/store`](over-drop.md) | a removal — of a space, a boundary, or a column declaration |
+| [`drop /L5/A/store`](over-drop.md) | remove a space and its boundaries. See [all removal targets](over-drop.md#the-kind-of-target-is-read-from-the-shape-of-the-line) |
 
 ## Indented lines
 
@@ -78,12 +78,12 @@ A line beginning with whitespace is subordinate to the non-indented line above i
 | [`outline`, `hole`, `face`, `surface`, `tolerance`](roof.md) | `roof` | projected perimeter, opening in the roof, surveyed sloping panel control row or vertical residual limit |
 | [`door w:900 from-end:150`](door.md) | `boundary` / `stack` | an opening that is passed through |
 | [`window w:1800 h:1200 edge:S`](window.md) | `boundary` / `stack` | an opening that admits light. Not passed through |
-| [`seg w:1800 from-start:150 spec:ガラス`](boundary.md#seg) | `boundary` / `stack` | an uncounted segmentation of a boundary |
+| [`seg w:1800 from-start:150 spec:Glass`](boundary.md#seg) | `boundary` / `stack` | an uncounted segmentation of a boundary |
 | [`line X3,Y1 X3+600,Y2-900`](line.md) | `boundary` | a two-point cut |
 | [`attach foot Base at:0.5 span:900`](detail.md#wall-connections) | `boundary` | a local connection, optionally restricted to one view |
 | [`section L3 w:600 d:700`](column.md) | explicit `column` | changes the rectangular section on the named storeys |
 | [`outline X1,Y1 …`](members.md) | mat `foundation` | grid-relative perimeter |
-| [`area cell:…`, `area path:/bay`, `area X1..X2 Y1..Y2 floor:タイル`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
+| [`area cell:…`, `area path:/bay`, `area X1..X2 Y1..Y2 floor:Tile`](area.md) | `space` | an uncounted segmentation or component host inside a room. Affects no counted area, room count or graph |
 | [`space /L1/wet wet w:4800`](band.md) | `band` | a band member. Carries a width `w:` instead of a region |
 | [`+ window w:600 name:W1`](over-drop.md) | `over` | adds to a set. `name:` is required |
 | [`- door D2`](over-drop.md) | `over` | removes from a set, by name |

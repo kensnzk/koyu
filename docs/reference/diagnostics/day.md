@@ -39,11 +39,11 @@ space /out outside:1
 boundary /L1/a /out
 ```
 
-**Writing nothing is also a choice.** With no `daylight`, the space is out of scope. DAY01 only looks at values that were written, so leaving it out never fires. Writing `daylight:0` explicitly says "considered, and deliberately out of scope".
+**Writing nothing is also a choice.** With no `daylight`, the space is out of scope. In files through koyu 0.3, omitting the key on a habitable type can trigger [VER02](ver.md#ver02). DAY01 only looks at values that were written, so leaving it out never fires. Writing `daylight:0` explicitly says "considered, and deliberately out of scope".
 
 ## The type is irrelevant
 
-**The daylight scope is declared, never inferred.**
+In building mode the daylight calculation covers spaces with a region and `daylight:1`. In spatial mode daylight is unevaluated.
 
 - Write `daylight:1` on a `wet` and the washroom is tested.
 - Write nothing on a `bedroom` and the bedroom is not.

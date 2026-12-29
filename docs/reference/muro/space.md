@@ -10,8 +10,8 @@ See [a complete example](../../../conformance/cases/syntax-space-ceiling/main.mu
 A [spatial model](mode.md) can describe allocated space before heights, slabs or boundaries are known.
 
 ```muro-part
-space /L5/A/ldk ldk X1+3200..X2+3200 Y1..Y1+4000 + X2+3200..X3 Y1..Y1+2400 name:LDK floor:オーク
-space /out/road-s name:南側道路 road:12000 outside:1
+space /L5/A/ldk ldk X1+3200..X2+3200 Y1..Y1+4000 + X2+3200..X3 Y1..Y1+2400 name:LDK floor:Oak
+space /out/road-s name:South-road road:12000 outside:1
 ```
 
 `space <path> [type] [regions...] [attributes...]` declares a space. **Space is the primary element** — a wall is not a possession of a space but a relation between two of them ([boundary](boundary.md)), and plans, areas and circulation are all derived from how spaces are laid out.
@@ -25,7 +25,7 @@ space /L5/A/ldk ldk X1..X2 Y1..Y2
 ```
 
 - **A path is also the hierarchy of aggregation.** Grouping by prefix is the job of a [zone](zone.md): the zone `/L5/A` has every space whose path begins `/L5/A/` beneath it.
-- **If the first segment is a declared [level](level.md) name, the space belongs to that level.** `/L5/A/ldk` sits on L5. If it is not a level name (`/site/bldg`, say), the level is undetermined and must be stated with `level:`.
+- **An explicit `level:` takes precedence.** Otherwise, the first segment selects a declared [level](level.md), as in `/L5/A/ldk`. If it does not name a level, a space with a region needs `level:`.
 - A duplicate path is an error. Under composition, the provenance of both is shown.
 
 ```text
@@ -36,11 +36,11 @@ Paths change when things are renamed. To join against an external register acros
 
 ## Type — an open vocabulary
 
-From 1.1 the optional second positional word names the space's purpose, for example `room`, `ldk`, `厨房` or `tenant`. If omitted, canonical JSON has no `type` key.
+From 1.1 the optional second positional word names the space's purpose, for example `room`, `ldk`, `kitchen` or `tenant`. If omitted, canonical JSON has no `type` key.
 
 ```muro-part
 space /L1/a room X1..X2 Y1..Y2
-space /L1/b X1..X2 Y1..Y2
+space /L1/b X2..X3 Y1..Y2
 ```
 
 [`stats`](../cli/stats.md) groups by type and a plan can display it. Core does not infer geometry from the word. A typo such as `bedrom` creates a separate group. Rules can still select by type. For example, `parkign` misses the [parking rule](../validate/access.md#access-parking), which selects `parking` and `ramp`.
@@ -49,11 +49,11 @@ For additional categories such as tenancy, department or fire compartment, use [
 
 ### Outside spaces and voids {#facts-of-composition-live-in-the-declaration}
 
-Use `outside:1` for an exterior space. It may have no region. `road:` supplies the width for frontage calculations. Use `void:1` for a void without floor or ceiling. It is excluded from floor area and passage.
+Use `outside:1` for an exterior space. It may have no region. `road:` supplies the width for frontage calculations. Use `void:1` for a void without floor or ceiling. It contributes no floor area. A vertical `type:void` boundary blocks passage. [Access rules](../validate/access.md#what-counts-as-passable) differ on whether a route may cross a void.
 
 ```muro-part
-space /out name:南側道路 road:6000 outside:1
-space /L2/hole X1..X2 Y1..Y2 name:吹抜け void:1
+space /out name:South-road road:6000 outside:1
+space /L2/hole X1..X2 Y1..Y2 name:Void void:1
 ```
 
 [ATT03](../diagnostics/att.md#att03) rejects `outsid:1`. [ATT02](../diagnostics/att.md#att02) rejects a value outside the allowed set. `acme.outside:1` is carried without structural effect. See [earlier type spellings](../diagnostics/ver.md#ver05).
@@ -86,13 +86,13 @@ A [sloping Y grid](grid.md) turns each range pair into a parallelogram through i
 A region takes two ranges from one grid frame. Use `X?..X? Y?..Y?` on XY or `A?..A? B?..B?` on a rotated AB frame. A `+` written as its own token joins several rectangles into a union (an L shape, for instance).
 
 ```muro-part
-space /L1/L ldk X1..X3 Y1..Y2 + X1..X2 Y2..Y3 name:L字
+space /L1/L ldk X1..X3 Y1..Y2 + X1..X2 Y2..Y3 name:L-shaped
 ```
 
 - A descending spelling (`X2..X1`) is another way of writing the same rectangle and is normalized to ascending order.
 - A zero-width region is an error.
 - Overlapping rectangles in one space give [GEO01](../diagnostics/geo.md#geo01). Overlapping spaces on one level give [GEO02](../diagnostics/geo.md#geo02). Both are errors.
-- The region may be omitted. `exterior` spaces, and spaces that exist only to be aggregated, are written without one. A space with no region cannot carry a [subdivision](area.md).
+- The region may be omitted. An exterior (`outside:1`) can be bounded or unbounded. An aggregation-only space needs no region. A space with no region cannot carry a [subdivision](area.md).
 
 A region needs a [level](level.md) in both modes. Without one, the space has no elevation ([SUF02](../diagnostics/suf.md#suf02)). For an indoor space with a region and known level, an unknown effective height prevents ceiling generation and gives [SUF01](../diagnostics/suf.md#suf01) in building mode. A floor with a slab can still be generated. The height check excludes voids, exterior and semi-outdoor spaces and all [spatial models](mode.md).
 
@@ -105,7 +105,7 @@ To divide by dimension and order rather than position, use [band](band.md). A `s
 ```muro-part
 band X X1..X3 Y1..Y2
   space /L1/ldk ldk w:3600 name:LDK
-  space /L1/hall hall w:1800 name:玄関
+  space /L1/hall hall w:1800 name:Hall
 ```
 
 `w:` may not be written on an unindented `space`. That refusal is what stops a member whose indentation was lost from passing silently as "a space with no region".
@@ -123,7 +123,7 @@ An `area` indented under a `space` is an uncounted subdivision of the room: a ch
 A first segment such as `L3..L10` expands over declared levels in ascending elevation. Paths on one line must share the same span. Each expanded space receives the indented `area` lines.
 
 ```muro-part
-space /L2..L9/B unit X2..X3 Y1..Y2 name:Bタイプ lease.category:exclusive
+space /L2..L9/B unit X2..X3 Y1..Y2 name:Type-B lease.category:exclusive
 ```
 
 See [`stack`](stack.md) for connections across levels and [typical floors](../../howto/add-a-storey.md#repeat) for a worked example.
@@ -142,7 +142,7 @@ Use `level:` when the first path segment does not name the correct level, as in 
 
 ### Interpreted
 
-- Height may come from the room, level, [ceiling profile](paths.md) or [detail](detail.md). See [effective height](../api/functions.md#model).
+- Height may come from `h:` on the room or level, `ceiling-z:` on the room, [ceiling profile](paths.md) or [detail](detail.md). See [effective height](../api/functions.md#model).
 - A missing display name defaults to the final path segment. A [`uid`](../identity.md) must be unique across spaces and zones.
 - See [run defaults](vertical-circulation.md#the-attributes) for devices and dimensions. For example, `slope:6` specifies a ramp limit of 1/6.
 - `use:` is retired after 1.2 ([VER07](../diagnostics/ver.md#ver07)). Use the type for purpose and namespaced keys for other groupings.
@@ -178,8 +178,8 @@ muro 2.1.0
 grid X 0 4000
 grid Y 0 5000
 level L1 0 h:2400 slab:150
-space /L1/living living X1..X2 Y1..Y2 daylight:1 name:居間
-space /out name:外部 outside:1
+space /L1/living living X1..X2 Y1..Y2 daylight:1 name:Living
+space /out name:Outside outside:1
 boundary /L1/living /out edge:S t:120
   window w:2400 h:1800
 boundary /L1/living /out edge:E
@@ -189,17 +189,15 @@ boundary /L1/living /out edge:W
 
 ```text
 $ npx tsx src/cli.ts light d1.muro
-  /L1/living	居間	window 4.32 m2 / floor 20.00 m2 = 1/4.6
+  /L1/living	Living	window 4.32 m2 / floor 20.00 m2 = 1/4.6
 1 room in daylight scope — these are numbers, not a verdict (koyu validate applies the rule)
 ```
 
 ## ceiling — the ceiling is an approximation
 
-The ceiling surface is derived as the room's outline at the height `h:` fixes.
+By default the ceiling follows the room's outline with its top at the effective height. Use `ceiling-z:` to specify the underside, a [profile](paths.md) for a sloping ceiling or an [area](area.md#local-elevations) for a local change. A [detail](detail.md) can also supply a ceiling height.
 
-**That outline does not necessarily match the real ceiling.** A coffered ceiling, a bulkhead under a beam, a ceiling running continuously across several rooms, a shadow gap in front of a curtain wall — all of these are outside this resolution. The derivation is an approximation at the resolution of scheme design, not a drawn ceiling.
-
-Only the absence of a ceiling — an exposed soffit — can be declared.
+Write `ceiling:0` for an exposed soffit.
 
 ```muro
 grid X 0 3600 7200
@@ -229,10 +227,12 @@ Voids, the outside, semi-outdoor spaces and vertical circulation never get a cei
 Select one device per space ([RUN01](../diagnostics/run.md#run01)). A directional run uses a rectangular frame. A lift takes `lift:1` and a routed stair uses `stair:path`. See [vertical circulation](vertical-circulation.md) for dimensions and [named flights](vertical-circulation.md#named-flights-and-landings) for explicit riser counts.
 
 ```muro-part
-space /B2..B1/ramp ramp X3..X5 Y1..Y2 name:車路 ramp:E form:return slope:6
-space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:避難階段 lease.category:common stair:N form:return
+space /B2..B1/ramp ramp X3..X5 Y1..Y2 name:Ramp ramp:E form:return slope:6
+space /B2..B1/st stair X3..X3+2600 Y2..Y2+5400 name:Escape-stair lease.category:common stair:N form:return
 space /B2..B1/ev shaft X3+2600..X3+5200 Y2..Y2+5400 name:EV lease.category:common lift:1
 ```
+
+The bundled basement uses the same devices with its own display names.
 
 ```text
 $ npx tsx src/cli.ts runs examples/basement/main.muro
@@ -254,11 +254,11 @@ A vertical [boundary](boundary.md) specifies the connection between storeys sepa
 ```text
 $ npx tsx src/cli.ts stats v1.muro
 L1
-  /L1/hall	ホール	hall	14.40 m2
+  /L1/hall	Hall	hall	14.40 m2
   /L1/r	r	room	14.40 m2
   Subtotal 28.80 m2
 L2
-  /L2/void	吹抜け	void (not counted as floor area)
+  /L2/void	Void	void (not counted as floor area)
   /L2/r	r	room	14.40 m2
   Subtotal 14.40 m2
 Total 43.20 m2 (indoor floor area)

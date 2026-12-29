@@ -26,7 +26,7 @@ A `lift` has neither steps nor a pitch, so none of the rules in this chapter app
 
 `caution`
 
-The derived going is under 240mm, or `2×riser + going` falls outside 550–700mm. The second is the pace rule.
+The rule rounds the going and riser separately to the nearest millimetre. It flags a going under 240 mm or a pace (`2×riser + going`) outside 550–700 mm.
 
 ```muro-caution
 muro 1.5
@@ -130,7 +130,7 @@ Validation — 0 violations / 1 caution
 
 Against a 3000mm rise there is only 3800mm of run (6000mm less the 1100mm boarding floor at each end), giving 1/1.3 — an order of magnitude off the 1/12 asked for. **koyu does not invent a limit for a ramp that declared none.**
 
-**Fix** — lengthen the ramp along travel, fold it with `form:return` to double the run, or lower the storey height. Actually achieving 1/12 in the example above takes 40000mm along travel (a 37800mm run, giving 1/12.6). **Ramps are long.** The numbers say so.
+**Fix** — lengthen the ramp along travel, fold it with `form:return` to double the run, or lower the storey height. For a straight ramp, 3000 mm of rise at 1/12 requires 36000 mm of run plus two 1100 mm boarding strips, or 38200 mm in total. At 40000 mm the run is 37800 mm and the slope is 1/12.6.
 
 ## `koyu.schematic.escalator.usual-slope` — outside the usual band {#escalator-usual-slope}
 
@@ -191,7 +191,7 @@ Each space has a door to a separate exterior, so both pass exterior reachability
 Without a vertical boundary, [`koyu doors`](../cli/doors.md) finds no route
 between the two levels.
 
-The test is blunt: it asks whether the space is an endpoint of some `type:stair` or `type:shaft` boundary, and does not ask whether it connects to the right level.
+The rule checks stairs, ramps and escalators. It skips lifts. A run passes if its space is an endpoint of any `type:stair` or `type:shaft` boundary. This does not establish passage to the intended level.
 
 **Fix** — write `stack s L1..L2 type:stair`. Conversely, if you want the connection without a generated shape (a lift shaft, say), drop the vertical-circulation attribute and keep the vertical boundary.
 

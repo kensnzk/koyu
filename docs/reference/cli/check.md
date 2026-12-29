@@ -97,7 +97,7 @@ npx tsx src/cli.ts check bad.muro --json
 
 **`severity` is a property of the code.** The same code is never an error one time and a warning another.
 
-Save `grid X 0 3600` and `space /L1/a room X1..X2 Y1..Y2` on consecutive lines in `broken.muro`. The missing Y grid prevents composition. Add `grid Y 0 4000` before the space to resolve this reference. A file that **never composed into a model** — a syntax or composition error — still returns valid JSON under `--json`. It is copied into a single `SYN01`.
+Save `grid X 0 3600` and `space /L1/a room X1..X2 Y1..Y2` on consecutive lines in `broken.muro`. The missing Y grid prevents composition. Add `grid Y 0 4000` before the space to resolve this reference. A file that **never composed into a model** — a syntax or composition error — still returns valid JSON under `--json`. The single diagnostic retains the error’s code, such as `VER06` for a newer language version. Errors without a specific code use `SYN01`.
 
 ```sh
 npx tsx src/cli.ts check broken.muro --json

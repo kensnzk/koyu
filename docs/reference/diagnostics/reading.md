@@ -75,15 +75,15 @@ interface Diagnostic {
 | `path` | when the subject has a path | The path of the space, zone or `polygon` concerned. A diagnostic about a boundary carries **both** paths |
 | `related` | when there are related positions | The earlier of a duplicate, the other side of an overlap, the declaration that cast the shadow |
 
-For [BND02](bnd.md#bnd02), `line` identifies the later boundary and `related` the earlier one.
+In the [BND02 example](bnd.md#bnd02), `line` identifies the later boundary and `related` the earlier one.
 
 ```json
 [
  {
   "code": "BND02",
   "severity": "error",
-  "message": "Duplicate boundary: /L1/a | /L1/b (first seen at <absolute path>/bad.muro:line 6)",
-  "line": 7,
+  "message": "Duplicate boundary: /L1/a | /L1/b (first seen at <absolute path>/bad.muro:line 7)",
+  "line": 8,
   "file": "<absolute path>/bad.muro",
   "path": [
    "/L1/a",
@@ -91,7 +91,7 @@ For [BND02](bnd.md#bnd02), `line` identifies the later boundary and `related` th
   ],
   "related": [
    {
-    "line": 6,
+    "line": 7,
     "file": "<absolute path>/bad.muro"
    }
   ]
@@ -112,11 +112,11 @@ With no diagnostics, `check` exits 0 and prints the counts.
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
-Warnings alone give exit 0, or 1 with `--strict`. Errors always give exit 1. Adding `--json` leaves the [exit status](index.md#severity) unchanged.
+Warnings alone give exit 0, or 1 with `--strict`. Errors always give exit 1. Adding `--json` leaves the [exit status](index.md#severity) unchanged. The [BND05 example](bnd.md#bnd05) gives the following warning.
 
 ```text
-⚠ <absolute path>/warn.muro:line 6: The same pair of spaces carries both an edge-restricted and an unrestricted boundary (the segments overlap): /L1/a | /L1/b
-✔ Consistent — 2 spaces / 2 boundaries (1 warning)
+⚠ <absolute path>/warn.muro:line 7: The same pair of spaces carries both an edge-restricted and an unrestricted boundary (the segments overlap): /L1/a | /L1/b
+✔ Consistent — 3 spaces / 4 boundaries (1 warning)
   Structural consistency only — architectural validity is what koyu validate says, separately
 ```
 
@@ -199,7 +199,7 @@ for (const d of checkDiagnostics(model)) {
 DIAGNOSTIC_CODES["BND04"]; // "error"
 ```
 
-**A retired spelling is rejected by the type.** The ledger is `as const`, so a key that is not in it stops the type checker — `DIAGNOSTIC_CODES["BND07"]` is a TS2551. Being unable to handle an unregistered code is the contract. To see what a retired spelling does at run time, widen the type first.
+**A retired spelling is rejected by the type.** With strict type checking, `DIAGNOSTIC_CODES["BND07"]` fails because the ledger has no such key. Widen the type to test a retired spelling at run time.
 
 ```ts
 const ledger = DIAGNOSTIC_CODES as Record<string, "error" | "warning" | undefined>;

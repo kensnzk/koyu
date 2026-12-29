@@ -59,7 +59,7 @@ boundary /L1/ramp /road edge:E t:200 spec:RC
 
 ## Stair dimensions and ramp slope {#stair-dimensions-and-ramp-slope}
 
-None of it is in the source. [`runs`](../reference/cli/runs.md) answers.
+[`runs`](../reference/cli/runs.md) derives the riser count, tread depth and actual ramp slope.
 
 ```sh
 npx tsx src/cli.ts runs examples/basement/main.muro

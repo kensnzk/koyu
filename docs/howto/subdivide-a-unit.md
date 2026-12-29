@@ -161,17 +161,17 @@ $ npx tsx src/cli.ts doors unit.muro /L3/A/bed1 /L3/corridor
 
 ## Rooms of known widths {#band}
 
-For known sizes in a fixed order, use a [band](../reference/muro/band.md). Its members expand into ordinary spaces. If all sizes are explicit, their sum must match the band width.
+For known sizes in a fixed order, use a [band](../reference/muro/band.md). Its members expand into ordinary spaces. If all sizes are explicit, their sum must match the band width. In `unit.muro`, replace the `wet` and `hall` spaces with this band.
 
 ```muro-part
-band X X1+3200..X2+3200 Y1+4000..Y2
-  space /L3..L10/A/wet  wet  w:4800 name:Bathroom-block
-  space /L3..L10/A/hall hall w:1600 name:Entry
+band X X1+3200..X2 Y1+4000..Y2
+  space /L3/A/wet  wet  w:4800 name:Bathroom-block
+  space /L3/A/hall hall w:1600 name:Entry
 ```
 
 ## Counted and uncounted divisions {#divisions}
 
-The first 2 m of the office has a mortar finish. Compare two ways to record it. See [a complete example](../../examples/office.muro) for the grid and storeys.
+The first 2 m of the office has a mortar finish. Save the files below as `uncounted.muro` and `counted.muro`. Compare the first line of `koyu check` and the area rows from `koyu stats` for each. See [a complete example](../../examples/office.muro) of `area` and `seg` in a larger office.
 
 | Declaration | Use | Effect |
 |---|---|---|
@@ -186,7 +186,7 @@ Indent the threshold under the office and specify a curtain wall over part of th
 
 ```muro
 muro 1.9
-name 数えない分節
+name Surface changes within a room
 unit mm
 
 grid X 0 8000
@@ -194,12 +194,12 @@ grid Y 0 5000
 
 level L1 0 h:2700 slab:200
 
-space /L1/office office X1..X2 Y1..Y2 name:事務室 floor:タイルカーペット
-  area X1..X1+2000 Y1..Y2 name:土間 floor:モルタル
-space /out name:外部 outside:1
+space /L1/office office X1..X2 Y1..Y2 name:Office floor:Carpet-tile
+  area X1..X1+2000 Y1..Y2 name:Entry floor:Mortar
+space /out name:Outside outside:1
 
 boundary /L1/office /out t:180 spec:RC edge:S
-  seg w:3000 from-start:2500 spec:カーテンウォール
+  seg w:3000 from-start:2500 spec:Curtain-wall
   door w:900 h:2100 from-start:550 name:D1
 boundary /L1/office /out edge:E
 boundary /L1/office /out edge:N
@@ -214,19 +214,25 @@ Only the parent region supplies the area, regardless of the number of patches.
 
 ```text
 L1
-  /L1/office	事務室	office	40.00 m2
+  /L1/office	Office	office	40.00 m2
   Subtotal 40.00 m2
 Total 40.00 m2 (indoor floor area)
   office: 40.00 m2
 ```
 
-The graph has one office node and a door to the outside.
+`koyu graph uncounted.muro` shows one office node, a door to the outside and three closed walls.
 
 ```text
-/L1/office (事務室)
+/L1/office (Office)
   — 1 door → /out  (spec:RC)
-/out (外部)
+  | wall → /out
+  | wall → /out
+  | wall → /out
+/out (Outside)
   — 1 door → /L1/office  (spec:RC)
+  | wall → /L1/office
+  | wall → /L1/office
+  | wall → /L1/office
 ```
 
 ### Writing it counted
@@ -235,7 +241,7 @@ Replace the parent with a zone and split the floor into two spaces.
 
 ```muro
 muro 1.9
-name 数える分節
+name Separate entry and workspace
 unit mm
 
 grid X 0 8000
@@ -243,18 +249,18 @@ grid Y 0 5000
 
 level L1 0 h:2700 slab:200
 
-zone /L1/office name:事務室
-space /L1/office/doma  hall   X1..X1+2000 Y1..Y2 name:土間 floor:モルタル
-space /L1/office/floor office X1+2000..X2 Y1..Y2 name:執務 floor:タイルカーペット
-space /out name:外部 outside:1
+zone /L1/office name:Office
+space /L1/office/entry  hall   X1..X1+2000 Y1..Y2 name:Entry floor:Mortar
+space /L1/office/floor office X1+2000..X2 Y1..Y2 name:Work floor:Carpet-tile
+space /out name:Outside outside:1
 
-boundary /L1/office/doma /L1/office/floor type:open
+boundary /L1/office/entry /L1/office/floor type:open
 
-boundary /L1/office/doma /out t:180 spec:RC edge:S
+boundary /L1/office/entry /out t:180 spec:RC edge:S
   door w:900 h:2100 name:D1
 boundary /L1/office/floor /out t:180 spec:RC edge:S
-boundary /L1/office/doma /out edge:N
-boundary /L1/office/doma /out edge:W
+boundary /L1/office/entry /out edge:N
+boundary /L1/office/entry /out edge:W
 boundary /L1/office/floor /out edge:E
 boundary /L1/office/floor /out edge:N
 ```
@@ -267,31 +273,31 @@ The schedule now has two rows with the same 40.00 m² subtotal.
 
 ```text
 L1
-  /L1/office/doma	土間	hall	10.00 m2
-  /L1/office/floor	執務	office	30.00 m2
+  /L1/office/entry	Entry	hall	10.00 m2
+  /L1/office/floor	Work	office	30.00 m2
   Subtotal 40.00 m2
 Total 40.00 m2 (indoor floor area)
 By zone (counted aggregation):
-  /L1/office	事務室	40.00 m2
+  /L1/office	Office	40.00 m2
   hall: 10.00 m2
   office: 30.00 m2
 ```
 
-The route query can start on the working floor.
+Start on the working floor with `koyu doors counted.muro /L1/office/floor /out`.
 
 ```text
-1 door — /L1/office/floor → /L1/office/doma → /out
+1 door — /L1/office/floor → /L1/office/entry → /out
 ```
 
 ```muro-part
-boundary /L1/office/doma /L1/office/floor type:open
+boundary /L1/office/entry /L1/office/floor type:open
 ```
 
 Without `type:open` or a door, the default wall seals the working floor.
 
 ### Area attributes and extent {#area-limits}
 
-Use `name:`, `floor:`, `spec:` or namespaced attributes on an area. For local elevations and component placement see [area keys](../reference/muro/area.md#attributes). Room keys such as `daylight:` and `h:` are invalid. For example, add `h:2200`.
+Use `name:`, `floor:`, `spec:` or namespaced attributes on an area. For local elevations and component placement see [area keys](../reference/muro/area.md#attributes). Room keys such as `daylight:` and `h:` are invalid. Add `h:2200` to the `area` in `uncounted.muro` and save it as `ar.muro`.
 
 ```text
 ✖ ar.muro:line 11: area (/L1/office) carries h:, which is not in the ledger (check the spelling, or add a namespace if the value is only carried — e.g. acme.h:2200)
@@ -303,7 +309,7 @@ The parent must have a region, so `/out` cannot host this patch. Boundaries, doo
 
 ```muro-part
 boundary /L1/office /out t:180 spec:RC edge:S
-  seg w:3000 from-start:2500 spec:カーテンウォール
+  seg w:3000 from-start:2500 spec:Curtain-wall
   door w:900 h:2100 from-start:550 name:D1
 ```
 

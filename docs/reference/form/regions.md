@@ -107,14 +107,14 @@ It is not recomputed later, because by then the counterpart is **the already-cut
 ## Write one
 
 ```muro
-muro 1.5
+muro 2.1.0
 unit mm
 grid X 0 6000
 grid Y 0 6000
 level L1 0 h:2700 slab:200
 
-space /L1/a room X1..X2 Y1..Y2 name:隅切りの室
-space /out name:外部 outside:1
+space /L1/a room X1..X2 Y1..Y2 name:Chamfered-room
+space /out name:Outside outside:1
 
 boundary /L1/a /out t:150 spec:RC
   line X1,Y2-3000 X1+3000,Y2
@@ -129,7 +129,7 @@ npx tsx src/cli.ts stats corner.muro
 
 ```text
 L1
-  /L1/a	隅切りの室	room	31.50 m2
+  /L1/a	Chamfered-room	room	31.50 m2
   Subtotal 31.50 m2
 Total 31.50 m2 (indoor floor area)
   room: 31.50 m2
