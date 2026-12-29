@@ -260,6 +260,8 @@ applicable details. These choices leave bound dimensions intact.
 
 ## plan_svg
 
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
+
 > Generates and returns the plan SVG for a level (form is generated, not written — the lowest level doubles as the site plan)
 
 | Argument | Required | Contents |
@@ -298,6 +300,8 @@ The look (colours, line weights, typeface) is not frozen. A new version may chan
 
 ## section_svg
 
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
+
 > Generates and returns the section SVG cut at a grid reference (form is generated, not written). Use a declared station name with an optional signed offset or an independent axis name.
 
 | Argument | Required | Contents |
@@ -330,6 +334,8 @@ look N runs along X2 rather than across it (an X reference is looked at from E o
 Both come back with `isError: true`. Confirm the grid in [`model_summary`](tools-read.md#model_summary).
 
 ## elevation_svg
+
+See [standalone SVG options](#standalone-svg-options) for language, scale and opening details.
 
 > Generates and returns the elevation SVG of one face (form is generated, not written). An elevation is a section whose plane stands outside the mass, so it cuts nothing
 

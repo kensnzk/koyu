@@ -197,7 +197,9 @@ and a scale `1/N` with a positive integer denominator.
 | `detail ReadingBay 1/25 for:N3` | A [local detail](muro/detail.md). Omit `for` for a [standalone part](muro/detail.md#standalone-parts). Use `for` with a unique placement name or Form reference for host values. Use `view:plan`, `view:section` or `view:elevation` to isolate a projection. |
 | `schedule untyped 1/125 columns:4 rows:2` | Select `all`, `typed`, `untyped`, `door` or `window`. Optional `details`. Columns default to 3 and rows to 1, each in 1–99. |
 
-Ceiling and roof plans accept `details` and `crop` in the same XY coordinates
+For ceiling and roof plans, check the [entry version](#drawing-entries-and-reusable-frames)
+before using `details` or [`crop`](#dimensions-selection-and-references).
+Both plans accept the same XY coordinates
 as a floor plan. Increasing X goes right and increasing Y goes up, including
 on a reflected ceiling plan. The visible surface changes. The plan axes
 do not. A visible host includes the edge of a hole. A selected connection
@@ -239,7 +241,7 @@ placed detail and part ID even if several projections show it. Repeated
 placement references on separate rows carry subtotals. The parts table
 does not infer hidden layers or quantities from a material name.
 
-### Dimensions, selection and references
+### Crop bounds, dimensions, selection and references {#dimensions-selection-and-references}
 
 `align:left`, `align:centre` (default) and `align:right` position the
 view horizontally in its box. On plans, sections and elevations use
@@ -249,6 +251,7 @@ the paper marks too. It preserves scale. Cropped plans, sections and
 elevations shorten dashed grid lines before printing while preserving
 the alignment of the dashes with the full view. A plan omits the site
 outline when its perimeter lies entirely outside the crop.
+For a roof or ceiling crop, check the [entry version](#drawing-entries-and-reusable-frames).
 
 - `dims:chain`, `overall`, `both` or `none` (default) select rows of
   dimensions at the grid intersections on the sheet axes. A vertical
@@ -351,6 +354,8 @@ detail Finish 1/5 for:"/L1/stair#finish.F1.3" view:section
 ```
 
 `view:plan` shows the whole run with the ascent and step division.
+Check the [entry version](#drawing-entries-and-reusable-frames) before
+selecting `details` for this view.
 The two section views cut the building bodies. They include the
 selected run, surrounding construction and eligible
 [connections](muro/detail.md#stair-connections). `details:none`

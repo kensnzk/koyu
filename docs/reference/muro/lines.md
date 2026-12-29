@@ -82,7 +82,7 @@ Indenting under a line that is not a parent is an error, and so is a word the pa
 
 **When the parent expands to several targets, the indented line reaches all of them.** A `door` under `boundary /L3..L10/a /L3..L10/b` hangs one leaf on each of eight storeys, and an opening or a `seg` under `stack` reaches every vertical boundary in the stack — where openings are not interpreted, so `check` says so as a warning.
 
-## key:value
+## key:value {#key}
 
 **The key is everything left of the first `:`; the value is what follows.**
 

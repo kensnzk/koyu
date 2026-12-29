@@ -19,8 +19,13 @@ function page(file) {
     const h = /^(#{1,6})\s+(.+)/.exec(lines[i]);
     if (h) {
       parents.length = h[1].length - 1;
-      parents.push(h[2].replace(/\s+\{#[^}]+\}$/, ""));
-      sections.push({ line: i + 1, title: parents.join(" / ") });
+      const explicit = /\s+\{#([^}]+)\}\s*$/.exec(h[2]) ?? /^<a id="([^"]+)"><\/a>$/.exec(lines[i-1]);
+      const name = h[2].replace(/\s+\{#[^}]+\}\s*$/, "");
+      parents.push(name);
+      // Docusaurus renders the page title without an id.
+      const anchor = parents.length === 1 ? "" : explicit?.[1] ??
+        name.trim().toLowerCase().replace(/[^\p{L}\p{N}_\s-]/gu, "").replace(/\s/g, "-");
+      sections.push({ line: i + 1, title: parents.join(" / "), headings: [...parents], anchor });
     }
     const open = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(lines[i]);
     if (!open) continue;
@@ -28,7 +33,7 @@ function page(file) {
     const line = i + 1;
     while (++i < lines.length && !close.test(lines[i])) {}
     if (i === lines.length) throw Error(file + ":" + line + " unclosed example");
-    blocks.push({file, line, tag:open[2].trim(), body: lines.slice(line, i).join("\n"),
+    blocks.push({file, line, end:i+1, tag:open[2].trim(), body: lines.slice(line, i).join("\n"),
       heading: parents.join(" / "), index: blocks.length + 1 });
   }
   return { file, source, blocks, sections, mode: /^mode:\s*(.+)/m.exec(source)?.[1] };

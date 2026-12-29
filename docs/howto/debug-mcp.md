@@ -39,12 +39,15 @@ The server exits with code 0 once stdin closes, so piping the output of `printf`
 
 ```sh
 printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"doors","arguments":{"file":"examples/two-rooms.muro","from":"/L1/a","to":"/out"}}}' \
   | npx tsx src/mcp.ts
 ```
 
 Varying the `id` lets you tell which response answers which request.
+The notification has no response. This probe sends all lines at once.
+In a client, wait for the [initialization response](../reference/mcp/protocol.md#initialize).
 
 ## Make the payload readable
 

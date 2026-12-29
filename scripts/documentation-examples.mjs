@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { documents, example } from "./documents.mjs";
 import { pairs } from "./documentation-audit.mjs";
 import "./documentation-figures.mjs";
@@ -33,14 +34,80 @@ function install() {
   write("syntaxerr.muro","space");
 }
 
-function versions() {
+async function offlineDocumentation() {
+  const root = join(cwd,"node_modules/@kensnzk/koyu");
+  const { documentation, readSection } = await import(pathToFileURL(join(root,"dist/documentation.js")));
+  const { data } = documentation();
+  const pkg = JSON.parse(readFileSync(join(root,"package.json"),"utf8"));
+  assert.equal(data.versions.koyu, pkg.version);
+  assert.deepEqual(data.versions.muro, pkg.muro);
+  if (process.argv.includes("--release")) {
+    assert.equal(data.version, pkg.version);
+    assert.equal(data.revision, execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim());
+  }
+  if (data.version !== pkg.version) assert.equal(documentation(pkg.version).status, "version_unavailable");
+  assert.ok(readFileSync(join(root,"dist/documentation.json")).equals(readFileSync("dist/documentation.json")),
+    "The installed documentation differs from the build");
+  assert.deepEqual(data.pages.map(p=>p.file), documents.map(p=>p.file));
+  data.pages.forEach((page,i) => {
+    const doc = documents[i];
+    assert.equal(page.source, doc.source, page.file);
+    assert.equal(page.mode, doc.mode, page.file);
+    assert.deepEqual(page.sections.map(s=>s.line), doc.sections.map(s=>s.line), page.file);
+    assert.deepEqual(page.examples.map(b=>b.line), doc.blocks.map(b=>b.line), page.file);
+    for (const block of doc.blocks) {
+      const paired = pairs.get(block);
+      if (!paired) continue;
+      const transcript = page.examples[block.index-1];
+      assert.equal(transcript.output, paired.next.line);
+      const section = page.sections.findLast(s=>s.line<=block.line);
+      assert.ok(section.end >= paired.next.end, page.file + ":" + block.line);
+    }
+  });
+  const id = "/reference/drawing/#drawing-definitions";
+  const roof = readSection(id);
+  assert.equal(roof.status,"ok");
+  assert.deepEqual(roof,readSection(id,data.version));
+  assert.equal(roof.sourceUrl, data.revision
+    ? `https://github.com/kensnzk/koyu/blob/${data.revision}/docs/reference/drawing.md?plain=1#L${roof.line}-L${roof.end}`
+    : null);
+  assert.ok(roof.identifiers.includes("crop"));
+  assert.match(roof.text,/crop:x1,y1,x2,y2.*millimetres/);
+  assert.doesNotMatch(roof.text,/^## Opening schedule/m);
+  const entry = "/reference/drawing/#drawing-entries-and-reusable-frames";
+  assert.ok(roof.related.includes(entry));
+  assert.match(readSection(entry).text,/Older imported frames can keep their headers/);
+  assert.equal(readSection(id, "missing").status,"version_unavailable");
+  assert.equal(readSection("../package.json").status,"section_unavailable");
+  const layer = readSection("/reference/mcp/tools-write/#write_layer");
+  assert.match(layer.text,/Omit `allowErrors`[\s\S]*?\| Rejected \| Saved \| Rejected \|/);
+  assert.match(layer.text,/A parse failure or a failed drawing check always prevents/);
+  const bad = readSection("/reference/diagnostics/opn/#opn01");
+  assert.ok(bad.examples.some(b=>b.check==="guide" && b.tag==="muro-bad"));
+  assert.match(bad.text,/hinge[\s\S]*?takes N\/S/);
+  assert.ok(readSection("/reference/mcp/protocol/#toolslist").identifiers.includes("tools/list"));
+  assert.ok(readSection("/reference/cli/check/").identifiers.includes("--strict"));
+  const finished = documents.find(p=>p.file==="docs/start/index.md").blocks.findLast(b=>b.tag==="muro");
+  assert.equal(finished.body, readFileSync(join(root,"examples/steps/06-finished.muro"),"utf8").trimEnd().replaceAll("\r\n","\n"));
+  console.log("Checked the installed documentation against " + data.pages.length + " published sources");
+  return data;
+}
+
+function versions(data) {
   const protocol = documents.find(p=>p.file.endsWith("/mcp/protocol.md"));
   const serverInfo = protocol.blocks.find(b=>b.body.startsWith('{"name":"koyu",'));
-  const init = run("node_modules/.bin/koyu-mcp",[],JSON.stringify({
-    jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18"}
-  })+"\n");
+  const messages = [
+    {jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-06-18",capabilities:{},clientInfo:{name:"example",version:"1"}}},
+    {jsonrpc:"2.0",method:"notifications/initialized"},
+    {jsonrpc:"2.0",id:2,method:"tools/list"},
+  ];
+  const init = run("node_modules/.bin/koyu-mcp",[],messages.map(m=>JSON.stringify(m)+"\n").join(""));
   assert.equal(init.status,0,init.stderr);
-  assert.deepEqual(JSON.parse(init.stdout).result.serverInfo, JSON.parse(serverInfo.body));
+  const [hello, list] = init.stdout.trim().split("\n").map(line=>JSON.parse(line).result);
+  assert.deepEqual(hello.serverInfo, JSON.parse(serverInfo.body));
+  const sections = data.pages.filter(p=>p.file.startsWith("docs/reference/mcp/tools-")).flatMap(p=>p.sections);
+  for (const {name} of list.tools)
+    assert.ok(sections.find(s=>s.headings.at(-1)===name)?.identifiers.includes(name), name);
   const printed = documents.find(p=>p.file.endsWith("/cli/index.md")).blocks.find(b=>b.body.startsWith("koyu ") && b.body.includes("reads muro"));
   const short = run(cli,["-v"]);
   assert.deepEqual([short.status,short.stdout.trimEnd(),short.stderr],[0,printed.body,""]);
@@ -181,7 +248,8 @@ function joinedLibrary() {
 
 try {
   install();
-  versions();
+  const snapshot = await offlineDocumentation();
+  versions(snapshot);
   programs();
   joinedLibrary();
   transcripts();

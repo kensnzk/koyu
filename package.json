@@ -102,7 +102,7 @@
   },
   "scripts": {
     "koyu": "tsx src/cli.ts",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/documentation-bundle.mjs",
     "prepare": "npm run build",
     "test": "node --import tsx --test test/*.test.ts",
     "schema:update": "node --import tsx scripts/schema.ts --write",

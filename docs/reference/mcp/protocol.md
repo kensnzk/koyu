@@ -15,7 +15,7 @@ Every piece of output on this page was obtained by actually running it.
 
 - **One line, one message.** Newline-delimited JSON in on stdin, newline-delimited JSON out on stdout. There are no `Content-Length` headers.
 - **Blank lines are skipped.**
-- **A malformed line is dropped in silence.** A line that is not readable as JSON gets no error back — that is the stdio convention.
+- **This server drops malformed lines.** A line that cannot be parsed as JSON gets no error response.
 - At EOF the server handles a final complete request without a newline and drains pending responses before exiting.
 - **Notifications get no reply.** A message without an `id` (`notifications/initialized`, say) is accepted and answered with nothing.
 - **Responses are ignored.** A message without a `method` is dropped.
@@ -25,7 +25,7 @@ The server never initiates a request. It writes no logs and no progress to stdou
 ## initialize
 
 ```json
-{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}
 ```
 
 The `serverInfo` field in this build is
@@ -40,10 +40,14 @@ The `serverInfo` field in this build is
 | `capabilities` | `{"tools":{}}` — tools only. It does not declare `listChanged`, and the tool set never changes |
 | `serverInfo.name` | `"koyu"` |
 | `serverInfo.version` | **The package's implementation version.** It moves independently of the language's and is read from the version ledger |
-| `serverInfo.muro` | `{ reads, newest, undeclared }` — **the language versions this build speaks.** `reads` is every version it accepts; `newest` is the one to declare to get everything; `undeclared` is how a file with no version line is read, and is frozen rather than following `newest`. An agent choosing how to write a version line has nothing else to read it from |
+| `serverInfo.muro` | This koyu field lists the accepted versions (`reads`), the version for new files (`newest`) and the default for files without a version line (`undeclared`). A client may omit this field when it reads the response. See [the muro version line](../muro/version.md) or run `koyu --version` for the installed build. |
 | `instructions` | One paragraph for the agent: the standard loop, and the difference between `check` and `validate` |
 
-`initialize` creates no state. **A `tools/call` sent without `initialize` works** — the server does not remember whether it was initialised. A well-behaved client sends it; when you are checking things by hand you can skip it.
+For this protocol version, wait for the response, check the version and
+send `notifications/initialized` before calling tools. This server also
+accepts individual requests for manual checks. It keeps no initialization
+state. An echoed version does not establish support for newer methods
+such as `server/discover`.
 
 ## ping
 

@@ -13,6 +13,26 @@ npm install @kensnzk/koyu
 
 There are no runtime dependencies. The only modules the package pulls are Node built-ins, and those are confined to `@kensnzk/koyu/node`. It needs **Node 22 or later** (`engines.node` is `>=22`).
 
+## Offline documentation
+
+The installed package includes the English Markdown and section index
+in `dist/documentation.json`. The layout is internal. The snapshot covers
+the public pages at build time. The live site can change after release.
+
+The internal reader selects the bundled documentation by default.
+A release uses the koyu package version.
+A development build uses the commit ID or, for uncommitted sources, a
+local content identifier. The reader reports `version_unavailable` for
+any other version. This lookup has no public API or MCP tool.
+The [building, drawing and canonical format versions](../stability.md)
+describe the files the processor reads or writes.
+
+A section ID combines the page path and its heading anchor. The page
+title uses the path alone. A section includes its subsections. Source
+links point to the commit and line range when the build has a clean
+checkout. An example's check names the automated test that covers it.
+An example without a check may need other declarations or manual review.
+
 ## Entrances
 
 ```ts

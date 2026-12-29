@@ -5,6 +5,7 @@ mode: reference
 
 # Print a drawing set
 
+Use `koyu sheet` to check a drawing set or print its pages.
 The npm package includes the Riverside Archive building, its drawings,
 opening types, and DXF and PDF frame resources. From a project with a
 local npm installation, run

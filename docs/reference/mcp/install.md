@@ -98,11 +98,13 @@ line 0: Cannot read file: /private/tmp/examples/two-rooms.muro
 
 ## Checking it without a client
 
-When a registration looks doubtful, skip the agent and push JSON-RPC into stdio directly. Run this at the root of the repository.
+Run this probe at the repository root. It sends all lines at once to
+this server. A client waits for the [initialization response](protocol.md#initialize).
 
 ```sh
 printf '%s\n' \
-  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"example","version":"1"}}}' \
+  '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"doors","arguments":{"file":"examples/two-rooms.muro","from":"/L1/a","to":"/out"}}}' \
   | npx tsx src/mcp.ts
 ```

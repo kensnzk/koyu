@@ -110,7 +110,7 @@ A sum that overshoots is an error too.
 
 **There is no solver.** Additions and a single subtraction, in declaration order, always running from the low coordinate to the high one.
 
-### w:rest — absorbing the remainder
+### w:rest — absorbing the remainder {#w--absorbing-the-remainder}
 
 Where the remainder is not a design decision, and only there, a member may be `w:rest`. At most one per band, at any position.
 

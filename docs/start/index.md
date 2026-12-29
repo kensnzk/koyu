@@ -444,7 +444,7 @@ To look things up: [Vertical circulation](../reference/muro/vertical-circulation
 Finally, add what has been left out so far.
 
 ```muro
-muro 1.5
+muro 2.1.0
 name 小さな家
 
 grid X 0 3600 5400
@@ -478,7 +478,7 @@ boundary /L2/hall /out t:150 spec:EW1
 
 Three kinds of thing were added.
 
-- **`muro 1.2`** — the language version declaration. A file that omits it is read as `1.1` and stays there: newer semantics are opt-in, and naming the version is how you opt in. **Write it in every new file**, or the notation this tutorial teaches will not all be available to you.
+- **The [version line](../reference/muro/version.md)** selects the rules for the building. Use the newest supported version for a new file. Without a version line, koyu reads the file as `1.1`.
 - **`name`** — the building's name (it becomes the drawing title), and names for spaces, boundaries and openings.
 - **`floor:` and `spec:`** — attributes koyu does not interpret and simply carries. The stance of this notation is that the names of things (RC, LGS, EW1 …) go in the value of `spec`.
 

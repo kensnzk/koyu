@@ -8,6 +8,7 @@ on:
       - ".github/workflows/docs.yml"
       - "website/**"
       - "docs/**"
+      - "scripts/document*.mjs"
       - "editors/vscode/syntaxes/koyu.tmLanguage.json"
       - "examples/**"
       - "src/**"
@@ -19,6 +20,7 @@ on:
       - ".github/workflows/docs.yml"
       - "website/**"
       - "docs/**"
+      - "scripts/document*.mjs"
       - "editors/vscode/syntaxes/koyu.tmLanguage.json"
       - "examples/**"
       - "src/**"
@@ -61,3 +63,6 @@ jobs:
 
       - name: Build the published documentation
         run: npm run build --prefix website
+
+      - name: Compare the bundled pages and anchors with the site
+        run: node website/scripts/check-documentation.mjs

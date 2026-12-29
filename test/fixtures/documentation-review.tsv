@@ -14,7 +14,7 @@ docs/howto/add-a-storey.md	12	0	2671406d4b313c07c183d18ba629e6ef8112f758ed906c77
 docs/howto/agent-loop.md	2	0	bec61fbc212da14fdd46f7414f112af020fe466601feda11e2cf941daf48b42f
 docs/howto/choose-dimensions.md	6	0	eb60c8b44a8a2ca06869c9bcbb354f98e4d42f5be272f6f9b9d3cdd233f57e51
 docs/howto/connect-storeys.md	14	0	0ddb615b776590aa66c2c934fdd718017520134b5920c3ed141833cb2285d7cb
-docs/howto/debug-mcp.md	12	0	5e85b06aaceb786364f1cfc5443f58986142bd697b16a41cbdf7f4799a70836f
+docs/howto/debug-mcp.md	12	0	27574c59a73f026611acdfcac8e932343e8f530696e160dc727834f9d0f09608
 docs/howto/describe-a-site.md	12	0	b195a89cb2687f86f06744f91e871a139a6bb808604e746fcd5260586105d912
 docs/howto/embed-in-a-program.md	5	5	f3512bea66827d7ef6745a1f2203b15081be21f4b65dccb324b2ddc2107c836d
 docs/howto/find-unreachable.md	9	0	dada99a48f5d339eb098e38ae3aa5f31948002d5402a0b4199c32a34ec24ce33
@@ -87,8 +87,8 @@ docs/reference/identity.md	3	1	eeef01b2e29845b49b8f5bcb3a13ac68431b8b4e24cb6cb35
 docs/reference/json/index.md	1	0	9c1ab94cac47734da5a86eb79aa5461636bc02aa0d5df920da6cf07f9ed52f80
 docs/reference/json/schema.md	13	0	38038e3e324fecc79a099da48d3862d2a95c9b44cfe35eece6eefea9787022b6
 docs/reference/mcp/index.md	2	0	f12d73a478720312f5427dabcdeabc028a29025f105d63bc7e8a594496d53c59
-docs/reference/mcp/install.md	8	0	3b0fbab7d5e9fe841432808bfa755b971a36721453a0b0d5d9dc66f31f4911d5
-docs/reference/mcp/protocol.md	12	0	c81edf1e5a4cfb058a44b78d57474789c137445cf13a1cc6d1aa48fa3124e87c
+docs/reference/mcp/install.md	8	0	9e76da8f8adaced0f9c77e12e242327bbbd0ec822b514bfafee725f74f62b744
+docs/reference/mcp/protocol.md	12	0	c356964a5819eff8c5497b5152559a2dea83d695f4604c5895699c03266119cd
 docs/reference/mcp/tools-ask.md	16	0	673d24418ffb632e96334a6c47e486bd854cc496817ef3e4817c0ca2959f3620
 docs/reference/mcp/tools-read.md	19	0	982cdc7508020bcb1777ab9cd12c463ff5e47ef9673e30826678ba3328e139d1
 docs/reference/mcp/tools-verify.md	7	0	5953c9065dc9d9d7e672f823842ac22c98be5f3251c57bda34925b986fedfd16

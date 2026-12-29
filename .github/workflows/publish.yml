@@ -68,5 +68,5 @@ jobs:
           echo "tag=$TAG package.json=$PKG"
           [ "$TAG" = "$PKG" ] || { echo "::error::リリースのタグ v$TAG と package.json の $PKG が食い違っています"; exit 1; }
 
-      - run: npm run build
-      - run: npm publish --access public
+      - run: npm run gate:docs:examples -- --release
+      - run: npm publish --ignore-scripts --access public
