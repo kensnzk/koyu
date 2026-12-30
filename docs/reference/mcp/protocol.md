@@ -36,7 +36,7 @@ can remove this field when decoding the result. The server identity
 in `result._meta["io.modelcontextprotocol/serverInfo"]` is
 
 ```json
-{"name":"koyu","version":"0.36.0"}
+{"name":"koyu","version":"0.37.0"}
 ```
 
 The server advertises tools. Read [documentation results](tools-documentation.md#sources)
