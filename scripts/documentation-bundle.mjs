@@ -6,7 +6,7 @@ import { dirname, join } from "node:path/posix";
 import { CANONICAL_FORMAT, KOYU_VERSION } from "../dist/core/model.js";
 import { drawingVersion, previousDrawingVersion, legacyDrawingVersion } from "../dist/draw/view-fields.js";
 import { commands } from "./documentation-commands.mjs";
-import { documents } from "./documents.mjs";
+import { documents, documentedIdentifiers } from "./documents.mjs";
 
 function sectionId(file, anchor) {
   const path = file.slice("docs".length, -3).replace(/\/index$/, "") + "/";
@@ -42,14 +42,7 @@ function page({ file, source, mode, sections, blocks }, pairs) {
     let end = next ? next.line - 1 : last;
     if (next && lines[end - 1]?.startsWith('<a id="')) end--;
     const prose = lines.slice(line - 1, end).join("\n");
-    const identifiers = new Set();
-    for (const heading of headings) {
-      const name = /^(?:koyu )?([a-z][\w./-]*)$/.exec(heading);
-      if (name) identifiers.add(name[1]);
-    }
-    for (const match of prose.matchAll(/`(?:koyu )?([A-Za-z_][\w./-]*)(?=[:( `])|--[a-z][\w-]*|\b[A-Z]{3}\d{2}\b/g))
-      identifiers.add(match[1] ?? match[0]);
-    return { id: sectionId(file, anchor), headings, line, end, identifiers: [...identifiers], related: references(file, prose) };
+    return { id: sectionId(file, anchor), headings, line, end, identifiers: documentedIdentifiers(headings, prose), related: references(file, prose) };
   });
   return { file, mode, source, sections: entries, examples };
 }
@@ -74,7 +67,8 @@ function bundle() {
     for (const link of related) if (!ids.has(link)) throw Error(id + " links to missing section " + link);
 
   const drawing = { reads: [legacyDrawingVersion, previousDrawingVersion, drawingVersion], newest: drawingVersion };
-  const data = { versions: { koyu: version, muro, drawing, canonical: CANONICAL_FORMAT }, language: "en", pages };
+  const termGroups = documents.flatMap(doc => doc.termGroups);
+  const data = { termGroups, versions: { koyu: version, muro, drawing, canonical: CANONICAL_FORMAT }, language: "en", pages };
   const revision = existsSync(".git") && git("status", "--porcelain", "--untracked-files=normal") === ""
     ? git("rev-parse", "HEAD") : null;
   const released = revision && git("rev-parse", "--verify", "refs/tags/v" + version + "^{commit}") === revision;

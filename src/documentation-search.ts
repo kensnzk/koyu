@@ -10,7 +10,7 @@ export const exampleTypes = [
 ] as const;
 
 // Only the search tool needs SQLite. Other tools still work on earlier Node 22 builds.
-function createIndex(pages: Documentation["pages"]) {
+function createIndex({ pages, termGroups }: Documentation) {
   const sqlite = process.getBuiltinModule?.("node:sqlite");
   const db = sqlite && new sqlite.DatabaseSync(":memory:");
   if (!db || !sqlite.StatementSync?.prototype.iterate ||
@@ -34,38 +34,52 @@ function createIndex(pages: Documentation["pages"]) {
     }
   }
   db.exec("COMMIT");
-  return db.prepare(`
+  const find = db.prepare(`
     SELECT id, snippet(docs, 2, '', '', '', 40) AS excerpt
     FROM docs WHERE docs MATCH $query AND
       CASE WHEN $area IS NULL THEN id NOT GLOB '/why/*'
            ELSE id GLOB '/' || $area || '/*' OR id GLOB '/reference/' || $area || '/*' END
     ORDER BY rank
   `);
+  return { find, terms: glossaryTerms(termGroups) };
 }
 
 let index: ReturnType<typeof createIndex>;
 
-function terms(query: string, glossary: string) {
-  let text = query.normalize("NFKC");
-  for (const [, names, translation] of glossary.matchAll(/^\| ([^\x00-\x7f]+) ([^|]+) \|/gm)) {
-    if (names!.split("\u30fb").some(name => text.includes(name))) text += " " + translation;
-  }
-  // Quote each term so punctuation and FTS5 operators in a question stay literal.
-  const tokens = text.toLowerCase().match(/(?:--)?[a-z0-9_]+(?:[.:-][a-z0-9_]+)*/g) ?? [];
-  return [...new Set(tokens)].map(word => '"' + word + '"').join(" OR ");
+function glossaryTerms(groups: Documentation["termGroups"]) {
+  const names = new Map<string, string[]>();
+  for (const { terms, aliases } of groups)
+    for (const name of [...terms, ...aliases]) names.set(name.normalize("NFKC").toLowerCase(), terms);
+
+  // Match whole names before their parts. Leave identifiers such as GFA_limit intact.
+  const keys = [...names.keys()].sort((a, b) => b.length - a.length);
+  const pattern = new RegExp(keys.map(key => /^[\w -]+$/.test(key)
+    ? String.raw`(?<![\p{L}\p{N}_.:-])${key}(?![\p{L}\p{N}_]|[.:-][\p{L}\p{N}_])` : key).join("|"), "gu");
+  return (query: string) => {
+    const words = new Set<string>();
+    // Keep literal units such as mm² alongside their normalized spelling.
+    for (const text of new Set([query, query.normalize("NFKC")])) {
+      const rest = text.toLowerCase().replace(pattern, name => {
+        for (const term of names.get(name)!) words.add(term);
+        return " ";
+      });
+      // Quote phrases and unmatched tokens so the query cannot contain FTS5 operators.
+      for (const word of rest.match(/(?:--)?[\p{L}\p{N}_]+(?:[.:-][\p{L}\p{N}_]+)*/gu) ?? []) words.add(word);
+    }
+    return [...words].map(word => '"' + word + '"').join(" OR ");
+  };
 }
 
 export function searchDocumentation({ query, area, version }: { query: string; area?: string; version?: string }) {
   const selected = documentation(version);
   if (selected.status !== "ok") return selected;
   const { data } = selected;
-  const glossary = data.pages.find(p => p.file === "docs/glossary/japanese-building-terms.md");
-  const match = terms(query, glossary?.source ?? "");
+  index ??= createIndex(data);
+  const match = index.terms(query);
   const hits = new Map<string, string>();
   if (match) {
-    index ??= createIndex(data.pages);
     // Keep the first paragraph for each section in SQLite's default BM25 order.
-    for (const { id, excerpt } of index.iterate({ $query: match, $area: area ?? null })) {
+    for (const { id, excerpt } of index.find.iterate({ $query: match, $area: area ?? null })) {
       if (typeof id === "string" && typeof excerpt === "string" && !hits.has(id)) hits.set(id, excerpt);
       if (hits.size === 6) break;
     }

@@ -79,7 +79,7 @@ Site /site (敷地)
   Total floor area: 92.75 m2 → floor area ratio 73.5%
 ```
 
-The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. Road-facing walls of `/home` contribute nothing because the rooms are outside the `/site` path. What coverage ratio and floor area ratio mean is in [Japanese building and regulatory terms](../glossary/japanese-building-terms.md).
+The frontage of 10280 mm is the sum of the boundary segment lengths between spaces under the site zone and exterior spaces carrying `road:`. Road-facing walls of `/home` contribute nothing because the rooms are outside the `/site` path. See [areas and ratios](../glossary.md#areas-and-ratios) for both calculations.
 
 ## Effective window area {#effective-window-area}
 

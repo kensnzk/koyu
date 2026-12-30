@@ -16,10 +16,24 @@ function* markdown(dir) {
 function page(file) {
   const source = readFileSync(file, "utf8");
   const lines = source.split(/\r?\n/);
-  const blocks = [], sections = [], parents = [];
+  const blocks = [], sections = [], parents = [], termGroups = [];
   const slugs = new GithubSlugger();
   let entry;
   for (let i = 0; i < lines.length; i++) {
+    // Fenced samples are skipped below. Only explicit Term tables define aliases.
+    if (lines[i].startsWith("| Term | Other names |")) {
+      for (let j = i + 2; lines[j]?.startsWith("|"); j++) {
+        const [, first, second] = lines[j].split("|");
+        const terms = first.trim().split(", ");
+        const aliases = second.trim() === "—" ? [] : second.trim().split(", ");
+        if (terms.length === 1 && !aliases.length) continue;
+        for (const name of [...terms, ...aliases]) {
+          if (!/^[\p{L}\p{N} _-]+$/u.test(name.normalize("NFKC")))
+            throw Error(file + ":" + (j + 1) + " invalid glossary name: " + name);
+        }
+        termGroups.push({ terms, aliases });
+      }
+    }
     const h = /^(#{1,6})\s+(.+)/.exec(lines[i]);
     if (h) {
       parents.length = h[1].length - 1;
@@ -48,7 +62,7 @@ function page(file) {
   for (const section of sections) {
     section.anchor ??= slugs.slug(section.headings.at(-1).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").trim());
   }
-  return { file, source, blocks, sections, mode: /^mode:\s*(.+)/m.exec(source)?.[1] };
+  return { file, source, blocks, sections, termGroups, mode: /^mode:\s*(.+)/m.exec(source)?.[1] };
 }
 
 export const documents = Array.from(markdown("docs"), page);
@@ -57,3 +71,14 @@ export const example = (file, tag = "muro", i = 0) => {
   if (!sample) throw Error("No " + tag + " example " + i + " in " + file);
   return sample.body;
 };
+
+export function documentedIdentifiers(headings, prose) {
+  const identifiers = new Set();
+  for (const heading of headings) {
+    const name = /^(?:koyu )?([a-z][\w./-]*)$/.exec(heading);
+    if (name) identifiers.add(name[1]);
+  }
+  for (const match of prose.matchAll(/`(?:koyu )?([A-Za-z_][\w./-]*)(?=[:( `])|(?<![\w#-])--[a-z][\w-]*|\b[A-Z]{3}\d{2}\b/g))
+    identifiers.add(match[1] ?? match[0]);
+  return [...identifiers];
+}

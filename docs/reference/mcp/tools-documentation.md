@@ -19,9 +19,14 @@ To repeat a lookup, pass its exact `version` string (1–128 characters).
 | `version` | no | Documentation version |
 
 For a specific rule, try the declaration, argument or diagnostic code.
-Search accepts plain text. It looks for any of the terms, including the
-English equivalents of recognised [Japanese terms](../../glossary/japanese-building-terms.md).
-It returns the published text in English.
+Search covers the headings, text, tables and examples on published pages.
+Any name in a [glossary](../../glossary.md) or [regional terminology](../../glossary/japanese-building-terms.md)
+row searches all the phrases in its `Term` column. For example, `GFA`
+searches for both `gross floor area` and `total floor area`. The longest
+matching name takes precedence. Lookup ignores case and normalizes character width.
+
+Other words, identifiers and diagnostic codes are searchable directly.
+Any of the search terms can match. Results quote the published text.
 
 The first search builds an in-memory SQLite FTS5 index of paragraphs
 and their headings. SQLite ranks matches by [BM25](https://sqlite.org/fts5.html#the_bm25_function)

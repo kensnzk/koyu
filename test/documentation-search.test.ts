@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { documentation } from "../src/documentation.js";
 import { getDocumentation, searchDocumentation } from "../src/documentation-search.js";
 
 function search(query: string, area?: string) {
@@ -25,6 +26,52 @@ test("documentation search ranks definitions and matches published Japanese term
   }
   for (const query of ["Which version of muro should I write for a new file?", "新規ファイルの推奨版", "新しい建物に記す版と省略時の版"])
     assert.ok(search(query).slice(0, 3).includes("/reference/muro/version/"), query);
+});
+
+test("equivalent names in every published term row find the same sections", () => {
+  const snapshot = documentation();
+  assert.equal(snapshot.status, "ok");
+  const seen = new Set<string>();
+  for (const { terms, aliases } of snapshot.data.termGroups) {
+    const expected = search(terms[0]!);
+    const names = [...terms, ...aliases];
+    for (const name of names) {
+      const key = name.normalize("NFKC").toLowerCase();
+      assert.ok(!seen.has(key), "Ambiguous glossary name: " + name);
+      assert.deepEqual(search(name), expected, name);
+    }
+    for (const name of names) seen.add(name.normalize("NFKC").toLowerCase());
+  }
+});
+
+test("area measures, international spellings and literal identifiers remain distinct", () => {
+  const total = search("gross floor area", "cli");
+  assert.equal(total[0], "/reference/cli/site/#output");
+  for (const name of ["GFA", "GFA.", "ＧＦＡ", "total floor area", "延床面積", "延べ面積"])
+    assert.deepEqual(search(name, "cli"), total);
+  assert.notDeepEqual(search("FAR", "cli"), total);
+  assert.deepEqual(search("FAR"), search("floor area ratio"));
+  assert.equal(search("RCP", "drawing")[0], "/reference/drawing/#drawing-definitions");
+  assert.equal(search("story", "muro")[0], "/reference/muro/level/");
+  assert.deepEqual(search("lift"), search("elevator"));
+  assert.equal(search("壁厚")[0], "/reference/form/bodies/#wall-thickness-and-z-range");
+  assert.equal(search("1mm²")[0], "/reference/form/constants/#tolerances--seven");
+  assert.equal(search("エントランスホール", "examples")[0], "/examples/office/#source");
+  for (const query of ["notGFA", "GFA_limit", "GFA2", "GFA.notAField"])
+    assert.equal(searchDocumentation({ query }).status, "no_results");
+});
+
+test("every documented identifier is searchable within the published collection", () => {
+  const snapshot = documentation();
+  assert.equal(snapshot.status, "ok");
+  const ids = new Set(snapshot.data.pages.flatMap(p => p.sections.flatMap(s => s.identifiers)));
+  assert.ok(ids.has("--strict"));
+  assert.ok(!ids.has("--absorbing-the-remainder"), "a heading anchor is not a CLI flag");
+  for (const query of ids) {
+    const found = searchDocumentation({ query });
+    if (found.status === "no_results") search(query, "why");
+    else assert.equal(found.status, "ok", query);
+  }
 });
 
 test("FTS5 stems English words, accepts plain text and returns each section once", () => {

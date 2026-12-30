@@ -605,7 +605,7 @@ const TOOLS: Record<string, Tool> = {
       .replace(/^(?:  )+/gm, spaces => spaces.slice(spaces.length / 2)),
   },
   search_documentation: {
-    description: "Search installed koyu and muro documentation by question, Japanese term, identifier or diagnostic code. Use a result id and version with get_documentation. No building file is needed.",
+    description: "Search installed koyu and muro documentation by keyword, glossary name, identifier or diagnostic code. Use a result id and version with get_documentation. No building file is needed.",
     schema: {
       type: "object",
       properties: {
