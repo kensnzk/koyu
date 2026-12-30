@@ -35,6 +35,7 @@ test("FTS5 stems English words, accepts plain text and returns each section once
   assert.equal(searchDocumentation({ query: '"(*)' }).status, "no_results");
   const matches = searchDocumentation({ query: "sill", area: "muro" });
   assert.equal(matches.status, "ok");
+  assert.match(matches.results[0]!.excerpt, /2000 mm/);
   for (const hit of matches.results) {
     assert.ok(hit.id.startsWith("/reference/muro/"));
     const section = getDocumentation({ id: hit.id, version: matches.version });

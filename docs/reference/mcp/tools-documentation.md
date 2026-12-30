@@ -36,8 +36,9 @@ Omitting `area` searches all but `why` (background explanations).
 
 The `results` array contains up to six sections. Each has an `id`,
 `headings` from page title to section, document role (`mode`), `excerpt`,
-`exampleTypes` and [source fields](#sources). Use the excerpt to select
-a section. Read its full text before applying a rule.
+`exampleTypes` and [source fields](#sources). If SQLite returns only a
+heading, the excerpt includes the start of the section. Read the full
+section before applying a rule.
 
 ## get_documentation
 

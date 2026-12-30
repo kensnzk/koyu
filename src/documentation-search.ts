@@ -73,7 +73,8 @@ export function searchDocumentation({ query, area, version }: { query: string; a
     const section = readSection(id);
     if (section.status !== "ok") throw Error("Missing indexed section " + id);
     const { headings, mode, file, line, end, url, sourceUrl, examples } = section;
-    return { id, headings, mode, file, line, end, url, sourceUrl, excerpt,
+    return { id, headings, mode, file, line, end, url, sourceUrl,
+      excerpt: section.text.startsWith(excerpt) ? section.text.slice(0, 280) : excerpt,
       exampleTypes: [...new Set(examples.map(example => example.tag))] };
   });
   return { status: results.length ? "ok" : "no_results", version: data.version,
