@@ -1,4 +1,4 @@
-import { documentation, readSection } from "./documentation.js";
+import { type Documentation, documentation, readSection } from "./documentation.js";
 
 export const documentationAreas = [
   "muro", "drawing", "mcp", "cli", "api", "diagnostics", "validate", "form", "json",
@@ -9,19 +9,49 @@ export const exampleTypes = [
   "sh", "ts", "json", "json-part", "text", "yaml",
 ] as const;
 
-function words(text: string): string[] {
-  return text.toLowerCase().match(/(?:--)?[a-z0-9_]+(?:[.:-][a-z0-9_]+)*/g) ?? [];
+// Only the search tool needs SQLite. Other tools still work on earlier Node 22 builds.
+function createIndex(pages: Documentation["pages"]) {
+  const sqlite = process.getBuiltinModule?.("node:sqlite");
+  if (!sqlite?.StatementSync?.prototype.iterate)
+    throw Error("Documentation search requires SQLite FTS5 in Node.js 22.13.x or later in 22.x, or Node.js 23.5 or later.");
+  const db = new sqlite.DatabaseSync(":memory:");
+  db.exec(`CREATE VIRTUAL TABLE docs USING fts5(
+    id UNINDEXED, headings, body, tokenize = 'porter unicode61 tokenchars ''_'''
+  )`);
+  db.exec("BEGIN");
+  const insert = db.prepare("INSERT INTO docs VALUES (?, ?, ?)");
+  for (const page of pages) {
+    const lines = page.source.split(/\r?\n/);
+    for (const [i, section] of page.sections.entries()) {
+      // Each paragraph belongs to its nearest heading, even when the parent includes children.
+      const next = page.sections[i + 1];
+      const end = next ? Math.min(next.line - 1, section.end) : section.end;
+      const headings = section.headings.join(" ");
+      const text = lines.slice(section.line - 1, end).join("\n").trim();
+      for (const paragraph of text.split(/\n\s*\n/))
+        insert.run(section.id, headings, paragraph);
+    }
+  }
+  db.exec("COMMIT");
+  return db.prepare(`
+    SELECT id, snippet(docs, 2, '', '', '', 40) AS excerpt
+    FROM docs WHERE docs MATCH $query AND
+      CASE WHEN $area IS NULL THEN id NOT GLOB '/why/*'
+           ELSE id GLOB '/' || $area || '/*' OR id GLOB '/reference/' || $area || '/*' END
+    ORDER BY rank
+  `);
 }
 
-// The first glossary column contains Japanese spellings followed by the English term.
+let index: ReturnType<typeof createIndex>;
+
 function terms(query: string, glossary: string) {
   let text = query.normalize("NFKC");
   for (const [, names, translation] of glossary.matchAll(/^\| ([^\x00-\x7f]+) ([^|]+) \|/gm)) {
     if (names!.split("\u30fb").some(name => text.includes(name))) text += " " + translation;
   }
-  const tokens = words(text);
-  return new Set(tokens.filter(t => tokens.length === 1 ||
-    !/^(a|an|and|are|as|at|by|can|do|does|for|from|how|i|in|is|of|on|or|the|to|use|what|when|where|which|with)$/.test(t)));
+  // Quote each term so punctuation and FTS5 operators in a question stay literal.
+  const tokens = text.toLowerCase().match(/(?:--)?[a-z0-9_]+(?:[.:-][a-z0-9_]+)*/g) ?? [];
+  return [...new Set(tokens)].map(word => '"' + word + '"').join(" OR ");
 }
 
 export function searchDocumentation({ query, area, version }: { query: string; area?: string; version?: string }) {
@@ -29,62 +59,17 @@ export function searchDocumentation({ query, area, version }: { query: string; a
   if (selected.status !== "ok") return selected;
   const { data } = selected;
   const glossary = data.pages.find(p => p.file === "docs/glossary/japanese-building-terms.md");
-  const keywords = terms(query, glossary?.source ?? "");
-  // A phrase such as "roof plan" is more specific than its individual words.
-  const ordered = [...keywords];
-  const phrases = ordered.slice(1).map((word, i) => ordered[i] + " " + word);
-  const matches: { id: string; body: string; hits: [string, number][] }[] = [];
-  const frequency = new Map<string, number>();
-  for (const page of data.pages) {
-    const path = page.sections[0]!.id;
-    if (area && !path.startsWith("/" + area + "/") && !path.startsWith("/reference/" + area + "/")) continue;
-    if (!area && path.startsWith("/why/")) continue;
-    const lines = page.source.split(/\r?\n/);
-    const title = words(page.sections[0]!.headings[0]!);
-    for (const [i, section] of page.sections.entries()) {
-      // Rank the section that states the rule, not all its ancestors.
-      const next = page.sections[i + 1];
-      const end = next ? Math.min(next.line - 1, section.end) : section.end;
-      const body = lines.slice(section.line, end).join("\n").trim();
-      const heading = words(section.headings.at(-1)!);
-      const counts = new Map<string, number>();
-      for (const word of words(body)) {
-        if (keywords.has(word)) counts.set(word, (counts.get(word) ?? 0) + 1);
-      }
-      const lower = body.toLowerCase();
-      const phraseMatch = phrases.some(p => lower.includes(p) || heading.join(" ").includes(p));
-      const hits: [string, number][] = [];
-      for (const word of keywords) {
-        const count = counts.get(word) ?? 0;
-        const inHeading = heading.some(w => w === word || w.replace(/ies$/, "y").replace(/ed$/, "e") === word);
-        if (!count && !inHeading) continue;
-        // A section name or a table key usually defines the term. Repetitions matter less.
-        let weight = Math.log2(1 + count) + Number(title.includes(word));
-        if (section.id.endsWith("/" + word + "/") || section.id.endsWith("#" + word)) weight += 6;
-        else if (inHeading) weight += heading[0] === word ? 5 : 4;
-        else if (lower.includes("| `" + word + "` |")) weight += 3;
-        else if (section.identifiers.some(id => id.toLowerCase() === word)) weight += 1;
-        hits.push([word, phraseMatch ? 2 * weight : weight]);
-        frequency.set(word, (frequency.get(word) ?? 0) + 1);
-      }
-      if (hits.length) matches.push({ id: section.id, body: body || lines[section.line - 1]!, hits });
+  const match = terms(query, glossary?.source ?? "");
+  const hits = new Map<string, string>();
+  if (match) {
+    index ??= createIndex(data.pages);
+    // Keep the first paragraph for each section in SQLite's default BM25 order.
+    for (const { id, excerpt } of index.iterate({ $query: match, $area: area ?? null })) {
+      if (typeof id === "string" && typeof excerpt === "string" && !hits.has(id)) hits.set(id, excerpt);
+      if (hits.size === 6) break;
     }
   }
-
-  // Prefer terms that occur in fewer sections, such as an argument name or diagnostic.
-  const ranked = matches.map(({ id, body, hits }) => {
-    let score = 0;
-    let best = 0, offset = 0;
-    for (const [word, weight] of hits) {
-      const value = weight * Math.log2(1 + matches.length / frequency.get(word)!);
-      score += value;
-      if (value > best) { best = value; offset = body.toLowerCase().indexOf(word); }
-    }
-    if (id.startsWith("/reference/")) score *= 1.5;
-    const start = Math.max(0, offset - 90);
-    return { id, score, excerpt: body.slice(start, start + 280) };
-  });
-  const results = ranked.sort((a, b) => b.score - a.score).slice(0, 6).map(({ id, excerpt }) => {
+  const results = [...hits].map(([id, excerpt]) => {
     const section = readSection(id);
     if (section.status !== "ok") throw Error("Missing indexed section " + id);
     const { headings, mode, file, line, end, url, sourceUrl, examples } = section;

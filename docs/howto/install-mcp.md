@@ -5,8 +5,12 @@ mode: howto
 
 # Connect koyu to an MCP client
 
-`koyu-mcp` runs locally over stdio. It requires Node.js 22 or later and
-needs no credentials or environment variables. Commit your building files
+`koyu-mcp` runs locally over stdio with Node.js 22 or later.
+For documentation search, use Node.js 22.13 or later in the 22.x series,
+or Node.js 23.5 or later, with [built-in SQLite](https://nodejs.org/api/sqlite.html)
+and FTS5. Other tools do not load SQLite.
+
+No credentials or environment variables are needed. Commit your building files
 before granting write access. [`write_layer`](../reference/mcp/tools-write.md#write_layer)
 replaces an entire file and has no undo.
 

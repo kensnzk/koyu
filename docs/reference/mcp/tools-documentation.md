@@ -18,11 +18,16 @@ To repeat a lookup, pass its exact `version` string (1–128 characters).
 | `area` | no | The part of the documentation to search |
 | `version` | no | Documentation version |
 
-For a specific rule, try the exact declaration, argument or diagnostic
-code. Search ranks matches in headings, identifiers and body text,
-giving preference to reference sections. It recognises the [Japanese
-search terms](../../glossary/japanese-building-terms.md) and returns
-the published text in English.
+For a specific rule, try the declaration, argument or diagnostic code.
+Search accepts plain text. It looks for any of the terms, including the
+English equivalents of recognised [Japanese terms](../../glossary/japanese-building-terms.md).
+It returns the published text in English.
+
+The first search builds an in-memory SQLite FTS5 index of paragraphs
+and their headings. SQLite ranks matches by [BM25](https://sqlite.org/fts5.html#the_bm25_function)
+with its default weights. Each section appears once, at its best matching
+paragraph. Use `area` to restrict the search to the specification you need.
+See the [Node.js requirements](../../howto/install-mcp.md).
 
 Use `area: "reference"` for the entire reference or select `muro`,
 `drawing`, `mcp`, `cli`, `api`, `diagnostics`, `validate`, `form` or `json`.

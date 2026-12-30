@@ -27,6 +27,22 @@ test("documentation search ranks definitions and matches published Japanese term
     assert.ok(search(query).slice(0, 3).includes("/reference/muro/version/"), query);
 });
 
+test("FTS5 stems English words, accepts plain text and returns each section once", () => {
+  const ids = search("sill");
+  assert.deepEqual(search("sills"), ids);
+  assert.deepEqual(search('SILL") *'), ids);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.equal(searchDocumentation({ query: '"(*)' }).status, "no_results");
+  const matches = searchDocumentation({ query: "sill", area: "muro" });
+  assert.equal(matches.status, "ok");
+  for (const hit of matches.results) {
+    assert.ok(hit.id.startsWith("/reference/muro/"));
+    const section = getDocumentation({ id: hit.id, version: matches.version });
+    assert.equal(section.status, "ok");
+    assert.ok(hit.excerpt && section.text.includes(hit.excerpt));
+  }
+});
+
 test("roof crop queries find both the syntax and the drawing entry version rule", () => {
   const bounds = "/reference/drawing/#dimensions-selection-and-references";
   const version = "/reference/drawing/#drawing-entries-and-reusable-frames";

@@ -18,7 +18,7 @@ export interface Example {
   output?: number;
 }
 
-interface Documentation {
+export interface Documentation {
   version: string;
   revision: string | null;
   versions: {

@@ -25,7 +25,7 @@ The [documentation search](../reference/mcp/tools-documentation.md#search_docume
 
 | Term | Definition | How koyu treats it |
 |---|---|---|
-| 新規ファイル・バージョン・版 version | The language version to declare in a new building file | See the [muro version line](../reference/muro/version.md). |
+| 新規ファイル・バージョン・版 muro version | The language version to declare in a new building file | See the [muro version line](../reference/muro/version.md). |
 | 書き込み・保存・上書き write_layer | Replacing a layer through MCP | [`write_layer`](../reference/mcp/tools-write.md#write_layer) returns `written` to indicate whether it saved the replacement. |
 
 ## Support and evaluation

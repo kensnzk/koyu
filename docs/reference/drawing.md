@@ -32,11 +32,16 @@ declaration has a number, frame and title. Imported frame files keep
 their own headers.
 
 The drawing version is independent of the building version. The headers
-`drawing 1.0.0` and `drawings 1` both select the earlier grammar. Use
-`drawing 1.1.0` for `details` or `crop` on `roof` and `ceiling` and for
-`details` on `stair` with `view:plan`. To clip a roof plan with `crop`, upgrade the entry header.
-Older imported frames can keep their headers. Stair sections already accept
-`details` in the earlier grammar. Each file can import its own version
+`drawing 1.0.0` and `drawings 1` both select the earlier grammar.
+
+Use `drawing 1.1.0` for `details` or `crop` on `roof` and `ceiling` and for
+`details` on `stair` with `view:plan`. Stair sections already accept
+`details` in the earlier grammar.
+
+To clip a roof plan with `crop`, upgrade the entry header to `drawing 1.1.0`.
+Older imported frames can keep their headers.
+
+Each file can import its own version
 or an earlier one. To use an older reader, remove the newer options and
 restore compatible headers throughout the import chain.
 

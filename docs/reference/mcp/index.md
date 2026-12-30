@@ -14,7 +14,7 @@ the installed documentation or work with buildings and drawing sets.
 The server uses [JSON-RPC over stdio](protocol.md) on Node.js 22 or later.
 The executable bundles the official MCP SDK. No credentials are required.
 [Documentation tools](tools-documentation.md) read the bundled text offline
-and do not accept `file`.
+and do not accept `file`. Search requires [Node.js with SQLite FTS5](../../howto/install-mcp.md).
 
 Building and drawing tools require `file` and read from disk on each call.
 Relative paths resolve from the server's working directory. Use an absolute entry path.
