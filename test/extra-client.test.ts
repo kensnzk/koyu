@@ -1,23 +1,23 @@
+import { connectMcp } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 import { deriveBase } from "../src/core/derive.js";
 import { parse } from "../src/core/parse.js";
 import { detailSheet } from "../src/draw/detail.js";
 
-test("K62 MCP initialization directs clients to registered building and drawing tools", () => {
-  const input = ["initialize", "tools/list"].map((method, id) =>
-    JSON.stringify({ jsonrpc: "2.0", id, method, params: {} })).join("\n") + "\n";
-  const replies = execFileSync(process.execPath, ["--import", "tsx", "src/mcp.ts"],
-    { input, encoding: "utf8" }).trim().split("\n").map(line => JSON.parse(line));
-  assert.deepEqual(replies.map(r => r.id), [0, 1]);
-  const guide: string = replies[0].result.instructions;
-  const tools: {name:string; inputSchema:{required:string[]}}[] = replies[1].result.tools;
+test("K62 MCP initialization directs clients to registered building and drawing tools", async t => {
+  const client = await connectMcp(t);
+  const guide = client.getInstructions() ?? "";
+  const { tools } = await client.listTools();
   const required = new Map(tools.map(t => [t.name, t.inputSchema.required]));
   for (const name of ["model_summary", "geometry", "details", "drawings", "sheet",
     "layers", "write_layer", "check", "validate", "diff"]) {
     assert.ok(guide.split(/\W+/).includes(name), name);
     assert.ok(required.get(name)?.includes("file"), name);
+  }
+  for (const name of ["search_documentation", "get_documentation"]) {
+    assert.ok(guide.split(/\W+/).includes(name), name);
+    assert.ok(required.has(name) && !required.get(name)?.includes("file"), name);
   }
   assert.ok(required.get("geometry")!.includes("kind"));
   assert.ok(required.get("sheet")!.includes("id"));

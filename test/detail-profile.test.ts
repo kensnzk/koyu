@@ -1,5 +1,5 @@
+import { connectMcp } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -172,7 +172,7 @@ test("D63 the cut selects the museum pane at its actual station on each wall",()
   }
 });
 
-test("D66 only the visible section that cannot insert the selected museum profile warns",()=>{
+test("D66 only the visible section that cannot insert the selected museum profile warns",async t=>{
   const building=museumWindow().replace(/  area .*Platform.*\n/,"")
     .replace("level L1","axis D1 X1+5400,Y1 X1+6400,Y1+2000\nlevel L1")
     .replace("  window W1","  line X1,Y1 X2,Y1 z:L1\n  line X1,Y1+600 X2,Y1+600 z:R\n  window W1")
@@ -218,19 +218,14 @@ drawing P7 A Miss
     const file=join(dir,"probe.muro");
     writeFileSync(file,sheets);
     writeFileSync(join(dir,"room.muro"),building);
-    const ids=[...pages.keys()];
-    const input=ids.map(id=>JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",
-      params:{name:"sheet",arguments:{file,id}}})).join("\n");
-    const mcp=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],
-      {input,encoding:"utf8",maxBuffer:8*1024*1024,timeout:30000});
-    assert.equal(mcp.status,0,mcp.stderr);
-    const replies=mcp.stdout.trimEnd().split("\n").map(line=>JSON.parse(line));
-    assert.deepEqual(replies.map(r=>r.id),ids);
-    for(const {id,result} of replies){
+    const client=await connectMcp(t);
+    await Promise.all([...pages.keys()].map(async id=>{
+      const result=await client.callTool({name:"sheet",arguments:{file,id}});
+      assert.ok(!result.isError);
       assert.deepEqual(result.content,[{type:"text",text:pages.get(id)}]);
       const warning=expected.find(w=>w.startsWith(id+": "));
       assert.deepEqual(result.structuredContent,warning?{warnings:[warning]}:undefined);
-    }
+    }));
   } finally { rmSync(dir,{recursive:true,force:true}); }
   const full={...set,model:parse(building.replace("    extend 0..1600\n",""))};
   const revised=checkDrawings(full);

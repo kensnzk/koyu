@@ -10,7 +10,7 @@ interface Section {
   related: string[];
 }
 
-interface Example {
+export interface Example {
   line: number;
   end: number;
   tag: string;
@@ -18,9 +18,10 @@ interface Example {
   output?: number;
 }
 
-interface Documentation {
+export interface Documentation {
   version: string;
   revision: string | null;
+  termGroups: { terms: string[]; aliases: string[] }[];
   versions: {
     koyu: string;
     muro: { reads: string[]; newest: string; undeclared: string };

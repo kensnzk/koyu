@@ -244,6 +244,10 @@ before reaching for an edit.
 
 ## MCP
 
+Before a staged edit, call `search_documentation` with `query: "allowErrors"`
+and `area: "mcp"`. Use the returned `version` and the `write_layer`
+section's `id` with `get_documentation` to check the save conditions.
+
 With `koyu-mcp` read `layers` before `write_layer`. Work on a
 recoverable copy. Pass the set as `file` to check affected cuts before
 saving a building layer. Inspect `written` and `ok` separately. Compare

@@ -228,6 +228,10 @@ Worked examples that check green:
 
 ## MCP
 
+To confirm a declaration, call `search_documentation` with the word
+as `query` and `area: "muro"`. Read the matching `id` at the returned
+`version` with `get_documentation`. Neither call takes a building file.
+
 For a connected `koyu-mcp` server, `model_summary` lists paths,
 types and attachments. Call `geometry` with the building `file`,
 `kind: "space"` and `ref: "/L1/hall"`. Check `details` with

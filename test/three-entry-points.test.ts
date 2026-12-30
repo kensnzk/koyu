@@ -8,6 +8,7 @@
 // summary or a count, because a divergence in evidence or provenance is exactly the kind of
 // thing a count would hide.
 
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -71,31 +72,13 @@ function viaCli(): unknown {
   return normalise(JSON.parse(out));
 }
 
-function viaMcp(): unknown {
-  const request = [
-    JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-    JSON.stringify({
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: { name: "validate", arguments: { file, profile: PROFILE, asOf: AS_OF } },
-    }),
-  ].join("\n") + "\n";
-  const out = execFileSync("node", ["--import", "tsx", join(root, "src/mcp.ts")], {
-    encoding: "utf8",
-    input: request,
-    cwd: root,
-  });
-  const last = out.trim().split("\n").filter(Boolean).at(-1)!;
-  const response = JSON.parse(last) as { result: { content: Array<{ text: string }>; isError?: boolean } };
-  assert.notEqual(response.result.isError, true, response.result.content[0]?.text);
-  return normalise(JSON.parse(response.result.content[0]!.text));
-}
-
-test("TypeScript, the CLI and MCP return the same assessment report", () => {
+test("TypeScript, the CLI and MCP return the same assessment report", async t => {
   const ts = viaTypeScript();
   const cli = viaCli();
-  const mcp = viaMcp();
+  const client = await connectMcp(t);
+  const result = await client.callTool({ name: "validate", arguments: { file, profile: PROFILE, asOf: AS_OF } });
+  assert.notEqual(result.isError, true, toolText(result));
+  const mcp = normalise(JSON.parse(toolText(result)));
 
   assert.deepEqual(cli, ts, "koyu validate --json and the TypeScript API disagree");
   assert.deepEqual(mcp, ts, "the MCP validate tool and the TypeScript API disagree");
@@ -106,7 +89,7 @@ test("TypeScript, the CLI and MCP return the same assessment report", () => {
   assert.equal(report.summary.state, "complete");
 });
 
-test("all three refuse the same call for the same reason when the profile is missing", () => {
+test("all three refuse the same call for the same reason when the profile is missing", async t => {
   // CLI: a usage error, off the 0/1 axis.
   let cliCode = 0;
   try {
@@ -121,27 +104,13 @@ test("all three refuse the same call for the same reason when the profile is mis
   assert.equal(cliCode, 2, "a missing profile must be a usage error, not a verdict");
 
   // MCP: invalid arguments, flagged as an error rather than an empty report.
-  const request = [
-    JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-    JSON.stringify({
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: { name: "validate", arguments: { file } },
-    }),
-  ].join("\n") + "\n";
-  const out = execFileSync("node", ["--import", "tsx", join(root, "src/mcp.ts")], {
-    encoding: "utf8",
-    input: request,
-    cwd: root,
-  });
-  const last = out.trim().split("\n").filter(Boolean).at(-1)!;
-  const response = JSON.parse(last) as { result: { content: Array<{ text: string }>; isError?: boolean } };
-  assert.equal(response.result.isError, true, "MCP accepted a validate call with no profile");
-  assert.match(response.result.content[0]!.text, /profile/);
+  const client = await connectMcp(t);
+  const result = await client.callTool({ name: "validate", arguments: { file } });
+  assert.equal(result.isError, true, "MCP accepted a validate call with no profile");
+  assert.match(toolText(result), /profile/);
 });
 
-test("all three refuse a profile koyu does not ship", () => {
+test("all three refuse a profile koyu does not ship", async t => {
   let cliCode = 0;
   try {
     execFileSync(
@@ -154,22 +123,8 @@ test("all three refuse a profile koyu does not ship", () => {
   }
   assert.equal(cliCode, 2);
 
-  const request = [
-    JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
-    JSON.stringify({
-      jsonrpc: "2.0",
-      id: 2,
-      method: "tools/call",
-      params: { name: "validate", arguments: { file, profile: "jp.bsl.invented", asOf: AS_OF } },
-    }),
-  ].join("\n") + "\n";
-  const out = execFileSync("node", ["--import", "tsx", join(root, "src/mcp.ts")], {
-    encoding: "utf8",
-    input: request,
-    cwd: root,
-  });
-  const last = out.trim().split("\n").filter(Boolean).at(-1)!;
-  const response = JSON.parse(last) as { result: { content: Array<{ text: string }>; isError?: boolean } };
-  assert.equal(response.result.isError, true);
-  assert.match(response.result.content[0]!.text, /Unknown profile/);
+  const client = await connectMcp(t);
+  const result = await client.callTool({ name: "validate", arguments: { file, profile: "jp.bsl.invented", asOf: AS_OF } });
+  assert.equal(result.isError, true);
+  assert.match(toolText(result), /Unknown profile/);
 });

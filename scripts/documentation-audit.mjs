@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { documents } from "./documents.mjs";
+import { documents, documentedIdentifiers } from "./documents.mjs";
 import { commands } from "./documentation-commands.mjs";
 
 const { pairs, problems } = commands(documents);
@@ -89,7 +89,7 @@ function classify(p,b,c,paired) {
   if (b.tag==="text" && b.heading.includes("VER06") && b.body.startsWith("This file is written"))
     return ["output excerpt","installed CLI","muro 9.9","VER06 code and exact message"];
   if (p.file==="docs/reference/mcp/protocol.md" && b.body.startsWith('{"name":"koyu",'))
-    return ["output excerpt","installed MCP","initialize","serverInfo including all supported versions"];
+    return ["output excerpt","installed MCP","server/discover and initialize","server identity on both protocol paths"];
   if (p.file==="docs/howto/agent-loop.md" && ["json","muro-part"].includes(b.tag))
     return [b.tag==="json"?"output excerpt":"notation fragment","test/mcp.test.ts","muro 1.5 main.muro and L1.muro","compare full responses before and after replacing the layer"];
   if (p.file==="docs/start/first-program.md" && (b.body.startsWith("npx tsx read.ts") || b.body.startsWith("5 spaces /")))
@@ -173,8 +173,39 @@ const headers={
   sections:["page","role","reference","reference title","build","input","line","section path"],
   examples:exampleHeader,review:exampleHeader,operations:["operation mention","definition",...exampleHeader,"use","source lines"],
 };
+// Keep vocabulary review separate from the tables of equivalent names.
+// A mention in the published text does not establish a synonym.
+function vocabulary() {
+  const sources = new Map(), aliases = new Map();
+  for (const doc of documents) {
+    const add = term => {
+      if (!sources.has(term)) sources.set(term, new Set());
+      sources.get(term).add(doc.file);
+    };
+    for (const { terms, aliases: other } of doc.termGroups) {
+      const group = [...terms, ...other];
+      for (const name of group) {
+        add(name);
+        aliases.set(name, group.filter(term => term !== name));
+      }
+    }
+    const headings = doc.sections.map(section => section.headings.at(-1));
+    for (const heading of headings) add(heading);
+    const text = doc.source.split(/\r?\n/).slice(doc.sections[0].line - 1).join("\n");
+    for (const id of documentedIdentifiers(headings, text)) add(id);
+    for (const [word] of text.matchAll(/[\p{L}\p{N}_]+/gu))
+      if (/\p{L}/u.test(word)) add(word);
+  }
+  return [...sources.keys()].sort().map(term =>
+    [term, aliases.get(term)?.join(", ") ?? "", [...sources.get(term)].join(", ")]);
+}
+
 const out=process.argv.find(s=>s.startsWith("--out="))?.slice(6);
-if (out) mkdirSync(out,{recursive:true});
+if (out) {
+  mkdirSync(out,{recursive:true});
+  headers.terms = ["term", "other names in the same row", "published pages"];
+  rows.terms = vocabulary();
+}
 for (const [name,data] of Object.entries(rows)) {
   console.log(name,data.length);
   if (out) writeFileSync(join(out,name+".tsv"),[headers[name],...data].map(row=>row.map(x=>

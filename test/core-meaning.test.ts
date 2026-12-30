@@ -1,3 +1,4 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -249,7 +250,7 @@ test("sill, floor and ceiling edits agree across model diff, solid heights, sect
     [["area", undefined, "L1+250"], ["area", "L1+100", undefined]]);
 });
 
-test("API, CLI and MCP agree on canonical order, before/after values and an otherwise unchanged window", t => {
+test("API, CLI and MCP agree on canonical order, before/after values and an otherwise unchanged window", async t => {
   const dir = mkdtempSync(join(tmpdir(), "koyu-meaning-"));
   t.after(() => rmSync(dir, { recursive:true, force:true }));
   const file = join(dir, "before.muro"), after = join(dir, "after.muro");
@@ -267,20 +268,18 @@ test("API, CLI and MCP agree on canonical order, before/after values and an othe
   assert.equal(delta.status, 1, delta.stderr);
   assert.deepEqual(JSON.parse(delta.stdout), diff);
 
-  const input = [{name:"canonical_json", arguments:{file}}, {name:"diff", arguments:{file, after}}]
-    .map((params,id) => JSON.stringify({jsonrpc:"2.0", id, method:"tools/call", params}) + "\n").join("");
-  const mcp = spawnSync(process.execPath, ["--import","tsx","src/mcp.ts"], {input,encoding:"utf8"});
-  assert.equal(mcp.status, 0, mcp.stderr);
-  const [raw, changes] = mcp.stdout.trim().split("\n").map(line => {
-    const {result} = JSON.parse(line);
-    assert.ok(!result.isError);
-    return result.content[0].text as string;
-  });
+  const client = await connectMcp(t);
+  const [canonical, changed] = await Promise.all([
+    client.callTool({name:"canonical_json", arguments:{file}}),
+    client.callTool({name:"diff", arguments:{file, after}}),
+  ]);
+  assert.ok(!canonical.isError && !changed.isError);
+  const raw = toolText(canonical);
   // MCP indents by one space and omits the final newline. Parse and reprint
   // would silently reorder integer-like keys even with correct indentation.
-  assert.deepEqual([...raw!.matchAll(/^  "(\d+)":/gm)].map(m => m[1]), ["10", "2"]);
-  assert.equal(raw!.split("\n").map(l => l.match(/^ */)![0] + l).join("\n") + "\n", bytes);
-  assert.deepEqual(JSON.parse(changes!), diff);
+  assert.deepEqual([...raw.matchAll(/^  "(\d+)":/gm)].map(m => m[1]), ["10", "2"]);
+  assert.equal(raw.split("\n").map(l => l.match(/^ */)![0] + l).join("\n") + "\n", bytes);
+  assert.deepEqual(JSON.parse(toolText(changed)), diff);
 });
 
 test("the survey frame carries zeroes, additions and removals without leaking source positions", () => {

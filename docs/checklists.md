@@ -49,8 +49,9 @@ The [declaration comparison](../scripts/documentation-contracts.ts) checks the o
 
 - [ ] Run `npm run gate:docs:examples` after `npm ci`. The package is installed offline in a temporary project. Check the CLI channels, status and files, the TypeScript calls and the regenerated diagrams. For an intended change, run `node scripts/documentation-figures.mjs --write` and inspect the positions, dimensions, openings and stair runs before keeping the result.
 - [ ] Run `npm run docs:inventory -- --out=out/documentation`. Read `pages.tsv` and `sections.tsv` for scope, `operations.tsv` for mentions, `examples.tsv` for pairings and `review.tsv` for manual checks. Navigation establishes reachability only. A quoted line can still require a check of its interpretation.
+- [ ] Review new words and identifiers in `terms.tsv` against their source pages. List equivalent phrases used in the documentation under `Term` and abbreviations or translations under `Other names`. Separate names with a comma and a space. Keep different meanings separate. Check that each spelling finds the intended section.
 - [ ] Reproduce a new command without a shell and record its exact arguments, exit code and output stream in `test/fixtures/documentation-cli.tsv`. Provide a local fixture in `scripts/documentation-commands.mjs`. For a new or changed manual block, review its input, reason and owner. Review executable TypeScript before running it. Only then use `npm run docs:inventory -- --record` and inspect the changed fingerprints in `test/fixtures/documentation-review.tsv`. A fingerprint records review scope, never correctness.
-- [ ] Verify version-only edits against `koyu --version`, MCP `initialize` and the VER06 message. Check both the installed processor and its supported language versions.
+- [ ] Verify version-only edits against `koyu --version`, MCP server identity and documentation results, and the VER06 message. Check both the installed processor and its supported language versions.
 - [ ] Preserve the section anchor when editing a heading. Link to any rule or exception a reader needs from another section. After `npm run gate:docs:examples` and `npm run build --prefix website`, run `node website/scripts/check-documentation.mjs` to compare the offline index with the rendered headings. Check the release version and source commit on the tagged checkout.
 - [ ] For a refactor, include a new decision naming the affected area, changed test and reason on one line. For example, `Documentation unchanged (mcp) test/mcp.test.ts The same candidate still produces identical refusal fields and leaves every input byte intact.` CI requires a changed assertion in that test. Check the assertion against the actual code path, input and observable effect. Reject unrelated evidence. Changes to the schema dictionary require a reference edit even with a decision.
 - [ ] Review the VS Code adapter against `reference/cli/editor.md`, the Python exporter against `why/ifc4-coverage.md` and changed examples against their own pages. Where there is no example page, review the reported mentions. Generated grammar uses the schema and grammar tests. Skills use the example, packaging and subject-boundary tests. Review the restated conditions in each skill against the relevant reference. A change to instructions alone need not change a language rule.
@@ -211,7 +212,7 @@ change by; anything else means something was changed that was not meant to be.
 
 ### Not held
 
-- **`AGENTS.md`'s own lists.** It names the subcommands and the MCP tools in prose, and no test
+- **`AGENTS.md`'s own lists.** It names the subcommands in prose, and no test
   reads `AGENTS.md`.
 - **The usage lines in `src/cli.ts`** against the pages, beyond the subcommand's name existing.
 - **A removed name is only retired when the old spelling is gone.** Add it to `RETIRED_SPELLINGS`

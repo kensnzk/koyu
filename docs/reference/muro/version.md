@@ -5,7 +5,8 @@ mode: reference
 
 # muro — the version line
 
-Declare the language in the entry file. See [a complete example](../../../examples/two-rooms.muro).
+For a new building, write the muro version once in the entry file.
+See [a complete example](../../../examples/two-rooms.muro).
 
 ```muro-part
 muro 2.1.0

@@ -11,6 +11,12 @@ Keep the relative paths of [a complete entry](../../examples/house/main.muro) wh
 After the write, check the result and the affected routes. `<dir>/`
 abbreviates the entry directory. See [tool arguments](../reference/mcp/index.md#tools).
 
+To check the [save conditions](../reference/mcp/tools-write.md#write_layer)
+before editing, call [`search_documentation`](../reference/mcp/tools-documentation.md#search_documentation)
+with `query: "allowErrors"` and `area: "mcp"`. Use `get_documentation`
+with the `write_layer` section ID and the returned documentation version.
+Compare the candidate's muro header with the table in that section.
+
 ## The subject
 
 Save the following blocks as `main.muro` and `L1.muro` in the same directory. The first room has no door. The second room has one exterior door. The shared wall is derived.
@@ -111,7 +117,8 @@ What the agent must read before editing is this, not the summary. The summary ca
 
 ## 3. write_layer — write
 
-Three arguments: the entry (`file`), the target layer (`layer`), and **the whole text** (`content`). Not a diff.
+Supply the entry (`file`), target layer (`layer`) and full replacement text
+(`content`). This example omits the optional `allowErrors` argument.
 
 Hanging a door between room A and room B therefore means rewriting `L1.muro` in full.
 
@@ -241,4 +248,4 @@ Put these in the instructions and the accidents mostly stop.
 5. **Nothing mints a `uid` on its own.** Call [`new_uids`](../reference/mcp/tools-write.md#new_uids) when a space or zone needs a stable reference across renames, and run `check` afterwards.
 6. **Form is generated.** A plan cannot be "written". [`plan_svg`](../reference/mcp/tools-ask.md#plan_svg) derives and returns it.
 
-**Related** · [Drive the MCP server by hand over stdio](debug-mcp.md) · [Lay measurements over the plan](write-as-built.md) · [koyu-mcp](../reference/mcp/index.md) · [The scope of the promise](../reference/scope.md)
+**Related** · [Debug MCP over stdio](debug-mcp.md) · [Lay measurements over the plan](write-as-built.md) · [koyu-mcp](../reference/mcp/index.md) · [The scope of the promise](../reference/scope.md)

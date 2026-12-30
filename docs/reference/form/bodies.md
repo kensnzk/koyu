@@ -29,7 +29,7 @@ With no upper level and no known height, `FormLevel.pitch` is absent. No ordinar
 | Wall (`type:wall`) | `t:`, a bound wall thickness or `WALL_T` (100mm) by default | FL + pitch |
 | Non-enclosing boundary (`air:1`) | `t:` if written, capped at `RAIL_T_MAX` (80mm); otherwise `RAIL_T` (60mm) | FL + the boundary's `h:`, otherwise `RAIL_H` (1100mm) |
 
-Thickness is distributed **half to each side of the centre line**. The same holds for a diagonal segment: the quadrilateral is the centre line offset by ±t/2 along the unit normal (`thicken`).
+Wall thickness is distributed **half to each side of the wall centreline**. The same holds for a diagonal segment: the quadrilateral is the centre line offset by ±t/2 along the unit normal (`thicken`).
 
 A `type:open` boundary has a segment but **no matter** — `FormBoundary.material` is absent.
 

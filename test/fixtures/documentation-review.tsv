@@ -13,14 +13,13 @@ docs/glossary/japanese-building-terms.md	1	0	7a6a1caaec80a1b09ba9ff9b41e8a480ef3
 docs/howto/add-a-storey.md	39	0	3ac49e83a9a28f108a27ea5b55943b228c6b87bc54e0b044b5efc4fe23514cf6
 docs/howto/agent-loop.md	1	0	9eddc2c082d12b01d8c96072536e1e0c6bc83bb0063853978d01f8b2c016de68
 docs/howto/choose-dimensions.md	6	0	f773e014e4a325b75787fda9e5c9d85a6a3668f4b5f36973597dc623cf19c06f
-docs/howto/debug-mcp.md	13	0	f8e87e56a3c32423d3f33d280a13abd56434c468584f432417cf779f9c06b7ad
 docs/howto/describe-a-site.md	12	0	436b09d4a48c2cf423cbfdd7ed9149330490c471bc3a3b4e4b3f9bc40495978b
 docs/howto/embed-in-a-program.md	5	5	d169f64bdc113148b9d91f48ad12ed50dedd283c9763f5b499730e6334c66bcd
 docs/howto/find-unreachable.md	9	0	042c9169215589a640fd9554a1d19b90fbf773c106b26868a2d795625804ee3c
 docs/howto/install-mcp.md	3	0	b74859c648e7c8b18eb745179fb89a99d08400b0f2b4250de9e7da544d8a9bcf
 docs/howto/split-into-layers.md	20	0	322ed74c12244e005a3697322c2d2925b1a9acaaa8bab509caae211b7e0876fd
 docs/howto/subdivide-a-unit.md	16	0	498cdd15aeaebaa88bf99efd1a460f4144a4444fe54b04ca00cb04fa1c8296e1
-docs/howto/survive-a-rename.md	12	1	639b677eb64e62b2c6dae719bf5a922ab01bc4b241b445a5d5cac5215104b6c7
+docs/howto/survive-a-rename.md	12	1	fd084d1a966fb736d4854755a01041e76c2904544a991164a1f54a7b310fee9e
 docs/howto/troubleshooting.md	27	0	d30b97353e242f975ae2c79f498debacfb68859faa48b6018753a3bdb5ada1c4
 docs/howto/try-spatial-model.md	3	0	5b16d1cba78097034ab8b58637710a71bb2e19449af13b79d3ccc879d37bdb56
 docs/howto/windows-and-daylight.md	12	0	689d010f326f2ccef27af77a46dea5710203722f978a4a3d85f460fbe1a7c06f
@@ -80,7 +79,7 @@ docs/reference/form/vertical-runs.md	7	0	e8c07f7b4911a08191d2087b041fe2f022fe203
 docs/reference/identity.md	3	1	541dba1bb6dcdbadb0049cb4f174c91b905e5a71e3b1de5a13588d67e47302ce
 docs/reference/json/index.md	1	0	9c1ab94cac47734da5a86eb79aa5461636bc02aa0d5df920da6cf07f9ed52f80
 docs/reference/json/schema.md	13	0	38038e3e324fecc79a099da48d3862d2a95c9b44cfe35eece6eefea9787022b6
-docs/reference/mcp/protocol.md	12	0	8f9b128b1bba08927253a0e889f95a62e4248653bed9b5222046f885c5e44854
+docs/reference/mcp/protocol.md	7	0	1391b8ce1352e635628ef9f22cb1c4ff97f2de3a1420ba14550f267baf7604c9
 docs/reference/mcp/tools-ask.md	16	0	7673a8d810591667ae4eab65597dc080aac3c9142861ee2c13a6c86aa2da2684
 docs/reference/mcp/tools-read.md	19	0	28f43d07228c0be7487509fa132d6f226b302f2507dadae250cdbe20a03ecbc4
 docs/reference/mcp/tools-verify.md	7	0	35338c0cc89976e9212bcc6d19ad338e92f712d0a3baae6872767f2e039a75b6

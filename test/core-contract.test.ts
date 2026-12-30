@@ -1,3 +1,4 @@
+import { connectMcp, toolText } from "./helpers/mcp.js";
 import { spawnSync } from "node:child_process";
 import { basename } from "node:path";
 import { spline } from "../src/core/spline.js";
@@ -176,28 +177,24 @@ test("K32 tapered flight dimensions connect the two nosing edges at printed scal
   for(const label of [1000,1600]) assert.ok(svg.includes(">"+label+"</text>"));
 });
 
-test("K34 MCP reports ordered layers and the requested printed page through end of input", () => {
+test("K34 MCP reports ordered layers and the requested printed page through the SDK", async t => {
   const dir = "test/fixtures/drawing-contract/";
   const file = dir+"drawings.muro", building = dir+"main.muro";
   const point = {x:2000,y:5500};
-  const input = [
+  const calls = [
     ["check",{file}],["layers",{file}],
     ["geometry",{file:building,kind:"space",ref:"/L1/r",point}],
     ["model_summary",{file:building}],["sheet",{file,id:"I",page:2}],
     ["diff",{file,after:file}],["check",{file:building}],["layers",{file:building}],
     ["elevation_svg",{file:building,face:"S"}]
-  ].map(([name,args],id)=>JSON.stringify({
-    jsonrpc:"2.0",id,method:"tools/call",params:{name,arguments:args}
-  })).join("\n");
-  const p = spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8",timeout:30000});
-  assert.equal(p.status,0,p.stderr);
-  const lines = p.stdout.trimEnd().split("\n").map(s=>JSON.parse(s));
-  assert.deepEqual(lines.map(l=>l.id),[0,1,2,3,4,5,6,7,8]);
-  const texts = lines.map(l=>{
-    assert.ok(!l.error && !l.result.isError);
-    return l.result.content[0].text;
-  });
-  const data = (i:number)=>JSON.parse(texts[i]);
+  ] as const;
+  const client = await connectMcp(t);
+  const texts = await Promise.all(calls.map(async ([name,args])=>{
+    const result = await client.callTool({name,arguments:args});
+    assert.ok(!result.isError);
+    return toolText(result);
+  }));
+  const data = (i:number)=>JSON.parse(texts[i]!);
   assert.deepEqual(data(0).pages,["P","S","E","R","D","M","Q","T","A","C","H","B","J","F","G","I-1","I-2","L","Z","O"]);
   assert.deepEqual(data(1).map((r:{file:string;kind:string})=>[basename(r.file),r.kind]),
     [["frames.muro","drawing"],["drawings.muro","drawing"],["main.muro","building"]]);
@@ -206,12 +203,12 @@ test("K34 MCP reports ordered layers and the requested printed page through end 
   assert.deepEqual([sample.point,sample.items[0].floor,sample.items[0].ceiling],[point,[100],[3170]]);
   const design = data(3).design;
   assert.deepEqual([design.frames,design.details,design.placementsByType],[["AB"],["Bay"],{W:1}]);
-  assert.match(texts[4],/>I-2<\/text>/);
+  assert.match(texts[4]!,/>I-2<\/text>/);
   assert.deepEqual(data(5).affected,[]);
   assert.equal(data(5).buildingChanged,false);
   assert.deepEqual([data(6).ok,data(6).spaces,data(6).boundaries],[true,2,4]);
   assert.equal(data(7)[0].source,readFileSync(building,"utf8"));
-  assert.match(texts[8],/<svg\b/);
+  assert.match(texts[8]!,/<svg\b/);
 });
 
 test("K35 CLI runs gives the authored flight name and the correct going and rise", () => {
@@ -222,22 +219,19 @@ test("K35 CLI runs gives the authored flight name and the correct going and rise
     "F 13 risers of 200mm, tread 300mm","going 3600mm","/L1/s"]);
 });
 
-test("K01 the CLI and MCP identify placements and requested dimensions as canonical 2.1",()=>{
+test("K01 the CLI and MCP identify placements and requested dimensions as canonical 2.1",async t=>{
   const files=["detail-grid","diagnostic-opn14"].map(name=>"conformance/cases/"+name+"/main.muro");
-  const input=files.map((file,id)=>JSON.stringify({jsonrpc:"2.0",id,method:"tools/call",
-    params:{name:"canonical_json",arguments:{file}}})).join("\n");
-  const mcp=spawnSync(process.execPath,["--import","tsx","src/mcp.ts"],{input,encoding:"utf8",timeout:30000});
-  assert.equal(mcp.status,0,mcp.stderr);
-  const messages=mcp.stdout.trimEnd().split("\n").map(s=>JSON.parse(s));
-  assert.deepEqual(messages.map(m=>m.id),[0,1]);
-  const docs=files.map((file,id)=>{
+  const client=await connectMcp(t);
+  const docs=await Promise.all(files.map(async file=>{
+    const message=await client.callTool({name:"canonical_json",arguments:{file}});
+    assert.ok(!message.isError);
     const cli=spawnSync(process.execPath,["--import","tsx","src/cli.ts","json",file],{encoding:"utf8"});
     assert.equal(cli.status,0,cli.stderr);
     const doc=JSON.parse(cli.stdout);
     assert.equal(doc.format,"koyu-canonical/2.1");
-    assert.deepEqual(JSON.parse(messages[id].result.content[0].text),doc);
+    assert.deepEqual(JSON.parse(toolText(message)),doc);
     return doc;
-  });
+  }));
   assert.deepEqual(docs[0].placements.side,{detail:"Trim",at:"X1+600,Y1+1800,L1",on:"/L1/r",angle:"90"});
   const opening=docs[1].boundaries[0].openings[0];
   assert.deepEqual([opening.requested,opening.h],[{w:1600,h:1900},1600]);

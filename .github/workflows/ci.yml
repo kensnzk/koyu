@@ -19,6 +19,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
         run: npm run gate:docs:changes -- "$BASE_SHA"
+      - name: Install documentation site
+        run: npm ci --prefix website
       - name: Check the published documentation and navigation
         run: npm run gate:docs
       - name: Inventory the documentation, replay installed examples and compare diagrams
