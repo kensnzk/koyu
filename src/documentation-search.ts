@@ -12,9 +12,10 @@ export const exampleTypes = [
 // Only the search tool needs SQLite. Other tools still work on earlier Node 22 builds.
 function createIndex(pages: Documentation["pages"]) {
   const sqlite = process.getBuiltinModule?.("node:sqlite");
-  if (!sqlite?.StatementSync?.prototype.iterate)
-    throw Error("Documentation search requires SQLite FTS5 in Node.js 22.13.x or later in 22.x, or Node.js 23.5 or later.");
-  const db = new sqlite.DatabaseSync(":memory:");
+  const db = sqlite && new sqlite.DatabaseSync(":memory:");
+  if (!db || !sqlite.StatementSync?.prototype.iterate ||
+      !db.prepare("SELECT 1 FROM pragma_module_list WHERE name = 'fts5'").get())
+    throw Error("Documentation search requires SQLite FTS5. Use Node.js 22.16 or later in 22.x, or Node.js 24 or later.");
   db.exec(`CREATE VIRTUAL TABLE docs USING fts5(
     id UNINDEXED, headings, body, tokenize = 'porter unicode61 tokenchars ''_'''
   )`);

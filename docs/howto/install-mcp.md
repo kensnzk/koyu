@@ -6,9 +6,10 @@ mode: howto
 # Connect koyu to an MCP client
 
 `koyu-mcp` runs locally over stdio with Node.js 22 or later.
-For documentation search, use Node.js 22.13 or later in the 22.x series,
-or Node.js 23.5 or later, with [built-in SQLite](https://nodejs.org/api/sqlite.html)
-and FTS5. Other tools do not load SQLite.
+Documentation search requires [built-in SQLite](https://nodejs.org/api/sqlite.html)
+with FTS5. Use [Node.js 22.16](https://nodejs.org/en/blog/release/v22.16.0)
+or later in the 22.x series, or Node.js 24 or later. Other tools do not
+load SQLite.
 
 No credentials or environment variables are needed. Commit your building files
 before granting write access. [`write_layer`](../reference/mcp/tools-write.md#write_layer)
