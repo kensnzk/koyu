@@ -1,7 +1,6 @@
 node_modules/
 .docusaurus/
 build/
-.vercel/
 
 # Generated from the canonical docs/.
 .generated/
