@@ -45,7 +45,7 @@ jobs:
       # 「404 Not Found - PUT」は「認証されていない」と読む
       - name: npm を Trusted Publishing の使える版に上げる
         run: |
-          npm install -g npm@latest
+          npm install -g npm@11.17.0
           echo "node $(node -v) / npm $(npm -v)"
           npx semver "$(npm -v)" -r ">=11.5.1" >/dev/null \
             || { echo "::error::npm $(npm -v) では Trusted Publishing (OIDC) が使えません"; exit 1; }
