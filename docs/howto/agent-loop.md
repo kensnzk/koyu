@@ -15,7 +15,6 @@ To check the [save conditions](../reference/mcp/tools-write.md#write_layer)
 before editing, call [`search_documentation`](../reference/mcp/tools-documentation.md#search_documentation)
 with `query: "allowErrors"` and `area: "mcp"`. Use `get_documentation`
 with the `write_layer` section ID and the returned documentation version.
-Compare the candidate's muro header with the table in that section.
 
 ## The subject
 
@@ -118,7 +117,8 @@ What the agent must read before editing is this, not the summary. The summary ca
 ## 3. write_layer — write
 
 Supply the entry (`file`), target layer (`layer`) and full replacement text
-(`content`). This example omits the optional `allowErrors` argument.
+(`content`). This example uses the default save policy. Set `allowErrors: false`
+if a consistency error must leave the file unchanged.
 
 Hanging a door between room A and room B therefore means rewriting `L1.muro` in full.
 
@@ -165,9 +165,11 @@ in `content[0].text`.
 }
 ```
 
-Read `written` and `ok` separately. A staged building edit can save
-an inconsistent intermediate state. A drawing edit must pass the whole
-set. An unrelated file is refused. See [write conditions](../reference/mcp/tools-write.md#write_layer).
+If a boundary refers to a space you have yet to add, the building can
+still be composed. By default the server saves the edit and returns
+`ok: false` with a path in `written`. Add the missing space before
+checking the finished building. A drawing edit must pass the whole
+set. See [write conditions](../reference/mcp/tools-write.md#write_layer).
 
 ## 4. check — pass the gatekeeper
 

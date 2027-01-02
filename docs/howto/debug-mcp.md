@@ -59,7 +59,7 @@ Use a recoverable copy. Follow the [editing procedure](agent-loop.md).
 Only `.muro` files inside the entry directory can be replaced. Supply
 the complete, nonempty text. To clear a layer, write a comment line.
 
-A syntax error rejects the replacement. A failed drawing preflight
-also leaves the file unchanged. For a building, inspect `written`
-even if `ok` is false. The [save conditions](../reference/mcp/tools-write.md#write_layer)
-can permit a staged edit with consistency errors.
+If `ok` is false and `written` contains a path, the server saved the
+building with consistency errors. This is the [default](../reference/mcp/tools-write.md#write_layer).
+Pass `allowErrors: false` to prevent that write. A syntax error or a
+failed drawing check always leaves the file unchanged.

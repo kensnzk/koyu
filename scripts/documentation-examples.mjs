@@ -81,8 +81,8 @@ async function offlineDocumentation() {
   assert.equal(readSection(id, "missing").status,"version_unavailable");
   assert.equal(readSection("../package.json").status,"section_unavailable");
   const layer = readSection("/reference/mcp/tools-write/#write_layer");
-  assert.match(layer.text,/Omit `allowErrors`[\s\S]*?\| Rejected \| Saved \| Rejected \|/);
-  assert.match(layer.text,/A parse failure or a failed drawing check always prevents/);
+  assert.match(layer.text,/Omit `allowErrors`[\s\S]*?\| Building with consistency errors \| Saved \| Saved \| Rejected \|/);
+  assert.match(layer.text,/\| Composition failure or failed drawing check \| Rejected \| Rejected \| Rejected \|/);
   const bad = readSection("/reference/diagnostics/opn/#opn01");
   assert.ok(bad.examples.some(b=>b.check==="guide" && b.tag==="muro-bad"));
   assert.match(bad.text,/hinge[\s\S]*?takes N\/S/);

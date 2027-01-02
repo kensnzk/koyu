@@ -89,8 +89,9 @@ The same key has the same JSON input domain across tools. A slash separates allo
 | `look` | `N/E/S/W/left/right` |
 
 The tool applies further conditions. For example, [new_uids](tools-write.md#new_uids)
-defaults to one token and rejects a count outside 1–1000. The
-[write_layer](tools-write.md#write_layer) default depends on the candidate version.
+defaults to one token and rejects a count outside 1–1000.
+See [write_layer](tools-write.md#write_layer) for the conditions that
+prevent saving a building or drawing.
 
 ## tools/call
 

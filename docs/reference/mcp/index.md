@@ -26,7 +26,9 @@ Use a building entry for model queries and a drawing entry for sheets.
 ## Editing a building {#the-standard-loop}
 
 Commit the files first. `write_layer` replaces an entire layer and has no undo.
-Read `model_summary` and `layers` first. After [`write_layer`](tools-write.md#write_layer), inspect `written` to learn whether the file changed. The candidate version determines the default for `allowErrors`.
+Read `model_summary` and `layers` first. [`write_layer`](tools-write.md#write_layer)
+saves building edits with consistency errors by default. Inspect `written`
+for the saved path and `ok` for the check result.
 Run `check` and review the affected routes, measurements or drawings.
 See the [worked example](../../howto/agent-loop.md).
 

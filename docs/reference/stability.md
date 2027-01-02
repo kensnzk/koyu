@@ -182,7 +182,7 @@ One point about diagnostics deserves emphasis. **Severity is an immutable proper
 
 - **Drawing presentation** — `svgPlan`, `svgAxo`, `svgSection`, `svgElevation`, the CLI `plan` / `axo` / `section` / `elevation` / `sheet`, the MCP `plan_svg` / `section_svg` / `elevation_svg`. The CLI **surface** (subcommand names, arguments, exit codes) freezes; **the contents of the SVG do not**
 - **[Architectural judgement](validate/index.md)** — the rule set and the output of `koyu validate`. This face grows
-- **[The MCP toolset](mcp/index.md)** — grows by addition. [Writing](mcp/tools-write.md) requires a composed target. For staged 2.0 building edits choose `allowErrors` explicitly. Drawing writes require successful preflight
+- **[The MCP toolset](mcp/index.md)** — grows by addition. [Writing](mcp/tools-write.md) requires a composed target. Clients that require a consistent building before replacement must pass `allowErrors: false` for every muro version. Drawing writes require successful preflight.
 - **Round-tripping with and importing external formats**
 - **Surfaces for people** — editor support, authoring
 - **The meaning of carried-tier attributes**

@@ -332,14 +332,14 @@ const TOOLS: Record<string, Tool> = {
   },
   write_layer: {
     description:
-      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors from muro 2.0 onward. Rejection sets isError to true and written to false. A staged write can save with ok false.",
+      "Replace a whole layer. Building edits with consistency errors save by default and return ok: false with diagnostics. Set allowErrors to false to reject them. Unrelated layers, composition failures and failed drawing checks always prevent saving. Rejected candidates return isError: true and written: false.",
     schema: {
       type: "object",
       properties: {
         ...FILE_PROP,
         layer: { type: "string", description: "Path of the .muro file to write (relative to the entry, or absolute)" },
         content: { type: "string", description: "The full text of the layer (a whole-file replacement)" },
-        allowErrors: { type: "boolean", description: "Allow an intermediate structural error on a building entry only. Defaults to true for legacy building versions before 2.0." },
+        allowErrors: { type: "boolean", default: true, description: "Save a composed building even if consistency checks report errors. Drawing checks must always pass." },
       },
       required: ["file", "layer", "content"],
     },

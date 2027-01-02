@@ -166,8 +166,10 @@ async function exerciseSkills(cwd, koyu) {
     assert.ok(bodies.some(b => b.of === "roof" && new Set(b.top).size > 1));
   `], { cwd });
 
+  const lowered = pit.replace("L2-500", "L2-850");
   const calls = [
-    ["write_layer", { file: "pit.muro", layer: "pit.muro", content: pit.replace("L2-500", "L2-850") }, true],
+    ["write_layer", { file: "pit.muro", layer: "pit.muro", content: lowered, allowErrors: false }, true],
+    ["write_layer", { file: "staged.muro", layer: "staged.muro", content: lowered }],
     ["drawings", { file: "set.muro", check: true }],
     ["sheet", { file: "set.muro", id: "A-501" }],
     ["diff", { file: "set.muro", after: "next-set.muro" }],
@@ -191,10 +193,14 @@ async function exerciseSkills(cwd, koyu) {
     await client.close();
   }
   assert.equal(replies.length, calls.length);
-  const [blocked, drawings, svg, change, saved, detail, point, canonical] = replies;
+  const [blocked, staged, drawings, svg, change, saved, detail, point, canonical] = replies;
   assert.equal(blocked.written, false);
   assert.match(JSON.stringify(blocked), /50 mm/);
   assert.equal(readFileSync(join(cwd, "pit.muro"), "utf8"), pit);
+  assert.equal(staged.ok, false);
+  assert.match(staged.errors.join("\n"), /50 mm/);
+  assert.ok(staged.written);
+  assert.equal(readFileSync(join(cwd, "staged.muro"), "utf8"), lowered);
   assert.deepEqual(drawings.report, check);
   assert.equal(svg, readFileSync(join(cwd, "out/A-501.svg"), "utf8"));
   assert.deepEqual(change.affected, diff.affected);

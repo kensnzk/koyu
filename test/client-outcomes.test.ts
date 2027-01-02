@@ -250,7 +250,7 @@ test("K30 K43 MCP reports the actual query point and a specific reason for each 
   }
 });
 
-test("K17 Staging structural errors is opt in for 2.0 and remains the legacy default",t=>{
+test("K17 Building writes save consistency errors unless allowErrors is false",t=>{
   const {main}=files(t);
   for(const version of ["2.0.0","1.9"]){
     const input=room.replace("2.0.0",version);
@@ -258,7 +258,7 @@ test("K17 Staging structural errors is opt in for 2.0 and remains the legacy def
     for(const allow of [false,true,undefined]){
       writeFileSync(main,input);
       const answer=writeLayer(main,"main.muro",high,allow);
-      const staged=allow??version==="1.9";
+      const staged=allow!==false;
       assert.deepEqual([answer.ok,answer.written],[false,staged?main:false]);
       assert.ok("errors" in answer && answer.errors.length>0);
       assert.equal(readFileSync(main,"utf8"),staged?high:input);

@@ -141,25 +141,19 @@ test("the MCP reference lists each advertised argument with its required status"
   }
 });
 
-test("write_layer uses the candidate header and preserves the whole tree on rejection", async t => {
+test("write_layer saves consistency errors by default across muro versions and preserves the tree on rejection", async t => {
   const client = await connectMcp(t);
   const dir = realpathSync(mkdtempSync(join(tmpdir(),"koyu-staging-")));
   t.after(() => { rmSync(dir, { recursive:true, force:true }); });
   const file = join(dir,"main.muro");
   const original = readFileSync("examples/two-rooms.muro");
   const snapshot = () => readdirSync(dir).sort().map(f => [f, readFileSync(join(dir,f))]);
-  const table = readFileSync("docs/reference/mcp/tools-write.md","utf8");
-  const rows = [...table.matchAll(/^\| [^|]+ \| (Saved|Rejected) \| (Saved|Rejected) \| (Saved|Rejected) \|$/gm)];
-  assert.equal(rows.length, 3);
   const save = (content:string, allowErrors?:boolean, layer="main.muro") =>
     writeReport(client, { file, layer, content, allowErrors });
   for (const header of ["", "koyu 1.1", "muro 1.9", "muro 2.0", "muro 2.0.0", "muro 2.1.0"]) {
     const content = original.toString().replace("muro 2.1.0",header) + "\nboundary /L1/a /L1/missing\n";
-    const legacy = !header.startsWith("muro 2");
-    for (const [i,option] of [undefined,true,false].entries()) {
+    for (const [option, expected] of [[undefined,true],[true,true],[false,false]] as const) {
       writeFileSync(file, original);
-      const expected = option ?? legacy;
-      assert.equal(rows[!header ? 0 : legacy ? 1 : 2]![i+1], expected ? "Saved" : "Rejected");
       const reply = await save(content,option);
       assert.equal(reply.ok,false);
       assert.match(reply.errors.join("\n"), /undefined space/);
@@ -169,7 +163,11 @@ test("write_layer uses the candidate header and preserves the whole tree on reje
     }
   }
   writeFileSync(join(dir,"unused.muro"),original);
-  for (const [layer,content] of [["main.muro","muro 2.1.0\ninvalid-word"],["unused.muro",original+"# edit"]] as const) {
+  for (const [layer,content] of [
+    ["main.muro","muro 2.1.0\ninvalid-word"],
+    ["main.muro","muro 2.1.0\nimport ./missing.muro"],
+    ["unused.muro",original+"# edit"],
+  ] as const) {
     const before = snapshot();
     const reply = await save(content,true,layer);
     assert.deepEqual([reply.ok,reply.written],[false,false]);
@@ -181,7 +179,7 @@ test("write_layer uses the candidate header and preserves the whole tree on reje
 test("the advertised argument domains and representative defaults agree with the protocol", async t => {
   const client = await connectMcp(t);
   const protocol = readFileSync("docs/reference/mcp/protocol.md","utf8");
-  type Field = { type?:string; enum?:string[]; oneOf?:Field[]; items?:Field; minimum?:number;
+  type Field = { type?:string; default?:unknown; enum?:string[]; oneOf?:Field[]; items?:Field; minimum?:number;
     minItems?:number; exclusiveMinimum?:number; properties?:Record<string,Field>; required?:string[]; additionalProperties?:boolean };
   function domain(f:Field):string {
     if (f.oneOf) return f.oneOf.map(domain).join(" or ");
@@ -205,6 +203,7 @@ test("the advertised argument domains and representative defaults agree with the
     assert.ok(s.properties);
     for (const [key,field] of Object.entries(s.properties)) {
       seen.add(key);
+      if (key === "allowErrors") assert.equal((field as Field).default, true);
       assert.equal(domain(field as Field),expected.get(key),name+"."+key);
     }
   }
@@ -585,14 +584,14 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
     assert.equal(readFileSync(join(dir, "frame.muro"), "utf8"), shared);
     const invalid = model.replace("1000,2200", "1000,5200");
     assert.equal((await write(set, "main.muro", invalid,true)).written, false);
-    assert.equal((await write(file, "main.muro", invalid)).written, false);
+    assert.equal((await write(file, "main.muro", invalid, false)).written, false);
     assert.equal(readFileSync(file, "utf8"), model);
     assert.equal((await write(file, "unrelated.muro", model)).written, false);
     assert.ok(!existsSync(join(dir, "unrelated.muro")));
     assert.equal((await write(set, "main.muro", model.replace("1000,2200","1100,2200"))).pages.length, 3);
     assert.equal(JSON.parse((await callText(c, "check", {file:set})).text).ok, true);
     const inconsistent = model + "\nboundary /L1/room /L1/missing\n";
-    const staged = await write(file, "main.muro", inconsistent, true);
+    const staged = await write(file, "main.muro", inconsistent);
     assert.equal(staged.ok, false);
     assert.ok(staged.written);
     assert.equal(readFileSync(file, "utf8"), inconsistent);
