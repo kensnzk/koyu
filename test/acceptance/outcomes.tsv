@@ -5,7 +5,7 @@ client-outcomes	K15 K30 The requested ceiling owns exactly its definition, space
 client-outcomes	K16 K43 The sheet index retains language, ordered imports, scale and the view options
 client-outcomes	K17 A refused layer identifies the offending path class without creating a sibling or replacing a folder
 client-outcomes	K17 K42 A drawing edit reports its target and refuses each incompatible layer before writing
-client-outcomes	K17 Staging structural errors is opt in for 2.0 and remains the legacy default
+client-outcomes	K17 Building writes save consistency errors unless allowErrors is false
 client-outcomes	K30 G31 The roof summary distinguishes a control surface from a flat cover and a point query requires a room
 client-outcomes	K30 K43 MCP reports the actual query point and a specific reason for each invalid selector
 client-outcomes	K30 K43 The MCP drawing tools return the specified cut, face and local replacement on the wire

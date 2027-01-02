@@ -22,32 +22,26 @@ or a building layer against every configured page.
 | `file` | yes | Entry path |
 | `layer` | yes | Target `.muro` file, absolute or relative to the entry directory |
 | `content` | yes | Full replacement text, nonempty |
-| `allowErrors` | no | Set to `true` to save a replacement with structural errors in a building entry, or `false` to reject it. |
+| `allowErrors` | no | Set to `false` to reject building edits with consistency errors. |
 
-For the composed candidate, `allowErrors` defaults to `true` through
-muro 1.9 and `false` from 2.0 onward.
+`allowErrors` defaults to `true` for all building entries.
 
-For example, if the replacement parses but references an undefined space,
-`ok` is false in **every** row. Read `written` to tell whether the
-server saved the replacement. A saved result contains the absolute
-target path. A rejected result contains `false` and preserves the
-previous bytes.
+The server checks the composed building before saving. For example, a
+boundary can refer to a space you will add in a later edit. By default
+the server saves the file, returns its path in `written`, sets `ok` to
+`false` and names the missing space in `errors`. With `allowErrors: false`,
+the same edit leaves the file unchanged and returns `written: false`.
 
-| Composed building after replacement | Omit `allowErrors` | `true` | `false` |
+| Candidate | Omit `allowErrors` | `true` | `false` |
 |---|---|---|---|
-| No version line (muro 1.1) | Saved | Saved | Rejected |
-| Declared version through 1.9 | Saved | Saved | Rejected |
-| 2.0 and later, including 2.0.0 | Rejected | Saved | Rejected |
+| Building without consistency errors | Saved | Saved | Saved |
+| Building with consistency errors | Saved | Saved | Rejected |
+| Composition failure or failed drawing check | Rejected | Rejected | Rejected |
 
-The previous file's header does not choose the default. A syntax
-error or a failed drawing preflight prevents saving in every column.
+A syntax error or a missing import prevents composition. The server
+leaves the file unchanged even with `allowErrors: true`.
 
 ### Composition and scope {#composition-and-scope}
-
-With the default in muro 2.0 and later, structural errors leave the
-file unchanged. An explicit `true` allows a staged building edit even
-with errors. A parse failure or a failed drawing check always prevents
-the write. Inspect `written` to determine whether the file changed.
 
 The candidate replaces one file in memory. The entry must reach that
 file through its imports or its own path. A drawing entry also reaches

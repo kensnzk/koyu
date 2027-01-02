@@ -1,7 +1,7 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { SourceError, usesMuro2 } from "./core/model.js";
+import { SourceError } from "./core/model.js";
 import { check } from "./core/diagnose.js";
 import { tokenize } from "./core/parse.js";
 import { headerVersion } from "./drawing-file.js";
@@ -103,8 +103,7 @@ export function writeLayer(file: string, layer: string, content: string, allowEr
       if (!model.layers.some(p => canonical(p) === target)) throw Error("Layer is outside this building composition");
       const result = check(model);
       const ok = !result.errors.length;
-      const staged = allowErrors ?? !usesMuro2(model);
-      if (!ok && !staged) return { ...result, ...rejected };
+      if (!ok && allowErrors === false) return { ...result, ...rejected };
       report = { ok, spaces: model.spaces.size, ...result };
     }
   } catch (e) {
