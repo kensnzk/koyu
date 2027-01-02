@@ -332,7 +332,7 @@ const TOOLS: Record<string, Tool> = {
   },
   write_layer: {
     description:
-      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors from muro 2.0 onward. Check written before proceeding.",
+      "Preflight a whole replacement in the building or drawing entry. Reject unrelated layers, parse failures, drawing failures and, by default, structural errors from muro 2.0 onward. Rejection sets isError to true and written to false. A staged write can save with ok false.",
     schema: {
       type: "object",
       properties: {
@@ -680,7 +680,13 @@ serveStdio(() => {
       const warnings: string[] = [];
       const out = tool.run(args, message => warnings.push(message));
       const text = typeof out === "string" ? out : JSON.stringify(out, null, 1);
-      return { content: [{ type: "text", text }], ...(warnings.length ? { structuredContent: { warnings } } : {}) };
+      const rejected = name === "write_layer" && typeof out === "object" && out !== null &&
+        "written" in out && out.written === false;
+      return {
+        content: [{ type: "text", text }],
+        ...(rejected ? { isError: true } : {}),
+        ...(warnings.length ? { structuredContent: { warnings } } : {}),
+      };
     });
   }
   return server;
