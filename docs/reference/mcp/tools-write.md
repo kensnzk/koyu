@@ -80,11 +80,15 @@ prepare the files together in a working copy.
 
 ### Result and replacement {#result-and-replacement}
 
-- `written` contains the absolute target on success. On rejection it
-  is `false` with `ok: false` and `target`. Read `parseError` for a
+Read the JSON report in `content[0].text` even when the server rejects a candidate.
+
+- A rejected candidate sets `result.isError` to `true`. The report includes
+  `written: false`, `ok: false` and `target`. Read `parseError` for a
   composition or scope failure, or `errors` for a failed check.
+- A successful write returns the absolute target path in `written` and
+  omits `isError`, even when a staged building edit has `ok: false`.
 - A composed building returns `errors`, `warnings` and, when saved,
-  `spaces`. A staged write can return a path alongside `ok: false`.
+  `spaces`.
   Check [diagnostic codes](tools-verify.md#check) after a staged edit.
 - The drawing check includes `pages` and `checks` when composition
   succeeds. A failing page, frame, reference or building prevents the

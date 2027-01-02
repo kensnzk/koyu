@@ -107,6 +107,13 @@ async function callText(client: Client, name: string, args: Record<string, unkno
   return { text: toolText(result), isError: result.isError };
 }
 
+async function writeReport(client: Client, args: Record<string, unknown>) {
+  const { text, isError } = await callText(client, "write_layer", args);
+  const report = JSON.parse(text);
+  assert.equal(isError, report.written === false ? true : undefined, text);
+  return report;
+}
+
 test("the MCP reference lists each advertised argument with its required status", async () => {
   const client = await connectMcp();
   try {
@@ -144,8 +151,8 @@ test("write_layer uses the candidate header and preserves the whole tree on reje
   const table = readFileSync("docs/reference/mcp/tools-write.md","utf8");
   const rows = [...table.matchAll(/^\| [^|]+ \| (Saved|Rejected) \| (Saved|Rejected) \| (Saved|Rejected) \|$/gm)];
   assert.equal(rows.length, 3);
-  const save = async (content:string, allowErrors?:boolean, layer="main.muro") =>
-    JSON.parse((await callText(client, "write_layer",{ file, layer, content, allowErrors })).text);
+  const save = (content:string, allowErrors?:boolean, layer="main.muro") =>
+    writeReport(client, { file, layer, content, allowErrors });
   for (const header of ["", "koyu 1.1", "muro 1.9", "muro 2.0", "muro 2.0.0", "muro 2.1.0"]) {
     const content = original.toString().replace("muro 2.1.0",header) + "\nboundary /L1/a /L1/missing\n";
     const legacy = !header.startsWith("muro 2");
@@ -269,7 +276,9 @@ test("the published agent loop preserves exterior warnings while connecting the 
   assert.deepEqual(await call("doors", route), before);
   const content = sources[2]!;
   assert.deepEqual(await call("write_layer", { layer, content }), written);
-  assert.deepEqual(await call("write_layer", { layer, content: content.replace("X1..X2", "X1..X9") }), rejected);
+  const failure = await callText(client, "write_layer", { file, layer, content: content.replace("X1..X2", "X1..X9") });
+  assert.equal(failure.isError, true);
+  assert.deepEqual(JSON.parse(failure.text.replaceAll(dir, "<dir>")), rejected);
   assert.equal(readFileSync(layer, "utf8"), content);
   assert.deepEqual((await call("check")).diagnostics, diagnostics);
   assert.deepEqual(await call("doors", route), after);
@@ -519,8 +528,8 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
   const dir = mkdtempSync(join(tmpdir(), "koyu-mcp-sheets-"));
   const file = join(dir, "main.muro"), set = join(dir, "set.muro");
   const model = skillInput("koyu-draw"), drawing = skillInput("koyu-draw","text");
-  const write = async (file:string, layer:string, content:string, allowErrors?:boolean) =>
-    JSON.parse((await callText(c, "write_layer", { file, layer, content, allowErrors })).text);
+  const write = (file:string, layer:string, content:string, allowErrors?:boolean) =>
+    writeReport(c, { file, layer, content, allowErrors });
   try {
     writeFileSync(file, model);
     const unknown = drawing.replace("A-101 A3", "A-101 Missing");
@@ -587,6 +596,9 @@ test("MCP preflights drawing imports, linked buildings and page fit before any r
     assert.equal(staged.ok, false);
     assert.ok(staged.written);
     assert.equal(readFileSync(file, "utf8"), inconsistent);
+    const check = await callText(c, "check", { file });
+    assert.equal(check.isError, undefined);
+    assert.equal(JSON.parse(check.text).ok, false);
     assert.ok((await write(file, "main.muro", model)).ok);
     symlinkSync(join(dir,".."),join(dir,"outside"));
     assert.equal((await callText(c, "write_layer", {file,layer:"outside/unknown/layer.muro",content:model})).isError,true);

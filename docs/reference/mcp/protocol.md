@@ -36,7 +36,7 @@ can remove this field when decoding the result. The server identity
 in `result._meta["io.modelcontextprotocol/serverInfo"]` is
 
 ```json
-{"name":"koyu","version":"0.37.0"}
+{"name":"koyu","version":"0.37.1"}
 ```
 
 The server advertises tools. Read [documentation results](tools-documentation.md#sources)
@@ -133,7 +133,11 @@ The SDK checks each tool's argument schema before running the tool.
 For instance, omitting `arguments` on `check` leaves `file` missing.
 An unknown documentation ID or version has a [structured status](tools-documentation.md#sources).
 
-**A file that cannot be read, or broken syntax or composition.** For a building, `check` returns a tool error if composition fails. For a recognized drawing entry, `check` can return a failed preflight report with `ok: false`. A rejected [write_layer](tools-write.md#write_layer) candidate can return `written: false` with `parseError` or a failed check. The position prefixes the message as `<path>:line <n>:`, and when it is the file itself that cannot be read, the line is `0`.
+**Rejected replacement.** When [write_layer](tools-write.md#result-and-replacement)
+rejects a candidate, it sets `result.isError` to `true`. The JSON report in
+`content[0].text` includes `written: false` and the reason for rejection.
+
+**A file that cannot be read, or broken syntax or composition.** For a building, `check` returns a tool error if composition fails. For a recognized drawing entry, `check` can return a failed preflight report with `ok: false`. The position prefixes the message as `<path>:line <n>:`, and when it is the file itself that cannot be read, the line is `0`.
 
 ```text
 line 0: Cannot read file: /private/tmp/examples/two-rooms.muro

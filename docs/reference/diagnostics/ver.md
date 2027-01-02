@@ -188,7 +188,7 @@ unit mm
 ```
 
 ```text
-This file is written in muro 9.9, and this build of koyu (0.37.0) reads up to 2.1.0. The file is not the problem — upgrade koyu
+This file is written in muro 9.9, and this build of koyu (0.37.1) reads up to 2.1.0. The file is not the problem — upgrade koyu
 ```
 
 The version exceeds this build's newest supported version. Parsing stops and `check --json` reports a single diagnostic. Check the spelling and compare `koyu --version` with the file's requirements. A later build may support the requested version. VER06 cannot confirm that such a build exists.

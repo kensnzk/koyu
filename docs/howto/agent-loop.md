@@ -151,7 +151,10 @@ The result includes the preflight errors and warnings. A path in `written` confi
 
 ### The gatekeeper stands before the write
 
-The server composes the candidate in memory. For example, replacing `X1..X2` with `X1..X9` in the first line of the layer leaves the saved file unchanged.
+The server composes the candidate in memory. Replacing `X1..X2` with
+`X1..X9` in the first line names an undefined grid line. The server leaves
+the file unchanged, sets `result.isError` to `true` and returns this JSON
+in `content[0].text`.
 
 ```json
 {
@@ -168,7 +171,9 @@ set. An unrelated file is refused. See [write conditions](../reference/mcp/tools
 
 ## 4. check — pass the gatekeeper
 
-Call `check` with `main.muro` to inspect the saved building. If the previous edit failed, first inspect `written` to find out whether the candidate is on disk.
+Call `check` with `main.muro` to inspect the saved building. After a
+rejection, correct the candidate and call `write_layer` again first.
+Otherwise `check` reads the previous version.
 
 The `diagnostics` array on the building `check` return is the structured, coded form. Human-readable `check` output carries no codes, but the MCP return has them from the start. The table from code to fix is the [diagnostic code index](../reference/diagnostics/index.md).
 
